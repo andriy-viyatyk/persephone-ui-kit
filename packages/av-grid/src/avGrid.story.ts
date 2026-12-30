@@ -32,8 +32,10 @@ export const avGrid: Story = {
         { name: "editable, canAddRows, canDeleteRows", description: "What the user may change. Methods always work." },
         { name: "onEdit, onDataChange", description: "Before a value is written, and once after each action. Save in the second." },
         { name: "filterBar", description: "Shows the filters that are set above the grid. AVGrid.createFilterBar(element, { grid, pinned }) puts them anywhere." },
-        { name: "getFilters(), applyFilter(filter), onFiltersChange", description: 'A filter is { columnKey, value: { op: "in", values } }. The other conditions have a text, or nothing: { op: "contains", text }, { op: "blank" }.' },
-        { name: "filterType, filterOps", description: 'Of a column: "text" opens the filter with a text and not with the list; the only conditions that a server knows, such as ["in", "notIn"].' },
+        { name: "getFilters(), applyFilter(filter), onFiltersChange", description: 'A filter is { columnKey, value: { op: "in", values } }. The other conditions have a text, two ends, or nothing: { op: "contains", text }, { op: "range", from: 100, to: null }, { op: "blank" }.' },
+        { name: "filterType, filterOps", description: 'Of a column. What the filter opens with: "options" (the list), "text", "number" or "date"; dates have it by themselves. The only conditions that a server knows, such as ["in", "notIn"].' },
+        { name: "filterPresets", description: 'Of a column: ready values. Rows above the list, { label, values }, which one click applies, or periods for dates, { id, label, value: ({ today }) => ({ from, to }) }, in place of "Last month" and the others.' },
+        { name: "externalFilter, onGetOptions", description: "A server filters: the grid only asks for the filters and tells them with onFiltersChange. onGetOptions brings the values of a column, and may return { options, more: true }." },
         { name: "searchString", description: "Shows only rows with these words." },
         { name: "setRows(rows), setColumns(columns), setOptions(options)", description: "Change it later." },
         { name: "destroy()", description: "Ends it." },
@@ -102,7 +104,7 @@ AVGrid.create(root.firstElementChild, {
             layout: "page",
             html: `
 <section class="pk-panel" style="height: 380px">
-    <header class="pk-panel-header"><h3 class="pk-panel-title">Tickets</h3><div class="pk-push"></div></header>
+    <header class="pk-panel-header"><div class="filters"></div></header>
     <div style="flex: 1; min-height: 0"></div>
 </section>
 <pre class="result" style="margin: 0; white-space: pre-wrap"></pre>`,
@@ -119,24 +121,78 @@ const grid = AVGrid.create(root.querySelector("section > div"), {
     rows,
     columns: [
         { key: "title", name: "Title", width: 230, filterType: "text" },
-        { key: "state", name: "State", width: 110 },
+        { key: "state", name: "State", width: 110, filterPresets: [{ label: "Not finished", icon: "star", values: ["open", "waiting"] }] },
         { key: "team", name: "Team", width: 120 },
         { key: "labels", name: "Labels", width: 150, formatValue: (_, row) => row.labels.join(", "), filterValues: (row) => row.labels },
-        { key: "hours", name: "Hours", width: 90, align: "right", dataType: "number" },
+        { key: "hours", name: "Hours", width: 90, align: "right", dataType: "number", filterType: "number" },
+        { key: "created", name: "Created", width: 120, displayFormat: "date" },
         { key: "isUrgent", name: "Urgent", width: 90, dataType: "boolean" },
     ],
     filters: [
         { columnKey: "state", value: ["open", "waiting"] },
         { columnKey: "title", value: { op: "notContains", text: "colour menu" } },
+        { columnKey: "hours", value: { op: "range", from: 5, to: null } },
     ],
     onFiltersChange: showFilters,
 });
-AVGrid.createFilterBar(root.querySelector(".pk-push"), { grid, pinned: ["state", "team"] });
+AVGrid.createFilterBar(root.querySelector(".filters"), { grid, pinned: ["state", "team"] });
 
 function showFilters() {
     result.textContent = grid.getFilters().map(({ columnKey, value }) => columnKey + ": " + JSON.stringify(value)).join("\\n");
 }
 showFilters();`,
+        },
+        {
+            title: "A server filters",
+            note: "5,000 tickets, of which it sends 100",
+            layout: "page",
+            html: `
+<section class="pk-panel" style="height: 320px">
+    <header class="pk-panel-header"><h3 class="pk-panel-title">Tickets</h3><span class="pk-push"></span></header>
+    <div style="flex: 1; min-height: 0"></div>
+</section>`,
+            script: `${people.trim()}
+
+// The server. It knows three conditions, and answers after a while.
+const tickets = makeRows(5000);
+const answer = (data) => new Promise((resolve) => setTimeout(() => resolve(data), 250));
+const conditions = {
+    in: (cell, { values }) => values.some(({ value }) => value === cell),
+    notIn: (cell, { values }) => !values.some(({ value }) => value === cell),
+    range: (cell, { from, to, empty = false }) => (cell === null ? empty : (from === null || cell >= from) && (to === null || cell <= to)),
+};
+const find = (filters) => tickets.filter((ticket) => filters.every(({ columnKey, value }) => conditions[value.op](ticket[columnKey], value)));
+const values = (filters, key, search = "") => [...new Set(find(filters).map((ticket) => ticket[key]))].filter((value) => String(value).toLowerCase().includes(search.toLowerCase()));
+
+// The page
+const count = root.querySelector(".pk-push");
+const filterOps = ["in", "notIn"];
+const grid = AVGrid.create(root.querySelector("section > div"), {
+    rows: [],
+    columns: [
+        { key: "title", name: "Title", width: 260, filterOps },
+        { key: "state", name: "State", width: 110, filterOps },
+        { key: "hours", name: "Hours", width: 90, align: "right", dataType: "number", filterOps: ["range"] },
+        { key: "created", name: "Created", width: 120, displayFormat: "date", filterOps: ["range"] },
+    ],
+    externalFilter: true,
+    filterBar: true,
+    onFiltersChange: load,
+    onGetOptions: async (columns, filters, key, search) => {
+        const found = await answer(values(filters, key, search));
+        return { options: found.slice(0, 50).map((value) => ({ value, label: String(value) })), more: found.length > 50 };
+    },
+});
+
+let last;
+async function load(filters) {
+    const request = (last = answer(find(filters)));
+    const found = await request;
+    if (request !== last) return; // a newer one is on its way
+    grid.setRows(found.slice(0, 100));
+    count.textContent = found.length.toLocaleString() + " found";
+}
+load([]);`,
         },
         {
             title: "Groups of columns, and a tree",

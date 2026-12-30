@@ -3,6 +3,7 @@ import { hasDays, monthInside } from "../../dates/dayRules.js";
 import { checkRange, isWhole, rangeToward, startOf, type DateRange, type OpenDateRange, type RangeRules } from "../../dates/ranges.js";
 import { setAttribute } from "../../label.js";
 import { texts } from "../../texts.js";
+import { endsOf, EndsSwitch, type Ends } from "../segmented-control/EndsSwitch.js";
 import { CalendarBase, type CommonCalendarProps } from "./CalendarBase.js";
 import { WeekRow, type DayCell } from "./DayCell.js";
 import { MonthHeader } from "./MonthHeader.js";
@@ -12,9 +13,6 @@ export type TwoMonths = [first: string, second: string];
 
 /** The value: { from, to }. Only with `openEnded` one of them may be `null`. */
 export type RangeValue<OpenEnded extends boolean> = OpenEnded extends true ? OpenDateRange : DateRange;
-
-/** What a click chooses: one of the ends, or both. */
-type Ends = "from" | "to" | "range";
 
 export interface DualCalendarProps<OpenEnded extends boolean = false> extends CommonCalendarProps<RangeValue<OpenEnded>> {
     /** A range may have only one end: from a day on, or until a day. A switch above the months says what a click chooses. */
@@ -30,8 +28,6 @@ export interface DualCalendarProps<OpenEnded extends boolean = false> extends Co
 }
 
 const WEEKS = 6;
-const ENDS: Ends[] = ["from", "to", "range"];
-let lastSwitch = 0;
 
 /** Two months, of which a range can be selected, also from one to the other. */
 export class DualCalendar<OpenEnded extends boolean = false> extends CalendarBase<RangeValue<OpenEnded>, DualCalendarProps<OpenEnded>> {
@@ -41,8 +37,8 @@ export class DualCalendar<OpenEnded extends boolean = false> extends CalendarBas
     private readonly names = document.createElement("div");
     private readonly weekdays = this.weekdayLabels();
     private readonly gap = document.createElement("div");
-    private readonly switch = document.createElement("div");
-    private readonly radios = ENDS.map(() => document.createElement("input"));
+    private readonly switch = new EndsSwitch(texts.whichEnds, (ends, event) => this.onSwitch(ends, event));
+    /** What a click chooses. */
     private ends: Ends = "range";
     private shown: TwoMonths = ["", ""];
     protected override readonly isRange = true;
@@ -92,7 +88,6 @@ export class DualCalendar<OpenEnded extends boolean = false> extends CalendarBas
             this.own(() => headers[index]!.dispose());
         });
         root.append(headers[0]!.root, headers[1]!.root, names, blocks[0]!, gap, blocks[1]!);
-        this.buildSwitch();
         this.ends = endsOf(this.range);
         this.shown = this.monthsToShow();
     }
@@ -185,23 +180,6 @@ export class DualCalendar<OpenEnded extends boolean = false> extends CalendarBas
 
     // One end or both
 
-    private buildSwitch(): void {
-        const { switch: place, radios } = this;
-        const name = `pk-calendar-ends-${++lastSwitch}`;
-        place.className = "pk-segments";
-        place.dataset.size = "small";
-        place.setAttribute("role", "radiogroup");
-        place.setAttribute("aria-label", texts.whichEnds);
-        radios.forEach((radio, index) => {
-            const label = document.createElement("label");
-            radio.type = "radio";
-            radio.name = name;
-            label.append(radio, texts[ENDS[index]!]);
-            place.append(label);
-            radio.addEventListener("change", (event) => this.onSwitch(ENDS[index]!, event));
-        });
-    }
-
     private onSwitch(ends: Ends, event: Event): void {
         const { range } = this;
         this.ends = ends;
@@ -212,7 +190,7 @@ export class DualCalendar<OpenEnded extends boolean = false> extends CalendarBas
         // When one day isn't enough for a range, the end stays, and with Shift the range grows from it.
         if (!next) return;
         this.anchorAt(next);
-        this.choose(next as RangeValue<OpenEnded>, event, false);
+        this.choose(next as RangeValue<OpenEnded>, event);
     }
 
     protected override rangeOfDay(date: string): OpenDateRange {
@@ -223,19 +201,20 @@ export class DualCalendar<OpenEnded extends boolean = false> extends CalendarBas
         return this.ends === "range" ? this.props : { ...this.props, minDays: undefined };
     }
 
-    protected override choose(value: RangeValue<OpenEnded> | null, event: Event, isPreset: boolean): void {
+    protected override choose(value: RangeValue<OpenEnded> | null, event: Event): void {
         this.ends = endsOf(value);
-        super.choose(value, event, isPreset);
+        super.choose(value, event);
         this.showSwitch(); // also for the same value
     }
 
     private showSwitch(): void {
-        const { root, props, switch: place } = this;
+        const { root, props } = this;
+        const { root: place } = this.switch;
         const isThere = props.openEnded ?? false;
         root.toggleAttribute("data-open-ended", isThere);
         if (!isThere) place.remove();
         else if (place.parentNode !== root) root.prepend(place);
-        this.radios.forEach((radio, index) => (radio.checked = ENDS[index] === this.ends));
+        this.switch.show(this.ends);
     }
 
     // What is shown
@@ -277,8 +256,4 @@ export class DualCalendar<OpenEnded extends boolean = false> extends CalendarBas
             });
         });
     }
-}
-
-function endsOf(range: OpenDateRange | null): Ends {
-    return range === null || isWhole(range) ? "range" : range.from === null ? "to" : "from";
 }

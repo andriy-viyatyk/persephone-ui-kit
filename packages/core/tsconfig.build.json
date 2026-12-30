@@ -10,5 +10,5 @@
         "emitDeclarationOnly": true
     },
     "include": ["src"],
-    "exclude": ["src/stories.ts", "src/story.ts", "src/**/*.story.ts"]
+    "exclude": ["src/stories.ts", "src/story.ts", "src/**/*.story.ts", "src/**/*.test.ts"]
 }

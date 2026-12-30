@@ -1,0 +1,66 @@
+/* A switch, one or two fields, and a calculator below them. It brings no ground of its own. */
+.pk-number-range {
+    display: flex;
+    flex-direction: column;
+    gap: var(--pk-gap);
+    min-width: 0;
+    color: var(--pk-text);
+    font-family: var(--pk-font);
+    font-size: var(--pk-font-size);
+}
+
+.pk-number-range[hidden] {
+    display: none;
+}
+
+.pk-number-range > .pk-segments {
+    align-self: center;
+}
+
+.pk-number-range-fields {
+    display: flex;
+    align-items: center;
+    gap: var(--pk-gap);
+    color: var(--pk-text-muted);
+}
+
+.pk-number-range-fields > .pk-input {
+    flex: 1 1 0;
+    width: 0;
+    font-variant-numeric: tabular-nums;
+}
+
+.pk-number-range-fields > [hidden] {
+    display: none;
+}
+
+/* The calculator writes here, also while the focus is somewhere else. */
+.pk-number-range-fields > .pk-input[data-active]:not(:focus, [aria-invalid="true"]) {
+    border-color: var(--pk-field-border-hover);
+}
+
+.pk-calculator {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: var(--pk-gap-small);
+}
+
+.pk-calculator > .pk-button[data-key] {
+    min-width: 0;
+    padding: 0;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Digits are what one looks for first, the others are paler. */
+.pk-calculator > .pk-button[data-variant="quiet"] {
+    --ground: color-mix(in srgb, var(--pk-control) 45%, transparent);
+}
+
+.pk-calculator > [data-key="0"] {
+    grid-column: span 2;
+}
+
+.pk-calculator > [data-key="="] {
+    grid-row: span 2;
+    height: auto;
+}

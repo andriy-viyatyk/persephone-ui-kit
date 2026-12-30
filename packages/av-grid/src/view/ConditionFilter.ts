@@ -1,10 +1,12 @@
-import { icon, Menu, Textarea } from "@persephone-ui/core";
+import { icon, Menu, NumberRange, Textarea, type OpenDateRange, type OpenNumberRange } from "@persephone-ui/core";
 import { isCommandKey, isImeKey } from "../core/keys.js";
 import { readCondition, takesEmpty } from "../filterCondition.js";
-import { FILTER_OPS, defaultOpOf, filterOpLabel, inputOf, opsOf, startsGroup, type FilterInput } from "../filterOps.js";
+import { FILTER_OPS, defaultOpOf, filterKindOf, filterOpLabel, inputOf, opsOf, startsGroup, type FilterInput } from "../filterOps.js";
+import { periodsOf, valuePresetsOf } from "../filterPresets.js";
 import { gridTexts } from "../texts.js";
 import type { AVGridModel } from "../model/AVGridModel.js";
 import type { Column, DisplayOption, Filter, FilterCondition, FilterOp } from "../types.js";
+import { DatesPart } from "./DatesPart.js";
 import { filterFrame, type FilterContent } from "./filterFrame.js";
 import { ValuesPart } from "./ValuesPart.js";
 
@@ -37,6 +39,11 @@ export class ConditionFilter<R> implements FilterContent {
     private text = "";
     /** One in each line. */
     private lines = "";
+    /** Of numbers, or of days. `undefined`: it isn't finished. */
+    private range: OpenNumberRange | OpenDateRange | null | undefined = null;
+    private period: string | undefined;
+    /** What stands in the fields of a range can't be taken. */
+    private isWrong = false;
     /** Whether rows without a value pass, when the user has said it. */
     private empty: boolean | undefined;
 
@@ -57,6 +64,8 @@ export class ConditionFilter<R> implements FilterContent {
             if ("values" in condition) this.ticked = [...condition.values];
             if ("text" in condition) this.text = condition.text;
             if ("texts" in condition) this.lines = condition.texts.join("\n");
+            if ("from" in condition) this.range = { from: condition.from, to: condition.to } as OpenNumberRange | OpenDateRange;
+            if ("period" in condition) this.period = condition.period;
             if ("empty" in condition) this.empty = condition.empty;
         }
 
@@ -153,7 +162,7 @@ export class ConditionFilter<R> implements FilterContent {
         if (part?.element.parentNode !== place) place.replaceChildren(...(part ? [part.element] : []));
         place.hidden = !part;
 
-        const canHaveEmpty = input === "text" || input === "texts";
+        const canHaveEmpty = input !== "values" && input !== "nothing";
         this.emptyLine.hidden = !canHaveEmpty || !(this.empty !== undefined || this.rowsHaveBlank());
         if (canHaveEmpty) this.emptyBox.checked = takesEmpty({ op, empty: this.empty });
         this.showApply();
@@ -174,9 +183,54 @@ export class ConditionFilter<R> implements FilterContent {
                 this.ticked = ticked;
                 this.showApply();
             };
-            return new ValuesPart({ model, columnKey: filter.columnKey, column, ticked: this.ticked, onChange });
+            const onPreset = (values: DisplayOption[]) => {
+                this.ticked = values;
+                this.apply();
+            };
+            return new ValuesPart({ model, columnKey: filter.columnKey, column, ticked: this.ticked, presets: valuePresetsOf(column), onChange, onPreset });
         }
+        if (input === "range") return this.newRangePart();
         return input === "text" ? this.newTextPart() : this.newLinesPart();
+    }
+
+    private newRangePart(): Part {
+        const { model, filter, column } = this.options;
+        const label = filter.columnName ?? filter.columnKey;
+        const onProblem = (isWrong: boolean) => {
+            this.isWrong = isWrong;
+            this.showApply();
+        };
+        const { range } = this;
+        // A filter from code can have another kind of range than the column says.
+        const hasDays = range ? typeof (range.from ?? range.to) === "string" : filterKindOf(column) === "date";
+        if (hasDays) {
+            return new DatesPart({
+                label,
+                range: range as OpenDateRange | null,
+                period: this.period,
+                periods: periodsOf(column),
+                onChange: (entered) => {
+                    this.range = entered.range;
+                    this.period = entered.period;
+                    this.showApply();
+                },
+                onProblem,
+                onApply: () => this.apply(),
+            });
+        }
+        const numbers = new NumberRange({
+            label,
+            value: range as OpenNumberRange | null,
+            // With a server only a part of the rows is here.
+            extent: model.options.externalFilter ? undefined : model.models.filters.extentOf(filter.columnKey),
+            onChange: (entered) => {
+                this.range = entered;
+                this.showApply();
+            },
+            onProblem: (problem) => onProblem(problem !== undefined),
+            onEnter: () => this.apply(),
+        });
+        return { element: numbers.mount(), focus: () => numbers.focus(), destroy: () => numbers.dispose() };
     }
 
     private newTextPart(): Part {
@@ -239,24 +293,29 @@ export class ConditionFilter<R> implements FilterContent {
 
     /** `undefined`: nothing would be filtered. */
     private get condition(): FilterCondition | undefined {
-        const { op, ticked, text, lines, empty } = this;
+        const { op, ticked, text, lines, range, period, empty } = this;
         const entered = {
             values: { op, values: ticked },
             text: { op, text, empty },
             texts: { op, texts: lines.split("\n"), empty },
+            range: { op, from: range?.from, to: range?.to, period, empty },
             nothing: { op },
         };
-        return readCondition(entered[this.input], "value", this.options.filter.displayFormat);
+        const { displayFormat } = this.options.filter;
+        return readCondition(entered[this.input], "value", { displayFormat, filterPresets: this.options.column?.filterPresets });
     }
 
     // Its end
 
     /** An empty condition can only be applied when that removes one. */
     private showApply(): void {
-        this.applyButton.disabled = !this.condition && this.options.filter.value === undefined;
+        if (this.input === "range" && this.isWrong) this.applyButton.disabled = true;
+        else if (this.input === "range" && this.range === undefined) this.applyButton.disabled = false; // leaving the field may complete it
+        else this.applyButton.disabled = !this.condition && this.options.filter.value === undefined;
     }
 
     private apply(): void {
+        if (this.input === "range" && (this.isWrong || this.range === undefined)) return;
         this.options.onApply({ ...this.options.filter, value: this.condition });
     }
 

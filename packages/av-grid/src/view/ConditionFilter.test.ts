@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 
+import { dateDefaults } from "@persephone-ui/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AVGrid } from "../AVGrid.js";
 import type { AVGridOptions } from "../options.js";
@@ -80,6 +81,7 @@ const chipText = (columnKey: string) => {
 afterEach(() => {
     grids.splice(0).forEach((grid) => grid.destroy());
     document.body.innerHTML = "";
+    dateDefaults.today = undefined;
     vi.restoreAllMocks();
 });
 
@@ -94,15 +96,17 @@ describe("the condition", () => {
         ]);
     });
 
-    it.each<[string, Partial<Column<any>>, string[]]>([
-        ["numbers", { dataType: "number" }, ["is any of", "is none of", "is empty", "is not empty"]],
+    it.each<[string, Partial<Column<any>>, string[], string?]>([
+        ["numbers", { dataType: "number" }, ["is any of", "is none of", "is in the range", "is outside the range", "is empty", "is not empty"]],
+        ["numbers, by the filter", { filterType: "number" }, ["is any of", "is none of", "is in the range", "is outside the range", "is empty", "is not empty"], "is in the range"],
+        ["dates", { displayFormat: "date" }, ["is in the range", "is outside the range", "is any of", "is none of", "is empty", "is not empty"]],
         ["yes / no", { dataType: "boolean" }, ["is any of", "is empty", "is not empty"]],
         ["the server knows two", { filterOps: ["contains", "in"] }, ["contains", "is any of"]],
-    ])("offers what fits the column: %s", async (_what, column, expected) => {
+    ])("offers what fits the column: %s", async (_what, column, expected, first = expected[0]) => {
         await open(textGrid({}, column));
         button("condition").click();
         expect(items().map((item) => item.textContent!.trim())).toEqual(expected);
-        expect(shownOp()).toBe(expected[0]);
+        expect(shownOp()).toBe(first);
     });
 
     it("is only a text when there is one", async () => {
@@ -153,12 +157,17 @@ describe("the condition", () => {
         { op: "notContainsAny", texts: ["one"], empty: false },
         { op: "startsWith", text: "A" },
         { op: "equals", text: "Grace" },
+        { op: "range", from: 100, to: 250.5 },
+        { op: "notRange", from: null, to: -1, empty: false },
+        { op: "range", from: "2026-03-11", to: null, empty: true },
+        { op: "notRange", from: "2026-03-11", to: "2026-04-02" },
+        { op: "range", from: "2026-02-01", to: "2026-02-28", period: "last-month" },
         { op: "blank" },
         { op: "notBlank" },
     ];
     it.each(conditions.map((value) => [value.op, value] as const))("comes back as it was: %s", async (_op, value) => {
-        const onFiltersChange = vi.fn();
-        const grid = textGrid({ filters: [{ columnKey: "name", value }], onFiltersChange });
+        dateDefaults.today = "2026-03-15";
+        const grid = textGrid({ filters: [{ columnKey: "name", value }] });
         await open(grid);
         button("apply").click();
         expect(valueOf(grid)).toEqual(value);
@@ -295,7 +304,7 @@ describe("the list of values", () => {
     it.each<[string, Partial<Column<any>>, string, unknown]>([
         ["a number", { dataType: "number" }, "12", 12],
         ["no number", { dataType: "number" }, "twelve", undefined],
-        ["a date", { displayFormat: "date" }, "tomorrow", undefined],
+        ["a date", { displayFormat: "date", filterType: "options" }, "tomorrow", undefined],
     ])("adds only what can be in the cells: %s", async (_what, column, text, value) => {
         const grid = textGrid({}, column);
         await open(grid);
@@ -315,6 +324,137 @@ describe("the list of values", () => {
         press(search(), { key: "Enter" });
         press(search(), { key: "Enter", ctrlKey: true });
         expect(valueOf(grid, "status").values).toEqual([{ value: "waiting", label: "waiting" }]);
+    });
+});
+
+describe("a range of numbers", () => {
+    const fields = () => [...document.querySelectorAll<HTMLInputElement>(".pk-grid-filter-popover .pk-number-range-fields > input")];
+    const key = (name: string) => find(`[data-key="${name}"]`)!.click();
+
+    it("shows the least and the greatest number, and is entered on the calculator", async () => {
+        const grid = create<Row>({ rows, columns: [{ key: "id", filterType: "number" }] });
+        await open(grid, "id");
+        expect(fields().map((input) => input.placeholder)).toEqual(["1", "4"]);
+        expect(document.activeElement).toBe(fields()[0]);
+        expect(button("apply").disabled).toBe(true);
+        key("1");
+        key("+");
+        expect(button("apply").disabled).toBe(true); // not finished
+        key("2");
+        expect(button("apply").disabled).toBe(false);
+        button("apply").click();
+        expect(valueOf(grid, "id")).toEqual({ op: "range", from: 3, to: null });
+        expect(grid.getVisibleRows().map((row) => row.id)).toEqual([3, 4]);
+    });
+
+    it("isn't applied while it is wrong, but another condition is", async () => {
+        const grid = create<Row>({ rows, filterBar: true, columns: [{ key: "id", dataType: "number" }], filters: [{ columnKey: "id", value: { from: 2, to: 3 } }] });
+        await open(grid, "id");
+        type("1", fields()[1]);
+        expect(button("apply").disabled).toBe(true);
+        press(fields()[1]!, { key: "Enter", ctrlKey: true });
+        expect(valueOf(grid, "id")).toEqual({ op: "range", from: 2, to: 3 });
+        choose("is not empty");
+        expect(button("apply").disabled).toBe(false);
+    });
+
+    it("with a server nobody knows the least and the greatest one", async () => {
+        const grid = create<Row>({ rows, externalFilter: true, columns: [{ key: "id", filterType: "number" }] });
+        await open(grid, "id");
+        expect(fields().map((input) => input.placeholder)).toEqual(["From", "To"]);
+    });
+});
+
+describe("a range of days", () => {
+    const dated = ["2026-02-10", "2026-03-01", "2026-03-15", null].map((due, id) => ({ id, due }));
+    const dates = (options: Partial<AVGridOptions<any>> = {}, due: Partial<Column<any>> = {}) =>
+        create<any>({ rows: dated, filterBar: true, columns: [{ key: "due", displayFormat: "date", ...due }, { key: "id" }], ...options });
+    const typed = () => find<HTMLInputElement>(".pk-date-range-input > input")!;
+    const day = (date: string) => find(`[data-date="${date}"]`)!;
+    const presets = () => [...document.querySelectorAll<HTMLButtonElement>(".pk-grid-filter-popover .pk-calendar-presets > .pk-button")];
+    const ids = (grid: AVGrid<any>) => grid.getVisibleRows().map((row) => row.id);
+
+    it("a period is selected in the calendar, can be changed there, and its name is remembered", async () => {
+        dateDefaults.today = "2026-03-15";
+        const grid = dates();
+        await open(grid, "due");
+        presets().find((button) => button.textContent === "Last month")!.click();
+        expect(grid.getFilters()).toEqual([]);
+        expect(typed().value).toBe("2026-02-01 – 2026-02-28");
+        expect(day("2026-02-28").getAttribute("aria-selected")).toBe("true");
+        button("apply").click();
+        expect(valueOf(grid, "due")).toEqual({ op: "range", from: "2026-02-01", to: "2026-02-28", period: "last-month" });
+        expect([ids(grid), chipText("due")]).toEqual([[0], "due: Last month"]);
+        await open(grid, "due");
+        expect(presets().filter((button) => button.getAttribute("aria-pressed") === "true").map((button) => button.textContent)).toEqual(["Last month"]);
+        day("2026-02-10").click();
+        expect(presets().every((button) => button.getAttribute("aria-pressed") === "false")).toBe(true);
+        button("apply").click();
+        expect(valueOf(grid, "due")).toEqual({ op: "range", from: "2026-02-10", to: "2026-02-10" });
+    });
+
+    it("a period whose days are chosen already becomes the period", async () => {
+        dateDefaults.today = "2026-03-15";
+        const grid = dates({ filters: [{ columnKey: "due", value: { from: "2026-02-01", to: "2026-02-28" } }] });
+        await open(grid, "due");
+        presets().find((button) => button.textContent === "Last month")!.click();
+        button("apply").click();
+        expect(valueOf(grid, "due").period).toBe("last-month");
+    });
+
+    it("field and calendar show the same, and Enter applies", async () => {
+        dateDefaults.today = "2026-03-15";
+        const grid = dates();
+        await open(grid, "due");
+        expect(document.activeElement).toBe(typed());
+        expect(button("apply").disabled).toBe(true);
+        day("2026-03-01").click();
+        expect(typed().value).toContain("2026-03-01");
+        const event = new Event("paste", { bubbles: true, cancelable: true });
+        Object.assign(event, { clipboardData: { getData: () => "2026-03-01 – 2026-03-20" } });
+        typed().dispatchEvent(event);
+        expect(day("2026-03-20").getAttribute("aria-selected")).toBe("true");
+        press(typed(), { key: "Enter" });
+        expect(valueOf(grid, "due")).toEqual({ op: "range", from: "2026-03-01", to: "2026-03-20" });
+        expect(find("")).toBeNull();
+    });
+
+    it("the column can bring its own periods, or none", async () => {
+        const own = { id: "sprint", label: "Sprint", value: { from: "2026-03-01", to: "2026-03-14" } };
+        const grid = dates({}, { filterPresets: () => [own] });
+        await open(grid, "due");
+        expect(presets().map((button) => button.textContent)).toEqual(["Sprint"]);
+        presets()[0]!.click();
+        button("apply").click();
+        expect(chipText("due")).toBe("due: Sprint");
+        await open(dates({}, { filterPresets: [] }), "due");
+        expect(presets()).toEqual([]);
+    });
+});
+
+describe("ready values", () => {
+    const presets = () => [...document.querySelectorAll<HTMLButtonElement>(".pk-grid-filter-presets > button")];
+
+    it("stand above the list, and one click applies them with the condition that is chosen", async () => {
+        const filterPresets = [{ label: "Not finished", values: ["open", "waiting"] }, { label: "Mine", values: [] }];
+        const grid = create<Row>({ rows, columns: [{ key: "status", filterPresets }] });
+        await open(grid, "status");
+        expect(presets().map((row) => [row.textContent, row.disabled])).toEqual([["Not finished", false], ["Mine", true]]);
+        choose("is none of");
+        presets()[0]!.click();
+        expect(valueOf(grid, "status")).toEqual({ op: "notIn", values: [{ value: "open", label: "open" }, { value: "waiting", label: "waiting" }] });
+        expect(grid.getVisibleRows().map((row) => row.id)).toEqual([2]);
+    });
+
+    it("a page can say that there are more values than it gives", async () => {
+        const onGetOptions = async (_c: any, _f: any, _k: string, search?: string) => ({ options: [{ value: "open", label: "open" }], more: !search });
+        const grid = textGrid({ onGetOptions });
+        await open(grid, "status");
+        const more = () => find(".pk-grid-filter-more")!.hidden;
+        expect([more(), find(".pk-list-all")]).toEqual([false, null]);
+        type("op", find<HTMLInputElement>("input[type=search]")!);
+        await frame();
+        expect([more(), find(".pk-list-all") !== null]).toEqual([true, true]);
     });
 });
 

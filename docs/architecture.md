@@ -102,6 +102,12 @@ focus stay on them. `StripMotion` moves the weeks of a calendar that scrolls: th
 the page. `DateFieldBase` is a `MaskedField` with a calendar below it; `DateInput` and `DateRangeInput` say what is typed.
 `TimeInput` is one with a `TimePanel`: a choice there counts as typed, and is taken when the panel closes.
 
+## Numbers
+
+`numbers/calculate.ts` works out what is typed into a field for a number, `1200*1.2`, without `eval` and without the DOM.
+`NumberRange` is two fields and a calculator that writes into the one that was used last. `EndsSwitch`, From, To, Range, belongs to it and to
+the dual calendar.
+
 ## The filters of the grid
 
 A filter is a condition, `{ op: "contains", text }`, whatever its column holds:
@@ -109,8 +115,10 @@ A filter is a condition, `{ op: "contains", text }`, whatever its column holds:
 - `filterOps.ts` is the table of the conditions: what each one needs, and which columns offer it. A new one begins there.
 - `filterCondition.ts` reads what a page wrote into the full form, tests a row, and writes the text of a tag. Everything that
   enters the grid goes through `readCondition`; after that only the full form exists. It knows no page.
+- `filterPresets.ts` has the periods for dates, such as "Last month", and reads those of a column. A stored period is worked out
+  anew from the day of today each time the rows are filtered.
 - `view/ConditionFilter.ts` is the popover: the line with the condition, and a part for each kind of input. `ValuesPart.ts` is
-  the list. What is stored must come back from the popover unchanged; `ConditionFilter.test.ts` asks this of every condition.
+  the list, `DatesPart.ts` a date field with two months below it; numbers are the `NumberRange` of `core`. What is stored must come back from the popover unchanged; `ConditionFilter.test.ts` asks this of every condition.
 - A filter of the page's own (`filter` of a column) has none of this: its value is its own (`OwnFilter.ts`).
 
 The cells of a header are used for other columns while the grid scrolls, so the popover is given a function as its anchor.

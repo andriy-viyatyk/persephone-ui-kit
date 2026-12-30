@@ -5,6 +5,15 @@ with the same title (`git log --grep "<title>"`).
 
 ## 2026-12-30
 
+### The data grid, step 3, part 2: ranges, periods and ready values
+- Conditions "is in the range" and "is outside the range", for numbers and for dates. Columns with dates open with it.
+- `NumberRange` in `core`: two fields and a calculator, also for boards; `calculate()` is its arithmetic.
+- `filterPresets` of a column: rows above the list, or periods in place of "Last month" and the others. `onGetOptions` may say
+  that there are more values. A new example in which a server filters.
+- The presets of all calendars stand in one line, the rest in the menu of "…". In a date range input they no longer close it.
+- A date field works without its dropdown (`dropdown: false`, `onInput`).
+- 2,092 unit tests; tested in Edge in the three themes, not in Persephone's own browser, with touch or a screen reader.
+
 ### The data grid, step 3, part 1: conditions in the filters
 - The filter of a column is a condition that the user chooses, "State is any of": lists, texts, empty or not. The popover and
   the filter bar are made of the parts of `core`; those of the old grid are deleted.

@@ -24,7 +24,7 @@ Each one is shown to the user and committed after their yes.
        as the old one does, and still has its look.
 2. [x] **Look and parts.** Colours, sizes and corners of the kit; its menu, tooltip, icons, checkboxes; the
        options editor with its list and popover. The old menu and the old look are deleted.
-3. [ ] **Filters.** The filter popovers with the kit's lists, inputs and buttons, and extended: each kind of column gets
+3. [x] **Filters.** The filter popovers with the kit's lists, inputs and buttons, and extended: each kind of column gets
        conditions of its own, such as contains, is empty, a range of numbers, a period with the calendar. The filter bar
        with the kit's tags. Its plan: [`av-grid-filters.md`](av-grid-filters.md).
 4. [ ] **The engine.** Its two bugs are repaired, and the workarounds in `ListBase` and `list.css` go. Speed with 100,000

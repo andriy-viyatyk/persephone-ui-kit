@@ -52,6 +52,15 @@ export const texts = {
     from: "From",
     to: "To",
     range: "Range",
+    /** The same for numbers. */
+    whichNumbers: "Lowest number, highest number or both",
+    /** Below the fields for a range of numbers. */
+    calculator: "Calculator",
+    deleteLast: "Delete the last character",
+    workOut: "Work it out",
+    /** Why a typed number is refused. */
+    noNumber: "This isn't a number",
+    numberOrder: "The first number is greater than the second one",
     /** A range with only one end. */
     fromDate: "From {date}",
     toDate: "To {date}",

@@ -30,6 +30,7 @@ import {
 import { describe, fail } from "./errors.js";
 import { isBuiltInType, readCondition } from "./filterCondition.js";
 import { FILTER_OPS, isFilterOp } from "./filterOps.js";
+import { validateFilterPresets } from "./filterPresets.js";
 import type {
     AnyFilter,
     Column,
@@ -530,6 +531,9 @@ export function validateColumns<R>(
             );
         }
         if (col.filterOps !== undefined) validateFilterOps(col.filterOps, col, key);
+        if (col.filterPresets !== undefined && typeof col.filterPresets !== "function") {
+            validateFilterPresets(col.filterPresets, `Column "${key}": \`filterPresets\``);
+        }
         if ((col as { textFilterOps?: unknown }).textFilterOps !== undefined) {
             fail(
                 `Column "${key}" has \`textFilterOps\`, which is gone: every filter offers all of its conditions now. ` +
@@ -853,7 +857,7 @@ export function validateFilters<R>(
             ...(type !== undefined && { type }),
             displayFormat,
             // What a filter of the page's own has as its value is its own matter.
-            value: type !== undefined ? f.value : readCondition(f.value, `filters[${index}].value`, displayFormat),
+            value: type !== undefined ? f.value : readCondition(f.value, `filters[${index}].value`, { displayFormat, filterPresets: column?.filterPresets }),
         };
     });
 }

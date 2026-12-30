@@ -21,6 +21,7 @@ import { multiList } from "./components/list/multiList.story.js";
 import { multiSelect } from "./components/select/multiSelect.story.js";
 import { select } from "./components/select/select.story.js";
 import { menu } from "./components/menu/menu.story.js";
+import { numberRange } from "./components/number-range/numberRange.story.js";
 import { panel } from "./components/panel/panel.story.js";
 import { dot } from "./components/dot/dot.story.js";
 import { panelStack } from "./components/panel-stack/panelStack.story.js";
@@ -68,7 +69,7 @@ export const storyGroups: StoryGroup[] = [
         id: "inputs",
         name: "Inputs",
         summary: "What the user types, chooses or switches on.",
-        stories: [input, textarea, select, multiSelect, tagsInput, pathInput, dateInput, dateRangeInput, timeInput, calendar, dualCalendar, checkbox, radio, switchStory, segmentedControl, slider, colorDots],
+        stories: [input, textarea, select, multiSelect, tagsInput, pathInput, dateInput, dateRangeInput, timeInput, calendar, dualCalendar, numberRange, checkbox, radio, switchStory, segmentedControl, slider, colorDots],
     },
     {
         id: "lists",

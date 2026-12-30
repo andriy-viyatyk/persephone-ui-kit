@@ -40,11 +40,25 @@ export const gridTexts = {
         notContainsAny: "doesn't contain any of",
         startsWith: "starts with",
         equals: "equals",
+        range: "is in the range",
+        notRange: "is outside the range",
         blank: "is empty",
         notBlank: "is not empty",
     },
     /** A filter "is none of" in the filter bar. */
     filterNot: (values: string) => `not ${values}`,
+    /** A range in the filter bar that has only one end. With both it is "100 – 250". */
+    filterFrom: (value: string) => `from ${value}`,
+    filterTo: (value: string) => `to ${value}`,
+    /** The periods of a filter for dates, below the calendar and in the filter bar. */
+    filterPeriods: {
+        "last-7-days": "Last 7 days",
+        "last-30-days": "Last 30 days",
+        "this-month": "This month",
+        "last-month": "Last month",
+        "this-year": "This year",
+        "next-30-days": "Next 30 days",
+    },
     /** A filter in the filter bar that also finds rows without a value, or leaves them out. */
     filterOrEmpty: (condition: string) => `${condition}, or empty`,
     filterNotEmpty: (condition: string) => `${condition}, not empty`,
@@ -58,6 +72,8 @@ export const gridTexts = {
     filterLines: "One text per line",
     /** Adds what was typed, when no row has it. */
     filterAddValue: (text: string) => `Add “${text}”`,
+    /** Below the list, when the page has more values than it has given. */
+    filterMore: "There are more values. Search for them.",
     /** A value that is an empty text. */
     emptyValue: "(empty)",
     applyFilter: "Apply",

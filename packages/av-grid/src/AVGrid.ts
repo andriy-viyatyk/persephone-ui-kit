@@ -47,6 +47,7 @@ import {
     type RowAlign,
 } from "@persephone-ui/render-grid";
 import { icon } from "@persephone-ui/core";
+import { filterTypeOf } from "./filterOps.js";
 import { gridTexts } from "./texts.js";
 import { isTextCut } from "./view/cellDom.js";
 import { renderDataCell, renderFooterCell } from "./view/DataCell.js";
@@ -1042,7 +1043,7 @@ export class AVGrid<R = any> {
                     hasEditor: Boolean(column.editor),
                     filterType: column.filterType === null
                         ? null
-                        : (column.filter?.name ?? column.filterType ?? "options"),
+                        : (column.filter?.name ?? filterTypeOf(column)),
                 };
             }),
             sort: this.model.models.sortColumn.reported,

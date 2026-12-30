@@ -43,8 +43,9 @@ function textOf<R>(filter: Filter, column: Column<R> | undefined): { short: stri
     if (!definition) {
         // The column's own filter, but the column is gone, and nobody else can read its value.
         if (type !== undefined && !isBuiltInType(type)) return { short: type, full: type };
-        const condition = readCondition(value, "value", displayFormat);
-        return condition ? conditionText(condition, displayFormat) : { short: "", full: "" };
+        const from = { displayFormat, filterPresets: column?.filterPresets };
+        const condition = readCondition(value, "value", from);
+        return condition ? conditionText(condition, from) : { short: "", full: "" };
     }
     let text: string;
     try {

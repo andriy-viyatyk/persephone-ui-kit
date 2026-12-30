@@ -1,8 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { dateDefaults } from "@persephone-ui/core";
+import { afterEach, describe, expect, it } from "vitest";
 import { conditionText, readCondition } from "./filterCondition.js";
 import { FILTER_OPS, inputOf, isNegative } from "./filterOps.js";
 import { filterRows } from "./filterRows.js";
 import type { Column, FilterCondition } from "./types.js";
+
+afterEach(() => (dateDefaults.today = undefined));
 
 const read = (value: unknown) => readCondition(value, "value");
 
@@ -17,6 +20,12 @@ describe("readCondition", () => {
         ["the default of empty, with not", { op: "notContains", text: "a", empty: true }, { op: "notContains", text: "a" }],
         ["another empty", { op: "notContains", text: "a", empty: false }, { op: "notContains", text: "a", empty: false }],
         ["texts", { op: "containsAny", texts: ["a ", "", "b"] }, { op: "containsAny", texts: ["a", "b"] }],
+        ["a range", { from: 5, to: 9, op: "range" }, { op: "range", from: 5, to: 9 }],
+        ["a range without op", { from: 5 }, { op: "range", from: 5, to: null }],
+        ["a range of days", { op: "notRange", to: "2026-03-11", empty: false }, { op: "notRange", from: null, to: "2026-03-11", empty: false }],
+        ["days as Date", { from: new Date(2026, 2, 1), to: new Date(2026, 2, 2, 23) }, { op: "range", from: "2026-03-01", to: "2026-03-02" }],
+        ["a range without ends", { op: "range", from: null, to: null }, undefined],
+        ["a period of nobody, with its days", { op: "range", from: "2026-03-01", to: null, period: "mine" }, { op: "range", from: "2026-03-01", to: null, period: "mine" }],
         ["blank with more", { op: "blank", text: "x", empty: true }, { op: "blank" }],
         ["nothing", undefined, undefined],
         ["an empty list", [], undefined],
@@ -35,6 +44,11 @@ describe("readCondition", () => {
         [{ op: "in", text: "x" }, /`value\.values` must be an array/],
         [{ op: "contains", text: 5 }, /`value\.text` must be a string/],
         [{ op: "containsAny", texts: "x" }, /`value\.texts` must be an array of strings/],
+        [{ op: "range", from: 9, to: 5 }, /from 9 is after to 5/],
+        [{ op: "range", from: 9, to: "2026-03-11" }, /`value` must have two numbers.*had from 9 and to "2026-03-11"/],
+        [{ op: "range", from: "2026-02-30", to: null }, /two days/],
+        [{ op: "range", from: NaN, to: 3 }, /had from NaN/],
+        [{ op: "range", period: "last-week" }, /"last-week", which is none of the periods/],
         [{ op: "contains", text: "x", empty: 1 }, /`value\.empty` must be true or false/],
     ])("%j is refused, with what to write", (value, message) => {
         expect(() => read(value)).toThrow(message);
@@ -100,6 +114,43 @@ describe("the rows that a condition leaves", () => {
         expect(ids({ op: "blank" })).toEqual([2]);
     });
 
+    describe("a range", () => {
+        const ids = (values: unknown[], value: unknown, column?: Partial<Column<any>>) =>
+            filterRows(values.map((v, id) => ({ id, v })), [{ key: "v", ...column } as Column<any>], undefined, [{ columnKey: String(column?.key ?? "v"), value }]).map((row) => row.id);
+
+        it("of numbers has both ends, reads texts, and doesn't take what is no number", () => {
+            const values = [5, "7", 9.5, 10, 0, "n/a", "", null, undefined, NaN, 8n];
+            expect(ids(values, { from: 5, to: 9.5 })).toEqual([0, 1, 2, 10]);
+            expect(ids(values, { from: null, to: 5 })).toEqual([0, 4]);
+            expect(ids(values, { op: "range", from: 8, to: null, empty: true })).toEqual([2, 3, 6, 7, 8, 10]);
+            expect(ids(values, { op: "notRange", from: 5, to: 9.5 })).toEqual([3, 4, 5, 6, 7, 8, 9]);
+            expect(ids(values, { op: "notRange", from: 5, to: 9.5, empty: false })).toEqual([3, 4, 5, 9]);
+        });
+
+        it("of days has all of the last day, whatever the cells hold", () => {
+            const values = ["2026-03-10", "2026-03-11", new Date(2026, 2, 11, 23, 59), new Date(2026, 2, 12), "2026-03-11T12:00:00", new Date(2026, 2, 11, 8).getTime(), "soon", null, new Date(NaN)];
+            expect(ids(values, { from: "2026-03-11", to: "2026-03-11" }, { displayFormat: "date" })).toEqual([1, 2, 4, 5]);
+            expect(ids(values, { from: "2026-03-12", to: null })).toEqual([3]);
+            expect(ids(values, { op: "notRange", from: "2026-03-11", to: null })).toEqual([0, 6, 7, 8]);
+        });
+
+        it("looks at the value and not at its text, and at all values of a cell", () => {
+            expect(ids([1200, 90], { from: 100 }, { formatValue: (_c, row) => `${row.v / 1000} kB` })).toEqual([0]);
+            expect(ids([1, 2], { from: 2 }, { key: "none", formatValue: (_c, row) => String(row.v) })).toEqual([1]);
+            expect(ids([[1, 50], [2, 3], []], { from: 40 }, { filterValues: (row) => row.v })).toEqual([0]);
+            expect(ids([[1, 50], [2, 3], []], { op: "notRange", from: 40, to: null }, { filterValues: (row) => row.v, formatValue: (_c, row) => row.v.join() })).toEqual([1, 2]);
+        });
+
+        it("of a period moves with the day of today", () => {
+            const values = ["2026-01-31", "2026-02-01", "2026-02-28", "2026-03-01"];
+            const value = { op: "range", from: "2026-01-01", to: "2026-01-31", period: "last-month" };
+            dateDefaults.today = "2026-03-31";
+            expect(ids(values, value)).toEqual([1, 2]);
+            dateDefaults.today = "2026-02-01";
+            expect(ids(values, value)).toEqual([0]);
+        });
+    });
+
     it("the filter of a column that is gone, and was its own, leaves all", () => {
         expect(filterRows(rows, [], undefined, [{ columnKey: "name", type: "range", value: { op: "in", values: ["Office"] } }])).toHaveLength(8);
     });
@@ -117,6 +168,12 @@ describe("the text of a condition", () => {
         [{ op: "contains", text: "a", empty: true }, 'contains "a", or empty'],
         [{ op: "notContains", text: "a", empty: false }, 'doesn\'t contain "a", not empty'],
         [{ op: "blank" }, "is empty"],
+        [{ from: 100, to: 250 }, "100 – 250"],
+        [{ from: 100, to: null }, "from 100"],
+        [{ from: null, to: "2026-03-11" }, "to 2026-03-11"],
+        [{ from: "2026-03-11", to: "2026-03-11" }, "2026-03-11"],
+        [{ op: "notRange", from: 1, to: 2, empty: false }, "not 1 – 2, not empty"],
+        [{ op: "range", period: "last-month" }, "Last month"],
     ])("%j", (value, short) => {
         expect(text(value)).toEqual({ short, full: short });
     });
@@ -129,11 +186,11 @@ describe("the text of a condition", () => {
 
     it("writes a date from its value, because a stored label can be of another language", () => {
         const date = new Date(2026, 0, 2);
-        expect(conditionText({ op: "in", values: [{ value: date, label: "old" }] }, "date").short).toBe(date.toLocaleDateString());
+        expect(conditionText({ op: "in", values: [{ value: date, label: "old" }] }, { displayFormat: "date" }).short).toBe(date.toLocaleDateString());
     });
 });
 
 it("every condition has its text and its input", () => {
-    expect(FILTER_OPS.filter(isNegative)).toEqual(["notIn", "notContains", "notContainsAny"]);
+    expect(FILTER_OPS.filter(isNegative)).toEqual(["notIn", "notContains", "notContainsAny", "notRange"]);
     expect(FILTER_OPS.map(inputOf)).not.toContain(undefined);
 });

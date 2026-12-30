@@ -549,7 +549,7 @@ describe("applying", () => {
             { id: 1, when: new Date("2024-01-02T00:00:00.000Z") },
             { id: 2, when: new Date("2024-03-04T00:00:00.000Z") },
         ];
-        const grid = create({ rows: dated });
+        const grid = create({ rows: dated, columns: [{ key: "when", filterType: "options" }, { key: "id" }] });
         const opened = open(grid, "when");
         await settle();
 

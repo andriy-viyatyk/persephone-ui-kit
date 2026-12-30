@@ -14,12 +14,15 @@ import { texts } from "../../texts.js";
 import { View } from "../../view.js";
 import type { DayCell, DayExtras, DayState } from "./DayCell.js";
 import { DayDrag } from "./DayDrag.js";
+import { PresetRow } from "./PresetRow.js";
 
 /** A button below the days that chooses a date or a range. */
 export interface DatePreset<Value extends string | OpenDateRange = string> {
     label: string;
     /** `null` for none. A function is called when the button is shown and when it is clicked, so "today" stays right. */
     value: Value | null | (() => Value | null);
+    /** Drawn as switched on. The page says which one it is. */
+    selected?: boolean | undefined;
 }
 
 /** What all calendars have. `minDays`, `maxDays` and `spanDisabled` are for ranges. */
@@ -32,6 +35,8 @@ export interface CommonCalendarProps<Value extends string | OpenDateRange> exten
     /** What a day shows besides its number. It is called for every day that is shown. */
     extras?: ((date: string) => DayExtras | undefined) | undefined;
     presets?: DatePreset<Value>[] | undefined;
+    /** The user has pressed a preset, also when its days are selected already. After `onChange`. */
+    onPreset?: ((preset: DatePreset<Value>) => void) | undefined;
     /** 0 is Sunday, 1 Monday. `dateDefaults.weekStart` is for the whole page. */
     weekStart?: number | undefined;
     /** For the names of months and weekdays. `dateDefaults.locale` is for the whole page. */
@@ -46,7 +51,7 @@ export interface CommonCalendarProps<Value extends string | OpenDateRange> exten
  * others, is the matter of the calendar that extends it.
  */
 export abstract class CalendarBase<Value extends string | OpenDateRange, Props extends CommonCalendarProps<Value>> extends View<Props> {
-    private readonly presets = document.createElement("div");
+    private readonly presets = new PresetRow((index, event) => this.onPreset(index, event ?? new Event("click")));
     private isBuilt = false;
     /** Where the keyboard was last. */
     protected active: string | undefined;
@@ -110,7 +115,7 @@ export abstract class CalendarBase<Value extends string | OpenDateRange, Props e
     protected abstract firstStop(): string;
 
     /** The user has pressed a preset or chosen days that are allowed, perhaps those that are selected already. */
-    protected choose(value: Value | null, _event: Event, _isPreset: boolean): void {
+    protected choose(value: Value | null, _event: Event): void {
         if (isSameRange(this.toRange(value), this.range)) return;
         this.props.value = value;
         this.show();
@@ -125,10 +130,9 @@ export abstract class CalendarBase<Value extends string | OpenDateRange, Props e
     // The view
 
     protected override onMount(): void {
-        const { root, presets } = this;
+        const { root } = this;
         root.classList.add("pk-calendar");
         root.setAttribute("role", "group");
-        presets.className = "pk-calendar-presets";
         this.anchorAt(this.range);
         this.build();
         this.listen(root, "pointerdown", (event) => this.onPointerDown(event));
@@ -145,6 +149,7 @@ export abstract class CalendarBase<Value extends string | OpenDateRange, Props e
             this.showTabStop();
         });
         this.own(() => this.drag?.stop());
+        this.own(() => this.presets.dispose());
         this.own(() => this.releaseLabel?.());
         this.isBuilt = true;
         this.showName();
@@ -275,7 +280,7 @@ export abstract class CalendarBase<Value extends string | OpenDateRange, Props e
 
     /** Returns whether there is something that could be selected. */
     private select(range: DateRange | null, event: Event): boolean {
-        if (range) this.choose(this.toValue(range.from === range.to ? this.rangeOfDay(range.from) : range), event, false);
+        if (range) this.choose(this.toValue(range.from === range.to ? this.rangeOfDay(range.from) : range), event);
         return range !== null;
     }
 
@@ -368,29 +373,20 @@ export abstract class CalendarBase<Value extends string | OpenDateRange, Props e
     // Presets
 
     private showPresets(): void {
-        const { presets: place } = this;
         const { presets = [] } = this.props;
-        while (place.childElementCount > presets.length) place.lastElementChild!.remove();
-        presets.forEach((preset, index) => {
-            let button = place.children[index] as HTMLButtonElement | undefined;
-            if (!button) {
-                button = document.createElement("button");
-                button.type = "button";
-                button.className = "pk-button";
-                button.dataset.size = "small";
-                button.addEventListener("click", (event) => this.onPreset(index, event));
-                place.append(button);
-            }
-            const range = this.toRange(this.presetValue(preset));
-            button.textContent = preset.label;
-            button.disabled = range !== null && !this.allowsRange(range);
-        });
-        if (presets.length > 0) this.root.append(place);
-        else place.remove();
+        this.presets.show(
+            presets.map((preset) => {
+                const range = this.toRange(this.presetValue(preset));
+                return { label: preset.label, disabled: range !== null && !this.allowsRange(range), selected: preset.selected };
+            }),
+        );
+        if (presets.length === 0) this.presets.root.remove();
+        else if (this.presets.root.parentNode !== this.root) this.root.append(this.presets.root);
     }
 
     private onPreset(index: number, event: Event): void {
-        const value = this.presetValue(this.props.presets![index]!);
+        const preset = this.props.presets![index]!;
+        const value = this.presetValue(preset);
         const range = this.toRange(value);
         if (range !== null) {
             if (!this.allowsRange(range)) return;
@@ -398,8 +394,9 @@ export abstract class CalendarBase<Value extends string | OpenDateRange, Props e
             this.goToValue(range);
         }
         this.anchorAt(range);
-        this.choose(value, event, true);
+        this.choose(value, event);
         this.showTabStop();
+        this.props.onPreset?.(preset);
     }
 
     private presetValue({ label, value }: DatePreset<Value>): Value | null {

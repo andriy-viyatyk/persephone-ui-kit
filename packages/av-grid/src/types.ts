@@ -18,7 +18,7 @@
  * `React.MouseEvent` / `React.DragEvent` handler types (replaced with DOM events).
  */
 
-import type { MenuItem as KitMenuItem } from "@persephone-ui/core";
+import type { IconName, MenuItem as KitMenuItem, OpenDateRange } from "@persephone-ui/core";
 import type { GridSelection, SelectedCount } from "./model/FocusModel.js";
 import type { Percent, RenderCellParams } from "@persephone-ui/render-grid";
 
@@ -470,9 +470,17 @@ export interface Column<R = any> {
      */
     rowCompare?: RowCompare<R>;
     /**
-     * What the filter of this column opens with: `"options"`, the default, with the list of its values, `"text"` with a
-     * text to look for. The user can choose any other condition there. Every column is filterable unless you say
-     * otherwise; pass `null` to take the funnel off this one, or `disableFiltering: true` to take it off all of them.
+     * What the filter of this column opens with. The user can choose any other condition there that fits.
+     *
+     * | | |
+     * |---|---|
+     * | `"options"` | the list of its values, the default |
+     * | `"text"` | a text to look for |
+     * | `"number"` | a range of numbers. A column with `dataType: "number"` has the range too, but opens with the list |
+     * | `"date"` | a range of days, the default for the `displayFormat` `"date"` and `"dateTime"` |
+     *
+     * Every column is filterable unless you say otherwise; pass `null` to take the funnel off this one, or
+     * `disableFiltering: true` to take it off all of them.
      *
      * The reference made this opt-in per column, so a grid whose author had not thought about
      * filtering had none. Here the default is on, because the author is usually an agent and a
@@ -490,10 +498,23 @@ export interface Column<R = any> {
      * A filter with another condition, set by code or restored from the storage, still works, and its popover opens.
      */
     filterOps?: readonly FilterOp[];
+    /**
+     * Ready values for the filter: rows above the list, which one click applies, or buttons below the calendar, which select
+     * their days there. A function is asked each time, for values that are known late.
+     *
+     * ```js
+     * { key: "project", filterPresets: () => [{ label: "My projects", values: user.projects }] }
+     * { key: "due", displayFormat: "date", filterPresets: [
+     *     { id: "today", label: "Today", value: ({ today }) => ({ from: today, to: today }) },
+     * ] }
+     * ```
+     *
+     * Without it a column with dates has six periods, such as "Last month". Own ones take their place; `[]` leaves them out.
+     */
+    filterPresets?: readonly FilterPreset[] | (() => readonly FilterPreset[]);
 
     /**
-     * A filter type of this column's own, in place of the built-in checklist: a date range, a
-     * number range, a slider. See `FilterDefinition`.
+     * A filter of this column's own, in place of the built-in one: a slider, a colour. See `FilterDefinition`.
      *
      * Wins over `filterType` — except `filterType: null`, which still takes the funnel off the
      * column and so turns this off with it.
@@ -531,13 +552,13 @@ export type OnColumnsReorder = (sourceKey: string, targetKey: string) => void;
 // ---------------------------------------------------------------------------
 
 /**
- * What a filter opens with, `"options"` or `"text"`; any other string is the `name` of a `FilterDefinition` supplied as the
- * column's `filter`.
+ * What a filter opens with; any string that isn't one of the four is the `name` of a `FilterDefinition` supplied as the column's
+ * `filter`.
  *
  * The `(string & {})` arm is what keeps the built-ins in an editor's autocomplete while still
  * accepting a custom name — a plain `string` would offer nothing.
  */
-export type FilterType = "options" | "text" | (string & {});
+export type FilterType = "options" | "text" | "number" | "date" | (string & {});
 
 /**
  * One applied column filter.
@@ -593,9 +614,14 @@ export type FilterOp = FilterCondition["op"];
  * | `contains`, `notContains` | all words of `text` are in the cell, in any order, or not all |
  * | `containsAny`, `notContainsAny` | the words of at least one of `texts` are, or of none |
  * | `startsWith`, `equals` | the cell begins with `text`, or is `text` |
+ * | `range`, `notRange` | its number or its day is from `from` to `to`, with both of them, or isn't |
  * | `blank`, `notBlank` | the cell shows nothing, or something |
  *
- * All but the first two look at the text on the screen, and small and large letters are the same.
+ * Those with a text look at the text on the screen, and small and large letters are the same.
+ *
+ * The ends of a range are numbers, or days such as "2026-03-11", as the browser's time zone has them. One of them may be
+ * `null`. `period` is there when the user has chosen one, such as "last-month": the grid works out its days anew each time,
+ * and a server can ignore it, because `from` and `to` are the days as of when the filter was set or read.
  *
  * `empty` says whether rows without a value pass too. It is only there when it isn't what the condition does anyway: those
  * with "not" keep such rows, the others don't. `in` and `notIn` have `null` or `""` among their values instead.
@@ -604,7 +630,30 @@ export type FilterCondition =
     | { op: "in" | "notIn"; values: DisplayOption[] }
     | { op: "contains" | "notContains" | "startsWith" | "equals"; text: string; empty?: boolean }
     | { op: "containsAny" | "notContainsAny"; texts: string[]; empty?: boolean }
+    | { op: "range" | "notRange"; from: number | null; to: number | null; empty?: boolean }
+    | { op: "range" | "notRange"; from: string | null; to: string | null; period?: string; empty?: boolean }
     | { op: "blank" | "notBlank" };
+
+/** A row above the list of a filter. */
+export interface FilterValuesPreset {
+    label: string;
+    values: readonly unknown[];
+    icon?: IconName;
+}
+
+/** A button below the calendar of a filter. */
+export interface FilterPeriod {
+    /** Stored with the filter, so that "Last month" is another month later. */
+    id: string;
+    label: string;
+    /** The first and the last day; one of them may be `null`. */
+    value: OpenDateRange | ((now: { today: string }) => OpenDateRange);
+}
+
+export type FilterPreset = FilterValuesPreset | FilterPeriod;
+
+/** The values for a list, and with `more`, that there are others, which the user finds with the search. */
+export type FilterOptions = DisplayOption[] | { options: DisplayOption[]; more?: boolean };
 
 /**
  * Supplies the options a filter popover offers. May return a promise — the list shows a
@@ -619,6 +668,8 @@ export type FilterCondition =
  * cascading options — only the values still reachable. `search` is what the user has typed into
  * the popover's search box; ignore it and the list narrows the returned options itself.
  *
+ * Give `{ options, more: true }` when these aren't all: the list says so then, and doesn't offer to select all.
+ *
  * Omit this entirely and the column's distinct values are used, already cascaded.
  */
 export type GetFilterOptions<R = any> = (
@@ -626,7 +677,7 @@ export type GetFilterOptions<R = any> = (
     filters: Filter[],
     columnKey: string,
     search?: string,
-) => DisplayOption[] | Promise<DisplayOption[]>;
+) => FilterOptions | Promise<FilterOptions>;
 
 // ---------------------------------------------------------------------------
 // Custom filters

@@ -20,6 +20,7 @@
 import {
     compareValues,
     exactText,
+    numberIn,
     packValue,
     sameValue,
     unpackValue,
@@ -35,6 +36,7 @@ import type {
     Column,
     DisplayOption,
     Filter,
+    FilterOptions,
     FilterStorage,
     PersistFiltersOptions,
 } from "../types.js";
@@ -488,7 +490,7 @@ export class FiltersModel<R> {
     getOptions(
         columnKey: string,
         search?: string,
-    ): DisplayOption[] | Promise<DisplayOption[]> {
+    ): FilterOptions | Promise<FilterOptions> {
         // The *visible* columns, deliberately: the cascade describes what is on screen, and a
         // host's `onGetOptions` is told about the same columns the user is looking at. The other
         // filters are resolved over the full set though — a filter on a hidden column narrows the
@@ -511,6 +513,22 @@ export class FiltersModel<R> {
         if (this.model.models.columns.columnByKey(columnKey)) return found;
         // The column is gone, and usually its values too. The popover adds those that the filter holds.
         return found.filter((option) => option.value !== undefined);
+    }
+
+    /** The least and the greatest number in this column, of all rows, also those that the filters hide. */
+    extentOf(columnKey: string): { from: number; to: number } | undefined {
+        const column = this.model.models.columns.columnByKey(columnKey);
+        const extent = { from: Infinity, to: -Infinity };
+        for (const row of this.model.options.rows) {
+            if (!row) continue;
+            for (const value of column?.filterValues?.(row) ?? [(row as any)[columnKey]]) {
+                const number = numberIn(value);
+                if (number === undefined) continue;
+                if (number < extent.from) extent.from = number;
+                if (number > extent.to) extent.to = number;
+            }
+        }
+        return Number.isFinite(extent.from) && Number.isFinite(extent.to) ? extent : undefined;
     }
 
     /** Whether a row shows nothing in this column. Looks until it finds one. */

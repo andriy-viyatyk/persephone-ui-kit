@@ -84,8 +84,8 @@ class DropdownCalendar extends Calendar {
         this.onChoose = onChoose;
     }
 
-    protected override choose(value: string | null, event: Event, isPreset: boolean): void {
-        super.choose(value, event, isPreset);
-        this.onChoose(value, event, isPreset);
+    protected override choose(value: string | null, event: Event): void {
+        super.choose(value, event);
+        this.onChoose(value, event);
     }
 }

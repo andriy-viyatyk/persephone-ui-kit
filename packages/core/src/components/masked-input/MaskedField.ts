@@ -12,6 +12,8 @@ export interface MaskedFieldProps<Value> {
     value?: Value | null | undefined;
     /** The user has typed or chosen something else, or cleared the field. */
     onChange?: ((value: Value | null) => void) | undefined;
+    /** With every key: what stands in the field now, `null` for nothing, or `undefined`, when it is no value yet. */
+    onInput?: ((value: Value | null | undefined) => void) | undefined;
     /** Without it the form stands in the empty field, such as "yyyy-mm-dd". */
     placeholder?: string | undefined;
     /** The element with the label, or the name, when none is shown. */
@@ -22,6 +24,8 @@ export interface MaskedFieldProps<Value> {
     invalid?: boolean | undefined;
     /** `false`: no x, for a field that must have a value. */
     clearable?: boolean | undefined;
+    /** `false`: nothing opens below the field, and it has no button, because the page shows that itself. */
+    dropdown?: boolean | undefined;
 }
 
 /** What is typed: a value, nothing, or something that is no value yet. */
@@ -118,8 +122,8 @@ export abstract class MaskedField<
 
     /** Opens what is below the field, and puts the keyboard into it. */
     open(): void {
-        const { disabled, readOnly } = this.props;
-        if (disabled || readOnly) return;
+        const { disabled, readOnly, dropdown } = this.props;
+        if (disabled || readOnly || dropdown === false) return;
         if (!this.isOpen) {
             this.focus(); // it gets the focus back when the popover closes
             this.chooser = this.createChooser();
@@ -145,7 +149,6 @@ export abstract class MaskedField<
         button.setAttribute("aria-label", this.chooseText);
         button.append(icon(this.icon));
         root.append(input, button);
-        input.setAttribute("aria-haspopup", "dialog");
 
         this.listen(root, "mousedown", (event) => {
             if (event.target === input) return;
@@ -209,17 +212,18 @@ export abstract class MaskedField<
 
     private showState(): void {
         const { root, input, button } = this;
-        const { size, disabled, readOnly, invalid, clearable, placeholder } = this.props;
+        const { size, disabled, readOnly, invalid, clearable, placeholder, dropdown = true } = this.props;
         setAttribute(root, "data-size", size);
         input.disabled = disabled ?? false;
         input.readOnly = readOnly ?? false;
         input.placeholder = placeholder ?? this.hint;
         input.dataset.clearable = String(clearable ?? true);
-        input.setAttribute("aria-expanded", String(this.isOpen));
+        setAttribute(input, "aria-haspopup", dropdown ? "dialog" : undefined);
+        setAttribute(input, "aria-expanded", dropdown ? String(this.isOpen) : undefined);
         setAttribute(input, "aria-invalid", invalid || this.refused ? "true" : undefined);
         setAttribute(input, "aria-description", this.problemText());
         button.disabled = disabled ?? false;
-        button.hidden = readOnly ?? false;
+        button.hidden = readOnly || !dropdown;
         button.setAttribute("aria-expanded", String(this.isOpen));
     }
 
@@ -257,6 +261,7 @@ export abstract class MaskedField<
         // A mark comes only when the user has finished, but it goes at once.
         if (this.refused && (this.mask.isEmpty || this.typed !== undefined)) this.refuse(undefined);
         this.follow();
+        this.props.onInput?.(this.mask.isEmpty ? null : this.typed);
     }
 
     /** What stands in the parts now. */
@@ -327,6 +332,7 @@ export abstract class MaskedField<
             default:
                 return;
         }
+        if (this.props.dropdown === false) return;
         event.preventDefault();
         this.open();
     }

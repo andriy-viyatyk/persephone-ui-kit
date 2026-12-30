@@ -23,9 +23,9 @@ import type { Column, DisplayFormat, RowCompare } from "./types.js";
 // ---------------------------------------------------------------------------
 
 /** A calendar day without a time. `new Date(text)` reads it as UTC, a day early west of Greenwich. */
-const dayOnly = /^\d{4}-\d{2}-\d{2}$/;
+export const dayOnly = /^\d{4}-\d{2}-\d{2}$/;
 
-function readDate(value: unknown): Date | undefined {
+export function readDate(value: unknown): Date | undefined {
     if (value instanceof Date) return value;
     if (typeof value !== "string") return undefined;
     const date = new Date(dayOnly.test(value) ? `${value}T00:00:00` : value);
@@ -134,7 +134,7 @@ export function strictOptions(column: Column<any>): any[] | undefined {
     return Array.isArray(column.options) && !column.freeText ? column.options : undefined;
 }
 
-function numberIn(value: unknown): number | undefined {
+export function numberIn(value: unknown): number | undefined {
     if (typeof value === "number") return value;
     if (typeof value !== "string" || value.trim() === "") return undefined;
     const n = Number(value);

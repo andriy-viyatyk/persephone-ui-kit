@@ -24,7 +24,7 @@ export interface FieldCalendar<Value extends string | OpenDateRange> extends Cho
 }
 
 /** What the user has done in the calendar. */
-export type OnChoose<Value> = (value: Value | null, event: Event, isPreset: boolean) => void;
+export type OnChoose<Value> = (value: Value | null, event: Event) => void;
 
 /** A field for dates with a calendar below it. A click in the calendar is taken at once. */
 export abstract class DateFieldBase<
@@ -72,15 +72,15 @@ export abstract class DateFieldBase<
 
     protected override createChooser(): FieldCalendar<Value> {
         const props: CommonCalendarProps<Value> = { ...this.calendarProps(), value: this.typed ?? this.value, onOpen: () => this.close() };
-        return this.createCalendar(props, (value, event, isPreset) => this.choose(value, event, isPreset));
+        return this.createCalendar(props, (value, event) => this.choose(value, event));
     }
 
     protected override showInChooser(calendar: FieldCalendar<Value>): void {
         calendar.update({ value: this.typed ?? this.value });
     }
 
-    private choose(value: Value | null, event: Event, isPreset: boolean): void {
-        if (isPreset || this.closesOnChoice) {
+    private choose(value: Value | null, event: Event): void {
+        if (this.closesOnChoice) {
             swallowSecondClick(event);
             this.type(this.textsOf(value)); // so that closing doesn't take what was typed before
             this.close();

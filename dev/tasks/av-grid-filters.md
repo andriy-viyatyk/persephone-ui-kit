@@ -102,7 +102,7 @@ a wrong filter from the page throws while one from the storage is dropped with a
 
 1. [x] **Conditions, list, texts, filter bar.** The new form with its tests; the popover with list and texts; the bar; the
        old parts are deleted, except what dates and numbers still need.
-2. [ ] **Numbers, dates, periods, `filterPresets`, `more`.** With an example in the storybook in which a "server" filters.
+2. [x] **Numbers, dates, periods, `filterPresets`, `more`.** With an example in the storybook in which a "server" filters.
 
 ## Tests
 
@@ -133,3 +133,15 @@ a wrong filter from the page throws while one from the storage is dropped with a
   - Tested: unit tests of engine and grid; in Edge 21 steps with mouse and keyboard in Persephone and Persephone Light, pictures
     in Monokai too, and the checks of step 2 again. With 100,000 rows a filter takes at most 0.6 ms longer than in the old grid;
     "contains any of" with 20 texts takes 26 ms, and opening a list of 100,000 values 70 ms.
+- **Part 2** is approved.
+  - `core` has `NumberRange` with `calculate`. A digit begins a new number after a result or a click into a field, a sign goes on with it.
+  - The first Enter works a sum out, the second one applies. While a range is wrong, "Apply" is off.
+  - A period only selects its days in the calendar, and its button is switched on; the user applies it.
+  - The periods stand in one line, and those without room in the menu of "…" (`PresetRow.ts` in `core`, for all calendars). When the chosen
+    one is in there, "…" is switched on.
+  - The date field can be used without its dropdown (`dropdown: false`), and tells what is typed (`onInput`).
+  - A list that isn't complete (`more`) doesn't offer "Select all".
+  - The periods and presets are in `filterPresets.ts`, not in `filterPeriods.ts`.
+  - With `filterType: "options"` a column with dates opens with the list, as in 2.16.1.
+  - Tested: 2,092 unit tests; in Edge 39 steps with mouse and keyboard, and the older checks of filters, grid, calendars and date fields again;
+    pictures in the three themes. With 100,000 rows a range takes 2 to 4 ms, 16 ms for texts with a time.

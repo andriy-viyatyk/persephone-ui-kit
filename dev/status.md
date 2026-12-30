@@ -6,8 +6,7 @@ Read this first. It says where the work stands today; keep it to one screen.
 
 ## In progress
 
-Nothing. Of the data grid, [`dev/tasks/av-grid.md`](tasks/av-grid.md), steps 1 and 2 are approved, and part 1 of step 3, the
-filters: [`dev/tasks/av-grid-filters.md`](tasks/av-grid-filters.md).
+Nothing. Of the data grid, [`dev/tasks/av-grid.md`](tasks/av-grid.md), steps 1 to 3 are approved.
 
 ## Waiting for the user
 
@@ -17,6 +16,6 @@ filters: [`dev/tasks/av-grid-filters.md`](tasks/av-grid-filters.md).
 
 ## Next
 
-1. The data grid, step 3, part 2: numbers with a calculator, dates, periods, ready values.
+1. The data grid, step 4: the two bugs of the engine, and its speed.
 
 See the [plan](plan.md), section 3.

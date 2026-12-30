@@ -100,8 +100,8 @@ class DropdownCalendar<OpenEnded extends boolean> extends DualCalendar<OpenEnded
         this.onChoose = onChoose;
     }
 
-    protected override choose(value: RangeValue<OpenEnded> | null, event: Event, isPreset: boolean): void {
-        super.choose(value, event, isPreset);
-        this.onChoose(value, event, isPreset); // also for the same one: what is typed may be another one
+    protected override choose(value: RangeValue<OpenEnded> | null, event: Event): void {
+        super.choose(value, event);
+        this.onChoose(value, event); // also for the same one: what is typed may be another one
     }
 }

@@ -1,9 +1,9 @@
 import { icon, widestRow } from "@persephone-ui/core";
-import { valueKey } from "../cellValue.js";
+import { valueKey, valueLabel } from "../cellValue.js";
 import { optionText } from "../filterCondition.js";
 import { gridTexts } from "../texts.js";
 import type { AVGridModel } from "../model/AVGridModel.js";
-import type { Column, DisplayOption } from "../types.js";
+import type { Column, DisplayOption, FilterOptions, FilterValuesPreset } from "../types.js";
 import { ValueList, type ValueItem } from "./ValueList.js";
 
 /** The list is as high as this many rows, at least and at most, until the user makes the popover larger. */
@@ -17,7 +17,11 @@ export interface ValuesPartOptions<R> {
     columnKey: string;
     column: Column<R> | undefined;
     ticked: readonly DisplayOption[];
+    /** Rows above the list. */
+    presets?: readonly FilterValuesPreset[];
     onChange: (ticked: DisplayOption[]) => void;
+    /** The user has clicked on one of the presets. */
+    onPreset?: (values: DisplayOption[]) => void;
 }
 
 /** The values of a column with a checkbox each, for "is any of" and "is none of". */
@@ -26,6 +30,7 @@ export class ValuesPart<R> {
     private readonly input = document.createElement("input");
     private readonly box = document.createElement("div");
     private readonly addButton = document.createElement("button");
+    private readonly moreText = document.createElement("div");
     private readonly list: ValueList;
 
     /** The values that the grid or the page offers. */
@@ -73,7 +78,10 @@ export class ValuesPart<R> {
         input.addEventListener("keydown", (event) => this.onKeyDown(event));
         input.addEventListener("paste", (event) => this.onPaste(event));
         box.append(this.list.mount(), addButton);
-        element.append(field, box);
+        this.moreText.className = "pk-grid-filter-more";
+        this.moreText.textContent = gridTexts.filterMore;
+        this.moreText.hidden = true;
+        element.append(...this.presetRows(), field, box, this.moreText);
         // After the list has searched.
         input.addEventListener("input", () => this.onSearch());
         this.load();
@@ -88,6 +96,35 @@ export class ValuesPart<R> {
         this.list.dispose();
     }
 
+    private presetRows(): HTMLElement[] {
+        const { presets = [], onPreset } = this.options;
+        if (!presets.length) return [];
+        const rows = document.createElement("div");
+        rows.className = "pk-grid-filter-presets";
+        for (const { label, values, icon: name } of presets) {
+            const row = document.createElement("button");
+            const text = document.createElement("span");
+            row.type = "button";
+            row.className = "pk-list-item";
+            row.disabled = values.length === 0; // it would show all rows
+            text.className = "pk-list-label";
+            text.textContent = label;
+            row.append(...(name ? [icon(name)] : []), text);
+            row.addEventListener("click", () => onPreset?.(values.map((value) => this.presetOption(value))));
+            rows.append(row);
+        }
+        return [rows];
+    }
+
+    /** With its name, when the list knows one. */
+    private presetOption(value: any): DisplayOption {
+        if (value !== null && typeof value === "object" && "value" in value) return value;
+        const number = this.numbers.get(valueKey(value));
+        const { displayFormat } = this.options.column ?? {};
+        const { count: _count, ...option } = number === undefined ? { value, label: valueLabel(value, displayFormat) } : (this.known[number] as DisplayOption);
+        return option;
+    }
+
     // The values on offer
 
     private load(search?: string): void {
@@ -95,8 +132,11 @@ export class ValuesPart<R> {
         const token = ++this.request;
         const show = (answer: unknown): void => {
             if (token !== this.request) return;
-            if (!Array.isArray(answer)) console.warn("av-grid: onGetOptions returned no array of options:", answer);
-            this.offered = Array.isArray(answer) ? answer : [];
+            const { options, more = false } = (Array.isArray(answer) ? { options: answer } : (answer ?? {})) as Exclude<FilterOptions, any[]>;
+            if (!Array.isArray(options)) console.warn("av-grid: onGetOptions returned no array of options:", answer);
+            this.offered = Array.isArray(options) ? options : [];
+            this.moreText.hidden = !more;
+            this.list.update({ selectAll: !more }); // it would only select those that are here
             this.showItems();
         };
         const fail = (error: unknown): void => {

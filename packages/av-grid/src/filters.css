@@ -122,6 +122,70 @@
     translate: -50%;
 }
 
+/* Ready values: they look like the rows of the list, but one click applies them. */
+.pk-grid-filter-presets {
+    flex: none;
+    margin-bottom: 6px;
+    padding: 0 4px 4px;
+    border-bottom: 1px solid var(--pk-divider);
+}
+
+.pk-grid-filter-presets > .pk-list-item {
+    width: 100%;
+    height: var(--pk-height);
+    margin: 0;
+    border: 0;
+    outline: 0 solid transparent;
+    background: none;
+    color: var(--pk-text);
+    font-family: var(--pk-font);
+    font-size: var(--pk-font-size);
+    text-align: start;
+}
+
+.pk-grid-filter-presets > .pk-list-item:hover {
+    background: var(--pk-control);
+}
+
+.pk-grid-filter-presets > .pk-list-item:focus-visible {
+    outline: 2px solid var(--pk-focus);
+    outline-offset: -2px;
+}
+
+.pk-grid-filter-presets > .pk-list-item:disabled {
+    background: none;
+    cursor: default;
+    opacity: 0.45;
+}
+
+.pk-grid-filter-more {
+    flex: none;
+    padding: 6px var(--pk-padding) 0;
+    color: var(--pk-text-muted);
+    font-size: var(--pk-font-size-small);
+}
+
+.pk-grid-filter-more[hidden] {
+    display: none;
+}
+
+/* Two months are wider than everything else in a filter. */
+.pk-grid-filter:has(.pk-grid-filter-dates) {
+    max-width: none;
+}
+
+.pk-grid-filter-dates {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+}
+
+.pk-grid-filter-dates > .pk-calendar {
+    padding-inline: 0;
+    padding-bottom: 0;
+}
+
 /* ---- Filter bar ---- */
 
 .pk-grid-filter-bar {

@@ -493,15 +493,34 @@
     background: repeating-linear-gradient(90deg, var(--pk-border) 0 4px, transparent 4px 8px);
 }
 
-/* Presets */
+/* Presets, in one line. What has no room is in the menu of the last button: PresetRow.ts */
 .pk-calendar-presets {
     display: flex;
-    flex-wrap: wrap;
     gap: var(--pk-gap-small);
     padding-top: var(--pk-gap-small);
 }
 
-.pk-calendar-presets > .pk-button {
-    flex: 1 0 auto;
-    max-width: 100%;
+.pk-calendar-presets > .pk-button:not([hidden]) {
+    display: block; /* for the dots of a text that is cut off */
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.pk-calendar-presets[data-measuring] > .pk-button {
+    flex: none;
+}
+
+.pk-calendar-presets > .pk-icon-button {
+    --ground: var(--pk-control);
+}
+
+/* The chosen one is in the menu. */
+.pk-calendar-presets > .pk-icon-button[data-selected] {
+    --ground: var(--pk-accent);
+    --ground-hover: var(--pk-accent-hover);
+    --ground-active: var(--pk-accent-active);
+
+    color: var(--pk-accent-text);
 }

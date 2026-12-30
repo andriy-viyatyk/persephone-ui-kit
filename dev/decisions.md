@@ -98,7 +98,7 @@ What was decided and why, so that it isn't discussed or undone again. How things
 | 2026-12-30 | The value of a calendar is a date, and only with `selection: "range"` { from, to }; never a range of one day for a day. | agent, approved |
 | 2026-12-30 | A range is dragged, or clicked with Shift, as in a list. A second click without Shift begins anew. | agent, approved |
 | 2026-12-30 | One notch of the mouse wheel is one week, and after a touchpad the strip goes to a whole week, so no week stays cut off. | agent, approved |
-| 2026-12-30 | A date range input takes each range at once and stays open, so that the user can correct it. A double click, Enter and a preset close it. | agent, approved |
+| 2026-12-30 | A date range input takes each range at once and stays open, so that the user can correct it. A double click and Enter close it. | agent, approved |
 | 2026-12-30 | A preset in a date input closes the calendar, as a click on a day does. | agent, approved |
 | 2026-12-30 | With `openEnded` a range may have only one end, in the dual calendar and in the date range input. A switch From, To, Range says what a click chooses. | user |
 | 2026-12-30 | The days on the open side are shaded, and without the focus the field says "From 2026-03-05". | agent, approved |
@@ -133,3 +133,8 @@ What was decided and why, so that it isn't discussed or undone again. How things
 | 2026-12-30 | A column with numbers opens with the list. A range is entered with two fields, a switch From, To, Range, and a small calculator, or typed; not chosen from a grid of round numbers. | user |
 | 2026-12-30 | Filters written or stored in the old forms are still read. What a page reads is always the full condition. | agent, approved |
 | 2026-12-30 | The list of a filter keeps `null`, `undefined` and an empty text apart, "is empty" finds them all. | agent, approved |
+| 2026-12-30 | The number range with its calculator is a component of `core`. After a result, or a click into a field, a digit begins a new number and a sign goes on with the old one. | agent, approved |
+| 2026-12-30 | "1,200" is one thousand two hundred, "0,5" is a half. The field shows at once how it was read. | agent, approved |
+| 2026-12-30 | A preset below two months, such as "Last month", selects its days, and the filter or the dropdown of the date range input stays open, so that the user can look at the range and change it. | user |
+| 2026-12-30 | A day in the filter bar looks as in the date field, 2026-03-11, and not as in the cells, which use the format of the computer. | agent, approved |
+| 2026-12-30 | The presets below a calendar stand in one line. Those that have no room are in the menu of the last button, "…". | user |
