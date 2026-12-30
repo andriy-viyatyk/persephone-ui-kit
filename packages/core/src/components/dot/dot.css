@@ -29,3 +29,14 @@
     height: 7px;
     box-shadow: 0 0 0 2px var(--pk-surface);
 }
+
+/* Alone in it: the button is for the colour itself. */
+.pk-icon-button > .pk-dot:only-child {
+    position: static;
+    box-shadow: none;
+}
+
+.pk-icon-button > .pk-dot[data-size="large"]:only-child {
+    width: 12px;
+    height: 12px;
+}

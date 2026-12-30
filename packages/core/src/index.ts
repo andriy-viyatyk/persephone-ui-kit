@@ -20,6 +20,7 @@ export { showProgress, type Progress, type ProgressOptions } from "./components/
 export { Splitter, type SplitterProps, type SplitterSize } from "./components/splitter/Splitter.js";
 export { TabList, type TabListProps } from "./components/tab-list/TabList.js";
 export type { TabButton, TabItem } from "./components/tab-list/TabView.js";
+export { TagsInput, type TagsInputProps } from "./components/tags-input/TagsInput.js";
 export { Textarea, type TextareaProps } from "./components/textarea/Textarea.js";
 export { Tree, type TreeItem, type TreeProps } from "./components/tree/Tree.js";
 export { setTooltip, startTooltips, type TooltipContent } from "./components/tooltip/tooltip.js";

@@ -1,0 +1,165 @@
+/*
+ * On the native <input type="range">. The browser moves the thumb, and the part of the track before it is filled without
+ * a script: the thumb is the subject of a scroll timeline, so an animation of the input knows where the thumb is.
+ */
+@property --pk-slider-value {
+    syntax: "<percentage>";
+    inherits: true;
+    initial-value: 0%;
+}
+
+.pk-slider {
+    --bar: color-mix(in srgb, var(--pk-accent), var(--pk-text) 20%);
+    --thumb: 14px;
+    --to: right;
+
+    display: block;
+    flex: 1 1 auto;
+    appearance: none;
+    box-sizing: border-box;
+    width: calc(100% + 6px);
+    min-width: 0;
+    height: var(--pk-height);
+    margin: 0 -3px; /* room for the ring of the thumb, which would be cut off */
+    padding: 0 3px;
+    overflow: hidden; /* the timeline needs something that could scroll */
+    outline: 0 solid transparent;
+    background: none;
+    cursor: pointer;
+    animation: pk-slider linear both;
+    animation-range: contain;
+    animation-timeline: --pk-slider;
+    timeline-scope: --pk-slider;
+}
+
+.pk-slider[hidden] {
+    display: none;
+}
+
+/* At its end the thumb would just come into view, so there the timeline begins. */
+@keyframes pk-slider {
+    from {
+        --pk-slider-value: 100%;
+    }
+
+    to {
+        --pk-slider-value: 0%;
+    }
+}
+
+.pk-slider::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 2px;
+    background: linear-gradient(to var(--to), var(--bar) var(--pk-slider-value), var(--pk-control-active) 0);
+}
+
+.pk-slider::-moz-range-track {
+    height: 4px;
+    border-radius: 2px;
+    background: var(--pk-control-active);
+}
+
+.pk-slider::-webkit-slider-thumb {
+    appearance: none;
+    box-sizing: border-box;
+    width: var(--thumb);
+    height: var(--thumb);
+    margin-top: calc(2px - var(--thumb) / 2);
+    border: 0;
+    border-radius: 50%;
+    outline: 0 solid transparent;
+    background: var(--bar);
+    transition: box-shadow var(--pk-transition);
+    view-timeline: --pk-slider inline;
+    view-timeline-inset: 3px;
+}
+
+.pk-slider::-moz-range-thumb {
+    width: var(--thumb);
+    height: var(--thumb);
+    border: 0;
+    border-radius: 50%;
+    background: var(--bar);
+}
+
+.pk-slider:hover::-webkit-slider-thumb {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--bar) 30%, transparent);
+}
+
+.pk-slider:focus-visible {
+    outline: 0;
+}
+
+.pk-slider:focus-visible::-webkit-slider-thumb {
+    box-shadow: none;
+    outline: 2px solid var(--pk-focus);
+    outline-offset: 1px;
+}
+
+.pk-slider:disabled {
+    opacity: 0.45;
+    pointer-events: none;
+}
+
+.pk-slider[data-size="small"] {
+    --thumb: 12px;
+
+    height: var(--pk-height-small);
+}
+
+/* It takes the room that the others leave, and doesn't push them into another line. */
+.pk-toolbar > .pk-slider:not([data-orientation="vertical"]) {
+    flex: 1 1 100px;
+    width: auto;
+}
+
+/* The least value is at the bottom. */
+.pk-slider[data-orientation="vertical"] {
+    --to: top;
+
+    flex: none;
+    width: var(--pk-height);
+    height: calc(160px + 6px);
+    margin: -3px 0;
+    padding: 3px 0;
+    animation-direction: reverse;
+    direction: rtl;
+    writing-mode: vertical-lr;
+}
+
+.pk-slider[data-orientation="vertical"]::-webkit-slider-runnable-track {
+    width: 4px;
+    height: auto;
+}
+
+.pk-slider[data-orientation="vertical"]::-webkit-slider-thumb {
+    margin: 0 0 0 calc(2px - var(--thumb) / 2);
+}
+
+/* Values beside the slider, each where the thumb stands then: --at is 0 at the start and 1 at the end. */
+.pk-slider-marks {
+    --thumb: 14px;
+
+    position: relative;
+    flex: none;
+    height: 20px;
+    color: var(--pk-text-muted);
+    font-size: var(--pk-font-size-small);
+}
+
+.pk-slider-marks > * {
+    position: absolute;
+    left: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--at));
+    translate: -50% 0;
+}
+
+.pk-slider-marks[data-orientation="vertical"] {
+    width: 44px;
+    height: auto;
+}
+
+.pk-slider-marks[data-orientation="vertical"] > * {
+    bottom: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--at));
+    left: 0;
+    translate: 0 50%;
+}

@@ -11,6 +11,7 @@ export const tag: Story = {
         "The word says the state, the colour only repeats it: “Failed”, not a red “Tests”.",
         "Not for an action. A tag that does something other than filter is a button.",
         "A tag that can be removed is a <span> with a pk-tag-remove button in it, whose aria-label names the tag.",
+        "For tags that the user types, take a tags input.",
     ],
     api: [
         { name: "pk-tag", description: "On a <span>, or on a <button> for a filter." },

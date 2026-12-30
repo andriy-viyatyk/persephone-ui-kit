@@ -80,3 +80,10 @@ What was decided and why, so that it isn't discussed or undone again. How things
 | 2026-12-30 | The arrow keys select at once, as in the Terminal board. The browser page has no keys for its tabs. | agent, approved |
 | 2026-12-30 | The state of a tab is a dot at its icon, narrow or wide, so nothing moves when it expands. The Terminal board has it at the right end in a wide list. | agent, approved |
 | 2026-12-30 | A group has one line that joins its tabs, and a single tab has none; in Persephone every tab has its own. | agent, approved |
+| 2026-12-30 | The slider is a native range input; CSS alone fills its track, with a scroll timeline that follows the thumb. It is always filled; in Persephone that is an option. | agent, approved |
+| 2026-12-30 | Values beside a slider (`pk-slider-marks`) stand where the thumb would be, as in the zoom popover of the browser page, which calculates that itself. | agent, approved |
+| 2026-12-30 | Colour dots are native radio buttons, so the arrow keys work. A page gives the colours; the kit has no palette. | agent, approved |
+| 2026-12-30 | The tags stand in the field, before the cursor; in Persephone the field stands behind them. | agent, approved |
+| 2026-12-30 | Suggestions of a tags input are searched as a whole ("tides" finds "work:tides"), and the list stays open after a choice. Persephone goes level by level, and closes it. | agent, approved |
+| 2026-12-30 | Enter takes what is typed, as in Persephone, not the first suggestion. With `allowNew: false`, new, it takes the first one. | agent, approved |
+| 2026-12-30 | A tag that differs only in upper and lower case is the same tag. A comma ends a tag, and a pasted list becomes several. | agent, approved |

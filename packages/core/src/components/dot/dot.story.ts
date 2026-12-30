@@ -10,7 +10,7 @@ export const dot: Story = {
         "On an icon button also change its title, for example to “Settings, update available”.",
     ],
     api: [
-        { name: "pk-dot", description: "On an empty <span>. In a pk-icon-button it goes to the corner." },
+        { name: "pk-dot", description: "On an empty <span>. In a pk-icon-button it goes to the corner; alone in it, it stands in the middle, for a button that changes a colour." },
         { name: "data-tone", description: "success, warning, danger or info. In a tag it has the tone of the tag." },
         { name: 'data-size="large"', description: "12 px instead of 8, for a colour that the user has chosen." },
         { name: "--tone", description: "Another colour, only for one that the user has chosen: style=\"--tone: #b48ead\"." },

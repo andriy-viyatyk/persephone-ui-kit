@@ -5,6 +5,14 @@ with the same title (`git log --grep "<title>"`).
 
 ## 2026-12-30
 
+### Slider, colour dots and tags input
+- Slider and colour dots are styles on native inputs. The track of the slider is filled by a scroll timeline that follows
+  the thumb, so no script is needed; checked in Persephone's browser (Chromium 152).
+- `TagsInput`: tags in the field, suggestions below it in a `List` in a `Popover`, as in a select.
+- A dot alone in an icon button stands in its middle, for a button that changes a colour.
+- An element that a `click` takes out of the page sends no `change` any more: a radio button in a popover that closes on a
+  click tells its value with the click.
+
 ### Tab list
 - `TabList`: tabs below each other, for browser pages and terminals. Below 70px only the icons are seen, and each tab is a
   flyout. x, middle button, Delete, moving, buttons such as the sound, dot, spinner, groups, "New tab" with a menu.

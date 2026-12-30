@@ -31,8 +31,10 @@ The order is a proposal: the user names the next component. The names in bracket
       and for toolbars with many controls
 - [x] Tab list, narrow or wide: highlight, close button, sound icon, groups, moving tabs (`BrowserTabsPanel.ts` in
       Persephone; not its page tabs). Narrow, each tab is a flyout; check it there above a `<webview>`
-- [ ] Date, path, tags, slider (`DateInput`, `PathInput`, `TagsInput`, `Slider`); choosing a colour by clicking on dots
-      (`BrowserProfilesSection.ts` in Persephone)
+- [x] Slider, tags input (`Slider`, `TagsInput`); choosing a colour by clicking on dots (`BrowserProfilesSection.ts` in
+      Persephone)
+- [ ] Date and path input (`DateInput`, `PathInput`). The path input has suggestions below it as the tags input has: take
+      out what both need
 - [ ] Image viewport, minimap (`ImageViewport`, `Minimap`): decide whether they belong here
 
 ## 3. Large parts

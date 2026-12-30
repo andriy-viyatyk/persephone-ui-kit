@@ -3,6 +3,8 @@ export const texts = {
     close: "Close",
     /** The x in an input. */
     clear: "Clear",
+    /** The x of a tag. */
+    remove: "Remove",
     cancel: "Cancel",
     loading: "Loading",
     /** In a list without items. */

@@ -1,0 +1,69 @@
+/* A dot is a native radio button, larger than what one sees, so that there is no gap between two of them. */
+.pk-color-dot {
+    display: inline-grid;
+    flex: none;
+    place-content: center;
+    appearance: none;
+    box-sizing: border-box;
+    width: 24px;
+    height: 24px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    outline: 0;
+    background: none;
+    cursor: pointer;
+}
+
+.pk-color-dot[hidden] {
+    display: none;
+}
+
+/* The edge is for a colour that is hardly different from the ground. */
+.pk-color-dot::before {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+    background: var(--tone, var(--pk-text-muted));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pk-text) 30%, transparent);
+    content: "";
+    transition: outline-color var(--pk-transition);
+}
+
+.pk-color-dot:hover::before {
+    outline-color: var(--pk-control-active);
+}
+
+.pk-color-dot:checked::before {
+    outline-color: var(--pk-text);
+}
+
+.pk-color-dot:focus-visible {
+    outline: 0;
+}
+
+.pk-color-dot:focus-visible::before {
+    outline-color: var(--pk-focus);
+}
+
+.pk-color-dot:disabled {
+    cursor: default;
+    opacity: 0.45;
+}
+
+/* On a <fieldset>, or any element. The first dot stands exactly below the label. */
+.pk-color-dots {
+    display: flex;
+    flex-flow: row wrap;
+    min-width: 0;
+    margin: 0 -5px;
+    padding: 0;
+    border: 0;
+}
+
+.pk-color-dots > legend {
+    padding: 0 5px 2px;
+}

@@ -8,6 +8,8 @@
 @import "./components/input/input.css";
 @import "./components/textarea/textarea.css";
 @import "./components/choice/choice.css";
+@import "./components/slider/slider.css";
+@import "./components/color-dots/color-dots.css";
 @import "./components/segmented-control/segmented-control.css";
 @import "./components/split-button/split-button.css";
 @import "./components/toolbar/toolbar.css";
@@ -26,6 +28,7 @@
 @import "./components/tree/tree.css";
 @import "./components/category-list/category-list.css";
 @import "./components/select/select.css";
+@import "./components/tags-input/tags-input.css";
 @import "./components/dialog/dialog.css";
 @import "./components/notification/notification.css";
 @import "./components/progress-overlay/progress-overlay.css";

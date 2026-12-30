@@ -1,5 +1,6 @@
 import { breadcrumb } from "./components/breadcrumb/breadcrumb.story.js";
 import { categoryList } from "./components/category-list/categoryList.story.js";
+import { colorDots } from "./components/color-dots/colorDots.story.js";
 import { button } from "./components/button/button.story.js";
 import { iconButton } from "./components/button/iconButton.story.js";
 import { dialog } from "./components/dialog/dialog.story.js";
@@ -24,8 +25,10 @@ import { progress } from "./components/progress/progress.story.js";
 import { spinner } from "./components/spinner/spinner.story.js";
 import { tag } from "./components/tag/tag.story.js";
 import { segmentedControl } from "./components/segmented-control/segmentedControl.story.js";
+import { slider } from "./components/slider/slider.story.js";
 import { splitButton } from "./components/split-button/splitButton.story.js";
 import { tabList } from "./components/tab-list/tabList.story.js";
+import { tagsInput } from "./components/tags-input/tagsInput.story.js";
 import { textarea } from "./components/textarea/textarea.story.js";
 import { tooltip } from "./components/tooltip/tooltip.story.js";
 import { toolbar } from "./components/toolbar/toolbar.story.js";
@@ -59,10 +62,13 @@ export const stories: Story[] = [
     textarea,
     select,
     multiSelect,
+    tagsInput,
     checkbox,
     radio,
     switchStory,
     segmentedControl,
+    slider,
+    colorDots,
     tag,
     dot,
     spinner,

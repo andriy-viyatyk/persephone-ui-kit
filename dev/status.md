@@ -6,7 +6,7 @@ Read this first. It says where the work stands today; keep it to one screen.
 
 ## In progress
 
-Nothing. The tab list was the last step; the user has approved it.
+Nothing. Slider, colour dots and tags input were the last step; the user has approved them.
 
 ## Waiting for the user
 
@@ -15,4 +15,4 @@ Nothing. The tab list was the last step; the user has approved it.
 
 ## Next
 
-Date, path, tags, slider, and choosing a colour: [plan](plan.md), section 2.
+Date and path input: [plan](plan.md), section 2.
