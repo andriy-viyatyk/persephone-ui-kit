@@ -1,0 +1,24 @@
+{
+    "compilerOptions": {
+        "target": "ES2023",
+        "module": "ESNext",
+        "moduleResolution": "bundler",
+        "lib": ["ES2023", "DOM", "DOM.Iterable"],
+        "types": ["vite/client", "node"],
+        "strict": true,
+        "noUnusedLocals": true,
+        "noUnusedParameters": true,
+        "noFallthroughCasesInSwitch": true,
+        "noImplicitOverride": true,
+        "noUncheckedIndexedAccess": true,
+        "isolatedModules": true,
+        "verbatimModuleSyntax": true,
+        "skipLibCheck": true,
+        // The packages by name, straight from their source. vite.aliases.ts says the same to Vite.
+        "paths": {
+            "@persephone-ui/core": ["./packages/core/src/index.ts"],
+            "@persephone-ui/core/stories": ["./packages/core/src/stories.ts"]
+        }
+    },
+    "include": ["packages/*/src", "packages/*/vite.config.ts", "apps/*/src", "apps/*/vite.config.ts", "vite.aliases.ts"]
+}

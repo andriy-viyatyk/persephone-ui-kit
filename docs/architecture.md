@@ -1,0 +1,56 @@
+# Architecture
+
+## Packages
+
+Each package may use only the ones above it.
+
+| Package | Holds | State |
+|---|---|---|
+| `packages/render-grid` | the engine that draws only the rows in view, today `av-render-grid` | planned |
+| `packages/core` | theme, icons, all general components; long lists use `render-grid` | started |
+| `packages/av-grid` | the data grid; its popovers, menus, inputs and lists come from `core` | planned |
+| `packages/markdown-viewer`, others | one large part each, so that a page without it doesn't load it | planned |
+| `apps/storybook` | shows everything; never published | started |
+
+- **`core` isn't divided further.** The grid needs popover, menu, list, input and checkbox, so a smaller core would
+  bring nothing to anybody.
+- A part gets a package of its own when it is large, or brings a third-party library with it.
+- In development the names point to the source (`vite.aliases.ts`, and `paths` in `tsconfig.json`).
+
+## Theme
+
+Two families of variables, both in [`theme.css`](../packages/core/src/theme/theme.css):
+
+- **`--p-*` are Persephone's colours.** Persephone already sets them in its own window and in every board. The kit has
+  Persephone's default theme as a fallback, in the layer `pk-default-theme`, so a value from the host always wins.
+- **`--pk-*` are the kit's**: roles such as `--pk-surface` or `--pk-control-hover`, sizes and corners. They are made from
+  `--p-*`. Components use only these.
+
+So a theme that knows nothing of the kit works, also a custom one. That is why a new colour role is calculated from
+`--p-*` and not added to the themes. Boards aren't told whether the theme is dark, so nothing may depend on
+`color-scheme` or `light-dark()`.
+
+The prefix is `pk-` because `board-base.css` of Persephone already uses `p-` (`.p-btn`, `.p-toolbar`), and a board may
+have both.
+
+## Two kinds of component
+
+1. **No behaviour: a class on a native element.** Button, input, panel. No script, works in any HTML.
+2. **Behaviour: a TypeScript class.** Popover, list, dialog. The base class comes with the first of them, from
+   Persephone's `VanillaView`: an element (`root`), `mount`, `update`, `dispose`.
+
+For both:
+
+- The class name says what it is; attributes say its variant, size and state: `data-variant`, `data-size`, or the
+  attribute HTML has already (`disabled`, `aria-pressed`, `aria-invalid`).
+- The same words everywhere: variants `primary`, `quiet`, `danger`; sizes `small`, `large`.
+- Styles aren't in a layer. Persephone imports the stylesheet into its own layer when it needs to.
+- No text that a user sees is fixed in a component: Persephone is translated.
+
+## Add a component
+
+1. `packages/core/src/components/<name>/<name>.css`, listed in `src/index.css`.
+2. `<name>.story.ts` beside it, listed in `src/stories.ts`: what it is for, rules, all classes and attributes, examples.
+   It is written for an agent that has never seen the component; the reference for agents will be made from it.
+3. For behaviour, `<Name>.ts`, exported from `src/index.ts`.
+4. `npm run typecheck`, then look at it: hover, pressed, keyboard focus, disabled, and the themes.

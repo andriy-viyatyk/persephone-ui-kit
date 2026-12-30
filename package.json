@@ -1,0 +1,25 @@
+{
+    "name": "persephone-ui-kit",
+    "private": true,
+    "version": "0.1.0",
+    "description": "Workspace of the Persephone UI libraries. Never published itself.",
+    "license": "MIT",
+    "type": "module",
+    "engines": {
+        "node": ">=24"
+    },
+    "workspaces": [
+        "packages/*",
+        "apps/*"
+    ],
+    "scripts": {
+        "dev": "vite apps/storybook",
+        "build": "npm run build -w @persephone-ui/core && vite build apps/storybook",
+        "typecheck": "tsc --noEmit"
+    },
+    "devDependencies": {
+        "@types/node": "^24.19.5",
+        "typescript": "^6.0.3",
+        "vite": "^8.4.5"
+    }
+}

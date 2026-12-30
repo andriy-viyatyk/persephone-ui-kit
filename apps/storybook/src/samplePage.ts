@@ -1,0 +1,78 @@
+import { el } from "./dom.js";
+
+/** All components together, to judge the look of a whole page. Not a template: the list has no component yet. */
+export function samplePage(): HTMLElement {
+    const page = el("div", "sb-sample");
+    page.innerHTML = `
+<section class="pk-panel">
+    <header class="pk-panel-header">
+        <h1 class="pk-panel-title">Rest client</h1>
+        <label class="pk-input sb-sample-search pk-push">
+            <svg data-icon="search"></svg>
+            <input type="search" placeholder="Find a request" aria-label="Find a request">
+        </label>
+        <button class="pk-button"><svg data-icon="folder-open"></svg>Open</button>
+        <button class="pk-button" data-variant="primary"><svg data-icon="save"></svg>Save</button>
+        <button class="pk-icon-button" aria-label="Settings" title="Settings"><svg data-icon="settings"></svg></button>
+    </header>
+</section>
+<div class="sb-sample-columns">
+    <section class="pk-panel sb-sample-list">
+        <header class="pk-panel-header">
+            <h2 class="pk-panel-title">Requests</h2>
+            <button class="pk-icon-button pk-push" aria-label="Collapse all" title="Collapse all"><svg data-icon="tree-collapsed"></svg></button>
+            <button class="pk-icon-button" aria-label="Add" title="Add"><svg data-icon="plus"></svg></button>
+        </header>
+        <div class="pk-panel-body">
+            <a class="sb-nav-link" aria-current="page">Get weather</a>
+            <a class="sb-nav-link">List of cities</a>
+            <a class="sb-nav-link">Forecast for a week</a>
+            <a class="sb-nav-link">Add a station</a>
+            <a class="sb-nav-link">Delete a station</a>
+        </div>
+    </section>
+    <div class="sb-sample-right">
+        <section class="pk-panel">
+            <header class="pk-panel-header">
+                <h2 class="pk-panel-title">Get weather</h2>
+                <button class="pk-icon-button pk-push" aria-label="Duplicate" title="Duplicate"><svg data-icon="duplicate"></svg></button>
+                <button class="pk-icon-button" data-variant="danger" aria-label="Delete" title="Delete"><svg data-icon="delete"></svg></button>
+            </header>
+            <div class="pk-panel-body sb-sample-form">
+                <label class="pk-field sb-sample-wide">
+                    <span class="pk-field-label">Address</span>
+                    <input class="pk-input" value="https://api.example.com/weather?city=Lviv">
+                </label>
+                <label class="pk-field">
+                    <span class="pk-field-label">Timeout, seconds</span>
+                    <input class="pk-input" value="soon" aria-invalid="true">
+                    <span class="pk-field-error">Use a number, for example 30.</span>
+                </label>
+                <label class="pk-field">
+                    <span class="pk-field-label">Token</span>
+                    <input class="pk-input" placeholder="None">
+                    <span class="pk-field-hint">Sent as a Bearer token.</span>
+                </label>
+                <div class="sb-sample-actions sb-sample-wide">
+                    <button class="pk-button" data-variant="primary"><svg data-icon="run"></svg>Send</button>
+                    <button class="pk-button">Copy as cURL</button>
+                    <button class="pk-button" data-variant="quiet">Reset</button>
+                </div>
+            </div>
+        </section>
+        <section class="pk-panel sb-sample-response">
+            <header class="pk-panel-header">
+                <h2 class="pk-panel-title">Response</h2>
+                <button class="pk-icon-button pk-push" aria-pressed="true" aria-label="Wrap lines" title="Wrap lines"><svg data-icon="wrap-text"></svg></button>
+                <button class="pk-icon-button" aria-label="Copy" title="Copy"><svg data-icon="copy"></svg></button>
+            </header>
+            <pre class="pk-panel-body">{
+    "city": "Lviv",
+    "temperature": -2,
+    "wind": { "speed": 14, "from": "NW" }
+}</pre>
+        </section>
+    </div>
+</div>`;
+    return page;
+}

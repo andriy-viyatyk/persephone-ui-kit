@@ -1,0 +1,100 @@
+/*
+ * Two families of variables:
+ *
+ *   --p-*   the colours of Persephone. Persephone sets them, in its own window and in every board, and changes them
+ *           with its theme. The values here are its default theme, for a page that stands on its own. They are in a
+ *           layer, so that any value a host sets wins, in whatever order the stylesheets come.
+ *   --pk-*  what the components are drawn with. Everything here is made from --p-*, so a theme never has to know it.
+ *
+ * Components use --pk-* and never --p-* or a colour of their own.
+ * The comment behind a variable is its description on the Theme page of the storybook.
+ */
+@layer pk-default-theme {
+    :root {
+        color-scheme: dark;
+
+        --p-bg: #1b2935;
+        --p-panel: #22313f;
+        --p-bg-dark: #151f29;
+        --p-overlay: rgba(0, 0, 0, 0.6);
+        --p-border: #2c3e50;
+        --p-border-light: #1f2d3a;
+        --p-text: #dfe6e9;
+        --p-text-muted: #9fb0bf;
+        --p-text-strong: #f0f3f4;
+        --p-accent: #1e8449;
+        --p-accent-text: #ffffff;
+        --p-accent-hover: #2ecc71;
+        --p-tree-selection: #1f6e4a;
+        --p-selection-bg: #1e8449;
+        --p-selection-text: #ffffff;
+        --p-link: #5dade2;
+        --p-error: #f1735f;
+        --p-success: #82e0aa;
+        --p-warning: #f1c40f;
+        --p-scrollbar: #22313f;
+        --p-scrollbar-thumb: rgba(159, 176, 191, 0.2);
+        --p-shadow: rgba(0, 0, 0, 0.45);
+    }
+}
+
+:root {
+    /* Surfaces */
+    --pk-page: var(--p-bg-dark); /* the ground that panels lie on */
+    --pk-surface: var(--p-bg); /* panels */
+    --pk-surface-raised: var(--p-panel); /* what lies above a panel: menus, popovers, dialogs */
+    --pk-border: var(--p-border); /* edge of a panel and of a field */
+    --pk-divider: var(--p-border-light); /* line inside a panel */
+
+    /* Text */
+    --pk-text: var(--p-text); /* normal text */
+    --pk-text-strong: var(--p-text-strong); /* titles, values that stand out */
+    --pk-text-muted: var(--p-text-muted); /* labels, hints, icons at rest */
+
+    /* Controls. A tint of the text colour fits every surface, so a button needs no version for each. */
+    --pk-control: color-mix(in srgb, var(--p-text) 8%, transparent); /* button at rest */
+    --pk-control-hover: color-mix(in srgb, var(--p-text) 14%, transparent); /* under the mouse */
+    --pk-control-active: color-mix(in srgb, var(--p-text) 20%, transparent); /* while pressed */
+    /* Deeper than the panel in a dark theme and equal to it in a light one, where a grey input looks disabled. The
+       lightness (l) of the panel says which it is: a board isn't told whether its theme is dark.
+       oklab, because oklch turns the hue of colours that are almost grey. */
+    --pk-field: oklab(from var(--p-bg) calc(l - 0.04 * clamp(0, (0.6 - l) * 100, 1)) a b); /* inside of an input */
+    --pk-field-border-hover: color-mix(in srgb, var(--p-border), var(--p-text) 25%); /* edge of an input under the mouse */
+
+    --pk-scrollbar: var(--p-scrollbar-thumb); /* scrollbar, on whatever lies behind it */
+
+    /* Meaning */
+    --pk-accent: var(--p-accent); /* the main action, what is switched on */
+    --pk-accent-hover: color-mix(in srgb, var(--p-accent), var(--p-accent-text) 12%); /* the main action under the mouse */
+    --pk-accent-active: color-mix(in srgb, var(--p-accent), black 14%); /* the main action while pressed */
+    --pk-accent-text: var(--p-accent-text); /* text on the accent */
+    --pk-focus: var(--p-accent-hover); /* ring around what has the keyboard */
+    --pk-danger: var(--p-error); /* errors, actions that delete */
+    --pk-danger-tint: color-mix(in srgb, var(--p-error) 16%, transparent); /* ground of a danger button under the mouse */
+
+    /* Text sizes */
+    --pk-font: var(--p-font-family, Consolas, "Ubuntu Mono", "DejaVu Sans Mono", Menlo, monospace); /* font of all text */
+    --pk-font-size: 14px; /* controls and normal text */
+    --pk-font-size-small: 12px; /* small controls, labels, hints; nothing is smaller */
+    --pk-font-size-large: 16px; /* title of a page or a dialog */
+
+    /* Heights and icons */
+    --pk-height: 26px; /* controls */
+    --pk-height-small: 24px; /* controls in a dense toolbar or a list */
+    --pk-height-large: 32px; /* the one main action of a page or a dialog */
+    --pk-height-bar: 38px; /* header of a panel, toolbar */
+    --pk-icon: 16px; /* icons in controls */
+
+    /* Corners. The smaller the thing, the smaller its corner. */
+    --pk-radius-panel: 10px; /* panels, dialogs */
+    --pk-radius-control: 7px; /* controls, menus */
+    --pk-radius-small: 6px; /* small controls, items of a list */
+
+    /* Distances */
+    --pk-gap-panels: 6px; /* between panels, and around them */
+    --pk-gap: 6px; /* between controls */
+    --pk-gap-small: 4px; /* between things that belong together */
+    --pk-padding: 12px; /* inside a panel */
+
+    --pk-transition: 0.12s ease-out; /* change of colour under the mouse */
+}

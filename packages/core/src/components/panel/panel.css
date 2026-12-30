@@ -1,0 +1,71 @@
+.pk-page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--pk-gap-panels);
+    box-sizing: border-box;
+    padding: var(--pk-gap-panels);
+    background: var(--pk-page);
+    color: var(--pk-text);
+    font-family: var(--pk-font);
+    font-size: var(--pk-font-size);
+    line-height: 1.45;
+}
+
+.pk-panel {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden; /* what scrolls inside stays within the round corners */
+    border: 1px solid var(--pk-border);
+    border-radius: var(--pk-radius-panel);
+    background: var(--pk-surface);
+    color: var(--pk-text);
+}
+
+.pk-panel-header {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--pk-gap);
+    box-sizing: border-box;
+    min-height: var(--pk-height-bar);
+    /* Less on the right: a button there has its own space around its icon. */
+    padding: 0 var(--pk-gap) 0 var(--pk-padding);
+    border-bottom: 1px solid var(--pk-divider);
+}
+
+/* A header alone in its panel is a toolbar. */
+.pk-panel-header:only-child {
+    border-bottom: 0;
+}
+
+.pk-panel-title {
+    overflow: hidden;
+    margin: 0;
+    color: var(--pk-text-strong);
+    font: inherit;
+    font-weight: bold;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Goes to the right end, with what follows. The selector is stronger than the margin of a component. */
+.pk-panel-header > .pk-push {
+    margin-left: auto;
+}
+
+.pk-panel-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+    padding: var(--pk-padding);
+    scrollbar-color: var(--pk-scrollbar) transparent;
+    scrollbar-width: thin;
+}
+
+/* For a list or a grid that reaches the edges. */
+.pk-panel-body[data-flush] {
+    padding: 0;
+}

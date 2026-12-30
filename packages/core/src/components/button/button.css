@@ -1,0 +1,151 @@
+.pk-button,
+.pk-icon-button {
+    --ground: var(--pk-control);
+    --ground-hover: var(--pk-control-hover);
+    --ground-active: var(--pk-control-active);
+
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: var(--pk-gap);
+    box-sizing: border-box;
+    height: var(--pk-height);
+    margin: 0;
+    padding: 0 10px;
+    border: 0;
+    border-radius: var(--pk-radius-control);
+    outline: 0 solid transparent;
+    background: var(--ground);
+    color: var(--pk-text);
+    font-family: var(--pk-font);
+    font-size: var(--pk-font-size);
+    line-height: 1;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    transition:
+        background-color var(--pk-transition),
+        color var(--pk-transition);
+}
+
+.pk-button[hidden],
+.pk-icon-button[hidden] {
+    display: none;
+}
+
+.pk-button:hover,
+.pk-icon-button:hover {
+    background: var(--ground-hover);
+}
+
+.pk-button:active,
+.pk-icon-button:active {
+    background: var(--ground-active);
+}
+
+/* Outside of the button with a gap, so that it is seen on the accent too. */
+.pk-button:focus-visible,
+.pk-icon-button:focus-visible {
+    outline: 2px solid var(--pk-focus);
+    outline-offset: 1px;
+}
+
+.pk-button:disabled,
+.pk-icon-button:disabled {
+    opacity: 0.45;
+    pointer-events: none;
+}
+
+/* An icon stands closer to the edge than a text, so that both look the same. */
+.pk-button:has(> svg:first-child) {
+    padding-left: 7px;
+}
+
+.pk-button > svg {
+    color: var(--pk-text-muted);
+}
+
+/* Icon button: quiet until the mouse is over it. */
+.pk-icon-button {
+    --ground: transparent;
+    --ground-hover: var(--pk-control-hover);
+
+    width: var(--pk-height);
+    padding: 0;
+    color: var(--pk-text-muted);
+}
+
+.pk-icon-button:hover {
+    color: var(--pk-text-strong);
+}
+
+/* Variants */
+.pk-button[data-variant="primary"] {
+    --ground: var(--pk-accent);
+    --ground-hover: var(--pk-accent-hover);
+    --ground-active: var(--pk-accent-active);
+
+    color: var(--pk-accent-text);
+}
+
+.pk-button[data-variant="quiet"] {
+    --ground: transparent;
+}
+
+.pk-button[data-variant="danger"],
+.pk-icon-button[data-variant="danger"]:hover {
+    --ground-hover: var(--pk-danger-tint);
+    --ground-active: var(--pk-danger-tint);
+
+    color: var(--pk-danger);
+}
+
+.pk-button[data-variant="primary"] > svg,
+.pk-button[data-variant="danger"] > svg {
+    color: inherit;
+}
+
+/* Switched on */
+.pk-button[aria-pressed="true"],
+.pk-icon-button[aria-pressed="true"] {
+    --ground: var(--pk-accent);
+    --ground-hover: var(--pk-accent-hover);
+    --ground-active: var(--pk-accent-active);
+
+    color: var(--pk-accent-text);
+}
+
+.pk-button[aria-pressed="true"] > svg {
+    color: inherit;
+}
+
+/* Sizes */
+.pk-button[data-size="small"],
+.pk-icon-button[data-size="small"] {
+    height: var(--pk-height-small);
+    border-radius: var(--pk-radius-small);
+    font-size: var(--pk-font-size-small);
+}
+
+.pk-button[data-size="small"] {
+    padding-inline: 8px;
+}
+
+.pk-button[data-size="small"]:has(> svg:first-child) {
+    padding-left: 6px;
+}
+
+.pk-icon-button[data-size="small"] {
+    width: var(--pk-height-small);
+}
+
+.pk-button[data-size="large"] {
+    height: var(--pk-height-large);
+    padding-inline: 16px;
+}
+
+.pk-button[data-size="large"]:has(> svg:first-child) {
+    padding-left: 12px;
+}

@@ -1,0 +1,115 @@
+/* .pk-input is on the <input> or <textarea> itself, or, with an icon or a button in it, on a box around it. */
+.pk-input {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    height: var(--pk-height);
+    margin: 0;
+    padding: 0 9px;
+    border: 1px solid var(--pk-border);
+    border-radius: var(--pk-radius-control);
+    outline: 0;
+    background: var(--pk-field);
+    color: var(--pk-text);
+    font-family: var(--pk-font);
+    font-size: var(--pk-font-size);
+    line-height: 1.45;
+    transition: border-color var(--pk-transition);
+}
+
+.pk-input::placeholder,
+.pk-input > input::placeholder {
+    color: var(--pk-text-muted);
+    opacity: 0.75;
+}
+
+.pk-input:hover {
+    border-color: var(--pk-field-border-hover);
+}
+
+.pk-input:focus,
+.pk-input:has(> input:focus) {
+    border-color: var(--pk-focus);
+}
+
+.pk-input[aria-invalid="true"],
+.pk-input:has(> input[aria-invalid="true"]) {
+    border-color: var(--pk-danger);
+}
+
+.pk-input:disabled,
+.pk-input:has(> input:disabled) {
+    opacity: 0.45;
+    pointer-events: none;
+}
+
+textarea.pk-input {
+    display: block;
+    height: auto;
+    min-height: calc(var(--pk-height) * 2);
+    padding-block: 5px;
+    resize: vertical;
+    scrollbar-color: var(--pk-scrollbar) transparent;
+    scrollbar-width: thin;
+}
+
+.pk-input[data-size="small"] {
+    height: var(--pk-height-small);
+    border-radius: var(--pk-radius-small);
+    font-size: var(--pk-font-size-small);
+}
+
+/* The box around an input */
+.pk-input:has(> input) {
+    display: flex;
+    align-items: center;
+    gap: var(--pk-gap);
+    padding: 0 2px 0 7px;
+    color: var(--pk-text-muted);
+    cursor: text;
+}
+
+.pk-input > input {
+    flex: 1 1 auto;
+    width: 0;
+    min-width: 0;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--pk-text);
+    font: inherit;
+}
+
+.pk-input > input[type="search"]::-webkit-search-cancel-button {
+    display: none;
+}
+
+/* Two pixels smaller than the box on each side, with a corner that follows it. */
+.pk-input > .pk-icon-button {
+    width: calc(var(--pk-height) - 6px);
+    height: calc(var(--pk-height) - 6px);
+    border-radius: calc(var(--pk-radius-control) - 2px);
+}
+
+/* A label, the input, and a hint or an error */
+.pk-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--pk-gap-small);
+    min-width: 0;
+}
+
+.pk-field-label,
+.pk-field-hint,
+.pk-field-error {
+    color: var(--pk-text-muted);
+    font-size: var(--pk-font-size-small);
+    line-height: 1.35;
+}
+
+.pk-field-error {
+    color: var(--pk-danger);
+}

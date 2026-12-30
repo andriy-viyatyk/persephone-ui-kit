@@ -1,0 +1,19 @@
+{
+    "name": "@persephone-ui/core",
+    "version": "0.1.0",
+    "private": true,
+    "description": "Theme, icons and components in the style of Persephone. Plain TypeScript and CSS, no framework, no dependency.",
+    "license": "MIT",
+    "type": "module",
+    "sideEffects": ["*.css"],
+    "types": "./dist/index.d.ts",
+    "exports": {
+        ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" },
+        "./core.css": "./dist/core.css",
+        "./package.json": "./package.json"
+    },
+    "files": ["dist"],
+    "scripts": {
+        "build": "vite build && tsc -p tsconfig.build.json"
+    }
+}

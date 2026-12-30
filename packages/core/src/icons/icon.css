@@ -1,0 +1,6 @@
+.pk-icon,
+svg[data-icon] {
+    flex: none;
+    width: var(--pk-icon);
+    height: var(--pk-icon);
+}

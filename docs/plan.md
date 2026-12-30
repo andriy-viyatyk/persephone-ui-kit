@@ -1,0 +1,46 @@
+# Plan
+
+The order is a proposal: the user names the next component. The names in brackets are the counterparts in Persephone.
+
+## 1. First components — in review
+
+- [ ] Look: colours, sizes, corners, distances (page *Sample page*)
+- [ ] Panel (`Panel`)
+- [ ] Button, icon button (`Button`, `IconButton`)
+- [ ] Input, textarea, field (`Input`, `Textarea`, `Label`)
+- [ ] Icons (`theme/icons.ts`)
+
+## 2. Components, one by one
+
+- [ ] Checkbox, radio button, switch (`Checkbox`, `RadioGroup`, `Switch`)
+- [ ] Segmented control, split button, toolbar (`SegmentedControl`, `SplitButton`, `Toolbar`)
+- [ ] Tag, dot, spinner, progress (`Tag`, `Dot`, `Spinner`, `ProgressBar`)
+- [ ] Popover, tooltip, menu (`Popover`, `Tooltip`, `Menu`); with them the base class for behaviour
+- [ ] Dialog, notification, progress overlay (`Dialog`, `Notification`, `Progress`)
+- [ ] `render-grid` moves in; list, select, multi-select (`ListBox`, `Select`, `MultiSelect`, `MultiListBox`)
+- [ ] Tree, breadcrumb, category list (`Tree`, `Breadcrumb`, `CategoryList`)
+- [ ] Splitter, collapsible panels (`Splitter`, `CollapsiblePanelStack`)
+- [ ] Date, path, tags, slider (`DateInput`, `PathInput`, `TagsInput`, `Slider`)
+- [ ] Image viewport, minimap (`ImageViewport`, `Minimap`): decide whether they belong here
+
+## 3. Large parts
+
+- [ ] `av-grid` moves in and uses `core`. It has users outside of Persephone, so this is a major version of `av-grid`
+      with the same package name.
+- [ ] `markdown-viewer`
+
+## 4. Boards
+
+- [ ] One script file and one stylesheet for a board without a build
+- [ ] A reference for agents, generated from the stories, and a skill or guide "build a board in the style of Persephone"
+
+## 5. Persephone moves over
+
+- [ ] Component by component, behind its existing `uikit` views
+
+## Open questions
+
+- **Names on npm.** `@persephone-ui/core` is a working name; the scope has to be free, or the packages are named without one.
+- **Weak themes.** In Monokai the accent (`#49483e`) is hardly different from a normal button, so the main action doesn't
+  stand out. Muted text has a contrast below 4.5 in Monokai (3.0), both Solarized themes (2.8, 2.5) and Quiet Light (4.1).
+  These are values of Persephone's themes; the kit can't repair them well.

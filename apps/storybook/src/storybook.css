@@ -1,0 +1,304 @@
+/* Only what the storybook itself needs. What another page would need too belongs into the kit. */
+html,
+body {
+    height: 100%;
+    margin: 0;
+}
+
+#app {
+    height: 100%;
+}
+
+.sb-top {
+    flex: none;
+}
+
+.sb-themes {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: end;
+    gap: var(--pk-gap-small);
+    padding: 6px 0;
+}
+
+.sb-columns {
+    display: flex;
+    flex: 1;
+    gap: var(--pk-gap-panels);
+    min-height: 0;
+}
+
+.sb-nav {
+    flex: none;
+    width: 190px;
+}
+
+.sb-nav .pk-panel-body {
+    padding: 8px 6px;
+}
+
+.sb-nav-group {
+    padding: 8px 8px 4px;
+    color: var(--pk-text-muted);
+    font-size: var(--pk-font-size-small);
+}
+
+/* Becomes the item of the List component. */
+.sb-nav-link {
+    display: block;
+    padding: 3px 8px;
+    border-radius: var(--pk-radius-small);
+    color: var(--pk-text);
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.sb-nav-link:hover {
+    background: var(--pk-control);
+}
+
+.sb-nav-link[aria-current] {
+    background: var(--pk-accent);
+    color: var(--pk-accent-text);
+}
+
+.sb-nav-link:focus-visible {
+    outline: 2px solid var(--pk-focus);
+    outline-offset: -2px;
+}
+
+.sb-content {
+    flex: 1;
+    min-width: 0;
+    overflow: auto;
+    border-radius: var(--pk-radius-panel);
+    scrollbar-color: var(--pk-scrollbar) transparent;
+    scrollbar-width: thin;
+}
+
+.sb-page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--pk-gap-panels);
+    max-width: 900px;
+}
+
+.sb-page > .pk-panel {
+    flex: none;
+}
+
+.sb-intro {
+    padding: 8px var(--pk-padding) 10px;
+}
+
+.sb-intro h1 {
+    margin: 0 0 4px;
+    color: var(--pk-text-strong);
+    font-size: var(--pk-font-size-large);
+}
+
+.sb-intro p {
+    margin: 0;
+    color: var(--pk-text-muted);
+}
+
+.sb-note {
+    color: var(--pk-text-muted);
+    font-size: var(--pk-font-size-small);
+}
+
+.sb-stage {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 16px var(--pk-padding);
+}
+
+.sb-stage-column > * {
+    max-width: 380px;
+}
+
+.sb-stage-row {
+    flex-flow: row wrap;
+    align-items: center;
+    gap: var(--pk-gap);
+}
+
+.sb-stage-page {
+    padding: 14px;
+    background: var(--pk-page);
+}
+
+.sb-code {
+    overflow: auto;
+    margin: 0;
+    padding: var(--pk-padding);
+    border-top: 1px solid var(--pk-divider);
+    background: var(--pk-field);
+    color: var(--pk-text);
+    font: inherit;
+    font-size: var(--pk-font-size-small);
+    scrollbar-color: var(--pk-scrollbar) transparent;
+    scrollbar-width: thin;
+}
+
+[data-copied] {
+    color: var(--p-success) !important;
+}
+
+.sb-rules {
+    margin: 0;
+    padding-left: 18px;
+}
+
+.sb-rules li + li {
+    margin-top: 4px;
+}
+
+.sb-api {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 6px 20px;
+    margin: 0;
+}
+
+.sb-api dt {
+    color: var(--pk-text-strong);
+}
+
+.sb-api dd {
+    margin: 0;
+    color: var(--pk-text-muted);
+}
+
+.sb-variables {
+    display: grid;
+    grid-template-columns: 32px max-content max-content 1fr;
+    gap: 6px 14px;
+    align-items: center;
+}
+
+.sb-variables code {
+    font: inherit;
+}
+
+.sb-value {
+    color: var(--pk-text-muted);
+}
+
+.sb-swatch {
+    box-sizing: border-box;
+    justify-self: center;
+    width: 32px;
+    height: 20px;
+    border-radius: 5px;
+    box-shadow: 0 0 0 1px var(--pk-border);
+}
+
+.sb-find {
+    width: 260px;
+    margin-left: calc(var(--pk-gap) - var(--pk-padding));
+}
+
+.sb-icons {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 4px;
+}
+
+.sb-icon {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 4px 8px;
+    border: 0;
+    border-radius: var(--pk-radius-control);
+    background: none;
+    color: var(--pk-text);
+    font-family: inherit;
+    font-size: var(--pk-font-size-small);
+    cursor: pointer;
+}
+
+.sb-icon[hidden] {
+    display: none;
+}
+
+.sb-icon:hover {
+    background: var(--pk-control);
+}
+
+.sb-icon:focus-visible {
+    outline: 2px solid var(--pk-focus);
+}
+
+.sb-icon svg {
+    --pk-icon: 20px;
+}
+
+/* The sample page */
+.sb-sample {
+    display: flex;
+    flex-direction: column;
+    gap: var(--pk-gap-panels);
+    height: 100%;
+}
+
+.sb-sample > .pk-panel {
+    flex: none;
+}
+
+.sb-sample-search {
+    width: 220px;
+}
+
+.sb-sample-columns {
+    display: flex;
+    flex: 1;
+    gap: var(--pk-gap-panels);
+    min-height: 0;
+}
+
+.sb-sample-list {
+    flex: none;
+    width: 230px;
+}
+
+.sb-sample-list .pk-panel-body {
+    padding: 6px;
+}
+
+.sb-sample-right {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--pk-gap-panels);
+    min-width: 0;
+}
+
+.sb-sample-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px var(--pk-padding);
+    align-items: start;
+}
+
+.sb-sample-wide {
+    grid-column: 1 / -1;
+}
+
+.sb-sample-actions {
+    display: flex;
+    gap: var(--pk-gap);
+    margin-top: 2px;
+}
+
+.sb-sample-response {
+    flex: 1;
+}
+
+.sb-sample-response pre {
+    margin: 0;
+    font: inherit;
+}
