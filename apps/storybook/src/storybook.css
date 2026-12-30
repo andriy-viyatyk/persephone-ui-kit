@@ -114,7 +114,8 @@ body {
 
 .sb-api {
     display: grid;
-    grid-template-columns: max-content 1fr;
+    grid-template-columns: fit-content(40%) minmax(0, 1fr); /* a long option wraps, and leaves room for its description */
+    overflow-wrap: anywhere;
     gap: 6px 20px;
     margin: 0;
 }
