@@ -157,6 +157,16 @@ export abstract class ListBase<Item extends ListItem, Props extends ListBaseProp
         return found;
     }
 
+    /** Whether there would be something to show without a search. */
+    protected get hasItems(): boolean {
+        return (this.props.items ?? []).length > 0;
+    }
+
+    /** So many rows at the top stay in view while the others scroll. */
+    protected get fixedRows(): number {
+        return 0;
+    }
+
     /** Where the keyboard goes when a search has found something. */
     protected firstFound(): number {
         return this.usableFrom(0, 1);
@@ -218,7 +228,7 @@ export abstract class ListBase<Item extends ListItem, Props extends ListBaseProp
             whiteSpaceY: ROOM,
             overscanRow: OVERSCAN,
             renderCell: (cell) => this.drawRow(cell),
-            ...this.engineHeight(),
+            ...this.engineOptions(),
         });
         this.own(() => this.engine.destroy());
         root.append(message);
@@ -257,7 +267,7 @@ export abstract class ListBase<Item extends ListItem, Props extends ListBaseProp
         if ("items" in changes || "search" in changes) this.filter();
         if ("label" in changes) this.showName();
         this.showState();
-        this.engine.setOptions(this.engineHeight());
+        this.engine.setOptions(this.engineOptions());
         this.readRowHeight();
         this.fitScrollbar();
         this.redraw();
@@ -279,12 +289,13 @@ export abstract class ListBase<Item extends ListItem, Props extends ListBaseProp
     /** After `filter`. */
     protected showRows(): void {
         this.showState();
+        this.engine.setOptions(this.engineOptions());
         this.fitScrollbar();
         this.redraw();
     }
 
     protected showState(): void {
-        const { size, compact, scrollbar, loading, empty, maxRows, items = [] } = this.props;
+        const { size, compact, scrollbar, loading, empty, maxRows } = this.props;
         setAttribute(this.root, "data-size", size);
         this.root.toggleAttribute("data-compact", compact ?? false);
         setAttribute(this.root, "data-scrollbar", scrollbar === "always" ? "always" : undefined);
@@ -300,7 +311,7 @@ export abstract class ListBase<Item extends ListItem, Props extends ListBaseProp
             spinner.setAttribute("aria-label", texts.loading);
             this.message.replaceChildren(spinner);
         } else if (hasMessage) {
-            this.message.replaceChildren(items.length > 0 ? texts.nothingFound : (empty ?? texts.noItems));
+            this.message.replaceChildren(this.hasItems ? texts.nothingFound : (empty ?? texts.noItems));
         } else this.message.replaceChildren();
         this.showActive();
     }
@@ -310,10 +321,11 @@ export abstract class ListBase<Item extends ListItem, Props extends ListBaseProp
         this.releaseLabel = showLabel(this.box, this.props.label, () => this.focus());
     }
 
-    private engineHeight(): { height: string | undefined; growToHeight: string | undefined } {
+    private engineOptions(): { height: string | undefined; growToHeight: string | undefined; stickyTop: number } {
         const { maxRows } = this.props;
-        if (maxRows === undefined) return { height: "100%", growToHeight: undefined };
-        return { height: undefined, growToHeight: `${maxRows * this.rowHeight + ROOM}px` };
+        const stickyTop = this.fixedRows;
+        if (maxRows === undefined) return { height: "100%", growToHeight: undefined, stickyTop };
+        return { height: undefined, growToHeight: `${maxRows * this.rowHeight + ROOM}px`, stickyTop };
     }
 
     private readRowHeight(): void {
@@ -321,7 +333,7 @@ export abstract class ListBase<Item extends ListItem, Props extends ListBaseProp
         const height = this.props.rowHeight ?? (fromTheme || this.rowHeight);
         if (height === this.rowHeight) return;
         this.rowHeight = height;
-        this.engine.setOptions({ rowHeight: height, ...this.engineHeight() });
+        this.engine.setOptions({ rowHeight: height, ...this.engineOptions() });
         this.redraw();
     }
 

@@ -5,6 +5,12 @@ with the same title (`git log --grep "<title>"`).
 
 ## 2026-12-30
 
+### Breadcrumb, category list, and the scrollbar of a panel
+- `Breadcrumb`: a path as text; the first parts go into a menu when there is too little room.
+- `CategoryList` extends `List`: names in categories, one level at a time, with numbers. `isInCategory()` is the filter.
+- `pk-panel-body` shows its scrollbar only under the mouse; `data-scrollbar="always"` shows it always.
+- `ListBase` can keep rows at the top (`fixedRows`); the arrow of a row is shared by tree and category list (`arrow.ts`).
+
 ### Scrollbars of lists only under the mouse
 - List, list with checkboxes and tree: `scrollbar: "always"` shows it always, as select and multi-select do.
 

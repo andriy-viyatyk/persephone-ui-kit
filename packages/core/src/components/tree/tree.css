@@ -4,34 +4,6 @@
     padding-left: calc(6px + var(--level, 0) * 16px); /* INDENT in Tree.ts */
 }
 
-.pk-tree-arrow {
-    display: flex;
-    flex: none;
-    align-items: center;
-    justify-content: center;
-    align-self: stretch;
-    width: 16px;
-    margin-right: -6px;
-    color: var(--pk-text-muted);
-}
-
-.pk-tree-arrow > .pk-icon {
-    width: 12px;
-    height: 12px;
-}
-
-.pk-tree-arrow > .pk-spinner {
-    --pk-icon: 12px;
-}
-
-.pk-tree-arrow:hover {
-    color: var(--pk-text-strong);
-}
-
-.pk-tree:focus-within .pk-list-item[aria-selected="true"] > .pk-tree-arrow {
-    color: inherit;
-}
-
 /* A branch is empty, or couldn't be loaded: below the labels of its items */
 .pk-tree .pk-list-section[data-note] {
     align-items: center;

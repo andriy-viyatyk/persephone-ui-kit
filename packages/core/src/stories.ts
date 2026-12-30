@@ -1,3 +1,5 @@
+import { breadcrumb } from "./components/breadcrumb/breadcrumb.story.js";
+import { categoryList } from "./components/category-list/categoryList.story.js";
 import { button } from "./components/button/button.story.js";
 import { iconButton } from "./components/button/iconButton.story.js";
 import { dialog } from "./components/dialog/dialog.story.js";
@@ -32,12 +34,14 @@ export type { ApiRow, Example, Story } from "./story.js";
 export const stories: Story[] = [
     panel,
     toolbar,
+    breadcrumb,
     button,
     iconButton,
     splitButton,
     list,
     multiList,
     tree,
+    categoryList,
     menu,
     popover,
     tooltip,

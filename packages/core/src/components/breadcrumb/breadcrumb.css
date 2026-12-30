@@ -1,0 +1,111 @@
+/* As wide as all its parts (--full, from Breadcrumb.ts), or as its container. Then the first parts go into a menu. */
+.pk-breadcrumb {
+    display: flex;
+    flex: 0 1 auto;
+    align-items: center;
+    box-sizing: border-box;
+    width: var(--full, auto);
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    color: var(--pk-text-muted);
+    font-family: var(--pk-font);
+    font-size: var(--pk-font-size);
+    line-height: 1.5;
+    white-space: nowrap;
+}
+
+.pk-breadcrumb[data-size="small"] {
+    --pk-height: var(--pk-height-small);
+    --pk-font-size: var(--pk-font-size-small);
+}
+
+/* In a row it takes the room that the others leave, and doesn't push them into a second row. */
+:is(.pk-toolbar, .pk-panel-header) > .pk-breadcrumb {
+    flex: 1 1 0;
+    min-width: min(var(--full, 0px), 160px);
+    max-width: var(--full, none);
+}
+
+/* Its text is where a title would be. */
+.pk-panel-header > .pk-breadcrumb:first-child {
+    margin-left: -5px;
+}
+
+/* A part, and the arrow to the next one */
+.pk-breadcrumb-place {
+    display: flex;
+    flex: none;
+    align-items: center;
+}
+
+.pk-breadcrumb-place:last-child {
+    flex: 0 1 auto;
+    min-width: 0;
+}
+
+.pk-breadcrumb[data-measuring] > .pk-breadcrumb-place {
+    flex: none;
+}
+
+.pk-breadcrumb-place[hidden] {
+    display: none;
+}
+
+.pk-breadcrumb-place > .pk-icon {
+    width: 12px;
+    height: 12px;
+    opacity: 0.75;
+}
+
+.pk-breadcrumb-part {
+    display: block;
+    box-sizing: border-box;
+    height: calc(var(--pk-height) - 4px);
+    margin: 0;
+    padding: 0 5px;
+    overflow: hidden;
+    border: 0;
+    border-radius: var(--pk-radius-small);
+    outline: 0 solid transparent;
+    background: none;
+    color: inherit;
+    font: inherit;
+    line-height: calc(var(--pk-height) - 4px);
+    text-overflow: ellipsis;
+}
+
+button.pk-breadcrumb-part {
+    cursor: pointer;
+    transition:
+        background-color var(--pk-transition),
+        color var(--pk-transition);
+}
+
+button.pk-breadcrumb-part:hover,
+button.pk-breadcrumb-part[aria-expanded="true"] {
+    background: var(--pk-control-hover);
+    color: var(--pk-text-strong);
+}
+
+button.pk-breadcrumb-part:active {
+    background: var(--pk-control-active);
+}
+
+.pk-breadcrumb-part:focus-visible {
+    outline: 2px solid var(--pk-focus);
+    outline-offset: -2px; /* the breadcrumb cuts off what is outside of it */
+}
+
+button.pk-breadcrumb-part > .pk-icon {
+    display: block;
+}
+
+.pk-breadcrumb-part[aria-current] {
+    color: var(--pk-text-strong);
+}
+
+.pk-breadcrumb[aria-disabled] {
+    opacity: 0.45;
+    pointer-events: none;
+}

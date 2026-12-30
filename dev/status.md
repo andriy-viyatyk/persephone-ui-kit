@@ -6,14 +6,13 @@ Read this first. It says where the work stands today; keep it to one screen.
 
 ## In progress
 
-Nothing. The tree, dragging rows, compact lists and their scrollbars were the last step; the user has approved them.
+Nothing. The breadcrumb, the category list and the scrollbar of a panel were the last step; the user has approved them.
 
 ## Waiting for the user
 
 - A yes to start the next step.
-- Whether the body of a panel hides its scrollbar too, as in Persephone.
 - Whether the tree gets selecting several items with Ctrl and Shift now, or when Persephone's Explorer moves over.
 
 ## Next
 
-Breadcrumb and category list: [plan](plan.md), section 2.
+Splitter and collapsible panels: [plan](plan.md), section 2.

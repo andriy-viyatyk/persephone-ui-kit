@@ -1,7 +1,8 @@
-import { icon, type IconName } from "../../icons/icon.js";
+import type { IconName } from "../../icons/icon.js";
 import { setAttribute } from "../../label.js";
 import { hasWords } from "../../search.js";
 import { texts } from "../../texts.js";
+import { showArrow } from "../list/arrow.js";
 import { List, type ListProps } from "../list/List.js";
 import type { ListItem } from "../list/ListBase.js";
 import type { Drop, DropSpot } from "../list/rowDrag.js";
@@ -355,7 +356,7 @@ export class Tree<Item extends TreeItem = TreeItem> extends List<Item, TreeProps
     }
 
     private isOnArrow(event: Event): boolean {
-        return event.target instanceof Element && event.target.closest(".pk-tree-arrow") !== null;
+        return event.target instanceof Element && event.target.closest(".pk-list-arrow") !== null;
     }
 
     protected override itemAt(event: Event): Item | undefined {
@@ -400,26 +401,8 @@ export class Tree<Item extends TreeItem = TreeItem> extends List<Item, TreeProps
         setAttribute(row, "aria-expanded", isBranch ? String(isOpen) : undefined);
         setAttribute(row, "aria-busy", isLoading ? "true" : undefined);
 
-        // An item without an arrow has the empty place, so that the labels of one level are below each other.
-        let arrow = row.querySelector<HTMLElement>(":scope > .pk-tree-arrow");
-        if (item.section) {
-            arrow?.remove();
-            return;
-        }
-        if (!arrow) {
-            arrow = document.createElement("span");
-            arrow.className = "pk-tree-arrow";
-        }
-        if (row.firstChild !== arrow) row.prepend(arrow);
-        const shows = !isBranch ? "nothing" : isLoading ? "spinner" : isOpen ? "chevron-down" : "chevron-right";
-        if (arrow.dataset.shows === shows) return;
-        arrow.dataset.shows = shows;
-        if (shows === "nothing") arrow.replaceChildren();
-        else if (shows === "spinner") {
-            const spinner = document.createElement("span");
-            spinner.className = "pk-spinner";
-            arrow.replaceChildren(spinner);
-        } else arrow.replaceChildren(icon(shows));
+        if (item.section) showArrow(row, undefined);
+        else showArrow(row, !isBranch ? "nothing" : isLoading ? "spinner" : isOpen ? "chevron-down" : "chevron-right");
     }
 
     protected override iconOf(item: Item): ListItem["icon"] {

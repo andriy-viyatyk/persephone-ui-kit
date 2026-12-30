@@ -114,6 +114,18 @@
     }
 }
 
+/* Rows that stay at the top (fixedRows): the others scroll below them. The ground ends where the items end, because on a
+   display that is scaled to 150% its edge would be seen as a line. */
+.pk-list-rows .avg-sticky-top {
+    --ground: var(--pk-surface);
+
+    background: linear-gradient(var(--ground), var(--ground)) 4px 0 / calc(100% - 8px) 100% no-repeat;
+}
+
+:is(.pk-floating, .pk-dialog) .pk-list-rows .avg-sticky-top {
+    --ground: var(--pk-surface-raised);
+}
+
 /* The engine places this one; the item in it keeps a distance to the edges. */
 .pk-list-row {
     box-sizing: border-box;
@@ -213,6 +225,35 @@
     width: var(--pk-icon);
     height: var(--pk-icon);
     color: var(--pk-text-muted);
+}
+
+/* In front of a branch of a tree, and of a category. Its place is there in the other rows too. */
+.pk-list-arrow {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    align-self: stretch;
+    width: 16px;
+    margin-right: -6px;
+    color: var(--pk-text-muted);
+}
+
+.pk-list-arrow > .pk-icon {
+    width: 12px;
+    height: 12px;
+}
+
+.pk-list-arrow > .pk-spinner {
+    --pk-icon: 12px;
+}
+
+.pk-list-arrow:hover {
+    color: var(--pk-text-strong);
+}
+
+.pk-list:focus-within .pk-list-item[aria-selected="true"] > .pk-list-arrow {
+    color: inherit;
 }
 
 .pk-list-label {

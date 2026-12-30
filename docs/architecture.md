@@ -48,8 +48,8 @@ rule draws them.
    `value` is always the current one. `View` gets more, for example child components, when a component needs it.
 
 What two components have in common is in an abstract class: `Floating` (popover, menu), `ListBase` (list, list with
-checkboxes), `SelectBase` (select, multi-select). A select makes a list each time it opens, in a popover. A tree is a list
-that works out itself which rows it has; dragging rows, `rowDrag.ts`, belongs to all lists.
+checkboxes), `SelectBase` (select, multi-select). A select makes a list each time it opens, in a popover. A tree and a category list are
+lists that work out themselves which rows they have; dragging rows, `rowDrag.ts`, belongs to all lists.
 
 The tooltip and the x of the inputs are neither: `startTooltips()` listens on the document and shows every `title`, so elements come and go freely.
 `startClearButtons()` does the same for every input. A page calls both once.

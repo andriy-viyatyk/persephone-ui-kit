@@ -1,4 +1,6 @@
 export { fillIcons, icon, iconNames, type IconName } from "./icons/icon.js";
+export { Breadcrumb, type BreadcrumbProps } from "./components/breadcrumb/Breadcrumb.js";
+export { CategoryList, isInCategory, type CategoryItem, type CategoryListProps } from "./components/category-list/CategoryList.js";
 export { ask, askText, type AskOptions, type AskTextOptions } from "./components/dialog/ask.js";
 export { Dialog, type DialogButton, type DialogProps } from "./components/dialog/Dialog.js";
 export { startClearButtons } from "./components/input/clearButtons.js";

@@ -23,7 +23,7 @@ The order is a proposal: the user names the next component. The names in bracket
 - [x] `render-grid` moves in; list (`ListBox`)
 - [x] Select, multi-select, list with checkboxes (`Select`, `MultiSelect`, `MultiListBox`)
 - [x] Tree (`Tree`); dragging rows, for the list too
-- [ ] Breadcrumb, category list (`Breadcrumb`, `CategoryList`)
+- [x] Breadcrumb, category list (`Breadcrumb`, `CategoryList`)
 - [ ] What Persephone's Explorer needs of the tree besides: several selected items (Ctrl, Shift, Ctrl+A), dragging them
       together, a root that can't be closed, a second, paler label
 - [ ] Splitter, collapsible panels (`Splitter`, `CollapsiblePanelStack`)

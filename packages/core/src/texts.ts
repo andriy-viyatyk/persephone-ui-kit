@@ -15,6 +15,12 @@ export const texts = {
     tryAgain: "Try again",
     /** In the empty search field of a list. */
     search: "Search",
+    /** The first item of a category list. */
+    all: "All",
+    /** The arrow of an open category. */
+    back: "Back",
+    /** The button for the parts of a breadcrumb that have no room. */
+    more: "More",
     selectAll: "Select all",
     /** The same while searching: only those that are found. */
     selectFound: "Select all found",

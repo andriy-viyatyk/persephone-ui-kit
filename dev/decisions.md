@@ -60,3 +60,8 @@ What was decided and why, so that it isn't discussed or undone again. How things
 | 2026-12-30 | A tree has a compact mode with the row height of Persephone's Explorer (22px, the text stays as it is). | user |
 | 2026-12-30 | It is an option of its own, `compact`, for lists too; `size: "small"` is for smaller text. The normal height stays 26px. | agent, approved |
 | 2026-12-30 | The scrollbar of a list, a list with checkboxes and a tree is seen only while the mouse is on it, because a page with several scrollbars looks restless; `scrollbar: "always"` shows it always. In a select and multi-select it is always seen, so that one knows there is more. | user |
+| 2026-12-30 | The body of a panel hides its scrollbar too while the mouse isn't on it, as in Persephone; `data-scrollbar="always"` shows it. | agent, approved |
+| 2026-12-30 | A breadcrumb that is too narrow puts its first parts into a menu; Persephone cuts them off. The last part is white, in Persephone blue. | agent, approved |
+| 2026-12-30 | A category list shows one level at a time, as in Persephone, and isn't a tree: it is for a narrow panel. New: categories in categories, search in all levels, keyboard, no arrows and no empty place when there are no categories. | agent, approved |
+| 2026-12-30 | In a category list a click on the open category selects all of it, as in Persephone; when it is selected already, the click goes back. | agent, approved |
+| 2026-12-30 | Breadcrumb and category list both divide at `/` by themselves. In Persephone the category list divides at `:`. | agent, approved |

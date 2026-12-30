@@ -64,6 +64,14 @@
     padding: var(--pk-padding);
     scrollbar-color: var(--pk-scrollbar) transparent;
     scrollbar-width: thin;
+    transition: scrollbar-color 0.3s ease;
+}
+
+/* As in a list: seen only while the mouse is on it, or drags it. */
+@media (hover: hover) {
+    .pk-panel-body:not([data-scrollbar="always"], :hover, :active) {
+        scrollbar-color: transparent transparent;
+    }
 }
 
 /* For a list or a grid that reaches the edges. */

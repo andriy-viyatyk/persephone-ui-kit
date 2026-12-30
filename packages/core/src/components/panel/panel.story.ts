@@ -9,6 +9,7 @@ export const panel: Story = {
         "Don't put a panel in a panel. Inside one, a title and some space are enough to separate things.",
         "The gap between panels comes from the page; panels have no margin.",
         "The header holds the title on the left and the actions for this panel on the right, after pk-push.",
+        "The scrollbar of the content is seen only while the mouse is on it. For the main view of a page, where one should see that there is more, set data-scrollbar=\"always\".",
     ],
     api: [
         { name: "pk-page", description: "The ground: a column of panels with the right gaps. Also sets font and text colour." },
@@ -18,6 +19,7 @@ export const panel: Story = {
         { name: "pk-push", description: "Goes to the right end of the header, with everything after it." },
         { name: "pk-panel-body", description: "The content. It scrolls when it is too high." },
         { name: "data-flush", description: "On the body: no padding, for a list or a grid that reaches the edges." },
+        { name: 'data-scrollbar="always"', description: "On the body: its scrollbar is always seen, and not only while the mouse is on it." },
     ],
     examples: [
         {
@@ -31,6 +33,18 @@ export const panel: Story = {
         <button class="pk-icon-button" aria-label="Close"><svg data-icon="close"></svg></button>
     </header>
     <div class="pk-panel-body">12 files contain the text.</div>
+</section>`,
+        },
+        {
+            title: "Scrolling",
+            note: "The scrollbar on the left is seen while the mouse is there, the one on the right always",
+            layout: "row",
+            html: `
+<section class="pk-panel" style="width: 260px; height: 130px">
+    <div class="pk-panel-body">Monday, sunny.<br>Tuesday, sunny.<br>Wednesday, clouds.<br>Thursday, rain.<br>Friday, rain.<br>Saturday, storm.<br>Sunday, sunny again.</div>
+</section>
+<section class="pk-panel" style="width: 260px; height: 130px">
+    <div class="pk-panel-body" data-scrollbar="always">Monday, sunny.<br>Tuesday, sunny.<br>Wednesday, clouds.<br>Thursday, rain.<br>Friday, rain.<br>Saturday, storm.<br>Sunday, sunny again.</div>
 </section>`,
         },
         {
