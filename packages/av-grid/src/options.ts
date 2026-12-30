@@ -24,10 +24,12 @@ import type {
     DeleteColumnsEvent,
     DeleteRowsEvent,
     Filter,
+    FilterBarParts,
     GetFilterOptions,
     GridContextMenuEvent,
     InvalidEditEvent,
     MenuItem,
+    PersistColumnsOptions,
     PersistFiltersOptions,
     ColumnGroupContext,
     RowContext,
@@ -658,6 +660,17 @@ export interface AVGridOptions<R = any> {
      */
     disableColumnReorder?: boolean | undefined;
     /**
+     * Remember the order and the widths of the columns, and which are hidden, under `Columns-${name}`.
+     *
+     * ```js
+     * AVGrid.create(el, { rows, columns, persistColumns: { name: "orders" } });
+     * ```
+     *
+     * Only what the user has changed is stored, so what you change about the other columns later is seen. It is read at
+     * `create()`, and when `setColumns()` brings new columns. `resetColumns()` deletes it.
+     */
+    persistColumns?: PersistColumnsOptions | undefined;
+    /**
      * Give one column a tree gutter — indent guides and a chevron or stub in front of the
      * column's ordinary content. The host's rows are already flat and in display order; the grid
      * changes nothing about which rows exist. See `TreeColumnOptions`.
@@ -689,11 +702,14 @@ export interface AVGridOptions<R = any> {
      * a panel of its own — leave this off and call `AVGrid.createFilterBar(el, { grid })`
      * instead; a grid can have any number of bars, mounted either way.
      *
+     * An object says more about it: `{ pinned, clearButton, columnsButton }`. With `columnsButton: true` the button with
+     * the list of columns stands at its right end, and the bar is always there.
+     *
      * Read at `create()`: the grid wraps itself in a flex column to make room, which is not
      * something to do to a page later. `setOptions({ filterBar: false })` still takes the bar
      * away, and `true` puts it back on a grid that was created with one.
      */
-    filterBar?: boolean | undefined;
+    filterBar?: boolean | FilterBarParts | undefined;
 
     // -----------------------------------------------------------------------
     // Callbacks

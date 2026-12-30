@@ -10,7 +10,8 @@ export interface Drop<Item extends ListItem> {
     target: Item | undefined;
     /** Where, seen from the target. Without a target it is "after". */
     place: "before" | "inside" | "after";
-    event: DragEvent;
+    /** Of the mouse, or of the key, when the user has moved it with Alt and an arrow. */
+    event: DragEvent | KeyboardEvent;
 }
 
 /** What belongs to a place in a row. `level` is how far the line that marks it is indented. */
@@ -85,11 +86,19 @@ export class RowDrag<Item extends ListItem> {
         };
     }
 
+    isDraggable(item: Item): boolean {
+        const { draggable } = this.rows.props();
+        return !item.disabled && !item.section && Boolean(typeof draggable === "function" ? draggable(item) : draggable);
+    }
+
+    accepts(drop: Drop<Item>): boolean {
+        const { canDrop } = this.rows.props();
+        return canDrop ? canDrop(drop) : this.rows.accepts(drop);
+    }
+
     /** What a drawn row shows of it. */
     showRow(row: HTMLElement, item: Item, index: number): void {
-        const { draggable } = this.rows.props();
-        const isDraggable = !item.disabled && !item.section && (typeof draggable === "function" ? draggable(item) : draggable);
-        if (isDraggable) row.draggable = true;
+        if (this.isDraggable(item)) row.draggable = true;
         else row.removeAttribute("draggable");
         row.toggleAttribute("data-dragged", dragged?.source === this.list && dragged.item.value === item.value);
         const mark = this.mark?.index === index ? this.mark : undefined;
@@ -149,12 +158,10 @@ export class RowDrag<Item extends ListItem> {
         const { source } = dragged ?? {};
         const item = dragged?.item as Item | undefined;
         dataTransfer.dropEffect = item ? "move" : "copy";
-        const accepts = (drop: Drop<Item>) => (this.rows.props().canDrop ?? ((asked) => this.rows.accepts(asked)))(drop);
-
         if (index < 0) {
             this.hover(-1);
             const drop: Drop<Item> = { item, source, target: undefined, place: "after", event };
-            return accepts(drop) ? { drop, mark: { index: this.rows.lastRow(), place: "after", level: 0 } } : undefined;
+            return this.accepts(drop) ? { drop, mark: { index: this.rows.lastRow(), place: "after", level: 0 } } : undefined;
         }
         const row = (event.target as Element).closest(".pk-list-row, .pk-tab-row")!.getBoundingClientRect();
         const part = (event.clientY - row.top) / row.height;
@@ -166,7 +173,7 @@ export class RowDrag<Item extends ListItem> {
             const spot = this.rows.spotAt(index, place, event.clientX);
             const drop: Drop<Item> = { item, source, target: spot.target, place: spot.place, event };
             const isItself = source === this.list && item && spot.target && this.rows.holds(item, spot.target);
-            if (!isItself && accepts(drop)) return { drop, mark: { index, place, level: spot.level } };
+            if (!isItself && this.accepts(drop)) return { drop, mark: { index, place, level: spot.level } };
         }
         return undefined;
     }

@@ -203,6 +203,10 @@
     display: none;
 }
 
+.pk-grid-filter-bar > .pk-push {
+    margin-left: auto;
+}
+
 /* A tag with two buttons in it: its text, and the x */
 .pk-tag.pk-grid-filter-chip {
     --pk-tag: 24px;
@@ -265,4 +269,40 @@
 .pk-grid-filter-edit:focus-visible {
     outline: 2px solid var(--pk-focus);
     outline-offset: 1px;
+}
+
+/* ---- The list of the columns button ---- */
+
+.pk-grid-columns {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    box-sizing: border-box;
+    min-width: 220px;
+    max-width: 400px;
+    min-height: 0;
+}
+
+/* The handle, and the scrollbar */
+.pk-grid-columns > .pk-select-widest {
+    padding-right: 36px;
+}
+
+.pk-grid-columns-buttons {
+    display: flex;
+    flex: none;
+    justify-content: flex-end;
+    padding: 4px;
+    border-top: 1px solid var(--pk-divider);
+}
+
+/* The handle of a column, and the pin of one that has none */
+.pk-grid-columns .pk-list-trailing > .pk-icon {
+    width: 14px;
+    height: 14px;
+}
+
+/* Nothing is moved while searching. */
+.pk-grid-columns[data-searching] .pk-grid-columns-handle {
+    visibility: hidden;
 }

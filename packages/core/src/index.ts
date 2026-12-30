@@ -16,7 +16,7 @@ export { List, type ListProps } from "./components/list/List.js";
 export type { ListItem } from "./components/list/ListBase.js";
 export { moveItem } from "./components/list/moveItem.js";
 export type { Drop } from "./components/list/rowDrag.js";
-export { MultiList, type MultiListProps } from "./components/list/MultiList.js";
+export { MultiList, type MultiListItem, type MultiListProps } from "./components/list/MultiList.js";
 export { Menu, type MenuItem, type MenuProps } from "./components/menu/Menu.js";
 export { notify, type Notification, type NotificationProps, type Tone } from "./components/notification/Notification.js";
 export { NumberRange, type NumberRangeProblem, type NumberRangeProps, type OpenNumberRange } from "./components/number-range/NumberRange.js";

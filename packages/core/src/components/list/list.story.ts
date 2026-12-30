@@ -31,7 +31,7 @@ export const list: Story = {
         { name: "compact", description: "true: lower rows with the same text, to see more of them, as in a file tree." },
         { name: "scrollbar", description: "“always”: it is always seen. Without it only while the mouse is on the list." },
         { name: "size", description: "“small” for smaller text." },
-        { name: "draggable, onDrop, canDrop", description: "The user can drag the rows, to put them in order or into another list. See Tree, where they are the same." },
+        { name: "draggable, onDrop, canDrop", description: "The user can drag the rows, to put them in order or into another list. See Tree, where they are the same. Alt with an arrow moves the item too, where the keyboard is." },
         { name: "rowHeight", description: "In pixels, when rows of the normal height don't fit." },
         { name: "loading", description: "Shows a spinner instead of the rows." },
         { name: "empty", description: "A text or an element for a list without items. When a search finds nothing, the list says so itself." },

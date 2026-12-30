@@ -139,3 +139,6 @@ What was decided and why, so that it isn't discussed or undone again. How things
 | 2026-12-30 | A day in the filter bar looks as in the date field, 2026-03-11, and not as in the cells, which use the format of the computer. | agent, approved |
 | 2026-12-30 | The presets below a calendar stand in one line. Those that have no room are in the menu of the last button, "…". | user |
 | 2026-12-30 | The root of the engine is a flex column when it has `growToHeight`, written inline, because the engine has no stylesheet. | agent, approved |
+| 2026-12-30 | A button beside the grid, or in the filter bar, shows, hides and orders the columns. Each change works at once. | agent, approved |
+| 2026-12-30 | `persistColumns` stores what the user has changed, and not the whole layout. | agent, approved |
+| 2026-12-30 | In a grid with groups of columns the list only shows and hides, as the header can't be dragged there either. | agent, approved |

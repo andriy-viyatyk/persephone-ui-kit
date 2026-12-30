@@ -1104,12 +1104,13 @@ export function validateOnTreeToggle<R>(
     return onTreeToggle as ((row: R, expanded: boolean) => void) | undefined;
 }
 
-export function validatePersistFilters(persist: unknown): PersistFiltersOptions | undefined {
+/** `persistFilters` and `persistColumns` have the same form. */
+export function validatePersist(option: string, persist: unknown): PersistFiltersOptions | undefined {
     if (persist === undefined) return undefined;
     const p = persist as PersistFiltersOptions;
     if (!p || typeof p !== "object" || typeof p.name !== "string" || !p.name.length) {
         fail(
-            `\`persistFilters\` must be an object like { name: "orders" }, but was ` +
+            `\`${option}\` must be an object like { name: "orders" }, but was ` +
                 `${describe(persist)}. The name becomes the storage key.`,
         );
     }

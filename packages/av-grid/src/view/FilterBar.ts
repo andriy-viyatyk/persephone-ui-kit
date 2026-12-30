@@ -2,19 +2,16 @@ import { icon } from "@persephone-ui/core";
 import { conditionText, isBuiltInType, readCondition } from "../filterCondition.js";
 import { gridTexts } from "../texts.js";
 import type { AVGridModel } from "../model/AVGridModel.js";
-import type { Column, Filter } from "../types.js";
+import type { Column, Filter, FilterBarParts } from "../types.js";
+import { ColumnsButton } from "./ColumnsButton.js";
 import { showFilterPopover } from "./FilterPopover.js";
 
-export interface FilterBarOptions<R = any> {
+export interface FilterBarOptions<R = any> extends FilterBarParts {
     /** The grid whose filters it shows. */
     model: AVGridModel<R>;
     className?: string;
     /** Written as `data-name`, for tests and agents. */
     name?: string;
-    /** `false`: no "Clear all" at the end, for a toolbar that has one. */
-    clearButton?: boolean;
-    /** Keys of columns that are always there, first and in this order, also without a filter. */
-    pinned?: readonly string[];
 }
 
 /** What the filter bar shows for a filter. */
@@ -80,6 +77,7 @@ export class FilterBar<R = any> {
     readonly element = document.createElement("div");
     private readonly model: AVGridModel<R>;
     private readonly clearButton: HTMLButtonElement | undefined;
+    private readonly columnsButton: ColumnsButton<R> | undefined;
     private readonly chips = new Map<string, Chip>();
     private pinned: readonly string[];
     private openKey: string | undefined;
@@ -100,6 +98,7 @@ export class FilterBar<R = any> {
             button.textContent = gridTexts.clearAllFilters;
             element.append(button);
         }
+        if (options.columnsButton) this.columnsButton = new ColumnsButton<R>({ model: this.model, className: "pk-push" });
         element.addEventListener("click", this.onClick);
         this.subscription = this.model.events.onFiltersChanged.subscribe(this.refresh);
         this.refresh();
@@ -121,6 +120,7 @@ export class FilterBar<R = any> {
         const { filterPopover } = this.model.flags;
         if (this.openKey !== undefined && filterPopover?.columnKey === this.openKey) filterPopover.close();
         this.chips.clear();
+        this.columnsButton?.destroy();
         this.element.remove();
     }
 
@@ -140,8 +140,9 @@ export class FilterBar<R = any> {
         const chips = keys.map((key) => this.chipOf(key, set.get(key), pinned.includes(key)));
         this.chips.clear();
         keys.forEach((key, index) => this.chips.set(key, chips[index]!));
-        this.element.replaceChildren(...chips.map(({ element }) => element), ...(this.clearButton ? [this.clearButton] : []));
-        this.element.hidden = keys.length === 0;
+        const buttons = [this.clearButton, this.columnsButton?.element].filter((button) => button !== undefined);
+        this.element.replaceChildren(...chips.map(({ element }) => element), ...buttons);
+        this.element.hidden = keys.length === 0 && !this.columnsButton;
         if (this.clearButton) this.clearButton.hidden = set.size === 0;
         this.showOpen();
 

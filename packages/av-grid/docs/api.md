@@ -472,6 +472,7 @@ once per row, so keep it a property read rather than a search.
 | `externalSort` | `boolean` | `false` | The host owns sorting: header clicks, arrows and `onSortChange` keep working, but the grid never reorders the rows. Independent of `externalFilter`. See [Host-owned filtering and sorting](#host-owned-filtering-and-sorting). |
 | `disableSorting` | `boolean` | `false` | A header click does not sort. `sort` and `setSort()` still do. |
 | `disableFiltering` | `boolean` | `false` | Take the funnel off every header. One column opts out with `filterType: null`. |
+| `persistColumns` | `{ name, storage? }` | — | Remember the order, widths and hidden columns under `Columns-${name}`: only what the user has changed. Read at `create()`, and when `setColumns()` brings new columns. |
 | `disableColumnReorder` | `boolean` | `false` | Take header drag-reorder off every column. The gesture only: sort, filter, resize and `hidden` keep working, `onColumnsReorder` never fires, `setColumns()` still reorders. For a grid whose column order *is* the data's order — a pivot with one column per period. Flips live. |
 | `filterBar` | `boolean` | `false` | A bar of removable filter chips directly above the grid. See [The filter bar](#the-filter-bar). |
 
@@ -1296,6 +1297,8 @@ what `getRowKey` returns.
 | `setRows(rows)` | `void` | Keeps the scroll position, also when new rows move the focused one, and repaints without a teardown. After an edit in a sorted or filtered grid it also keeps the order of the rows already shown — see [Editing](#editing). |
 | `getColumns()` | `Column<R>[]` | Without the checkbox column — that one is the grid's. |
 | `setColumns(columns)` | `void` | Validated exactly as at `create()`, against the current rows. To change the data set, pass `columns` and `rows` to one `setOptions()` call: the new columns are then checked and measured against the new rows. The rows are searched, filtered and sorted again only when a column they are searched, filtered or sorted by is another one than before: a new `width` or another order is not, and `hidden` counts only while there is a `searchString`. A change *behind* a column's function, such as a variable your `formatValue` reads, cannot be seen: follow it with `setRows(grid.getRows())`. |
+| `AVGrid.createColumnsButton(container, { grid, label?, className?, name? })` | `ColumnsButton` | A button with the list of all columns: show, hide, order, reset. `filterBar: { columnsButton: true }` has it in the bar above the grid. A column with `hideable: false` can't be hidden there. |
+| `resetColumns()` | `void` | Order, widths and hidden columns as you have written them. Deletes what `persistColumns` has stored. |
 | `getColumnState()` | `ColumnState[]` | The layout: `{ key, width?, hidden }` per column, in order, hidden ones included. Plain JSON. |
 | `applyColumnState(state)` | `void` | Give the columns the order, widths and visibility of a stored state. |
 

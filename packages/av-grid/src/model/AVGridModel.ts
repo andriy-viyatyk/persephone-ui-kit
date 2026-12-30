@@ -111,6 +111,8 @@ export class AVGridModel<R = any> extends Model<AVGridState<R>> {
          * light the right funnel and to be able to close it on `destroy()`.
          */
         filterPopover?: { columnKey: string; close: () => void };
+        /** The open list of the columns button. */
+        columnsPopover?: { close: () => void };
         /** The open context menu, if there is one. Same shape and the same reason. */
         contextMenu?: { close: () => void };
     } = {};
@@ -209,8 +211,9 @@ export class AVGridModel<R = any> extends Model<AVGridState<R>> {
         this.models.rows.updateRows();
     };
 
+    /** What the page gives. */
     setColumns = (columns: Column<R>[]): void => {
-        this.models.columns.setColumns(columns);
+        this.models.columns.takeColumns(columns);
     };
 
     setSort = (sort: SortState | undefined): void => {

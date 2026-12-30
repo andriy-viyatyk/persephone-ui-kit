@@ -36,7 +36,7 @@ import {
     validateGetRowKey,
     validateHeight,
     validateOnTreeToggle,
-    validatePersistFilters,
+    validatePersist,
     validateRows,
     validateSelected,
     validateSort,
@@ -248,7 +248,8 @@ const OPTION_TABLE: OptionTable = {
 
     // --- filtering, sorting and menus: what the user may do -----------------
     // Read when a filter is stored. What is in the storage is read at `create()` alone.
-    persistFilters: { resolve: (persist) => validatePersistFilters(persist) },
+    persistFilters: { resolve: (persist) => validatePersist("persistFilters", persist) },
+    persistColumns: { resolve: (persist) => validatePersist("persistColumns", persist) },
     onGetOptions: STORED,
     disableSorting: STORED,
     disableFiltering: STORED,

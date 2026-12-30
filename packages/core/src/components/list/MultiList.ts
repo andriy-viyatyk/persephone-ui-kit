@@ -1,7 +1,12 @@
 import { texts } from "../../texts.js";
 import { ListBase, type ListBaseProps, type ListItem } from "./ListBase.js";
 
-export interface MultiListProps<Item extends ListItem> extends ListBaseProps<Item> {
+export interface MultiListItem extends ListItem {
+    /** Its checkbox can't be changed. The item isn't pale, and can be dragged. */
+    locked?: boolean | undefined;
+}
+
+export interface MultiListProps<Item extends MultiListItem> extends ListBaseProps<Item> {
     /** The values of the selected items. */
     value?: Item["value"][] | undefined;
     /** The user has selected or cleared something. Both are in the order of the items. */
@@ -13,7 +18,7 @@ export interface MultiListProps<Item extends ListItem> extends ListBaseProps<Ite
 }
 
 /** Items below each other with a checkbox each. */
-export class MultiList<Item extends ListItem = ListItem> extends ListBase<Item, MultiListProps<Item>> {
+export class MultiList<Item extends MultiListItem = MultiListItem> extends ListBase<Item, MultiListProps<Item>> {
     private selected = new Set(this.props.value);
     /** The last one that was clicked: a click with Shift goes from there. */
     private rangeStart: Item["value"] | null = null;
@@ -71,12 +76,14 @@ export class MultiList<Item extends ListItem = ListItem> extends ListBase<Item, 
         }
         if (row.firstChild !== box) row.prepend(box);
         box.checked = this.selected.has(item.value);
+        box.disabled = item.locked ?? false;
         row.setAttribute("aria-checked", String(box.checked));
     }
 
     protected override pick(index: number, withShift: boolean): void {
         if (this.props.readOnly) return;
-        const { value } = this.shown[index]!;
+        const { value, locked } = this.shown[index]!;
+        if (locked) return;
         const isOn = !this.selected.has(value);
         const start = withShift ? this.indexOf(this.rangeStart) : -1;
         const from = start < 0 ? index : start;
@@ -87,7 +94,8 @@ export class MultiList<Item extends ListItem = ListItem> extends ListBase<Item, 
 
     private set(index: number, isOn: boolean): void {
         if (!this.isUsable(index)) return;
-        const { value } = this.shown[index]!;
+        const { value, locked } = this.shown[index]!;
+        if (locked) return;
         if (isOn) this.selected.add(value);
         else this.selected.delete(value);
     }

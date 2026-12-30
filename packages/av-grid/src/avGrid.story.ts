@@ -36,6 +36,10 @@ export const avGrid: Story = {
         { name: "filterType, filterOps", description: 'Of a column. What the filter opens with: "options" (the list), "text", "number" or "date"; dates have it by themselves. The only conditions that a server knows, such as ["in", "notIn"].' },
         { name: "filterPresets", description: 'Of a column: ready values. Rows above the list, { label, values }, which one click applies, or periods for dates, { id, label, value: ({ today }) => ({ from, to }) }, in place of "Last month" and the others.' },
         { name: "externalFilter, onGetOptions", description: "A server filters: the grid only asks for the filters and tells them with onFiltersChange. onGetOptions brings the values of a column, and may return { options, more: true }." },
+        { name: "AVGrid.createColumnsButton(element, { grid })", description: "A button with the list of all columns, in which the user shows, hides and orders them. label gives it a text. In the bar above the grid it is filterBar: { columnsButton: true }." },
+        { name: "hidden, hideable", description: "Of a column. It isn't shown, but is in that list; false: the user can't hide it." },
+        { name: "persistColumns", description: '{ name: "tickets" }: the browser remembers the order, the widths and the hidden columns, as far as the user has changed them.' },
+        { name: "resetColumns()", description: "Order, widths and hidden columns as you have written them. The list has a button for it." },
         { name: "searchString", description: "Shows only rows with these words." },
         { name: "setRows(rows), setColumns(columns), setOptions(options)", description: "Change it later." },
         { name: "destroy()", description: "Ends it." },
@@ -141,6 +145,48 @@ function showFilters() {
     result.textContent = grid.getFilters().map(({ columnKey, value }) => columnKey + ": " + JSON.stringify(value)).join("\\n");
 }
 showFilters();`,
+        },
+        {
+            title: "Columns",
+            note: "The button at the right shows, hides and orders them. Reload the page: they are as you left them",
+            layout: "page",
+            html: `
+<section class="pk-panel" style="height: 320px">
+    <header class="pk-panel-header"><h3 class="pk-panel-title">Tickets</h3><span class="pk-push"></span></header>
+    <div style="flex: 1; min-height: 0"></div>
+</section>`,
+            script: `${people.trim()}
+
+const rows = makeRows(500).map((row, i) => ({
+    ...row,
+    reporter: names[(i * 3) % names.length],
+    component: ["Tabs", "Editor", "Grid", "Search"][i % 4],
+    version: "5.0." + (20 + (i % 9)),
+    votes: (i * 5) % 23,
+    comments: (i * 7) % 12,
+    due: new Date(Date.UTC(2026, 3, 1 + (i * 5) % 200)).toISOString().slice(0, 10),
+}));
+const grid = AVGrid.create(root.querySelector("section > div"), {
+    rows,
+    persistColumns: { name: "storybook-tickets" },
+    columns: [
+        { key: "id", name: "#", width: 60, align: "right", dataType: "number", pinned: "left" },
+        { key: "title", name: "Title", width: 230, hideable: false },
+        { key: "state", name: "State", width: 100 },
+        { key: "owner", name: "Owner", width: 110 },
+        { key: "team", name: "Team", width: 110 },
+        { key: "component", name: "Component", width: 110 },
+        { key: "hours", name: "Hours", width: 80, align: "right", dataType: "number" },
+        { key: "due", name: "Due", width: 110, displayFormat: "date" },
+        { key: "isUrgent", name: "Urgent", width: 80, dataType: "boolean" },
+        { key: "reporter", name: "Reporter", width: 110, hidden: true },
+        { key: "version", name: "Version", width: 90, hidden: true },
+        { key: "votes", name: "Votes", width: 80, align: "right", dataType: "number", hidden: true },
+        { key: "comments", name: "Comments", width: 100, align: "right", dataType: "number", hidden: true },
+        { key: "created", name: "Created", width: 110, displayFormat: "date", hidden: true },
+    ],
+});
+AVGrid.createColumnsButton(root.querySelector(".pk-push"), { grid });`,
         },
         {
             title: "A server filters",

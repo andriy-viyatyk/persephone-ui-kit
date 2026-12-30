@@ -87,6 +87,9 @@ export class AVGridEvents<R> {
      */
     readonly onFiltersChanged = new Subscription<Filter[]>();
 
+    /** The columns are others, or in another order, wider or hidden. For the list of the columns button. */
+    readonly onColumnsChanged = new Subscription<void>();
+
     /** Drop every listener. Called from `grid.destroy()`. */
     clear(): void {
         for (const group of [this.cell, this.content] as unknown as Array<
@@ -101,5 +104,6 @@ export class AVGridEvents<R> {
         this.onColumnsReorder.clear();
         this.onSortColumn.clear();
         this.onFiltersChanged.clear();
+        this.onColumnsChanged.clear();
     }
 }

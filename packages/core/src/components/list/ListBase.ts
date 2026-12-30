@@ -523,10 +523,29 @@ export abstract class ListBase<Item extends ListItem, Props extends ListBaseProp
     }
 
     private onKeyDown(event: KeyboardEvent): void {
-        if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.altKey || event.metaKey) return;
-        if (this.props.loading || !this.handleKey(event)) return;
+        if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey || this.props.loading) return;
+        if (!(event.altKey ? this.moveByKey(event) : this.handleKey(event))) return;
         event.preventDefault();
         this.root.setAttribute("data-keys", "");
+    }
+
+    /** Whether Alt with an arrow up or down moves the item, where the user may drag it. */
+    protected get movesWithKeys(): boolean {
+        return true;
+    }
+
+    /** What dragging does, for who works with the keyboard. */
+    private moveByKey(event: KeyboardEvent): boolean {
+        const step = event.key === "ArrowUp" ? -1 : event.key === "ArrowDown" ? 1 : 0;
+        const item = this.shown[this.active];
+        if (!step || !item || !this.movesWithKeys || !this.props.onDrop || !this.drag.isDraggable(item)) return false;
+        const target = this.shown[this.active + step];
+        const drop: Drop<Item> = { item, source: this, target, place: step < 0 ? "before" : "after", event };
+        if (target && this.drag.accepts(drop)) {
+            this.props.onDrop(drop);
+            if (this.active >= 0) this.engine.model.scrollToRowAfterPaint(this.active, "nearest");
+        }
+        return true;
     }
 
     /** Does what a key means in a list. Returns whether it means something. */

@@ -296,6 +296,8 @@ export interface Column<R = any> {
     width?: number | Percent;
     /** Take the column off the screen. A filter or a sort on it stays applied. */
     hidden?: boolean;
+    /** May the user hide it, in the list of the columns button? Default true. */
+    hideable?: boolean;
 
     /**
      * Extra class names for this column's cells, on top of the built-in state classes.
@@ -780,7 +782,7 @@ export interface FilterDefinition<R = any> {
 }
 
 // ---------------------------------------------------------------------------
-// Filter persistence
+// What the grid remembers
 // ---------------------------------------------------------------------------
 
 /**
@@ -807,6 +809,30 @@ export interface FilterStorage {
  */
 export interface PersistFiltersOptions {
     /** Key suffix — filters are stored under `Filters-${name}`. Namespace it per grid. */
+    name: string;
+    /** Where to write. Defaults to `localStorage` when the page has one. */
+    storage?: FilterStorage;
+}
+
+/** What the option `filterBar` of a grid may say. */
+export interface FilterBarParts {
+    /** `false`: no "Clear all" at the end, for a toolbar that has one. */
+    clearButton?: boolean;
+    /** Keys of columns that are always there, first and in this order, also without a filter. */
+    pinned?: readonly string[];
+    /** `true`: the button with the list of columns at the right end. The bar is always there then. */
+    columnsButton?: boolean;
+}
+
+/**
+ * Remember what the user has made of the columns: their order, their widths, and which are hidden.
+ *
+ * ```js
+ * AVGrid.create(el, { rows, columns, persistColumns: { name: "orders" } });
+ * ```
+ */
+export interface PersistColumnsOptions {
+    /** It is stored under `Columns-${name}`, so each grid needs a name of its own. */
     name: string;
     /** Where to write. Defaults to `localStorage` when the page has one. */
     storage?: FilterStorage;

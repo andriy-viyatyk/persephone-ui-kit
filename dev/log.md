@@ -3,6 +3,15 @@
 What was done and when, newest first. One entry for each step that the user has approved; the details are in the commit
 with the same title (`git log --grep "<title>"`).
 
+## 2026-12-31
+
+### The data grid, step 6: a button for the columns
+- `AVGrid.createColumnsButton()`, or `columnsButton` of the filter bar: a list in which the user shows, hides and orders the
+  columns, with "Reset". `hideable: false` for a column that has to stay.
+- `persistColumns` remembers what the user has changed; `resetColumns()` undoes it.
+- In `core`: Alt with an arrow moves an item of a list that can be dragged; an item with a checkbox can be `locked`.
+- 2,114 unit tests; tested in Edge in three themes, not in Persephone's own browser. Rows can't be dragged by touch.
+
 ## 2026-12-30
 
 ### The data grid, step 4: the engine

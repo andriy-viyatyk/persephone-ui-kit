@@ -2,11 +2,11 @@
 
 Read this first. It says where the work stands today; keep it to one screen.
 
-**Updated:** 2026-12-30
+**Updated:** 2026-12-31
 
 ## In progress
 
-Nothing. Of the data grid, [`dev/tasks/av-grid.md`](tasks/av-grid.md), steps 1 to 4 are approved.
+Nothing. Of the data grid, [`dev/tasks/av-grid.md`](tasks/av-grid.md), all steps but step 5 are approved.
 
 ## Waiting for the user
 

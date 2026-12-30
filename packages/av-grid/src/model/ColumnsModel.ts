@@ -14,6 +14,7 @@ import { columnsEqual, gatherByGroup, isChromeColumn, isEditableColumn, isPinned
 import type { Column } from "../types.js";
 import { createSelectColumn } from "../view/SelectColumn.js";
 import type { AVGridModel } from "./AVGridModel.js";
+import { ColumnArrangement } from "./ColumnArrangement.js";
 
 export const defaultColumnWidth = 140;
 
@@ -30,11 +31,15 @@ export class ColumnsModel<R> {
      */
     private _selectColumn?: Column<R>;
 
+    /** What the page wants, and what the user has made of it. */
+    readonly arrangement: ColumnArrangement<R>;
+
     /** What the drag that is going on has made of a column. */
     private resized?: { columnKey: string; width: number };
 
     constructor(model: AVGridModel<R>) {
         this.model = model;
+        this.arrangement = new ColumnArrangement<R>(model);
         this.model.events.onColumnResize.subscribe(this.onColumnResize);
         this.model.events.onColumnResizeEnd.subscribe(this.onColumnResizeEnd);
         this.model.events.onColumnsReorder.subscribe(this.onColumnsReorder);
@@ -91,6 +96,7 @@ export class ColumnsModel<R> {
         this.model.options.columns = columns;
         this.updateColumnsData(columns);
         try {
+            this.model.events.onColumnsChanged.send(undefined);
             if (changed) {
                 this.model.options.onColumnsChange?.(columns, this.model.models.changes.source);
             }
@@ -98,6 +104,29 @@ export class ColumnsModel<R> {
             // The column of the open editor may be gone, hidden or read-only by now.
             this.model.models.editing.settle();
         }
+    };
+
+    /** The page gives other columns, or changes what it has said about them. */
+    takeColumns = (columns: Column<R>[]): void => {
+        this.setColumns(this.arrangement.take(columns));
+    };
+
+    /** The user shows and hides columns, by their keys. */
+    show = (isShown: ReadonlyMap<string, boolean>): void => {
+        this.updateColumns((columns) =>
+            columns.map((column) => {
+                const hidden = !(isShown.get(String(column.key)) ?? !column.hidden);
+                return hidden === Boolean(column.hidden) ? column : { ...column, hidden };
+            }),
+        );
+        this.arrangement.save();
+    };
+
+    /** Order, widths and hidden columns as the page wrote them. */
+    reset = (): void => {
+        if (!this.arrangement.isChanged) return;
+        this.setColumns(this.arrangement.reset());
+        this.arrangement.save();
     };
 
     updateColumns = (updateFunc: (columns: Column<R>[]) => Column<R>[]): void => {
@@ -175,6 +204,7 @@ export class ColumnsModel<R> {
         const { resized } = this;
         this.resized = undefined;
         if (resized?.columnKey !== columnKey) return;
+        this.arrangement.save();
         const column = this.columnByKey(columnKey);
         if (!column) return;
         // The host may have changed it meanwhile, to a step of its own for example.
@@ -215,6 +245,7 @@ export class ColumnsModel<R> {
 
             return reordered;
         });
+        this.arrangement.save();
         this.model.options.onColumnsReorder?.(sourceKey, targetKey);
     };
 }

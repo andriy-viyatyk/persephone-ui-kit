@@ -28,18 +28,22 @@ export function withColumnState<R>(
     const byKey = new Map(columns.map((column) => [String(column.key), column]));
     const saved = new Map(state.filter((s) => byKey.has(s.key)).map((s) => [s.key, s]));
 
-    const order = [...saved.keys()];
-    let previous: string | undefined;
-    for (const key of byKey.keys()) {
-        if (!saved.has(key)) {
-            order.splice(previous === undefined ? 0 : order.indexOf(previous) + 1, 0, key);
-        }
-        previous = key;
-    }
-
-    return order
+    return orderedKeys([...byKey.keys()], [...saved.keys()])
         .map((key) => withOneState(byKey.get(key)!, saved.get(key)))
         .sort((a, b) => edgeOf(a) - edgeOf(b));
+}
+
+/** `keys` in the order of `saved`. One that isn't in it stays behind the one it follows now. */
+export function orderedKeys(keys: readonly string[], saved: readonly string[]): string[] {
+    const known = new Set(keys);
+    const order = saved.filter((key) => known.has(key));
+    const isSaved = new Set(order);
+    let previous: string | undefined;
+    for (const key of keys) {
+        if (!isSaved.has(key)) order.splice(previous === undefined ? 0 : order.indexOf(previous) + 1, 0, key);
+        previous = key;
+    }
+    return order;
 }
 
 function withOneState<R>(column: Column<R>, state: ColumnState | undefined): Column<R> {
@@ -55,7 +59,7 @@ function withOneState<R>(column: Column<R>, state: ColumnState | undefined): Col
 }
 
 /** Where a column stands: before (`-1`), among (`0`) or after (`1`) the columns that scroll. */
-function edgeOf(column: Column<any>): -1 | 0 | 1 {
+export function edgeOf(column: Column<any>): -1 | 0 | 1 {
     if (isPinnedLeft(column)) return -1;
     return column.pinned === "right" ? 1 : 0;
 }

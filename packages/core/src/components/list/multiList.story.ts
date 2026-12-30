@@ -10,6 +10,7 @@ export const multiList: Story = {
         "In a form, or where there is little room, take a MultiSelect.",
         "Every change works at once. When the user has to confirm, read value when they press the button.",
         "Set search: true for more than about 20 items, or connect an input that the page has already.",
+        "When the order counts too, set draggable and onDrop, and show it with the icon drag-handle as trailing.",
         "Set selectAll when selecting everything makes sense. While searching it is for what was found.",
     ],
     apiTitle: "Options and members, besides those of a list",
@@ -19,6 +20,7 @@ export const multiList: Story = {
         { name: "selectAll", description: "Has a checkbox for all items above the rows, and beside it how many are selected." },
         { name: "search", description: "true: the list has an input of its own. Or an input of the page." },
         { name: "readOnly", description: "The user sees what is selected, but can't change it." },
+        { name: "Item: locked", description: "Its checkbox can't be changed. Unlike a disabled item it isn't pale, and can be dragged." },
         { name: "Keys", description: "Arrows, Page up and down, or the first letters go to an item. Space or Enter selects or clears it. A click with Shift does it for all from the last click on." },
     ],
     examples: [

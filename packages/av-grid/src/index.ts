@@ -77,6 +77,9 @@ export type { ShowFilterPopoverOptions } from "./view/FilterPopover.js";
 export { FILTER_OPS, filterOpLabel } from "./filterOps.js";
 export { FilterBar, describeFilter } from "./view/FilterBar.js";
 export type { FilterBarOptions, FilterChipText } from "./view/FilterBar.js";
+export { ColumnsButton } from "./view/ColumnsButton.js";
+export type { ColumnsButtonOptions } from "./view/ColumnsButton.js";
+export { columnsStorageKey } from "./model/ColumnArrangement.js";
 
 export { gridTexts } from "./texts.js";
 

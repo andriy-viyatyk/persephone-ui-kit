@@ -26,6 +26,11 @@ export const gridTexts = {
     addRow: (noun: string) => `Add ${noun}`,
     /** The button behind the last header. */
     addColumn: "Add column",
+    /** The button with the list of columns, and what is in it. */
+    columns: "Columns",
+    resetColumns: "Reset",
+    fixedColumn: "This column is always shown",
+    lastColumn: "At least one column is shown",
     /** Where Arrow Down adds a row. */
     onLastRow: "Last row ↓",
     /** The checkbox of a row, for a screen reader. */

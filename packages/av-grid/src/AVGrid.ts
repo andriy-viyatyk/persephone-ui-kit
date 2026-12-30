@@ -61,6 +61,7 @@ import {
 } from "./view/FilterPopover.js";
 import { FilterBar, describeFilter } from "./view/FilterBar.js";
 import type { FilterChipText } from "./view/FilterBar.js";
+import { ColumnsButton } from "./view/ColumnsButton.js";
 import type { AVGridOptions } from "./options.js";
 import { applyOptions, engineOptions, resolveOptions, type OptionTarget } from "./optionTable.js";
 import {
@@ -234,6 +235,8 @@ export class AVGrid<R = any> {
     /** The flex column holding the bar and the grid — present only with `filterBar`. */
     private readonly wrapper?: HTMLDivElement;
     private filterBar?: FilterBar<R>;
+    /** What it was made from. */
+    private filterBarParts: string | undefined;
 
     /**
      * Create a grid inside `container`.
@@ -270,6 +273,8 @@ export class AVGrid<R = any> {
             /** `false` drops "Clear all" — for a toolbar that has one. */
             clearButton?: boolean;
             pinned?: readonly string[];
+            /** `true`: the button with the list of columns at its right end. The bar is always there then. */
+            columnsButton?: boolean;
         },
     ): FilterBar<R> {
         const host = resolveContainer(container);
@@ -285,9 +290,36 @@ export class AVGrid<R = any> {
             name: options.name,
             clearButton: options.clearButton,
             pinned: options.pinned,
+            columnsButton: options.columnsButton,
         });
         host.appendChild(bar.element);
         return bar;
+    }
+
+    /**
+     * Mount a button that opens a list of the grid's columns, in which the user shows, hides and orders them.
+     *
+     * ```js
+     * AVGrid.createColumnsButton("#toolbar", { grid });
+     * ```
+     *
+     * `columnsButton` of `filterBar` puts the same button into the bar above the grid.
+     */
+    static createColumnsButton<R = any>(
+        container: HTMLElement | string,
+        options: { grid: AVGrid<R>; label?: string; className?: string; name?: string },
+    ): ColumnsButton<R> {
+        const host = resolveContainer(container);
+        if (!options?.grid?.model) {
+            throw new AVGridError(
+                `AVGrid.createColumnsButton(container, { grid }): \`grid\` must be the grid whose columns ` +
+                    `it shows — what AVGrid.create() returned.`,
+            );
+        }
+        const { grid, label, className, name } = options;
+        const button = new ColumnsButton<R>({ model: grid.model, label, className, name });
+        host.append(button.element);
+        return button;
     }
 
     private constructor(container: HTMLElement | string, options: AVGridOptions<R>) {
@@ -465,8 +497,17 @@ export class AVGrid<R = any> {
         const checked = validateColumnState(state);
         if (!this.alive("grid.applyColumnState()")) return;
         this.asApi(() =>
-            this.model.setColumns(withColumnState(this.model.options.columns, checked)),
+            this.model.models.columns.setColumns(withColumnState(this.model.options.columns, checked)),
         );
+    }
+
+    /**
+     * The order, the widths and the visibility of the columns as you have written them. It undoes what the user has changed,
+     * also what `persistColumns` has stored of it.
+     */
+    resetColumns(): void {
+        if (!this.alive("grid.resetColumns()")) return;
+        this.asApi(() => this.model.models.columns.reset());
     }
 
     setColumns(columns: Column<R>[]): void {
@@ -1209,6 +1250,7 @@ export class AVGrid<R = any> {
         // inside the open `<dialog>` the grid is in — so it would outlive the grid it filters.
         this.model.flags.filterPopover?.close();
         this.model.flags.contextMenu?.close();
+        this.model.flags.columnsPopover?.close();
         this.destroyed = true;
 
         this.stopWatchingHost();
@@ -1371,14 +1413,14 @@ export class AVGrid<R = any> {
      * touching the grid at all.
      */
     private syncFilterBar(): void {
-        const wanted = Boolean(this.model.options.filterBar);
-        if (wanted === Boolean(this.filterBar)) return;
-
-        if (!wanted) {
-            this.filterBar?.destroy();
-            this.filterBar = undefined;
-            return;
-        }
+        const wanted = this.model.options.filterBar;
+        const parts = wanted ? JSON.stringify(wanted) : undefined;
+        if (parts === this.filterBarParts) return;
+        // A page may write the same object anew with each call.
+        this.filterBarParts = undefined;
+        this.filterBar?.destroy();
+        this.filterBar = undefined;
+        if (!wanted) return;
         if (!this.wrapper) {
             console.warn(
                 `av-grid: setOptions({ filterBar: true }) — this grid was created without one, ` +
@@ -1388,7 +1430,8 @@ export class AVGrid<R = any> {
             this.model.options.filterBar = false;
             return;
         }
-        this.filterBar = new FilterBar<R>({ model: this.model });
+        this.filterBarParts = parts;
+        this.filterBar = new FilterBar<R>({ ...(wanted === true ? undefined : wanted), model: this.model });
         this.wrapper.insertBefore(this.filterBar.element, this.render.root);
     }
 

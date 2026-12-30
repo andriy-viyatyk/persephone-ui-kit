@@ -123,6 +123,13 @@ A filter is a condition, `{ op: "contains", text }`, whatever its column holds:
 
 The cells of a header are used for other columns while the grid scrolls, so the popover is given a function as its anchor.
 
+## The columns of the grid
+
+`ColumnArrangement` holds how the page wants the columns, beside `options.columns`, which has what the user has made of them.
+Reset and `persistColumns` work with the difference. So the two ways in have to stay apart: `takeColumns` for what the page
+gives, `setColumns` for everything else. The list of the button is a `MultiList`; it moves a column with the same event as a
+drag in the header.
+
 ## Add a component
 
 1. `packages/core/src/components/<name>/<name>.css`, listed in `src/index.css`.

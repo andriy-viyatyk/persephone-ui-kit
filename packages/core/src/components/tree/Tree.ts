@@ -110,6 +110,11 @@ export class Tree<Item extends TreeItem = TreeItem> extends List<Item, TreeProps
         super.scrollTo(value, align);
     }
 
+    /** Up and down say nothing about the branch that the item should go into. */
+    protected override get movesWithKeys(): boolean {
+        return false;
+    }
+
     protected override get roles(): { box: string; row: string } {
         return { box: "tree", row: "treeitem" };
     }

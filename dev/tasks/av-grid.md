@@ -31,7 +31,7 @@ Each one is shown to the user and committed after their yes.
        rows is compared with the old one.
 5. [ ] **Stories and reference.** All options, written for an agent; `docs/grid.md` for whoever changes the grid; a guide
        for moving over from `av-grid`.
-6. [ ] **A button to choose and order the columns.** Perhaps with widths and order kept in the browser.
+6. [x] **A button to choose and order the columns.** Perhaps with widths and order kept in the browser.
 
 ## Progress
 
@@ -70,3 +70,13 @@ Each one is shown to the user and committed after their yes.
     of the grid, lists, selects, tags, path, tree and calendars.
   - With 100,000 rows and 12 columns, against `av-grid` 2.16.1 (ms, median): create 14.3 / 14.0; 60 jumps of the
     scrollbar 569 / 564; 60 steps of the wheel 76 / 73; draw all cells again 2.0 / 1.5; search 97 / 94; sort 17 / 17.
+
+- **Step 6** (before step 5, so that the reference can describe it).
+  - `AVGrid.createColumnsButton(element, { grid })`, or `filterBar: { columnsButton: true }`; for that `filterBar` takes an
+    object, with `pinned` and `clearButton` too. The list has a checkbox per column, a handle, a search from 12 columns on,
+    and "Reset". Pinned columns and groups keep their place, as in the header.
+  - New: `hideable: false` of a column, `resetColumns()`, `persistColumns: { name }`. Stored is only what differs from the
+    page's columns, so a later version of the page can change the others.
+  - In `core`: Alt with an arrow moves an item of a list that can be dragged; `locked` of an item with a checkbox.
+  - Tested: 18 new unit tests, 2,114 in all; in Edge 32 checks with mouse and keyboard in three themes, and the earlier ones
+    of the grid, of lists and of selects.
