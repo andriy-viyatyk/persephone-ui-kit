@@ -5,6 +5,11 @@ with the same title (`git log --grep "<title>"`).
 
 ## 2026-12-30
 
+### Tree in the storybook
+- The left panel is a `Tree`: Overview, then a root for every package. `core` is divided into groups, `storyGroups` in
+  `packages/core/src/stories.ts`; a new component goes into one of them.
+- Every branch has a page that lists what is in it. `render-grid` has its first page.
+
 ### Slider, colour dots and tags input
 - Slider and colour dots are styles on native inputs. The track of the slider is filled by a scroll timeline that follows
   the thumb, so no script is needed; checked in Persephone's browser (Chromium 152).

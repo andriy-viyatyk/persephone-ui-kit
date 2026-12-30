@@ -123,6 +123,15 @@ body {
     color: var(--pk-text-strong);
 }
 
+.sb-api a {
+    color: var(--pk-info);
+    text-decoration: none;
+}
+
+.sb-api a:hover {
+    text-decoration: underline;
+}
+
 .sb-api dd {
     margin: 0;
     color: var(--pk-text-muted);

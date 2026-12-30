@@ -1,46 +1,26 @@
 import "@persephone-ui/core/core.css";
 import "./storybook.css";
-import { fillIcons, icon, List, Splitter, startClearButtons, startTooltips } from "@persephone-ui/core";
-import { stories } from "@persephone-ui/core/stories";
+import { fillIcons, icon, Splitter, startClearButtons, startTooltips, Tree, type TreeItem } from "@persephone-ui/core";
 import { el } from "./dom.js";
-import { iconsPage } from "./iconsPage.js";
-import { samplePage } from "./samplePage.js";
-import { storyPage } from "./storyPage.js";
-import { themePage } from "./themePage.js";
+import { allPages, roots, type Page } from "./pages.js";
 import { applyTheme, savedTheme, themes } from "./theme.js";
 
-interface Page {
-    id: string;
-    name: string;
-    render(): HTMLElement;
-}
+const CLOSED = "storybook-closed";
+const pages = allPages(roots);
+const branches = pages.filter((page) => page.items).map((page) => page.id);
+const closed: string[] = JSON.parse(localStorage.getItem(CLOSED) ?? "[]");
 
-const groups: { name: string; pages: Page[] }[] = [
-    {
-        name: "Overview",
-        pages: [
-            { id: "sample", name: "Sample page", render: samplePage },
-            { id: "theme", name: "Theme", render: themePage },
-            { id: "icons", name: "Icons", render: iconsPage },
-        ],
-    },
-    {
-        name: "Components",
-        pages: stories.map((story) => ({ id: story.id, name: story.name, render: () => storyPage(story) })),
-    },
-];
-const pages = groups.flatMap((group) => group.pages);
-
-const nav = new List({
+// It keeps the closed branches, not the open ones, so that a new one is open.
+const nav = new Tree({
     label: "Pages",
-    items: groups.flatMap((group) => [
-        { value: `group ${group.name}`, label: group.name, section: true },
-        ...group.pages.map((page) => ({ value: page.id, label: page.name })),
-    ]),
+    compact: true,
+    items: roots.map(toItem),
+    expanded: branches.filter((id) => !closed.includes(id)),
     onChange: (id) => (location.hash = `/${id}`),
+    onExpandedChange: (expanded) => localStorage.setItem(CLOSED, JSON.stringify(branches.filter((id) => !expanded.includes(id)))),
 });
 const content = el("main", "sb-content");
-const navWidth = new Splitter({ label: "Width of the page list", size: 190, min: 120, minOther: 300 });
+const navWidth = new Splitter({ label: "Width of the page list", size: 250, min: 120, minOther: 300 });
 
 const themeButtons = themes.map((theme) =>
     el("button", { className: "pk-button", type: "button", onclick: () => chooseTheme(theme.id) }, theme.name),
@@ -65,8 +45,12 @@ function chooseTheme(id: string): void {
     if (currentPage().id === "theme") showPage();
 }
 
+function toItem({ id, name, items }: Page): TreeItem {
+    return { value: id, label: name, items: items?.map(toItem) };
+}
+
 function currentPage(): Page {
-    const id = location.hash.replace("#/", "").split("?")[0];
+    const id = location.hash.replace("#/", "").split("?")[0] || "sample";
     return pages.find((page) => page.id === id) ?? pages[0]!;
 }
 

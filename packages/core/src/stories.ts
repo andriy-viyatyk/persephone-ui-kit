@@ -33,45 +33,52 @@ import { textarea } from "./components/textarea/textarea.story.js";
 import { tooltip } from "./components/tooltip/tooltip.story.js";
 import { toolbar } from "./components/toolbar/toolbar.story.js";
 import { tree } from "./components/tree/tree.story.js";
-import type { Story } from "./story.js";
+import type { StoryGroup } from "./story.js";
 
-export type { ApiRow, Example, Story } from "./story.js";
+export type { ApiRow, Example, Story, StoryGroup } from "./story.js";
 
-/** In the order in which the storybook lists them. */
-export const stories: Story[] = [
-    panel,
-    panelStack,
-    splitter,
-    toolbar,
-    flyout,
-    tabList,
-    breadcrumb,
-    button,
-    iconButton,
-    splitButton,
-    list,
-    multiList,
-    tree,
-    categoryList,
-    menu,
-    popover,
-    tooltip,
-    dialog,
-    notification,
-    input,
-    textarea,
-    select,
-    multiSelect,
-    tagsInput,
-    checkbox,
-    radio,
-    switchStory,
-    segmentedControl,
-    slider,
-    colorDots,
-    tag,
-    dot,
-    spinner,
-    progress,
-    progressOverlay,
+/** Every component, in the order in which the storybook lists them. */
+export const storyGroups: StoryGroup[] = [
+    {
+        id: "layout",
+        name: "Layout",
+        summary: "What a page is divided into.",
+        stories: [panel, panelStack, splitter, toolbar],
+    },
+    {
+        id: "navigation",
+        name: "Navigation",
+        summary: "Where the user is, and the way to somewhere else.",
+        stories: [tabList, breadcrumb],
+    },
+    {
+        id: "buttons",
+        name: "Buttons",
+        summary: "What the user can do.",
+        stories: [button, iconButton, splitButton],
+    },
+    {
+        id: "inputs",
+        name: "Inputs",
+        summary: "What the user types, chooses or switches on.",
+        stories: [input, textarea, select, multiSelect, tagsInput, checkbox, radio, switchStory, segmentedControl, slider, colorDots],
+    },
+    {
+        id: "lists",
+        name: "Lists",
+        summary: "Many items, of which only those in view are drawn.",
+        stories: [list, multiList, tree, categoryList],
+    },
+    {
+        id: "overlays",
+        name: "Overlays",
+        summary: "What opens above the page.",
+        stories: [menu, popover, tooltip, dialog, flyout],
+    },
+    {
+        id: "status",
+        name: "Status",
+        summary: "What is going on, what has happened, and what state a thing is in.",
+        stories: [notification, progressOverlay, progress, spinner, tag, dot],
+    },
 ];

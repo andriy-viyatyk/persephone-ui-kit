@@ -2,12 +2,13 @@ import * as kit from "@persephone-ui/core";
 import type { Example, Story } from "@persephone-ui/core/stories";
 import { copyText, el, panel } from "./dom.js";
 
-export function storyPage(story: Story): HTMLElement {
+/** `scope`: what the scripts of the examples find by name, usually the exports of the package. */
+export function storyPage(story: Story, scope: object = kit): HTMLElement {
     return el(
         "div",
         "sb-page",
         el("div", "sb-intro", el("h1", "", story.name), el("p", "", story.summary)),
-        ...story.examples.map(examplePanel),
+        ...story.examples.map((example) => examplePanel(example, scope)),
         panel("Rules", el("ul", "sb-rules", ...story.rules.map((rule) => el("li", "", rule)))),
         panel(
             story.apiTitle ?? "Classes and attributes",
@@ -16,7 +17,7 @@ export function storyPage(story: Story): HTMLElement {
     );
 }
 
-function examplePanel(example: Example): HTMLElement {
+function examplePanel(example: Example, scope: object): HTMLElement {
     const html = example.html.trim();
     const script = example.script?.trim() ?? "";
     const source = [html, script].filter(Boolean).join("\n\n");
@@ -25,7 +26,7 @@ function examplePanel(example: Example): HTMLElement {
     stage.innerHTML = html;
     example.run?.(stage);
     // What is shown is what runs, so an example can't be out of date.
-    new Function("root", ...Object.keys(kit), script)(stage, ...Object.values(kit));
+    new Function("root", ...Object.keys(scope), script)(stage, ...Object.values(scope));
 
     const code = el("pre", { className: "sb-code", hidden: true }, source);
     const showCode = el("button", { className: "pk-button pk-push", type: "button" }, "Code");

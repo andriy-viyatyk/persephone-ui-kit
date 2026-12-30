@@ -83,7 +83,7 @@ parts.
 ## Add a component
 
 1. `packages/core/src/components/<name>/<name>.css`, listed in `src/index.css`.
-2. `<name>.story.ts` beside it, listed in `src/stories.ts`: what it is for, rules, all classes and attributes, examples.
+2. `<name>.story.ts` beside it, listed in a group of `src/stories.ts`: what it is for, rules, all classes and attributes, examples.
    It is written for an agent that has never seen the component; the reference for agents will be made from it.
 3. For behaviour, `<Name>.ts`, exported from `src/index.ts`. The examples in its story have a `script`: the storybook
    runs exactly the text that it shows.

@@ -17,6 +17,15 @@ export interface Story {
     examples: Example[];
 }
 
+/** Components that do something similar. */
+export interface StoryGroup {
+    id: string;
+    name: string;
+    /** One sentence: what they have in common. */
+    summary: string;
+    stories: Story[];
+}
+
 export interface ApiRow {
     name: string;
     description: string;

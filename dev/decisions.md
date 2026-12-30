@@ -87,3 +87,5 @@ What was decided and why, so that it isn't discussed or undone again. How things
 | 2026-12-30 | Suggestions of a tags input are searched as a whole ("tides" finds "work:tides"), and the list stays open after a choice. Persephone goes level by level, and closes it. | agent, approved |
 | 2026-12-30 | Enter takes what is typed, as in Persephone, not the first suggestion. With `allowNew: false`, new, it takes the first one. | agent, approved |
 | 2026-12-30 | A tag that differs only in upper and lower case is the same tag. A comma ends a tag, and a pasted list becomes several. | agent, approved |
+| 2026-12-30 | The storybook has a tree at the left: Overview, then a root for every package, with its components in groups. | user |
+| 2026-12-30 | The groups of core are Layout, Navigation, Buttons, Inputs, Lists, Overlays and Status. | agent, approved |
