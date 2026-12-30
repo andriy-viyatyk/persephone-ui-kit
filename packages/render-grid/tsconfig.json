@@ -1,0 +1,14 @@
+{
+    "extends": "../../tsconfig.json",
+    "compilerOptions": {
+        "rootDir": "src",
+        "outDir": "dist",
+        "declaration": true,
+        "emitDeclarationOnly": true,
+        "types": [],
+        "paths": {},
+        // The code is the same as in the repository av-grid, which doesn't have this check.
+        "noUncheckedIndexedAccess": false
+    },
+    "include": ["src"]
+}

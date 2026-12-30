@@ -1,5 +1,6 @@
 import { Floating, type FloatingProps } from "../../floating/Floating.js";
 import { icon, type IconName } from "../../icons/icon.js";
+import { TypeAhead } from "../../typeAhead.js";
 
 export interface MenuItem {
     label: string;
@@ -34,8 +35,6 @@ export interface MenuProps extends FloatingProps {
 const SEARCH_FROM = 21;
 /** How long the mouse rests on an item until its menu opens, or another one closes. So it can go there across others. */
 const SUBMENU_DELAY = 300;
-/** Letters typed faster than this are one word. */
-const TYPING_PAUSE = 600;
 
 interface Row {
     item: MenuItem;
@@ -54,8 +53,7 @@ export class Menu extends Floating<MenuProps> {
     private items: MenuItem[] = [];
     private rows: Row[] = [];
     private active: Row | undefined;
-    private typed = "";
-    private typedAt = 0;
+    private readonly typeAhead = new TypeAhead();
 
     private parent: Menu | undefined;
     private submenu: { menu: Menu; row: Row } | undefined;
@@ -327,7 +325,7 @@ export class Menu extends Floating<MenuProps> {
                 return true;
         }
         if (isSearching || key.length !== 1) return false;
-        if (key === " " && !this.isTyping()) {
+        if (key === " " && !this.typeAhead.isTyping) {
             if (active) this.choose(active, true);
         } else this.findByLetter(key);
         return true;
@@ -354,20 +352,10 @@ export class Menu extends Floating<MenuProps> {
         row.element.scrollIntoView({ block: "nearest" });
     }
 
-    private isTyping(): boolean {
-        return this.typed !== "" && performance.now() - this.typedAt < TYPING_PAUSE;
-    }
-
-    /** Typing goes to the item that begins so; the same letter again goes to the next one with it. */
     private findByLetter(letter: string): void {
-        this.typed = (this.isTyping() ? this.typed : "") + letter.toLocaleLowerCase();
-        this.typedAt = performance.now();
-        const isRepeated = [...this.typed].every((typed) => typed === this.typed[0]);
-        const text = isRepeated ? this.typed[0]! : this.typed;
-        const usable = this.rows.filter(isUsable);
-        const from = this.active ? usable.indexOf(this.active) + (isRepeated ? 1 : 0) : 0;
-        const inOrder = [...usable.slice(from), ...usable.slice(0, from)];
-        this.moveTo(inOrder.find((row) => row.item.label.toLocaleLowerCase().startsWith(text)));
+        const { rows, active } = this;
+        const labelOf = (index: number) => (isUsable(rows[index]!) ? rows[index]!.item.label : undefined);
+        this.moveTo(rows[this.typeAhead.find(letter, rows.length, active ? rows.indexOf(active) : -1, labelOf)]);
     }
 
     private isCaretAt(edge: "start" | "end"): boolean {

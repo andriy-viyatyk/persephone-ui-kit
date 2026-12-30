@@ -5,6 +5,13 @@ with the same title (`git log --grep "<title>"`).
 
 ## 2026-12-30
 
+### List, and render-grid as a copy
+- `packages/render-grid` is an unchanged copy of `av-render-grid` 2.16.1 without its tests; `core` depends on it.
+- `List`: one selected item, search in an input of the page, headings, buttons in the rows, context menu, 100,000 rows.
+- Shared with other components: `typeAhead.ts` (menu), `label.ts` (textarea), `search.ts`.
+- The listbox is the box of the engine that scrolls, because a click on a row focuses that one.
+- Known: rows can't be dragged yet; that comes with the tree.
+
 ### Dialog, notification and progress overlay
 - `Dialog`, and for simple cases `ask()` and `askText()`; `notify()`; `showProgress()` over a panel or the page.
 - Dialog and page overlay are layers with `isModal` in `floating/layers.ts`; notifications move into the dialog in front,

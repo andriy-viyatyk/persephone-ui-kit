@@ -16,9 +16,11 @@
         "skipLibCheck": true,
         // The packages by name, straight from their source. vite.aliases.ts says the same to Vite.
         "paths": {
+            // Its types, made by `npm run typecheck`: its code has other checks than ours.
+            "av-render-grid": ["./packages/render-grid/dist/index.d.ts"],
             "@persephone-ui/core": ["./packages/core/src/index.ts"],
             "@persephone-ui/core/stories": ["./packages/core/src/stories.ts"]
         }
     },
-    "include": ["packages/*/src", "packages/*/vite.config.ts", "apps/*/src", "apps/*/vite.config.ts", "vite.aliases.ts"]
+    "include": ["packages/core/src", "packages/*/vite.config.ts", "apps/*/src", "apps/*/vite.config.ts", "vite.aliases.ts"]
 }

@@ -14,8 +14,8 @@
     ],
     "scripts": {
         "dev": "vite apps/storybook",
-        "build": "npm run build -w @persephone-ui/core && vite build apps/storybook",
-        "typecheck": "tsc --noEmit"
+        "build": "npm run build -w av-render-grid && npm run build -w @persephone-ui/core && vite build apps/storybook",
+        "typecheck": "npm run types -w av-render-grid && tsc --noEmit"
     },
     "devDependencies": {
         "@types/node": "^24.19.5",

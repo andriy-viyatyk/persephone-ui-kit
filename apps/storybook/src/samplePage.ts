@@ -1,7 +1,7 @@
-import { ask, Menu, notify, showProgress, Textarea } from "@persephone-ui/core";
+import { ask, List, Menu, notify, showProgress, Textarea } from "@persephone-ui/core";
 import { el } from "./dom.js";
 
-/** All components together, to judge the look of a whole page. Not a template: the list has no component yet. */
+/** All components together, to judge the look of a whole page. */
 export function samplePage(): HTMLElement {
     const page = el("div", "sb-sample");
     page.innerHTML = `
@@ -25,13 +25,7 @@ export function samplePage(): HTMLElement {
             <button class="pk-icon-button pk-push" aria-label="Collapse all" title="Collapse all"><svg data-icon="tree-collapsed"></svg></button>
             <button class="pk-icon-button" aria-label="Add" title="Add"><svg data-icon="plus"></svg></button>
         </header>
-        <div class="pk-panel-body">
-            <a class="sb-nav-link" aria-current="page">Get weather</a>
-            <a class="sb-nav-link">List of cities</a>
-            <a class="sb-nav-link">Forecast for a week</a>
-            <a class="sb-nav-link">Add a station</a>
-            <a class="sb-nav-link">Delete a station</a>
-        </div>
+        <div class="pk-panel-body" data-flush></div>
     </section>
     <div class="sb-sample-right">
         <section class="pk-panel">
@@ -117,19 +111,24 @@ export function samplePage(): HTMLElement {
         const answer = new Promise((done) => setTimeout(done, 1500));
         void showProgress(answer, { text: "Sending", over: button(".sb-sample-response") });
     };
-    // Only to see how it looks here: a real list has its items in a component.
-    const requestMenu = new Menu({
-        items: [
-            { label: "Open in a new tab", icon: "open-link" },
-            { label: "Rename", icon: "rename", hotKey: "F2" },
-            { label: "Duplicate", icon: "duplicate" },
-            { label: "Copy as", icon: "copy", items: [{ label: "cURL" }, { label: "fetch" }, { label: "Markdown" }] },
-            { label: "Delete", icon: "delete", hotKey: "Del", danger: true, startGroup: true },
-        ],
+    const requests = new List({
+        label: button(".sb-sample-list h2"),
+        value: "Get weather",
+        items: ["Get weather", "List of cities", "Forecast for a week", "Add a station", "Delete a station"].map((label) => ({
+            value: label,
+            label,
+        })),
+        menu: (item) =>
+            item
+                ? [
+                      { label: "Open in a new tab", icon: "open-link" },
+                      { label: "Rename", icon: "rename", hotKey: "F2" },
+                      { label: "Duplicate", icon: "duplicate" },
+                      { label: "Copy as", icon: "copy", items: [{ label: "cURL" }, { label: "fetch" }, { label: "Markdown" }] },
+                      { label: "Delete", icon: "delete", hotKey: "Del", danger: true, startGroup: true },
+                  ]
+                : [{ label: "New request", icon: "plus" }],
     });
-    page.querySelector<HTMLElement>(".sb-sample-list .pk-panel-body")!.oncontextmenu = (event) => {
-        event.preventDefault();
-        requestMenu.open(event);
-    };
+    button(".sb-sample-list .pk-panel-body").append(requests.mount());
     return page;
 }

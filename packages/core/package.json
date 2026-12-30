@@ -2,7 +2,7 @@
     "name": "@persephone-ui/core",
     "version": "0.1.0",
     "private": true,
-    "description": "Theme, icons and components in the style of Persephone. Plain TypeScript and CSS, no framework, no dependency.",
+    "description": "Theme, icons and components in the style of Persephone. Plain TypeScript and CSS, no framework, no third-party dependency.",
     "license": "MIT",
     "type": "module",
     "sideEffects": ["*.css"],
@@ -13,6 +13,9 @@
         "./package.json": "./package.json"
     },
     "files": ["dist"],
+    "dependencies": {
+        "av-render-grid": "2.16.1"
+    },
     "scripts": {
         "build": "vite build && tsc -p tsconfig.build.json"
     }

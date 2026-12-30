@@ -1,6 +1,7 @@
 export { fillIcons, icon, iconNames, type IconName } from "./icons/icon.js";
 export { ask, askText, type AskOptions, type AskTextOptions } from "./components/dialog/ask.js";
 export { Dialog, type DialogButton, type DialogProps } from "./components/dialog/Dialog.js";
+export { List, type ListItem, type ListProps } from "./components/list/List.js";
 export { Menu, type MenuItem, type MenuProps } from "./components/menu/Menu.js";
 export { notify, type Notification, type NotificationProps, type Tone } from "./components/notification/Notification.js";
 export { Popover, type PopoverProps } from "./components/popover/Popover.js";

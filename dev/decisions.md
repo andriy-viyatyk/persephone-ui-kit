@@ -32,3 +32,9 @@ What was decided and why, so that it isn't discussed or undone again. How things
 | 2026-12-30 | A notification keeps the normal text colour, with the tone in ground, edge and icon. It has a button for an action, where in Persephone one clicks on the whole notification. Its time stops while the mouse is on it. | agent, approved |
 | 2026-12-30 | `showProgress` can cover one panel; Persephone's always covers the window. The box is in the middle, in Persephone at the top. | agent, approved |
 | 2026-12-30 | No `notifyProgress` and `addScreenLock`: a notification and `showProgress` do the same. | agent, approved |
+| 2026-12-30 | `render-grid` is a copy that isn't changed here until `av-grid` moves in; what it gets wrong, a component avoids. | agent, approved |
+| 2026-12-30 | A list has one look for the selected item: green while the list has the keyboard, grey otherwise, as in the Explorer. Persephone has three looks and two kinds of hover to choose from. | agent, approved |
+| 2026-12-30 | A list searches by itself in an input of the page. In Persephone the page filters, and the list only marks what was found. | agent, approved |
+| 2026-12-30 | In a list a click or Space selects, a double click or Enter opens. In Persephone Enter does the same as a click. | agent, approved |
+| 2026-12-30 | A list keeps its selected value itself, as every component of the kit; in Persephone the page does. | agent, approved |
+| 2026-12-30 | The selected item of a list that has the keyboard has a lighter edge, as in Persephone's file tree: it looks better. | user |

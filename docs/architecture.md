@@ -6,7 +6,7 @@ Each package may use only the ones above it.
 
 | Package | Holds | State |
 |---|---|---|
-| `packages/render-grid` | the engine that draws only the rows in view, today `av-render-grid` | planned |
+| `packages/render-grid` | the engine that draws only the rows in view, `av-render-grid` | copied, see below |
 | `packages/core` | theme, icons, all general components; long lists use `render-grid` | started |
 | `packages/av-grid` | the data grid; its popovers, menus, inputs and lists come from `core` | planned |
 | `packages/markdown-viewer`, others | one large part each, so that a page without it doesn't load it | planned |
@@ -16,6 +16,9 @@ Each package may use only the ones above it.
   bring nothing to anybody.
 - A part gets a package of its own when it is large, or brings a third-party library with it.
 - In development the names point to the source (`vite.aliases.ts`, and `paths` in `tsconfig.json`).
+- **`render-grid` is an unchanged copy** of `packages/render-grid` in the repository `av-grid`, version 2.16.1, without its
+  tests. Until `av-grid` moves in, it is changed and tested there and copied again, so that there aren't two versions of
+  it. It is compiled with its own settings, so `npm run typecheck` makes its types first.
 
 ## Theme
 
@@ -39,7 +42,7 @@ rule draws them.
 ## Two kinds of component
 
 1. **No behaviour: a class on a native element.** Button, input, panel. No script, works in any HTML.
-2. **Behaviour: a TypeScript class.** Textarea, popover, menu, dialog, later the lists. They extend
+2. **Behaviour: a TypeScript class.** Textarea, popover, menu, dialog, list. They extend
    [`View`](../packages/core/src/view.ts), a small version of Persephone's `VanillaView`: an element (`root`), `mount`,
    `update`, `dispose`. `update` takes only the options that change. What the user enters is kept by the component, so
    `value` is always the current one. `View` gets more, for example child components, when a component needs it.

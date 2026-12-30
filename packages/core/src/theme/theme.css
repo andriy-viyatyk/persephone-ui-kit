@@ -73,6 +73,9 @@
     --pk-accent-active: color-mix(in srgb, var(--p-accent), black 14%); /* the main action while pressed */
     --pk-accent-text: var(--p-accent-text); /* text on the accent */
     --pk-accent-edge: color-mix(in srgb, var(--p-accent), var(--p-accent-text) 30%); /* edge of a small thing in the accent, so that it is seen on a selected row */
+    --pk-selected: var(--p-tree-selection); /* selected item of a list that has the keyboard */
+    --pk-selected-text: var(--p-selection-text); /* text on it */
+    --pk-selected-rest: color-mix(in srgb, var(--p-text) 17%, transparent); /* selected item while the keyboard is somewhere else */
     --pk-focus: var(--p-accent-hover); /* ring around what has the keyboard */
     --pk-danger: var(--p-error); /* errors, actions that delete */
     --pk-danger-tint: color-mix(in srgb, var(--p-error) 16%, transparent); /* ground of a danger button under the mouse */

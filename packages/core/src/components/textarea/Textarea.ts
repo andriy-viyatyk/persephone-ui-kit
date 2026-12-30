@@ -1,3 +1,4 @@
+import { setAttribute, showLabel } from "../../label.js";
 import { View } from "../../view.js";
 
 export interface TextareaProps {
@@ -21,8 +22,6 @@ export interface TextareaProps {
     readOnly?: boolean;
     invalid?: boolean;
 }
-
-let lastLabelId = 0;
 
 /** Text of several lines, in a <div> that grows with it. */
 export class Textarea extends View<TextareaProps> {
@@ -50,6 +49,7 @@ export class Textarea extends View<TextareaProps> {
         this.showText();
         this.showState();
         this.showLabel();
+        this.own(() => this.releaseLabel?.());
     }
 
     protected override onUpdate(changes: Partial<TextareaProps>): void {
@@ -118,15 +118,7 @@ export class Textarea extends View<TextareaProps> {
 
     private showLabel(): void {
         this.releaseLabel?.();
-        this.releaseLabel = undefined;
-        const { label } = this.props;
-        const element = label instanceof HTMLElement ? label : undefined;
-        if (element) {
-            element.id ||= `pk-label-${++lastLabelId}`;
-            this.releaseLabel = this.listen(element, "click", () => this.focus());
-        }
-        setAttribute(this.root, "aria-labelledby", element?.id);
-        setAttribute(this.root, "aria-label", typeof label === "string" ? label : undefined);
+        this.releaseLabel = showLabel(this.root, this.props.label, () => this.focus());
     }
 }
 
@@ -143,11 +135,6 @@ function readText(root: HTMLElement): string {
         else if (node.nodeName === "BR") text += "\n";
     }
     return text.endsWith("\n") ? text.slice(0, -1) : text;
-}
-
-function setAttribute(element: HTMLElement, name: string, value: string | undefined): void {
-    if (value === undefined) element.removeAttribute(name);
-    else element.setAttribute(name, value);
 }
 
 function setRows(element: HTMLElement, name: string, rows: number | undefined): void {
