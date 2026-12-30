@@ -1052,7 +1052,7 @@ describe("the clipboard has not answered yet × something changes", () => {
 describe("an open filter popover × something changes", () => {
     function openFilter(g: AVGrid<Row>): HTMLInputElement {
         void g.showFilterPopover("name", { anchor: { x: 10, y: 10 } });
-        return document.querySelector<HTMLInputElement>(".pk-grid-text-filter-input")!;
+        return document.querySelector<HTMLInputElement>(".pk-grid-filter-popover input[type=text]")!;
     }
     const columns = (): Column<Row>[] => [
         { key: "name", width: 120, filterType: "text" },
@@ -1082,7 +1082,7 @@ describe("an open filter popover × something changes", () => {
         const g = grid({ columns: columns() });
         openFilter(g);
         g.destroy();
-        expect(document.querySelector(".pk-grid-popover")).toBeNull();
+        expect(document.querySelector(".pk-grid-filter-popover")).toBeNull();
     });
 });
 

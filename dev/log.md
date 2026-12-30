@@ -5,6 +5,14 @@ with the same title (`git log --grep "<title>"`).
 
 ## 2026-12-30
 
+### The data grid, step 3, part 1: conditions in the filters
+- The filter of a column is a condition that the user chooses, "State is any of": lists, texts, empty or not. The popover and
+  the filter bar are made of the parts of `core`; those of the old grid are deleted.
+- `filterOps` of a column replaces `textFilterOps`. Old forms of a filter, also stored ones, are still read.
+- The anchor of a popover or menu may be a function, for an element that changes.
+- 1,971 unit tests; tested in Edge, not in Persephone's own browser, with touch or a screen reader.
+- Part 2 is missing: ranges of numbers and dates, periods, ready values.
+
 ### The data grid, step 2: look and parts of the kit
 - The menu, the options editor, icons, checkboxes, tooltips and all colours and sizes come from `core`. Its texts are in
   `gridTexts`.

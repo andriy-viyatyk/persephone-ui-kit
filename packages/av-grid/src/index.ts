@@ -28,7 +28,7 @@ export type { AVGridOptions, ResolvedOptions } from "./options.js";
 export type { TreeColumnOptions } from "./types.js";
 export { CALLBACK_OPTION_KEYS, PAINT_PATH_CALLBACK_KEYS } from "./options.js";
 export type { CallbackOptionKey } from "./options.js";
-export { AVGridError } from "./validate.js";
+export { AVGridError } from "./errors.js";
 
 // --- models, for hosts that want to reach past the façade -----------------
 
@@ -67,15 +67,6 @@ export { createDefaultEditor } from "./view/DefaultEditFormatter.js";
 export { SortColumnModel } from "./model/SortColumnModel.js";
 export { StructureModel } from "./model/StructureModel.js";
 export { SELECT_COLUMN_KEY, createSelectColumn } from "./view/SelectColumn.js";
-export { Popover } from "./view/Popover.js";
-export type { PopoverOptions, PopoverPlacement, PopoverSize } from "./view/Popover.js";
-export { VirtualList } from "./view/VirtualList.js";
-export type {
-    VirtualListMove,
-    VirtualListItem,
-    VirtualListOptions,
-    VirtualListValue,
-} from "./view/VirtualList.js";
 export {
     gridContextMenuItems,
     gridContextMenuEvent,
@@ -83,24 +74,9 @@ export {
 } from "./view/ContextMenu.js";
 export { showFilterPopover } from "./view/FilterPopover.js";
 export type { ShowFilterPopoverOptions } from "./view/FilterPopover.js";
-export {
-    OptionsFilterContent,
-    OPTIONS_FILTER_MIN_WIDTH,
-} from "./view/OptionsFilterContent.js";
-export type { OptionsFilterContentOptions } from "./view/OptionsFilterContent.js";
-export { CustomFilterContent } from "./view/CustomFilterContent.js";
-export type { CustomFilterContentOptions } from "./view/CustomFilterContent.js";
-export { TextFilterContent, TEXT_FILTER_MIN_WIDTH } from "./view/TextFilterContent.js";
-export type { TextFilterContentOptions } from "./view/TextFilterContent.js";
-export {
-    TEXT_FILTER_OPS,
-    DEFAULT_TEXT_FILTER_OPS,
-    textFilterOpLabel,
-} from "./textFilterOps.js";
-export type { TextFilterOpInfo } from "./textFilterOps.js";
-export { FilterBar, optionsFilterValues, describeFilter } from "./view/FilterBar.js";
+export { FILTER_OPS, filterOpLabel } from "./filterOps.js";
+export { FilterBar, describeFilter } from "./view/FilterBar.js";
 export type { FilterBarOptions, FilterChipText } from "./view/FilterBar.js";
-export { createButton, createIconButton } from "./view/Button.js";
 
 export { gridTexts } from "./texts.js";
 
@@ -115,7 +91,8 @@ export {
     gridBoolean,
     falseString,
 } from "./cellValue.js";
-export { filterRows, rowsToCsvText, searchWords } from "./gridUtils.js";
+export { filterRows } from "./filterRows.js";
+export { rowsToCsvText, searchWords } from "./gridUtils.js";
 export { highlightText } from "./highlight.js";
 export { detectColumnWidth, detectColumnWidths } from "./column-width.js";
 export type { ColumnWidthOptions } from "./column-width.js";

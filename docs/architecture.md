@@ -8,7 +8,7 @@ Each package may use only the ones above it.
 |---|---|---|
 | `packages/render-grid` | the engine that draws only the rows in view, `@persephone-ui/render-grid` | copied, with its tests |
 | `packages/core` | theme, icons, all general components; long lists use `render-grid` | started |
-| `packages/av-grid` | the data grid; its popovers, menus, inputs and lists come from `core` | copied; its filters still have parts of their own |
+| `packages/av-grid` | the data grid; its popovers, menus, inputs and lists come from `core` | copied, with the parts of `core` |
 | `packages/markdown-viewer`, others | one large part each, so that a page without it doesn't load it | planned |
 | `apps/storybook` | shows everything; never published | started |
 
@@ -101,6 +101,19 @@ which days are there and how one gets to others. Days are painted again in place
 focus stay on them. `StripMotion` moves the weeks of a calendar that scrolls: they have numbers, and only those in view are in
 the page. `DateFieldBase` is a `MaskedField` with a calendar below it; `DateInput` and `DateRangeInput` say what is typed.
 `TimeInput` is one with a `TimePanel`: a choice there counts as typed, and is taken when the panel closes.
+
+## The filters of the grid
+
+A filter is a condition, `{ op: "contains", text }`, whatever its column holds:
+
+- `filterOps.ts` is the table of the conditions: what each one needs, and which columns offer it. A new one begins there.
+- `filterCondition.ts` reads what a page wrote into the full form, tests a row, and writes the text of a tag. Everything that
+  enters the grid goes through `readCondition`; after that only the full form exists. It knows no page.
+- `view/ConditionFilter.ts` is the popover: the line with the condition, and a part for each kind of input. `ValuesPart.ts` is
+  the list. What is stored must come back from the popover unchanged; `ConditionFilter.test.ts` asks this of every condition.
+- A filter of the page's own (`filter` of a column) has none of this: its value is its own (`OwnFilter.ts`).
+
+The cells of a header are used for other columns while the grid scrolls, so the popover is given a function as its anchor.
 
 ## Add a component
 

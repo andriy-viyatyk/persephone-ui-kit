@@ -1,5 +1,5 @@
 import { View } from "../view.js";
-import { follow, type Anchor } from "./follow.js";
+import { elementOf, follow, type Anchor } from "./follow.js";
 import { addLayer, layerHost, removeLayer, restoreFocus, type Layer } from "./layers.js";
 import type { Placement } from "./place.js";
 
@@ -50,8 +50,8 @@ export abstract class Floating<Props extends FloatingProps> extends View<Props> 
     }
 
     holds(target: Node): boolean {
-        const opener = this.props.button ?? this.anchor;
-        return this.root.contains(target) || (opener instanceof Element && opener.contains(target));
+        const opener = this.props.button ?? elementOf(this.anchor);
+        return this.root.contains(target) || (opener?.contains(target) ?? false);
     }
 
     closeByPress(): void {
@@ -71,20 +71,21 @@ export abstract class Floating<Props extends FloatingProps> extends View<Props> 
     protected openWith(at: Anchor | undefined, byKeyboard: boolean): void {
         const { button, placement } = this.props;
         const anchor = at ?? this.buttonAnchor();
-        if (!anchor) throw new Error("Nothing to open at. Give the option button, or open(element) or open(event).");
+        const element = elementOf(anchor);
+        if (!anchor || (typeof anchor === "function" && !element)) throw new Error("Nothing to open at. Give the option button, or open(element) or open(event).");
         this.close();
         this.mount();
 
         this.anchor = anchor;
         this.focusBefore = document.activeElement;
-        layerHost(anchor instanceof Element ? anchor : this.focusBefore).append(this.root);
+        layerHost(element ?? this.focusBefore).append(this.root);
         this.beforeOpen();
         this.root.showPopover();
         addLayer(this);
         this.stopFollowing = follow(this.root, {
             anchor,
             placement: placement ?? "bottom-start",
-            gap: anchor instanceof Element ? this.gap : 0,
+            gap: element ? this.gap : 0,
             shift: this.shift,
             onPlace: (where) => this.onPlace(where),
             onLost: () => this.close(),

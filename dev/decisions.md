@@ -128,3 +128,8 @@ What was decided and why, so that it isn't discussed or undone again. How things
 | 2026-12-30 | Cells have 8 px left and right, headers and footers a slightly lighter ground. The arrow of a sorted column points down for ascending, as in Persephone. | agent, approved |
 | 2026-12-30 | The grid collects its texts in `gridTexts`, for Persephone's translations. Where a number is in a text it is a function. | agent, approved |
 | 2026-12-30 | Rows of the grid stay 24 px high; those of a list have 26. | user |
+| 2026-12-30 | A filter of the grid is a condition, and the user chooses it in the first line of the popover: "State is any of". Every text column has the list and the conditions for texts. | user |
+| 2026-12-30 | "Contains" finds all words in any order, as the search does. | user |
+| 2026-12-30 | A column with numbers opens with the list. A range is entered with two fields, a switch From, To, Range, and a small calculator, or typed; not chosen from a grid of round numbers. | user |
+| 2026-12-30 | Filters written or stored in the old forms are still read. What a page reads is always the full condition. | agent, approved |
+| 2026-12-30 | The list of a filter keeps `null`, `undefined` and an empty text apart, "is empty" finds them all. | agent, approved |

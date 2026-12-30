@@ -26,7 +26,7 @@ Each one is shown to the user and committed after their yes.
        options editor with its list and popover. The old menu and the old look are deleted.
 3. [ ] **Filters.** The filter popovers with the kit's lists, inputs and buttons, and extended: each kind of column gets
        conditions of its own, such as contains, is empty, a range of numbers, a period with the calendar. The filter bar
-       with the kit's tags. Its own plan first, because the value of a filter gets a new form.
+       with the kit's tags. Its plan: [`av-grid-filters.md`](av-grid-filters.md).
 4. [ ] **The engine.** Its two bugs are repaired, and the workarounds in `ListBase` and `list.css` go. Speed with 100,000
        rows is compared with the old one.
 5. [ ] **Stories and reference.** All options, written for an agent; `docs/grid.md` for whoever changes the grid; a guide

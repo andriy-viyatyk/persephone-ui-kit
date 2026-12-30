@@ -470,9 +470,9 @@ export interface Column<R = any> {
      */
     rowCompare?: RowCompare<R>;
     /**
-     * Which filter body the header funnel opens. Defaults to `"options"` — every column is
-     * filterable unless you say otherwise; pass `null` to take the funnel off this one, or
-     * `disableFiltering: true` to take it off all of them.
+     * What the filter of this column opens with: `"options"`, the default, with the list of its values, `"text"` with a
+     * text to look for. The user can choose any other condition there. Every column is filterable unless you say
+     * otherwise; pass `null` to take the funnel off this one, or `disableFiltering: true` to take it off all of them.
      *
      * The reference made this opt-in per column, so a grid whose author had not thought about
      * filtering had none. Here the default is on, because the author is usually an agent and a
@@ -480,20 +480,16 @@ export interface Column<R = any> {
      */
     filterType?: FilterType | null;
     /**
-     * Which operator chips the built-in `"text"` filter's popover offers, in this order. Default
-     * `["contains", "equals", "startsWith"]` — the three comparisons, so nothing changes for a
-     * column that does not say. Name the two state operators to add *is empty* / *is not empty*:
+     * The only conditions that the filter offers, for a server that doesn't know all of them. The first one is what it
+     * opens with. Without it the user has all that fit the column.
      *
      * ```js
-     * { key: "email", filterType: "text", textFilterOps: ["contains", "equals", "blank", "notBlank"] }
+     * { key: "status", filterOps: ["in", "notIn"] }
      * ```
      *
-     * This governs the **chips, not the operators**: a `{ op: "blank" }` value set through
-     * `setFilters` or restored from persistence validates and matches on any text column, and
-     * the popover shows the applied op's chip even when the list omits it. A column whose server
-     * predicate has no `startsWith` can leave it out. Only meaningful with `filterType: "text"`.
+     * A filter with another condition, set by code or restored from the storage, still works, and its popover opens.
      */
-    textFilterOps?: readonly TextFilterOp[];
+    filterOps?: readonly FilterOp[];
 
     /**
      * A filter type of this column's own, in place of the built-in checklist: a date range, a
@@ -535,9 +531,8 @@ export type OnColumnsReorder = (sourceKey: string, targetKey: string) => void;
 // ---------------------------------------------------------------------------
 
 /**
- * Which filter body a column opens. `"options"` is the built-in checklist, `"text"` the built-in
- * text filter (contains / equals / starts with); any other string is the `name` of a
- * `FilterDefinition` supplied as the column's `filter`.
+ * What a filter opens with, `"options"` or `"text"`; any other string is the `name` of a `FilterDefinition` supplied as the
+ * column's `filter`.
  *
  * The `(string & {})` arm is what keeps the built-ins in an editor's autocomplete while still
  * accepting a custom name — a plain `string` would offer nothing.
@@ -554,25 +549,20 @@ export type FilterType = "options" | "text" | (string & {});
  * grid.setFilters([{ columnKey: "status", value: ["open", "pending"] }]);
  * ```
  *
- * The reference required `columnName` and `type` on every filter because its host always
- * built them from a column it already had. Here a filter is something an agent writes, so
- * both are optional on the way in and always present on the way out: `getFilters()` returns
- * the normalized form, which is what the filter bar's chips read.
+ * `columnName` is optional on the way in and always there on the way out: `getFilters()` returns the full form, whose
+ * `value` is a `FilterCondition`.
  */
 export interface Filter {
     columnKey: string;
     /**
-     * What the filter keeps. Its shape is the filter type's — for `"options"`, the values to
-     * keep. Empty or absent means no filter at all, which is why applying one and removing it
-     * are the same call.
-     *
-     * Typed loosely on purpose: this is the field every caller writes, and it is narrowed by
-     * `OptionsFilter` once the type is known.
+     * A `FilterCondition`, or one of its short forms: `["open"]` are values to keep, `"desk"` is a text that is contained.
+     * Empty or absent means no filter at all, which is why applying one and removing it are the same call. For a column
+     * with a `filter` of its own it is what that filter's `getValue` gives.
      */
     value?: any;
     /** Chip label in the filter bar. Filled in from the column's `name` when omitted. */
     columnName?: string;
-    /** Defaults to the column's `filterType`, then to `"options"`. */
+    /** Only for a filter of the column's own: its name, taken from the column. */
     type?: FilterType;
     displayFormat?: DisplayFormat;
 }
@@ -590,54 +580,31 @@ export interface DisplayOption<T = any> {
     count?: number;
 }
 
-/**
- * Accepted as either the full option objects or bare values — `["open"]` normalizes to
- * `[{ value: "open", label: "open" }]`, because a filter written by hand should not have to
- * repeat itself.
- */
-export type OptionsFilterValue = DisplayOption[];
-
-export interface OptionsFilter extends Filter {
-    type?: "options";
-    value?: OptionsFilterValue | readonly any[];
-}
-
-/** An operator of the built-in `"text"` filter. See {@link TextFilterValue}. */
-export type TextFilterOp = "contains" | "equals" | "startsWith" | "blank" | "notBlank";
+/** A condition of the built-in filter. */
+export type FilterOp = FilterCondition["op"];
 
 /**
- * A `"text"` filter's value. This shape is public surface: a host building a server-side
- * predicate reads `op` and `text` and nothing else, and it is what `persistFilters` stores.
+ * The value of the built-in filter, as `getFilters()`, `onFiltersChange` and the storage have it. A server that filters
+ * reads `op`, and what belongs to it.
  *
- * Three operators **compare** the displayed text and carry `text`: `contains`, `equals`,
- * `startsWith`. Two describe a **state** of the cell and carry no text: `blank` (the displayed
- * text is empty after trim — null, undefined, `""`, whitespace, or a formatter that produced
- * nothing) and `notBlank`, its exact complement. The union is discriminated on `op`, so
- * narrowing on it gives a guaranteed `text: string` for the comparing three.
+ * | `op` | A row passes when |
+ * |---|---|
+ * | `in`, `notIn` | its value is one of `values`, or none of them. A bare value may be written for `{ value, label }` |
+ * | `contains`, `notContains` | all words of `text` are in the cell, in any order, or not all |
+ * | `containsAny`, `notContainsAny` | the words of at least one of `texts` are, or of none |
+ * | `startsWith`, `equals` | the cell begins with `text`, or is `text` |
+ * | `blank`, `notBlank` | the cell shows nothing, or something |
  *
- * A bare string is accepted on the way in and normalized to `{ op: "contains", text }`, so the
- * shortest useful text filter is:
+ * All but the first two look at the text on the screen, and small and large letters are the same.
  *
- * ```js
- * grid.setFilters([{ columnKey: "name", value: "smith" }]);       // name contains "smith"
- * grid.setFilters([{ columnKey: "email", value: { op: "blank" } }]);  // email is empty
- * ```
- *
- * Empty text means no filter at all — the same nullish rule the checklist follows — so applying
- * an empty input removes the filter rather than filtering to nothing. That rule is about the
- * comparing operators; `{ op: "blank" }` has no text and is a filter.
- *
- * Every operator is **accepted on any text column**, whether or not the column's popover offers
- * its chip ({@link Column.textFilterOps}) — a saved filter must restore after the op list changed.
+ * `empty` says whether rows without a value pass too. It is only there when it isn't what the condition does anyway: those
+ * with "not" keep such rows, the others don't. `in` and `notIn` have `null` or `""` among their values instead.
  */
-export type TextFilterValue =
-    | { op: "contains" | "equals" | "startsWith"; text: string }
-    | { op: "blank" | "notBlank"; text?: undefined };
-
-export interface TextFilter extends Filter {
-    type?: "text";
-    value?: TextFilterValue | string;
-}
+export type FilterCondition =
+    | { op: "in" | "notIn"; values: DisplayOption[] }
+    | { op: "contains" | "notContains" | "startsWith" | "equals"; text: string; empty?: boolean }
+    | { op: "containsAny" | "notContainsAny"; texts: string[]; empty?: boolean }
+    | { op: "blank" | "notBlank" };
 
 /**
  * Supplies the options a filter popover offers. May return a promise — the list shows a

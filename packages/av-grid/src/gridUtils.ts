@@ -1,59 +1,14 @@
 /**
- * Row filtering, the search words, and the small questions asked about columns and sorts.
- *
- * Ported from `AVGrid/avGridUtils.ts`. What a single value reads as, sorts as and equals is in
- * `cellValue.ts`.
- *
- * `filterRows` is ported in full even though the filter *models* arrive in task 15: the
- * search-string half is useful now, and having the shape settled means task 15 wires filters
- * in rather than rewriting this.
+ * The search words, and the small questions asked about columns, sorts and the options of a filter. What a single value
+ * reads as, sorts as and equals is in `cellValue.ts`, and which rows pass in `filterRows.ts`.
  */
 
 import { recordsToCsv } from "./core/csv.js";
-import { columnDisplayValue, formatDisplayValue, valueTest } from "./cellValue.js";
+import { columnDisplayValue } from "./cellValue.js";
 import type {
     Column,
-    Filter,
     SortColumn,
-    TextFilterOp,
-    TextFilterValue,
 } from "./types.js";
-
-/**
- * A filter paired with the column it names, resolved once for the whole pass rather than
- * once per row — the difference between one lookup and a hundred thousand.
- */
-interface ResolvedFilter<R> {
-    filter: Filter;
-    column?: Column<R>;
-    /**
-     * A `"text"` filter's needle, lowercased once for the whole pass. Derived here rather than
-     * stored in the value: `TextFilterValue` is public surface a host reads to build a server
-     * predicate, and it is persisted — a derived field there would outlive its purpose.
-     */
-    needle?: string;
-    /** A `"text"` filter's operator, read once per pass beside the needle. */
-    op?: TextFilterOp;
-    /** Is this value one that an options filter keeps? Absent when nothing is selected. */
-    selected?: (value: unknown) => boolean;
-}
-
-function filterValue<R>(row: R, resolved: ResolvedFilter<R>): any {
-    const { filter, column } = resolved;
-    // A computed column has no row property to compare, so it is matched by what it *shows* —
-    // the same rule the clipboard already copies by. `formatValue` only; `render` is not
-    // called here, because it may return an element and it is host code inside the row loop.
-    return column?.formatValue
-        ? column.formatValue(column, row)
-        : row[filter.columnKey as keyof R];
-}
-
-/** What the cell reads as, which is what a `"text"` filter and the search look at. */
-function shownText<R>(row: R, { filter, column }: ResolvedFilter<R>): string {
-    return formatDisplayValue(
-        column ? columnDisplayValue(column, row) : (row as any)?.[filter.columnKey],
-    );
-}
 
 /** The option values and row matching share this projection for multi-valued columns. */
 export function optionFilterValues<R>(row: R, column: Column<R> | undefined, key: string): readonly unknown[] {
@@ -88,110 +43,12 @@ export function isValuelessOption(option: any): boolean {
     );
 }
 
-function filtersMatch<R>(row: R, filters?: ResolvedFilter<R>[]): boolean {
-    let match = true;
-
-    if (filters?.length) {
-        for (const resolved of filters) {
-            const filter = resolved.filter;
-            const column = resolved.column;
-
-            // A column with its own `filter` owns the whole row test: no value is read for it,
-            // because a custom filter may compare several properties or none. Resolved once for
-            // the pass, so this is a property read rather than a lookup per row.
-            const definition = column?.filter;
-            if (definition) {
-                const value = filter.value;
-                // `match` may be absent only under `externalFilter`, where this pass receives
-                // no filters at all — but a hand-written `filterRows` call can still get here,
-                // and a definition that cannot test a row keeps it.
-                if (
-                    value !== undefined &&
-                    value !== null &&
-                    definition.match &&
-                    !definition.match(value, row, column!)
-                ) {
-                    match = false;
-                }
-                if (!match) break;
-                continue;
-            }
-
-            switch (filter.type ?? "options") {
-                case "options": {
-                    // An empty selection filters nothing — the model removes such a filter
-                    // rather than showing an empty grid, and this is the same rule one level
-                    // down, for anyone calling `filterRows` directly.
-                    const selected = resolved.selected;
-                    if (selected) {
-                        match = column?.filterValues
-                            ? optionFilterValues(row, column, filter.columnKey).some(selected)
-                            : selected(filterValue(row, resolved));
-                    }
-                    break;
-                }
-                case "text": {
-                    // The needle was resolved for the pass; no needle means no (or empty) text,
-                    // which filters nothing. The haystack is the *displayed* text — the same
-                    // `formatValue` → `displayFormat` → `row[key]` projection the search box
-                    // matches — so a date column filters by what its cells actually read.
-                    //
-                    // The two state operators come first: they have no needle by definition, and
-                    // "empty" is the same displayed text, empty after trim — so a nullish cell, an
-                    // empty string, whitespace, and a formatter that produced nothing all read as
-                    // empty, and `notBlank` is the exact complement.
-                    const op = resolved.op;
-                    const needle = resolved.needle;
-                    if (op === "blank" || op === "notBlank") {
-                        const empty = shownText(row, resolved).trim().length === 0;
-                        match = op === "blank" ? empty : !empty;
-                    } else if (needle !== undefined) {
-                        const hay = shownText(row, resolved).toLowerCase();
-                        if (op === "equals") {
-                            match = hay === needle;
-                        } else if (op === "startsWith") {
-                            match = hay.startsWith(needle);
-                        } else {
-                            match = hay.includes(needle);
-                        }
-                    }
-                    break;
-                }
-            }
-
-            if (!match) break;
-        }
-    }
-
-    return match;
-}
-
-function searchStringMatch<R>(
-    row: R,
-    columns: Column<R>[],
-    searchLower?: string,
-): boolean {
-    if (searchLower) {
-        return columns.some((c) => {
-            // The text on screen, not the raw property: a computed column — one with a
-            // `formatValue` and no row property behind it — is on screen, so a search that
-            // could not match it was a search the user could see failing. Deferred from task
-            // 13 to here because it puts a host callback inside the row loop; measured on the
-            // board rather than assumed, and it only runs while a search is active.
-            const value = formatDisplayValue(columnDisplayValue(c, row));
-
-            return value !== "" && value.toLowerCase().includes(searchLower);
-        });
-    }
-    return true;
-}
-
 const NO_WORDS: string[] = [];
 
 /**
  * The words of a search string, lowercased — the one definition of what a word is.
  *
- * Both halves of the search read this: `filterRows` below decides which rows survive, and
+ * Both halves of the search read this: `filterRows` decides which rows survive, and
  * `highlightMarkup` decides what is painted in the accent colour inside them. They have to
  * agree, or a row is kept for a word the cell then does not mark.
  *
@@ -206,101 +63,6 @@ export function searchWords(searchString: string | undefined): string[] {
     if (!searchString) return NO_WORDS;
     const words = searchString.toLowerCase().split(/\s+/).filter(Boolean);
     return words.length ? words : NO_WORDS;
-}
-
-/**
- * Narrow `rows` to those matching every word of `searchString` and every applied `filter`.
- *
- * Returns the *same array* when there is nothing to apply, which is what lets `setRows()` on
- * an unfiltered 100k-row grid avoid copying anything.
- *
- * `columns` is what the search runs over; `filterColumns`, when given, is what each filter's
- * column is looked up in, and defaults to `columns`. The grid passes its visible columns as the
- * first and its full column set as the second, so a filter on a `hidden` column still resolves
- * to its column — and matches by that column's `formatValue` or `filter` definition — while the
- * search stays over what is on screen.
- */
-export function filterRows<R>(
-    rows: readonly R[],
-    columns: Column<R>[],
-    searchString?: string,
-    filters?: Filter[],
-    filterColumns: readonly Column<R>[] = columns,
-): readonly R[] {
-    if (!searchString?.length && !filters?.length) {
-        return rows;
-    }
-    const searchLower = searchWords(searchString);
-
-    const resolved = filters?.length
-        ? filters.map<ResolvedFilter<R>>((filter) => {
-              const column = filterColumns.find(
-                  (c) => String(c.key) === filter.columnKey,
-              );
-              // A text filter's needle is lowercased here, once per pass — never per row, and
-              // never written into the value, which is public and persisted. A bare string is
-              // read too: `filterRows` is public and a hand-written call may skip the
-              // normalization that would have wrapped it.
-              const raw =
-                  !column?.filter &&
-                  (filter.type ?? column?.filterType) === "text"
-                      ? (filter.value as TextFilterValue | string | undefined)
-                      : undefined;
-              const text = typeof raw === "string" ? raw : raw?.text;
-              const op: TextFilterOp | undefined =
-                  raw === undefined ? undefined : typeof raw === "string" ? "contains" : raw.op;
-              return {
-                  filter,
-                  column,
-                  op,
-                  needle: text ? text.toLowerCase() : undefined,
-                  selected:
-                      !column?.filter && Array.isArray(filter.value) && filter.value.length
-                          ? valueTest(filter.value.map(optionValue))
-                          : undefined,
-              };
-          })
-        : undefined;
-
-    return rows.filter((r) => {
-        if (!r) return false;
-        const sMatch =
-            !searchLower.length ||
-            searchLower.every((s) => searchStringMatch(r, columns, s));
-        return sMatch && (!resolved?.length || filtersMatch(r, resolved));
-    });
-}
-
-/** Where a column stands and how wide it is. No search and no filter depends on it. */
-const LAYOUT_FIELDS: ReadonlySet<string> = new Set<keyof Column>(["width", "hidden"]);
-
-/**
- * Everything the columns say to a `filterRows` with these arguments, written out flat: while it is
- * the same, item by item, the same rows pass. With neither a search nor a filter it always is.
- *
- * All that a column says and not a list of fields, because `formatValue` and a filter's `match` are
- * handed the whole column. Written out, because a host may change a column object in place.
- */
-export function filterInputs<R>(
-    columns: readonly Column<R>[],
-    searchString?: string,
-    filters?: readonly Filter[],
-    filterColumns: readonly Column<R>[] = columns,
-): unknown[] {
-    // By key, because a row passes or not whichever column is searched first.
-    const searched = searchWords(searchString).length
-        ? [...columns].sort((a, b) => (String(a.key) < String(b.key) ? -1 : 1))
-        : [];
-    const filtered = (filters ?? []).map(({ columnKey }) =>
-        filterColumns.find((c) => String(c.key) === columnKey),
-    );
-    // Two lists: hiding a filtered column takes it out of the search and not out of the filter.
-    return [searched.length, ...[...searched, ...filtered].flatMap(columnFacts)];
-}
-
-function columnFacts<R>(column: Column<R> | undefined): unknown[] {
-    const facts = Object.entries(column ?? {}).filter(([name]) => !LAYOUT_FIELDS.has(name));
-    return [facts.length, ...facts.flat()];
 }
 
 /**

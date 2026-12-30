@@ -31,7 +31,9 @@ export const avGrid: Story = {
         { name: "columns", description: "{ key, name, width, dataType, options, align, pinned, render, … }" },
         { name: "editable, canAddRows, canDeleteRows", description: "What the user may change. Methods always work." },
         { name: "onEdit, onDataChange", description: "Before a value is written, and once after each action. Save in the second." },
-        { name: "filterBar", description: "Shows the filters that are set above the grid." },
+        { name: "filterBar", description: "Shows the filters that are set above the grid. AVGrid.createFilterBar(element, { grid, pinned }) puts them anywhere." },
+        { name: "getFilters(), applyFilter(filter), onFiltersChange", description: 'A filter is { columnKey, value: { op: "in", values } }. The other conditions have a text, or nothing: { op: "contains", text }, { op: "blank" }.' },
+        { name: "filterType, filterOps", description: 'Of a column: "text" opens the filter with a text and not with the list; the only conditions that a server knows, such as ["in", "notIn"].' },
         { name: "searchString", description: "Shows only rows with these words." },
         { name: "setRows(rows), setColumns(columns), setOptions(options)", description: "Change it later." },
         { name: "destroy()", description: "Ends it." },
@@ -93,6 +95,48 @@ AVGrid.create(root.firstElementChild, {
         { key: "isUrgent", name: "Urgent", width: 90, dataType: "boolean" },
     ],
 });`,
+        },
+        {
+            title: "Filters",
+            note: "Click on the funnel in a header, and then on the condition in the first line",
+            layout: "page",
+            html: `
+<section class="pk-panel" style="height: 380px">
+    <header class="pk-panel-header"><h3 class="pk-panel-title">Tickets</h3><div class="pk-push"></div></header>
+    <div style="flex: 1; min-height: 0"></div>
+</section>
+<pre class="result" style="margin: 0; white-space: pre-wrap"></pre>`,
+            script: `${people.trim()}
+
+const labels = ["bug", "idea", "docs", "ui"];
+const rows = makeRows(400).map((row, i) => ({
+    ...row,
+    team: i % 6 === 0 ? null : row.team,
+    labels: labels.filter((_, at) => (i >> at) % 3 === 1),
+}));
+const result = root.querySelector(".result");
+const grid = AVGrid.create(root.querySelector("section > div"), {
+    rows,
+    columns: [
+        { key: "title", name: "Title", width: 230, filterType: "text" },
+        { key: "state", name: "State", width: 110 },
+        { key: "team", name: "Team", width: 120 },
+        { key: "labels", name: "Labels", width: 150, formatValue: (_, row) => row.labels.join(", "), filterValues: (row) => row.labels },
+        { key: "hours", name: "Hours", width: 90, align: "right", dataType: "number" },
+        { key: "isUrgent", name: "Urgent", width: 90, dataType: "boolean" },
+    ],
+    filters: [
+        { columnKey: "state", value: ["open", "waiting"] },
+        { columnKey: "title", value: { op: "notContains", text: "colour menu" } },
+    ],
+    onFiltersChange: showFilters,
+});
+AVGrid.createFilterBar(root.querySelector(".pk-push"), { grid, pinned: ["state", "team"] });
+
+function showFilters() {
+    result.textContent = grid.getFilters().map(({ columnKey, value }) => columnKey + ": " + JSON.stringify(value)).join("\\n");
+}
+showFilters();`,
         },
         {
             title: "Groups of columns, and a tree",

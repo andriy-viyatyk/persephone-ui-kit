@@ -542,7 +542,8 @@ export interface AVGridOptions<R = any> {
      * ```
      *
      * `columnName` and `type` are filled in from the column, and bare values are expanded to
-     * `{ value, label }` — so `getFilters()` gives back more than was passed in.
+     * `{ value, label }`, and the list is the condition `in` — so `getFilters()` gives back more than was passed in:
+     * `{ op: "in", values: [{ value, label }, …] }`. See `FilterCondition` for the others.
      */
     filters?: Filter[] | undefined;
     /**
@@ -574,7 +575,7 @@ export interface AVGridOptions<R = any> {
      *
      * ```js
      * filterLabel: (filter, column, defaultText) =>
-     *     filter.type === "text" && filter.value?.op === "blank" ? "has no value" : undefined
+     *     filter.value?.op === "blank" ? "has no value" : undefined
      * ```
      *
      * Runs after a custom definition's own `label` (which it receives as `defaultText`), and

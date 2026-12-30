@@ -150,18 +150,19 @@ describe("FiltersModel", () => {
             model.models.filters.setFilters([
                 { columnKey: "status", value: ["open"] },
             ]);
-            expect((model.models.filters.getFilters()[0] as any).value).toEqual([
-                { value: "open", label: "open" },
-            ]);
+            expect((model.models.filters.getFilters()[0] as any).value).toEqual({
+                op: "in",
+                values: [{ value: "open", label: "open" }],
+            });
         });
 
-        it("fills in the column name and the filter type from the column", () => {
+        it("fills in the column name, and has a type only for a filter of the column's own", () => {
             model.models.filters.setFilters([
                 { columnKey: "status", value: ["open"] },
             ]);
             const [filter] = model.models.filters.getFilters();
             expect(filter.columnName).toBe("Status");
-            expect(filter.type).toBe("options");
+            expect(filter).not.toHaveProperty("type");
         });
 
         it("takes the display format from the column, for the chips to format by", () => {
@@ -178,7 +179,7 @@ describe("FiltersModel", () => {
                     value: [{ value: "open", label: "Open" }],
                 },
             ]);
-            expect((model.models.filters.getFilters()[0] as any).value[0].label).toBe("Open");
+            expect((model.models.filters.getFilters()[0] as any).value.values[0].label).toBe("Open");
         });
 
         it("rejects an unknown column loudly", () => {
@@ -189,12 +190,10 @@ describe("FiltersModel", () => {
             ).toThrow(/Unknown column "staus"/);
         });
 
-        it("rejects a value that is not an array", () => {
+        it("rejects a value that is no condition", () => {
             expect(() =>
-                model.models.filters.setFilters([
-                    { columnKey: "status", value: "open" } as any,
-                ]),
-            ).toThrow(/must be an array/);
+                model.models.filters.setFilters([{ columnKey: "status", value: 5 }]),
+            ).toThrow(/`filters\[0\]\.value` must be a condition/);
         });
     });
 
@@ -275,7 +274,7 @@ describe("FiltersModel", () => {
         it("names a bare value the way the checklist does", () => {
             const { filters } = modelOf([null, new Date(0)], { displayFormat: "date" });
             filters.setFilters([{ columnKey: "due", value: [null, undefined, new Date(0), ""] }]);
-            expect(filters.getFilters()[0].value.map((o: any) => o.label)).toEqual([
+            expect(filters.getFilters()[0].value.values.map((o: any) => o.label)).toEqual([
                 "(null)",
                 "(undefined)",
                 new Date(0).toLocaleDateString(),
@@ -416,7 +415,7 @@ describe("FiltersModel", () => {
             const { model: restored } = makeModel({
                 persistFilters: { name: "dates", storage },
             });
-            const option = (restored.models.filters.getFilters()[0] as any).value[0];
+            const option = (restored.models.filters.getFilters()[0] as any).value.values[0];
             expect(option.value).toBeInstanceOf(Date);
             expect(option.value.getTime()).toBe(rows[0].due.getTime());
             // The reference replaced the whole option with a bare Date and lost this.
@@ -571,11 +570,24 @@ describe("FiltersModel", () => {
 
             const { model } = makeModel(options);
             expect(names(model)).toEqual(["Ada"]);
-            expect((model.models.filters.getFilters()[0] as any).value).toEqual([
-                { value, label: "it" },
-            ]);
+            expect((model.models.filters.getFilters()[0] as any).value).toEqual({
+                op: "in",
+                values: [{ value, label: "it" }],
+            });
             expect(warn).not.toHaveBeenCalled();
             warn.mockRestore();
+        });
+
+        it.each([
+            ["a list", { type: "options", value: [{ value: ["date", "2026-01-01T00:00:00.000Z"], label: "1 Jan" }] }, "due", ["Ada", "Alan"]],
+            ["a text", { type: "text", value: { op: "startsWith", text: "l" } }, "last", ["Ada"]],
+            ["empty", { type: "text", value: { op: "notBlank" } }, "last", ["Ada", "Grace", "Alan"]],
+        ])("reads the filters of version 2: %s", (_what, filter, columnKey, found) => {
+            const storage = makeStorage({
+                [filtersStorageKey("two")]: JSON.stringify({ configVersion: "2", filters: [{ columnKey, ...filter }] }),
+            });
+            const { model } = makeModel({ persistFilters: { name: "two", storage } });
+            expect(names(model)).toEqual(found);
         });
 
         it("discards a config written by an older version", () => {
@@ -785,8 +797,8 @@ describe("a filter whose column is not in the grid", () => {
             { columnKey: "id", value: { from: 5 } },
         ]);
         expect(model.models.filters.getFilters()).toEqual([
-            { columnKey: "status", columnName: "Status", type: "options", displayFormat: undefined, value: [{ value: "closed", label: "closed" }] },
-            { columnKey: "last", columnName: "Last", type: "text", displayFormat: undefined, value: { op: "contains", text: "hop" } },
+            { columnKey: "status", columnName: "Status", displayFormat: undefined, value: { op: "in", values: [{ value: "closed", label: "closed" }] } },
+            { columnKey: "last", columnName: "Last", displayFormat: undefined, value: { op: "contains", text: "hop" } },
             { columnKey: "id", columnName: "ID", type: "range", displayFormat: undefined, value: { from: 5 } },
         ]);
         expect(model.data.rows.map((r) => r.id)).toEqual([2]);
@@ -798,7 +810,7 @@ describe("a filter whose column is not in the grid", () => {
 
     it("is still checked: the wrong value or type throws", () => {
         const { model } = orphaned();
-        expect(() => model.setFilters([{ columnKey: "status", value: "open" }])).toThrow("must be an array");
+        expect(() => model.setFilters([{ columnKey: "status", value: 5 }])).toThrow("must be a condition");
         expect(() => model.setFilters([{ columnKey: "status", type: "range", value: 1 }])).toThrow('"range"');
         expect(() => model.setFilters([{ columnKey: "last", value: { op: "like", text: "x" } }])).toThrow("op");
     });
@@ -829,14 +841,14 @@ describe("a filter whose column is not in the grid", () => {
         expect(model.data.rows).toEqual([]); // `match` runs again
     });
 
-    it("offers its own values with those the rows have, so that one can be taken out", () => {
+    it("offers the values that the rows still have; the popover adds those of the filter", () => {
         const { model } = orphaned();
         const labels = (key: string) =>
             (model.models.filters.getOptions(key) as DisplayOption[]).map((o) => o.label);
         model.models.filters.setFilters([{ columnKey: "status", value: ["open", "gone"] }]);
-        expect(labels("status")).toEqual(["gone", "closed", "open"]);
+        expect(labels("status")).toEqual(["closed", "open"]);
         model.setRows(rows.map(({ status: _status, ...row }) => row as Row));
-        expect(labels("status")).toEqual(["open", "gone"]);
+        expect(labels("status")).toEqual([]);
     });
 
     it("is stored, and a grid created without the column drops it with a warning", () => {

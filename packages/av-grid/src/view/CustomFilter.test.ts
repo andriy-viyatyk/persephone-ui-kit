@@ -161,7 +161,7 @@ const popover = (): HTMLElement | null =>
     document.body.querySelector(".pk-grid-filter-popover");
 
 const body = (): HTMLElement | null =>
-    document.body.querySelector(".pk-grid-custom-filter-body");
+    document.body.querySelector(".pk-grid-filter-body");
 
 const input = (which: "from" | "to"): HTMLInputElement => {
     const el = document.body.querySelector<HTMLInputElement>(
@@ -186,8 +186,8 @@ const chipText = (columnKey: string): string => {
     const el = chip(columnKey);
     if (!el) throw new Error(`no chip for "${columnKey}"`);
     return [
-        el.querySelector(".pk-grid-filter-chip-name")?.textContent ?? "",
-        el.querySelector(".pk-grid-filter-chip-values")?.textContent ?? "",
+        el.querySelector(".pk-grid-filter-name")?.textContent ?? "",
+        el.querySelector(".pk-grid-filter-condition")?.textContent ?? "",
     ].join(" ");
 };
 
@@ -229,7 +229,7 @@ describe("the popover", () => {
         expect(popover()).not.toBeNull();
         expect(body()).not.toBeNull();
         // The checklist is not built at all — not built and hidden.
-        expect(popover()!.querySelector(".pk-grid-filter-list")).toBeNull();
+        expect(popover()!.querySelector("[role=listbox]")).toBeNull();
         expect(calls.create).toBe(1);
     });
 
@@ -250,7 +250,7 @@ describe("the popover", () => {
         void open(grid, "created");
         await settle();
 
-        expect(popover()!.querySelector('[data-type="popover-resize"]')).toBeNull();
+        expect(popover()!.querySelector(".pk-popover-handle")).toBeNull();
     });
 
     it("focuses what the body asked for", async () => {
@@ -467,7 +467,7 @@ describe("the row test", () => {
         await settle();
         const labels = Array.from(
             document.body.querySelectorAll<HTMLElement>(
-                ".pk-grid-filter-popover .pk-grid-list-item[data-index]",
+                ".pk-grid-filter-popover [role=option] > .pk-list-label",
             ),
         ).map((r) => r.textContent);
 
@@ -494,7 +494,7 @@ describe("the chip", () => {
         });
 
         withLayout(() =>
-            click(chip("created")!.querySelector(".pk-grid-filter-chip-body")!),
+            click(chip("created")!.querySelector(".pk-grid-filter-edit")!),
         );
         await settle();
 
@@ -506,7 +506,7 @@ describe("the chip", () => {
         const grid = rangeGrid();
         grid.applyFilter({ columnKey: "created", value: { fromMs: 0, toMs: 1 } });
 
-        click(chip("created")!.querySelector(".pk-grid-filter-chip-remove")!);
+        click(chip("created")!.querySelector(".pk-tag-remove")!);
         expect(grid.getFilters()).toEqual([]);
         expect(chip("created")).toBeNull();
     });

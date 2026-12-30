@@ -1,6 +1,6 @@
+import { AVGridError } from "./errors.js";
 import { describe, expect, it, vi } from "vitest";
 import {
-    AVGridError,
     inferColumns,
     inferGetRowKey,
     validateColumns,
@@ -427,5 +427,24 @@ describe("resolveOptions", () => {
     it("keeps an explicitly supplied getRowKey", () => {
         const getRowKey = (row: any) => `k${row.id}`;
         expect(resolveOptions({ rows: people, getRowKey }).getRowKey).toBe(getRowKey);
+    });
+});
+
+describe("filterOps", () => {
+    const rows = [{ email: "a@example.com" }];
+    const columns = (column: object) => () => validateColumns([{ key: "email", ...column }], rows);
+
+    it.each<[object, RegExp]>([
+        [{ filterOps: ["contains", "like"] }, /Column "email" has `filterOps` containing "like"\. The conditions are "in", /],
+        [{ filterOps: [] }, /must be an array such as/],
+        [{ filterOps: ["in", "in"] }, /listing "in" twice/],
+        [{ filterOps: ["in"], filter: { name: "mine", create() {}, label() {}, match() {} } }, /its filter is its own, "mine"/],
+        [{ textFilterOps: ["contains"] }, /`textFilterOps`, which is gone.*`filterOps`/],
+    ])("%j is refused", (column, message) => {
+        expect(columns(column)).toThrow(message);
+    });
+
+    it("accepts known conditions", () => {
+        expect(columns({ filterOps: ["notIn", "blank"] })).not.toThrow();
     });
 });

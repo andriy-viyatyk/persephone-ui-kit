@@ -45,7 +45,7 @@
  * a value in the wrong row sooner or later.
  */
 
-import { filterInputs, filterRows } from "../gridUtils.js";
+import { filterInputs, filterRows } from "../filterRows.js";
 import { recheckInferredRowKey, warnOnRepeatedRowKeys } from "../validate.js";
 import type { Filter, SortColumn } from "../types.js";
 import type { AVGridDataChangeEvent } from "./AVGridData.js";

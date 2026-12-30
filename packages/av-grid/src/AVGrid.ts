@@ -34,6 +34,7 @@
  * added at most once per document.
  */
 
+import { AVGridError } from "./errors.js";
 import { columnDisplayText, readsAsRendered } from "./cellValue.js";
 import { columnState, withColumnState } from "./columnState.js";
 import { isPinnedLeft, sortAsList } from "./gridUtils.js";
@@ -62,7 +63,6 @@ import type { FilterChipText } from "./view/FilterBar.js";
 import type { AVGridOptions } from "./options.js";
 import { applyOptions, engineOptions, resolveOptions, type OptionTarget } from "./optionTable.js";
 import {
-    AVGridError,
     columnKeys,
     failUnknownColumn,
     refuseNullRow,
@@ -266,7 +266,7 @@ export class AVGrid<R = any> {
             grid: AVGrid<R>;
             className?: string;
             name?: string;
-            /** `false` drops the remove-all ✕ — for a toolbar with its own clear control. */
+            /** `false` drops "Clear all" — for a toolbar that has one. */
             clearButton?: boolean;
             pinned?: readonly string[];
         },
@@ -675,9 +675,8 @@ export class AVGrid<R = any> {
 
     /**
      * The strings the built-in filter-bar chip would show for this filter — for drawing your
-     * own chips. `name` is the column's name, `values` the truncated value list
-     * (`open,pending (+3)`, or a custom filter's `label`), `title` the full untruncated list
-     * for a tooltip.
+     * own chips. `name` is the column's name, `values` its condition, short enough for a tag
+     * (`open, waiting +2`, or a custom filter's `label`), `title` has all values, for a tooltip.
      *
      * ```js
      * grid.getFilters().map((f) => {

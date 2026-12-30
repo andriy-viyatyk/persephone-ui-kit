@@ -42,7 +42,8 @@
 import { isCommandKey } from "../core/keys.js";
 import { isChromeColumn, trailingPinnedRight } from "../gridUtils.js";
 import type { AddRowsEvent, Column, DeleteRowsEvent } from "../types.js";
-import { AVGridError, inferRowKeyProperty } from "../validate.js";
+import { AVGridError } from "../errors.js";
+import { inferRowKeyProperty } from "../validate.js";
 import type { AVGridModel } from "./AVGridModel.js";
 import type { RowRef } from "./RowsModel.js";
 

@@ -994,7 +994,7 @@ describe("keyboard reach", () => {
             new KeyboardEvent("keydown", { key: "ArrowDown", altKey: true, bubbles: true }),
         );
         await settle();
-        const popover = document.querySelector(".pk-grid-popover");
+        const popover = document.querySelector(".pk-grid-filter-popover");
         expect(popover).not.toBeNull();
         expect(grid.model.flags.filterPopover?.columnKey).toBe("name");
         grid.model.flags.filterPopover?.close();
@@ -1297,9 +1297,8 @@ describe("filters", () => {
             {
                 columnKey: "name",
                 columnName: "Name",
-                type: "options",
                 displayFormat: undefined,
-                value: [{ value: "Ada", label: "Ada" }],
+                value: { op: "in", values: [{ value: "Ada", label: "Ada" }] },
             },
         ]);
         expect(grid.isFiltered("name")).toBe(true);
@@ -2756,7 +2755,7 @@ describe("destroy", () => {
         grid.destroy();
 
         expect(grid.isEditing()).toBe(false);
-        expect(document.querySelector(".pk-grid-popover")).toBeNull();
+        expect(document.querySelector(".pk-grid-filter-popover")).toBeNull();
         expect(document.querySelector(".pk-grid-cell-editor")).toBeNull();
     });
 

@@ -20,48 +20,30 @@
 
 import { defaultRowHeight } from "@persephone-ui/render-grid";
 import { detectColumnWidth, widthForValues } from "./column-width.js";
-import { columnDisplayValue, valueLabel } from "./cellValue.js";
+import { columnDisplayValue } from "./cellValue.js";
 import {
     gatherByGroup,
     isChromeColumn,
     isPinnedLeft,
-    isValuelessOption,
     sortAsList,
 } from "./gridUtils.js";
-import { isTextFilterOp, textFilterOpNeedsText, TEXT_FILTER_OPS } from "./textFilterOps.js";
+import { describe, fail } from "./errors.js";
+import { isBuiltInType, readCondition } from "./filterCondition.js";
+import { FILTER_OPS, isFilterOp } from "./filterOps.js";
 import type {
     AnyFilter,
     Column,
     ColumnState,
-    DisplayOption,
     Filter,
     FilterDefinition,
     PersistFiltersOptions,
     SortColumn,
     SortState,
-    TextFilterValue,
     TreeColumnOptions,
 } from "./types.js";
 
 /** Rows scanned when inferring columns and widths. Enough to be representative, not enough to cost. */
 const INFERENCE_SAMPLE = 50;
-
-export class AVGridError extends Error {
-    override readonly name = "AVGridError";
-    /** The option that was refused, when `create()` or `setOptions()` refused one. */
-    option?: string;
-}
-
-function fail(message: string): never {
-    throw new AVGridError(message);
-}
-
-function describe(value: unknown): string {
-    if (value === null) return "null";
-    if (value === undefined) return "undefined";
-    if (Array.isArray(value)) return `an array of ${value.length}`;
-    return `${typeof value === "object" ? "an" : "a"} ${typeof value}`;
-}
 
 // ---------------------------------------------------------------------------
 // Container
@@ -547,8 +529,12 @@ export function validateColumns<R>(
                     `grouped — unpin it, or drop the group.`,
             );
         }
-        if (col.textFilterOps !== undefined) {
-            validateTextFilterOps(col.textFilterOps, col, key);
+        if (col.filterOps !== undefined) validateFilterOps(col.filterOps, col, key);
+        if ((col as { textFilterOps?: unknown }).textFilterOps !== undefined) {
+            fail(
+                `Column "${key}" has \`textFilterOps\`, which is gone: every filter offers all of its conditions now. ` +
+                    `Leave it out, or write \`filterOps\` with the only ones that your server knows.`,
+            );
         }
 
         if (!col.hidden) {
@@ -837,18 +823,17 @@ export function validateFilters<R>(
         // The column's own definition decides the type, not the filter: a filter is written by
         // hand — `{ columnKey, value }` — and having to name the type as well would be a second
         // place to get it wrong.
+        // A type that is given names a filter of the page's own. The column has it, or had it: then the filter that is held
+        // is kept as it is, because its definition went with the column.
         const definition = column?.filter;
-        const type = definition
-            ? definition.name
-            : (f.type ?? column?.filterType ?? orphan?.type ?? "options");
-        // The definition of such a filter went with the column. It is kept as it is.
-        const opaque = type !== "options" && type !== "text" && type === orphan?.type;
-        if (!definition && !opaque && type !== "options" && type !== "text") {
+        const given = f.type === undefined ? orphan?.type : isBuiltInType(f.type) ? undefined : f.type;
+        const type = definition?.name ?? given;
+        const opaque = !definition && type !== undefined && type === orphan?.type;
+        if (type !== undefined && !definition && !opaque) {
             fail(
                 `\`filters[${index}].type\` is ${JSON.stringify(type)}, but column ` +
                     `"${columnKey}" has no \`filter\` definition of that name — so nothing knows ` +
-                    `how to match it. Either give the column a \`filter\`, or use a built-in ` +
-                    `type: "options" (a checklist) or "text" (contains / equals / starts with).`,
+                    `how to match it. Give the column that \`filter\`, or omit \`type\`.`,
             );
         }
         if (definition && f.type !== undefined && f.type !== definition.name) {
@@ -859,132 +844,38 @@ export function validateFilters<R>(
             );
         }
 
-        const normalized: AnyFilter = {
-            ...f,
+        const { type: _type, ...rest } = f;
+        const displayFormat = f.displayFormat ?? (column ?? orphan)?.displayFormat;
+        return {
+            ...rest,
             columnKey,
             columnName: f.columnName ?? column?.name ?? orphan?.columnName ?? columnKey,
-            type,
-            displayFormat: f.displayFormat ?? (column ?? orphan)?.displayFormat,
-            value: f.value,
+            ...(type !== undefined && { type }),
+            displayFormat,
+            // What a filter of the page's own has as its value is its own matter.
+            value: type !== undefined ? f.value : readCondition(f.value, `filters[${index}].value`, displayFormat),
         };
-
-        // A custom filter's value is whatever its own `getValue` returns — an object, a pair of
-        // numbers, a regexp. Only the built-in types have a shape to normalize.
-        if (definition || opaque) return normalized;
-
-        if (type === "text") {
-            normalized.value = normalizeTextValue(normalized.value, index);
-            return normalized;
-        }
-
-        if (normalized.value !== undefined && normalized.value !== null) {
-            if (!Array.isArray(normalized.value)) {
-                fail(
-                    `\`filters[${index}].value\` must be an array of the values to keep, but was ` +
-                        `${describe(normalized.value)}. For example: value: ["open", "closed"]. ` +
-                        `Omit it — or pass an empty array — to remove the filter.`,
-                );
-            }
-            normalized.value = normalized.value.map((option: any): DisplayOption => {
-                if (option !== null && typeof option === "object" && "value" in option) {
-                    return option;
-                }
-                // The option `(undefined)` as JSON gives it back: with its name, without its value.
-                if (isValuelessOption(option)) return { ...option, value: undefined };
-                return { value: option, label: valueLabel(option, normalized.displayFormat) };
-            });
-        }
-
-        return normalized;
     });
 }
 
-/**
- * `Column.textFilterOps`: the chips the text popover offers. A non-empty list of known operators,
- * no duplicates, and only where the built-in `"text"` filter will read it — on any other column
- * the field would render nothing, and an agent that set it expects chips.
- */
-function validateTextFilterOps<R>(ops: unknown, col: Column<R>, key: string): void {
-    const where = `Column "${key}" has \`textFilterOps\``;
-    if (col.filter !== undefined || col.filterType !== "text") {
-        const actual = col.filter
-            ? `the custom "${col.filter.name}" definition`
-            : `filterType: ${JSON.stringify(col.filterType ?? "options")}`;
-        fail(
-            `${where} but its filter is ${actual}. The operator chips belong to the built-in ` +
-                `text filter — set filterType: "text" on this column, or drop textFilterOps.`,
-        );
+/** `Column.filterOps`: a list of known conditions, without one that is there twice. */
+function validateFilterOps<R>(ops: unknown, col: Column<R>, key: string): void {
+    const where = `Column "${key}" has \`filterOps\``;
+    if (col.filter !== undefined) {
+        fail(`${where}, but its filter is its own, "${col.filter.name}". Drop one of the two.`);
     }
     if (!Array.isArray(ops) || !ops.length) {
-        fail(
-            `${where}: ${describe(ops)}. It must be a non-empty array of operators, ` +
-                `for example ["contains", "equals", "blank"]. Omit it for the default three.`,
-        );
+        fail(`${where}: ${describe(ops)}. It must be an array such as ["in", "contains"]. Omit it for all conditions.`);
     }
-    const seen = new Set<string>();
-    for (const op of ops) {
-        if (!isTextFilterOp(op)) {
+    ops.forEach((op, index) => {
+        if (!isFilterOp(op)) {
             fail(
-                `${where} containing ${JSON.stringify(op)}. The operators are ` +
-                    `${TEXT_FILTER_OPS.map((o) => `"${o}"`).join(", ")}.`,
+                `${where} containing ${JSON.stringify(op)}. The conditions are ` +
+                    `${FILTER_OPS.map((o) => `"${o}"`).join(", ")}.`,
             );
         }
-        if (seen.has(op)) {
-            fail(`${where} listing "${op}" twice.`);
-        }
-        seen.add(op);
-    }
-}
-
-/**
- * Normalize a `"text"` filter's value to `{ op, text }` (or `{ op }` for a text-free operator),
- * or to `undefined` — the shape the row test, the chips and persistence all read.
- *
- * A bare string is the shortest thing a caller can write, so it is accepted and given the
- * default operator; `op` alone may be omitted for the same reason. The text is trimmed — a
- * trailing space silently failing `equals` is the kind of bug nobody can see — and trimmed-empty
- * text means no filter at all, the same nullish rule the checklist follows.
- *
- * `blank` / `notBlank` carry no text: a `text` supplied beside one is dropped rather than
- * rejected, so a host toggling the op on a value it holds need not strip the field. Every
- * operator is accepted on every text column — the popover's chip list is not consulted here.
- */
-function normalizeTextValue(value: unknown, index: number): TextFilterValue | undefined {
-    if (value === undefined || value === null) return undefined;
-
-    if (typeof value === "string") {
-        const text = value.trim();
-        return text.length ? { op: "contains", text } : undefined;
-    }
-
-    if (typeof value !== "object") {
-        fail(
-            `\`filters[${index}].value\` on a "text" filter must be a string or ` +
-                `{ op, text }, but was ${describe(value)}. ` +
-                `For example: value: "smith", or value: { op: "startsWith", text: "smi" }.`,
-        );
-    }
-
-    const v = value as { op?: unknown; text?: unknown };
-    const op = v.op ?? "contains";
-    if (!isTextFilterOp(op)) {
-        fail(
-            `\`filters[${index}].value.op\` must be one of ` +
-                `${TEXT_FILTER_OPS.map((o) => `"${o}"`).join(", ")}, but was ${describe(v.op)}.`,
-        );
-    }
-    if (!textFilterOpNeedsText(op)) {
-        return { op } as TextFilterValue;
-    }
-    if (typeof v.text !== "string") {
-        fail(
-            `\`filters[${index}].value.text\` must be a string, but was ${describe(v.text)}. ` +
-                `Omit the value entirely to remove the filter.`,
-        );
-    }
-
-    const text = v.text.trim();
-    return text.length ? ({ op, text } as TextFilterValue) : undefined;
+        if (ops.indexOf(op) !== index) fail(`${where} listing "${op}" twice.`);
+    });
 }
 
 /** What `applyColumnState()` is given. It comes from a storage, so it is checked before it is used. */

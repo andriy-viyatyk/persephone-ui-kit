@@ -6,8 +6,8 @@ Read this first. It says where the work stands today; keep it to one screen.
 
 ## In progress
 
-Nothing. The data grid is copied and has the look and the parts of the kit: steps 1 and 2 of
-[`dev/tasks/av-grid.md`](tasks/av-grid.md), approved by the user. Its filter popovers and its filter bar are still the old ones.
+Nothing. Of the data grid, [`dev/tasks/av-grid.md`](tasks/av-grid.md), steps 1 and 2 are approved, and part 1 of step 3, the
+filters: [`dev/tasks/av-grid-filters.md`](tasks/av-grid-filters.md).
 
 ## Waiting for the user
 
@@ -17,6 +17,6 @@ Nothing. The data grid is copied and has the look and the parts of the kit: step
 
 ## Next
 
-1. The data grid, step 3: the filters, extended. First its plan, for the user to review.
+1. The data grid, step 3, part 2: numbers with a calculator, dates, periods, ready values.
 
 See the [plan](plan.md), section 3.

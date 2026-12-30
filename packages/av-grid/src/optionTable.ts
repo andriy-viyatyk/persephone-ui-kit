@@ -16,6 +16,7 @@
  * prop that went away, and it means the same here as leaving the option out of `create()`.
  */
 
+import { AVGridError } from "./errors.js";
 import { defaultRowHeight, type LengthFunc, type RenderGridShellOptions } from "@persephone-ui/render-grid";
 import type { AVGridModel } from "./model/AVGridModel.js";
 import {
@@ -25,7 +26,6 @@ import {
     type ResolvedOptions,
 } from "./options.js";
 import {
-    AVGridError,
     columnKeys,
     inferGetRowKey,
     requireOptions,

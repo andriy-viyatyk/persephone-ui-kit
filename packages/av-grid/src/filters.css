@@ -1,0 +1,204 @@
+/* ---- Filter popover ---- */
+
+.pk-grid-filter {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    box-sizing: border-box;
+    min-width: 280px;
+    max-width: 420px;
+    min-height: 0;
+    overflow: hidden auto;
+}
+
+/* The user has made it larger. */
+.pk-grid-filter-popover[style*="width"] > .pk-grid-filter {
+    max-width: none;
+}
+
+/* "State is any of": the name is only the beginning of the sentence, what one can click follows it. */
+.pk-grid-filter-head {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 2px;
+    padding: 6px 6px 0 var(--pk-padding);
+}
+
+.pk-grid-filter-column {
+    overflow: hidden;
+    color: var(--pk-text-strong);
+    font-weight: bold;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.pk-grid-filter-head > :not(.pk-grid-filter-column) {
+    flex: none;
+}
+
+.pk-grid-filter-head > span:last-child {
+    padding: 0 6px;
+    line-height: var(--pk-height);
+}
+
+.pk-grid-filter-head > .pk-button {
+    gap: 4px;
+    padding: 0 6px;
+}
+
+.pk-grid-filter-head > .pk-button > svg {
+    width: 12px;
+    height: 12px;
+}
+
+.pk-grid-filter-body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    padding: 6px var(--pk-padding) 0;
+}
+
+.pk-grid-filter-body[hidden],
+.pk-grid-filter-empty[hidden] {
+    display: none;
+}
+
+.pk-grid-filter-empty {
+    flex: none;
+    margin: 6px var(--pk-padding) 0;
+}
+
+.pk-grid-filter-buttons {
+    display: flex;
+    flex: none;
+    justify-content: flex-end;
+    gap: var(--pk-gap);
+    padding: var(--pk-padding);
+}
+
+/* The rows of the list reach the edges, as in a select; the field above them doesn't. */
+.pk-grid-filter[data-input="values"] > .pk-grid-filter-body {
+    padding: 6px 0 0;
+}
+
+.pk-grid-filter-values {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.pk-grid-filter-values > .pk-input {
+    flex: none;
+    width: auto;
+    margin: 0 var(--pk-padding);
+}
+
+/* As high as its rows were at the beginning. It doesn't get lower while one searches, or the buttons would jump. */
+.pk-grid-filter-list {
+    position: relative;
+    display: flex;
+    flex: 1 1 calc((var(--rows, 4) + 1) * var(--pk-height) + 14px);
+    flex-direction: column;
+    min-height: calc(3 * var(--pk-height));
+    margin-top: 2px;
+    border-bottom: 1px solid var(--pk-divider);
+}
+
+.pk-grid-filter-list .pk-list-item[data-unnamed] > .pk-list-label {
+    font-style: italic;
+}
+
+/* Below "Nothing found" */
+.pk-grid-filter-list > .pk-grid-filter-add {
+    position: absolute;
+    top: calc(50% + 34px);
+    left: 50%;
+    max-width: calc(100% - 2 * var(--pk-padding));
+    overflow: hidden;
+    text-overflow: ellipsis;
+    translate: -50%;
+}
+
+/* ---- Filter bar ---- */
+
+.pk-grid-filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    box-sizing: border-box;
+    padding: 6px var(--pk-grid-cell-padding, 8px);
+    color: var(--pk-text);
+    font-family: var(--pk-font);
+}
+
+.pk-grid-filter-bar[hidden] {
+    display: none;
+}
+
+/* A tag with two buttons in it: its text, and the x */
+.pk-tag.pk-grid-filter-chip {
+    --pk-tag: 24px;
+
+    flex: 0 1 auto;
+    gap: 0;
+    min-width: 0;
+    padding: 0 2px 0 0;
+}
+
+.pk-grid-filter-chip:not([data-set]) {
+    padding: 0;
+}
+
+.pk-grid-filter-edit {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    box-sizing: border-box;
+    min-width: 0;
+    height: 100%;
+    margin: 0;
+    padding: 0 4px 0 8px;
+    border: 0;
+    border-radius: inherit;
+    outline: 0 solid transparent;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+.pk-grid-filter-chip:not([data-set]) > .pk-grid-filter-edit {
+    padding: 0 7px 0 8px;
+}
+
+.pk-grid-filter-edit > svg {
+    flex: none;
+    width: 12px;
+    height: 12px;
+}
+
+/* Paler than the condition, but not as grey as --pk-text-muted: on the ground of a tag that can't be read in every theme. */
+.pk-grid-filter-name {
+    flex: none;
+    color: color-mix(in srgb, currentColor 72%, transparent);
+}
+
+.pk-grid-filter-condition {
+    overflow: hidden;
+    max-width: 320px;
+    line-height: var(--pk-tag);
+    text-overflow: ellipsis;
+}
+
+.pk-grid-filter-chip:has(> .pk-grid-filter-edit:is(:hover, [aria-expanded="true"])) {
+    --ground: 22%;
+}
+
+.pk-grid-filter-edit:focus-visible {
+    outline: 2px solid var(--pk-focus);
+    outline-offset: 1px;
+}

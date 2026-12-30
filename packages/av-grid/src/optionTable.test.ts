@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AVGrid } from "./AVGrid.js";
 import type { AVGridOptions } from "./options.js";
-import { AVGridError } from "./validate.js";
+import { AVGridError } from "./errors.js";
 
 /**
  * `create()` and `setOptions()` read one table, so what one of them does with an option the other

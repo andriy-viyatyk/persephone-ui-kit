@@ -5,8 +5,12 @@ export interface Point {
     y: number;
 }
 
-/** What something is placed at: an element, or a point in the window, for example a mouse event. */
-export type Anchor = Element | Point;
+/**
+ * What something is placed at: an element, or a point in the window, for example a mouse event. A function is for an
+ * element that is made again or used for something else, as the cells of a grid are: it says which one it is now. While
+ * there is none, everything stays where it is.
+ */
+export type Anchor = Element | Point | (() => Element | undefined);
 
 export interface FollowOptions {
     anchor: Anchor;
@@ -32,9 +36,10 @@ export function follow(root: HTMLElement, options: FollowOptions): () => void {
     let placement = options.placement;
     let maxHeight = Infinity;
     let fullHeight = 0;
+    let rect = anchorRect(anchor);
 
     function look(): void {
-        const rect = anchorRect(anchor);
+        if (typeof anchor !== "function" || isShown(anchor())) rect = anchorRect(anchor);
         const view = { width: document.documentElement.clientWidth, height: window.innerHeight };
         const nowAround = [rect.left, rect.top, rect.right, rect.bottom, view.width, view.height].join();
         const nowOwnSize = `${root.offsetWidth},${root.offsetHeight}`;
@@ -57,7 +62,7 @@ export function follow(root: HTMLElement, options: FollowOptions): () => void {
     }
 
     function step(): void {
-        if (anchor instanceof Element && anchor.getClientRects().length === 0) {
+        if (anchor instanceof Element && !isShown(anchor)) {
             options.onLost();
             return;
         }
@@ -71,7 +76,19 @@ export function follow(root: HTMLElement, options: FollowOptions): () => void {
     return () => cancelAnimationFrame(frame);
 }
 
+/** The element of an anchor that has one. */
+export function elementOf(anchor: Anchor | undefined): Element | undefined {
+    if (typeof anchor === "function") return anchor();
+    return anchor instanceof Element ? anchor : undefined;
+}
+
+function isShown(element: Element | undefined): boolean {
+    return element !== undefined && element.getClientRects().length > 0;
+}
+
 export function anchorRect(anchor: Anchor): Rect {
-    if (anchor instanceof Element) return anchor.getBoundingClientRect();
-    return { left: anchor.x, top: anchor.y, right: anchor.x, bottom: anchor.y };
+    const element = elementOf(anchor);
+    if (element) return element.getBoundingClientRect();
+    const { x, y } = anchor as Point;
+    return { left: x, top: y, right: x, bottom: y };
 }

@@ -25,9 +25,10 @@ import {
     unpackValue,
     valueKey,
     valueLabel,
-    valueTest,
 } from "../cellValue.js";
-import { filterRows, optionFilterValues, optionValue, searchWords } from "../gridUtils.js";
+import { isBlank, isBuiltInType } from "../filterCondition.js";
+import { filterRows } from "../filterRows.js";
+import { optionFilterValues, optionValue, searchWords } from "../gridUtils.js";
 import { validateFilters } from "../validate.js";
 import type {
     AnyFilter,
@@ -40,10 +41,12 @@ import type {
 import type { AVGridModel } from "./AVGridModel.js";
 
 /**
- * Bumped when the stored shape changes. "2" has the values as `packValue` writes them; the version
- * before it is still read (see `reviveUnmarkedFilters`), and anything older is discarded.
+ * Bumped when the stored shape changes. "3" has a condition as the value. "2" had the list of values, written by
+ * `packValue` as now, or `{ op, text }`. "1" had dates as plain text (see `reviveUnmarkedFilters`). Both are still read, and
+ * anything older is discarded.
  */
-export const FILTERS_CONFIG_VERSION = "2";
+export const FILTERS_CONFIG_VERSION = "3";
+const LISTS_VERSION = "2";
 const UNMARKED_DATES_VERSION = "1";
 
 export const filtersStorageKey = (name: string): string => `Filters-${name}`;
@@ -81,9 +84,19 @@ function reviveValue(value: any, isDateFilter: boolean): any {
         : revived;
 }
 
-/** Only the checklist's values are options. A custom filter's value has whatever shape it has. */
-const holdsOptions = (filter: AnyFilter): boolean =>
-    Array.isArray(filter.value) && (filter.type ?? "options") === "options";
+/** The values of `in` and `notIn`, or of their short form. A custom filter's value has whatever shape it has. */
+function optionsIn({ type, value }: AnyFilter): any[] | undefined {
+    if (type !== undefined && !isBuiltInType(type)) return undefined;
+    const values = Array.isArray(value) ? value : value?.values;
+    return Array.isArray(values) ? values : undefined;
+}
+
+/** The same filter with each of these values changed. */
+function mapOptions(filter: AnyFilter, change: (option: any) => any): AnyFilter {
+    const values = optionsIn(filter)?.map(change);
+    if (!values) return filter;
+    return { ...filter, value: Array.isArray(filter.value) ? values : { ...filter.value, values } };
+}
 
 /** An option as storage holds it: with `packValue`, which keeps what JSON would lose of its value. */
 function packOption(option: any): unknown {
@@ -135,9 +148,9 @@ function reviveUnmarkedFilters<R>(
         const stored = filters[i] as AnyFilter;
         const column = columns.find((c) => String(c.key) === revived.columnKey);
         // A column that is gone, a custom filter, or nothing in it that looks like a date.
-        if (!column || column.filter || !holdsOptions(stored)) return [revived];
-        const value = (revived as AnyFilter).value as any[];
-        if (value.every((option, j) => option === stored.value[j])) return [revived];
+        const before = optionsIn(stored);
+        if (!column || column.filter || !before) return [revived];
+        if (optionsIn(revived as AnyFilter)!.every((option, j) => option === before[j])) return [revived];
 
         const type = columnValueType(column, revived.columnKey, rows);
         if (type === "date") return [revived];
@@ -190,8 +203,7 @@ function reviveEach<R>(
                 : f;
         }
 
-        if (!Array.isArray(f.value)) return f;
-        return { ...f, value: f.value.map((option) => reviveOption(option, f)) };
+        return mapOptions(f, (option) => reviveOption(option, f));
     });
 }
 
@@ -233,10 +245,8 @@ function loadStoredFilters<R>(
         if (!raw) return undefined;
         const config = JSON.parse(raw);
         if (config && Array.isArray(config.filters)) {
-            if (config.configVersion === FILTERS_CONFIG_VERSION) {
-                return reviveEach(config.filters, columns, (option, filter) =>
-                    holdsOptions(filter) ? unpackOption(option) : option,
-                );
+            if (config.configVersion === FILTERS_CONFIG_VERSION || config.configVersion === LISTS_VERSION) {
+                return reviveEach(config.filters, columns, unpackOption);
             }
             if (config.configVersion === UNMARKED_DATES_VERSION) {
                 return reviveUnmarked(config.filters);
@@ -273,8 +283,7 @@ export function writeStoredFilters<R>(
                     ? { ...filter, value: definition.serialize(filter.value) }
                     : filter;
             }
-            const f = filter as AnyFilter;
-            return holdsOptions(f) ? { ...f, value: f.value.map(packOption) } : f;
+            return mapOptions(filter as AnyFilter, packOption);
         });
         storage.setItem(
             filtersStorageKey(persist.name),
@@ -393,10 +402,10 @@ function sameFilter(a: Filter, b: Filter, custom: boolean): boolean {
     if (a === b) return true;
     if (!b || a.columnKey !== b.columnKey || a.type !== b.type) return false;
 
-    const av = (a as AnyFilter).value;
-    const bv = (b as AnyFilter).value;
-    if (custom || !Array.isArray(av) || !Array.isArray(bv)) return sameCustomValue(av, bv);
-    return av.length === bv.length && av.every((o, i) => sameOption(o, bv[i]));
+    const av = custom ? undefined : optionsIn(a as AnyFilter);
+    const bv = custom ? undefined : optionsIn(b as AnyFilter);
+    if (!av || !bv) return sameCustomValue(a.value, b.value);
+    return a.value.op === b.value.op && av.length === bv.length && av.every((o, i) => sameOption(o, bv[i]));
 }
 
 export class FiltersModel<R> {
@@ -497,18 +506,17 @@ export class FiltersModel<R> {
             search,
             this.model.options.searchString,
             this.model.options.columns,
+            true,
         );
         if (this.model.models.columns.columnByKey(columnKey)) return found;
+        // The column is gone, and usually its values too. The popover adds those that the filter holds.
+        return found.filter((option) => option.value !== undefined);
+    }
 
-        // The column is gone, and its values usually with it. What the filter holds is offered all
-        // the same, so that the user can see it and take a value out.
-        const inRows = found.filter((option) => option.value !== undefined);
-        const known = valueTest(inRows.map((option) => option.value));
-        const value = this.filterFor(columnKey)?.value;
-        const held = (Array.isArray(value) ? (value as DisplayOption[]) : []).filter(
-            (option) => !known(optionValue(option)),
-        );
-        return [...held, ...inRows];
+    /** Whether a row shows nothing in this column. Looks until it finds one. */
+    hasBlank(columnKey: string): boolean {
+        const column = this.model.models.columns.columnByKey(columnKey);
+        return this.model.options.rows.some((row) => row && isBlank(row, column, columnKey));
     }
 
     setFilters = (filters: readonly Filter[] | undefined): void => {
@@ -531,7 +539,7 @@ export class FiltersModel<R> {
      */
     applyFilter = (filter: Filter): void => {
         const [normalized] = this.validate([filter]);
-        const value = (normalized as AnyFilter).value;
+        const { value } = normalized;
         if (value === undefined || value === null || (Array.isArray(value) && !value.length)) {
             this.removeFilter(normalized.columnKey);
             return;

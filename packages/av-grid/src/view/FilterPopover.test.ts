@@ -75,22 +75,24 @@ const click = (el: Element): void => {
     el.dispatchEvent(new MouseEvent("click", { bubbles: true }));
 };
 
+const labelOf = (row: Element): string => row.querySelector(".pk-list-label")?.textContent ?? "";
+
 /** Option labels, in the order the list shows them. */
 const optionLabels = (): string[] =>
     Array.from(
         document.body.querySelectorAll<HTMLElement>(
-            ".pk-grid-filter-popover .pk-grid-list-item[data-index]",
+            ".pk-grid-filter-popover [role=option]",
         ),
     )
-        .sort((a, b) => Number(a.dataset.index) - Number(b.dataset.index))
-        .map((r) => r.textContent ?? "");
+        .sort((a, b) => Number(a.ariaPosInSet) - Number(b.ariaPosInSet))
+        .map(labelOf);
 
 const optionRow = (label: string): HTMLElement => {
     const row = Array.from(
         document.body.querySelectorAll<HTMLElement>(
-            ".pk-grid-filter-popover .pk-grid-list-item[data-index]",
+            ".pk-grid-filter-popover [role=option]",
         ),
-    ).find((r) => r.textContent === label);
+    ).find((r) => labelOf(r) === label);
     if (!row) throw new Error(`no option row "${label}" in ${optionLabels().join(" | ")}`);
     return row;
 };
@@ -288,7 +290,7 @@ describe("options", () => {
         await settle();
 
         const search = document.body.querySelector<HTMLInputElement>(
-            ".pk-grid-filter-popover .pk-grid-list-search",
+            ".pk-grid-filter-popover input[type=search]",
         )!;
         search.value = "o";
         search.dispatchEvent(new Event("input", { bubbles: true }));
@@ -309,7 +311,7 @@ describe("options", () => {
         await settle();
 
         const search = document.body.querySelector<HTMLInputElement>(
-            ".pk-grid-filter-popover .pk-grid-list-search",
+            ".pk-grid-filter-popover input[type=search]",
         )!;
         search.value = "op";
         search.dispatchEvent(new Event("input", { bubbles: true }));
@@ -329,7 +331,7 @@ describe("options", () => {
         await settle();
 
         const search = document.body.querySelector<HTMLInputElement>(
-            ".pk-grid-filter-popover .pk-grid-list-search",
+            ".pk-grid-filter-popover input[type=search]",
         )!;
         search.value = "don";
         search.dispatchEvent(new Event("input", { bubbles: true }));
@@ -346,18 +348,18 @@ describe("options", () => {
         });
         void open(grid, "status");
         await settle();
-        const empty = document.querySelector<HTMLElement>(".pk-grid-filter-popover .pk-grid-list-empty")!;
-        expect([empty.style.display, empty.textContent]).toEqual(["", "loading…"]);
+        const spinner = () => document.querySelector(".pk-grid-filter-popover .pk-spinner");
+        expect(spinner()).not.toBeNull();
 
         pending[0]([
             { value: "open", label: "open" },
             { value: "done", label: "done" },
         ]);
         await settle();
-        expect(empty.style.display).toBe("none");
+        expect(spinner()).toBeNull();
 
         const search = document.querySelector<HTMLInputElement>(
-            ".pk-grid-filter-popover .pk-grid-list-search",
+            ".pk-grid-filter-popover input[type=search]",
         )!;
         const type = (text: string): void => {
             search.value = text;
@@ -366,11 +368,10 @@ describe("options", () => {
         type("op");
         await settle();
         expect(optionLabels()).toEqual(["open"]);
-        type("opal");
-        expect([empty.style.display, empty.textContent]).toEqual(["", "loading…"]);
-        pending[2]([]);
+        expect(spinner()).toBeNull();
+        pending[1]([{ value: "opal", label: "opal" }]);
         await settle();
-        expect([empty.style.display, empty.textContent]).toEqual(["", "no values"]);
+        expect(optionLabels()).toEqual(["opal"]);
     });
 
     it.each([
@@ -382,7 +383,7 @@ describe("options", () => {
         const grid = create({ rows, onGetOptions });
         void open(grid, "status");
         await settle();
-        expect(popover()?.querySelector(".pk-grid-list-empty")?.textContent).toBe("no values");
+        expect(popover()?.querySelector(".pk-list-message")?.textContent).toBe("No items");
         expect(warn).toHaveBeenCalled();
         warn.mockRestore();
     });
@@ -445,7 +446,7 @@ describe("applying", () => {
 
         const applied = await opened;
         expect(applied?.columnKey).toBe("status");
-        expect(applied?.value).toEqual([{ value: "open", label: "open" }]);
+        expect(applied?.value).toEqual({ op: "in", values: [{ value: "open", label: "open" }] });
         expect(grid.getVisibleRows().map((r: any) => r.name)).toEqual(["Ada", "Grace"]);
         expect(popover()).toBeNull();
     });
@@ -484,10 +485,7 @@ describe("applying", () => {
 
         // The one selected option is hoisted to the top; untick it and apply.
         click(optionRow("open"));
-        // Apply is disabled with nothing ticked, so Clear is what the user reaches for — and
-        // an empty apply through the API means the same thing.
-        grid.applyFilter({ columnKey: "status", value: [] });
-        click(button("clear"));
+        click(button("apply"));
         await opened;
 
         expect(grid.getFilters()).toEqual([]);
@@ -500,7 +498,7 @@ describe("applying", () => {
         await settle();
 
         const search = document.body.querySelector<HTMLInputElement>(
-            ".pk-grid-filter-popover .pk-grid-list-search",
+            ".pk-grid-filter-popover input[type=search]",
         )!;
         search.value = "open";
         search.dispatchEvent(new Event("input", { bubbles: true }));
@@ -514,7 +512,7 @@ describe("applying", () => {
 
         click(button("apply"));
         const applied = await opened;
-        expect(applied?.value.map((o: DisplayOption) => o.value)).toEqual(["open", "done"]);
+        expect(applied?.value.values.map((o: DisplayOption) => o.value)).toEqual(["done", "open"]);
     });
 
     it("edits an existing filter rather than replacing it", async () => {
@@ -527,7 +525,7 @@ describe("applying", () => {
         click(button("apply"));
         const applied = await opened;
 
-        expect(applied?.value.map((o: DisplayOption) => o.value)).toEqual(["open", "done"]);
+        expect(applied?.value.values.map((o: DisplayOption) => o.value)).toEqual(["open", "done"]);
         expect(grid.getVisibleRows()).toHaveLength(3);
     });
 

@@ -4,7 +4,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { AVGrid } from "../AVGrid.js";
 import type { AVGridOptions } from "../options.js";
-import { optionsFilterValues } from "./FilterBar.js";
 
 /** See `FilterPopover.test.ts` — happy-dom does no layout, so elements are given a size. */
 function withLayout<T>(fn: () => T): T {
@@ -65,8 +64,8 @@ const bar = (): HTMLElement => {
 const chipTexts = (root: HTMLElement = bar()): string[] =>
     Array.from(root.querySelectorAll<HTMLElement>(".pk-grid-filter-chip")).map((c) =>
         [
-            c.querySelector(".pk-grid-filter-chip-name")?.textContent ?? "",
-            c.querySelector(".pk-grid-filter-chip-values")?.textContent ?? "",
+            c.querySelector(".pk-grid-filter-name")?.textContent ?? "",
+            c.querySelector(".pk-grid-filter-condition")?.textContent ?? "",
         ].join(" "),
     );
 
@@ -79,7 +78,7 @@ const chip = (columnKey: string, root: HTMLElement = bar()): HTMLElement => {
 };
 
 const chipBody = (columnKey: string, root: HTMLElement = bar()): HTMLElement =>
-    chip(columnKey, root).querySelector<HTMLElement>(".pk-grid-filter-chip-body")!;
+    chip(columnKey, root).querySelector<HTMLElement>(".pk-grid-filter-edit")!;
 
 const popover = (): HTMLElement | null =>
     document.body.querySelector(".pk-grid-filter-popover");
@@ -88,46 +87,6 @@ afterEach(() => {
     grids.splice(0).forEach((g) => g.destroy());
     document.body.innerHTML = "";
     vi.restoreAllMocks();
-});
-
-describe("the value label", () => {
-    const filter = (values: any[], displayFormat?: any) => ({
-        columnKey: "c",
-        displayFormat,
-        value: values.map((v) => ({ value: v, label: String(v) })),
-    });
-
-    it("joins the values with commas", () => {
-        expect(optionsFilterValues(filter(["open", "done"]), 25)).toBe("open,done");
-    });
-
-    it("counts the overflow it could not fit", () => {
-        const values = ["alpha", "bravo", "charlie", "delta", "echo", "foxtrot"];
-        // Four values plus their commas is exactly the budget, so the last two become a count.
-        expect(optionsFilterValues(filter(values), 25)).toBe(
-            "alpha,bravo,charlie,delta (+2)",
-        );
-    });
-
-    it("cuts a single long value at the budget", () => {
-        expect(optionsFilterValues(filter(["a".repeat(40)]), 25)).toBe("a".repeat(25));
-    });
-
-    it("names a blank value rather than showing a gap", () => {
-        expect(optionsFilterValues(filter([""]), 25)).toBe("(empty)");
-    });
-
-    it("formats a Date from its value, not from its label", () => {
-        const date = new Date(2024, 0, 2);
-        const value = [{ value: date, label: "(null)" }];
-        expect(optionsFilterValues({ columnKey: "c", displayFormat: "date", value }, 25)).toBe(
-            date.toLocaleDateString(),
-        );
-    });
-
-    it("is empty for a filter with no value", () => {
-        expect(optionsFilterValues({ columnKey: "c" }, 25)).toBe("");
-    });
 });
 
 describe("mounting", () => {
@@ -147,13 +106,13 @@ describe("mounting", () => {
     it("takes no space until something is filtered", () => {
         const grid = create({ rows, filterBar: true });
         const el = grid.getFilterBar()!.element;
-        expect(el.classList.contains("pk-grid-filter-bar-empty")).toBe(true);
+        expect(el.hidden).toBe(true);
 
         grid.applyFilter({ columnKey: "status", value: ["open"] });
-        expect(el.classList.contains("pk-grid-filter-bar-empty")).toBe(false);
+        expect(el.hidden).toBe(false);
 
         grid.clearFilters();
-        expect(el.classList.contains("pk-grid-filter-bar-empty")).toBe(true);
+        expect(el.hidden).toBe(true);
     });
 
     it("shows the filters a grid was created with", () => {
@@ -248,10 +207,10 @@ describe("a bar of your own", () => {
         grid.applyFilter({ columnKey: "status", value: ["open"] });
 
         expect(chipTexts(detached.element)).toEqual(["Status: open"]);
-        expect(detached.element.querySelector(".pk-grid-filter-bar-clear")).toBeNull();
+        expect(detached.element.querySelector("[data-action=clear-all]")).toBeNull();
         // The built-in bar still has one by default.
         const withButton = AVGrid.createFilterBar(host, { grid });
-        expect(withButton.element.querySelector(".pk-grid-filter-bar-clear")).not.toBeNull();
+        expect(withButton.element.querySelector("[data-action=clear-all]")).not.toBeNull();
         detached.destroy();
         withButton.destroy();
     });
@@ -263,8 +222,8 @@ describe("a bar of your own", () => {
 
         const text = grid.describeFilter(filter!);
         expect(text.name).toBe("Status");
-        expect(text.values).toBe("open,done");
-        expect(text.title).toBe("Status: open, done"); // the tooltip breathes: comma-space
+        expect(text.values).toBe("open, done");
+        expect(text.title).toBe("Status: open, done");
         // The exact strings on the chip, so a custom bar and the built-in one cannot disagree.
         expect(chipTexts()).toEqual([`${text.name}: ${text.values}`]);
     });
@@ -316,7 +275,7 @@ describe("chips", () => {
             { columnKey: "status", value: ["open", "done"] },
             { columnKey: "team", value: ["data"] },
         ]);
-        expect(chipTexts()).toEqual(["Status: open,done", "Team: data"]);
+        expect(chipTexts()).toEqual(["Status: open, done", "Team: data"]);
     });
 
     it("uses the name the column was given", () => {
@@ -411,8 +370,8 @@ describe("editing from a chip", () => {
 
         expect(popover()).not.toBeNull();
         expect(grid.model.flags.filterPopover?.columnKey).toBe("status");
-        // The chip stays lit, and its caret turns over, while its popover is open.
-        expect(chip("status").classList.contains("pk-grid-filter-chip-open")).toBe(true);
+        // The chip stays lit while its popover is open.
+        expect(chipBody("status").getAttribute("aria-expanded")).toBe("true");
     });
 
     it("puts the chip out again when the popover closes", async () => {
@@ -425,7 +384,7 @@ describe("editing from a chip", () => {
         await settle();
 
         expect(popover()).toBeNull();
-        expect(chip("status").classList.contains("pk-grid-filter-chip-open")).toBe(false);
+        expect(chipBody("status").getAttribute("aria-expanded")).toBe("false");
     });
 
     it("closes on a second click instead of reopening", async () => {
@@ -450,18 +409,18 @@ describe("editing from a chip", () => {
 
         const row = Array.from(
             document.body.querySelectorAll<HTMLElement>(
-                ".pk-grid-filter-popover .pk-grid-list-item[data-index]",
+                ".pk-grid-filter-popover [role=option]",
             ),
-        ).find((r) => r.textContent === "done");
+        ).find((r) => r.querySelector(".pk-list-label")?.textContent === "done");
         click(row!);
         click(document.body.querySelector('[data-action="apply"]')!);
         await settle();
 
-        expect(grid.getFilters()[0].value.map((o: any) => o.value)).toEqual([
+        expect(grid.getFilters()[0].value.values.map((o: any) => o.value)).toEqual([
             "open",
             "done",
         ]);
-        expect(chipTexts()).toEqual(["Status: open,done"]);
+        expect(chipTexts()).toEqual(["Status: open, done"]);
         expect(popover()).toBeNull();
     });
 
@@ -502,14 +461,14 @@ describe("pinned chips", () => {
         const bar = AVGrid.createFilterBar(document.createElement("div"), { grid, pinned: ["team", "status"] });
         const chips = Array.from(bar.element.querySelectorAll<HTMLElement>(".pk-grid-filter-chip"));
         expect(chips.map((chip) => chip.dataset.columnKey)).toEqual(["team", "status"]);
-        expect(chips[0].classList.contains("pk-grid-filter-chip--inactive")).toBe(true);
-        expect(chips[0].querySelector(".pk-grid-filter-chip-remove")).toBeNull();
-        expect(bar.element.querySelector(".pk-grid-filter-bar-clear")?.classList.contains("pk-grid-filter-bar-clear-hidden")).toBe(true);
+        expect(chips[0].hasAttribute("data-set")).toBe(false);
+        expect(chips[0].querySelector(".pk-tag-remove")).toBeNull();
+        expect(bar.element.querySelector<HTMLElement>("[data-action=clear-all]")?.hidden).toBe(true);
         grid.setFilters([{ columnKey: "status", value: ["open"] }]);
-        expect(bar.element.querySelector(".pk-grid-filter-chip[data-column-key='status']")?.classList.contains("pk-grid-filter-chip--inactive")).toBe(false);
+        expect(bar.element.querySelector(".pk-grid-filter-chip[data-column-key='status']")?.hasAttribute("data-set")).toBe(true);
         grid.clearFilters();
         expect(bar.element.querySelectorAll(".pk-grid-filter-chip")).toHaveLength(2);
-        expect(bar.element.querySelector(".pk-grid-filter-chip[data-column-key='status']")?.classList.contains("pk-grid-filter-chip--inactive")).toBe(true);
+        expect(bar.element.querySelector(".pk-grid-filter-chip[data-column-key='status']")?.hasAttribute("data-set")).toBe(false);
         bar.destroy();
     });
 });
@@ -519,11 +478,8 @@ describe("the bar from the keyboard", () => {
         bar().querySelector<HTMLElement>(
             `.pk-grid-filter-chip[data-column-key="${key}"] [data-action="${action}"]`,
         )!;
-    const press = (key: string): void => {
-        document.activeElement!.dispatchEvent(
-            new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }),
-        );
-    };
+    /** What the browser does for Enter and Space on a button. */
+    const press = (): void => click(document.activeElement!);
     const filtered = (): AVGrid<any> =>
         create({
             rows,
@@ -535,13 +491,12 @@ describe("the bar from the keyboard", () => {
         });
     const popover = (): Element | null => document.querySelector(".pk-grid-filter-popover");
 
-    it.each(["Enter", " "])("opens a chip with %j", async (key) => {
+    it("opens a chip", async () => {
         filtered();
-        expect(chip("status").tabIndex).toBe(0);
-        expect(chip("status").getAttribute("role")).toBe("button");
+        expect(chip("status").localName).toBe("button"); // so the browser clicks it with both keys
         expect(chip("status").getAttribute("aria-expanded")).toBe("false");
         chip("status").focus();
-        press(key);
+        press();
         await settle();
         expect(popover()).not.toBeNull();
         expect(chip("status").getAttribute("aria-expanded")).toBe("true");
@@ -550,7 +505,7 @@ describe("the bar from the keyboard", () => {
     it("has the focus on the chip again after its filter was changed", async () => {
         const grid = filtered();
         chip("status").focus();
-        press("Enter");
+        press();
         await settle();
         grid.applyFilter({ columnKey: "status", value: [{ value: "done" }] });
         document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
@@ -618,12 +573,12 @@ describe("the chip of a column that is not in the grid", () => {
         return grid;
     };
     const ticked = () =>
-        Array.from(document.querySelectorAll('.pk-grid-filter-popover .pk-grid-list-item[aria-checked="true"]')).map((e) => e.textContent);
+        Array.from(document.querySelectorAll('.pk-grid-filter-popover [aria-checked="true"] > .pk-list-label')).map((e) => e.textContent);
     const press = (action: string) => click(document.querySelector(`.pk-grid-filter-popover [data-action="${action}"]`)!);
 
     it("stays, also when the filters are set again", () => {
         const grid = orphaned();
-        const texts = ["Status: open", "Team: contains dat", "Id: Q1"];
+        const texts = ["Status: open", "Team: contains \"dat\"", "Id: Q1"];
         expect(chipTexts()).toEqual(texts);
         grid.setFilters(grid.getFilters());
         grid.setOptions({ filters: grid.getFilters() });
@@ -649,10 +604,10 @@ describe("the chip of a column that is not in the grid", () => {
         withLayout(() => click(chipBody("status")));
         await settle();
         expect(ticked()).toEqual(["open"]);
-        click(Array.from(document.querySelectorAll(".pk-grid-filter-popover .pk-grid-list-item")).find((e) => e.textContent === "(empty)")!);
+        click(Array.from(document.querySelectorAll(".pk-grid-filter-popover [role=option] > .pk-list-label")).find((e) => e.textContent === "(empty)")!);
         press("apply");
         await settle();
-        expect(grid.getFilters()[0].value.map((o: any) => o.value)).toEqual(["open", ""]);
+        expect(grid.getFilters()[0].value.values.map((o: any) => o.value)).toEqual(["open", ""]);
         expect(popover()).toBeNull();
 
         withLayout(() => click(chipBody("status")));
@@ -665,9 +620,10 @@ describe("the chip of a column that is not in the grid", () => {
         const grid = orphaned();
         withLayout(() => click(chipBody("team")));
         await settle();
-        const input = document.querySelector<HTMLInputElement>(".pk-grid-text-filter-input")!;
+        const input = document.querySelector<HTMLInputElement>(".pk-grid-filter-popover input[type=text]")!;
         expect(input.value).toBe("dat");
         input.value = "plat";
+        input.dispatchEvent(new Event("input", { bubbles: true }));
         press("apply");
         expect(grid.getFilters().find((f) => f.columnKey === "team")?.value).toEqual({ op: "contains", text: "plat" });
     });
@@ -679,7 +635,7 @@ describe("the chip of a column that is not in the grid", () => {
         await settle();
         expect(popover()).toBeNull();
         expect(warn.mock.calls[0][0]).toContain("not in the grid any more");
-        expect(chip("id").classList.contains("pk-grid-filter-chip-open")).toBe(false);
+        expect(chipBody("id").getAttribute("aria-expanded")).toBe("false");
         grid.removeFilter("id");
         await expect(grid.showFilterPopover("id")).resolves.toBeUndefined();
         expect(warn.mock.calls[1][0]).toContain("no such column");

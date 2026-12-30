@@ -1,5 +1,6 @@
 import { Floating, type FloatingProps } from "../../floating/Floating.js";
 import { isSameStop, tabStops } from "../../floating/tabStops.js";
+import { elementOf } from "../../floating/follow.js";
 import type { Placement } from "../../floating/place.js";
 import { icon, fillIcons } from "../../icons/icon.js";
 
@@ -59,7 +60,7 @@ export class Popover extends Floating<PopoverProps> {
     }
 
     protected override beforeOpen(): void {
-        const { anchor } = this;
+        const anchor = elementOf(this.anchor);
         const isWide = this.props.matchWidth && anchor instanceof HTMLElement;
         this.root.style.minWidth = isWide ? `${anchor.offsetWidth}px` : "";
         fillIcons(this.root);
