@@ -85,6 +85,8 @@ export class List<Item extends ListItem = ListItem> extends View<ListProps<Item>
     /** Where the keyboard is, in `shown`. */
     private active = -1;
     private rowHeight = 26;
+    /** Of what scrolls, before it changed its size. */
+    private lastHeight = 0;
 
     private contextMenu: Menu | undefined;
     /** The row that the open context menu belongs to. */
@@ -153,7 +155,10 @@ export class List<Item extends ListItem = ListItem> extends View<ListProps<Item>
         this.listen(this.box, "focus", () => this.onFocus());
 
         // Its row height is a variable of the theme, which has a value only in the page.
-        const sizes = new ResizeObserver(() => this.readRowHeight());
+        const sizes = new ResizeObserver(() => {
+            this.readRowHeight();
+            this.keepInView();
+        });
         sizes.observe(root);
         this.own(() => sizes.disconnect());
         this.own(() => this.contextMenu?.dispose());
@@ -239,6 +244,17 @@ export class List<Item extends ListItem = ListItem> extends View<ListProps<Item>
         this.rowHeight = height;
         this.engine.setOptions({ rowHeight: height, ...this.engineHeight() });
         this.redraw();
+    }
+
+    /** A list that gets lower, by a splitter or with the window, still shows the item where the keyboard is. */
+    private keepInView(): void {
+        const height = this.root.clientHeight;
+        const top = this.active * this.rowHeight - this.box.scrollTop;
+        const wasInView = top >= 0 && top + this.rowHeight <= this.lastHeight;
+        if (height < this.lastHeight && this.active >= 0 && wasInView) {
+            this.engine.model.scrollToRowAfterPaint(this.active, "nearest");
+        }
+        this.lastHeight = height;
     }
 
     private redraw(what: RerenderInfo = { all: true }): void {

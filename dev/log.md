@@ -5,6 +5,10 @@ with the same title (`git log --grep "<title>"`).
 
 ## 2026-12-30
 
+### The storybook uses the kit's list and toolbar
+- The left panel is a `List`, the top panel a `pk-toolbar`.
+- `List`: when it gets lower, the item where the keyboard is stays in view.
+
 ### List, and render-grid as a copy
 - `packages/render-grid` is an unchanged copy of `av-render-grid` 2.16.1 without its tests; `core` depends on it.
 - `List`: one selected item, search in an input of the page, headings, buttons in the rows, context menu, 100,000 rows.

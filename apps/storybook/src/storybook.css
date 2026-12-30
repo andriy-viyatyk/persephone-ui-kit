@@ -13,14 +13,6 @@ body {
     flex: none;
 }
 
-.sb-themes {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: end;
-    gap: var(--pk-gap-small);
-    padding: 6px 0;
-}
-
 .sb-columns {
     display: flex;
     flex: 1;
@@ -31,40 +23,6 @@ body {
 .sb-nav {
     flex: none;
     width: 190px;
-}
-
-.sb-nav .pk-panel-body {
-    padding: 8px 6px;
-}
-
-.sb-nav-group {
-    padding: 8px 8px 4px;
-    color: var(--pk-text-muted);
-    font-size: var(--pk-font-size-small);
-}
-
-/* Becomes the item of the List component. */
-.sb-nav-link {
-    display: block;
-    padding: 3px 8px;
-    border-radius: var(--pk-radius-small);
-    color: var(--pk-text);
-    text-decoration: none;
-    cursor: pointer;
-}
-
-.sb-nav-link:hover {
-    background: var(--pk-control);
-}
-
-.sb-nav-link[aria-current] {
-    background: var(--pk-accent);
-    color: var(--pk-accent-text);
-}
-
-.sb-nav-link:focus-visible {
-    outline: 2px solid var(--pk-focus);
-    outline-offset: -2px;
 }
 
 .sb-content {

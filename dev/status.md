@@ -6,7 +6,7 @@ Read this first. It says where the work stands today; keep it to one screen.
 
 ## In progress
 
-Nothing. `render-grid` and list were the last step; the user has approved them.
+Nothing. The list, and the storybook with the kit's list and toolbar, were the last step; the user has approved them.
 
 ## Waiting for the user
 

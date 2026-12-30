@@ -1,6 +1,6 @@
 import "@persephone-ui/core/core.css";
 import "./storybook.css";
-import { fillIcons, icon, startTooltips } from "@persephone-ui/core";
+import { fillIcons, icon, List, startTooltips } from "@persephone-ui/core";
 import { stories } from "@persephone-ui/core/stories";
 import { el } from "./dom.js";
 import { iconsPage } from "./iconsPage.js";
@@ -31,40 +31,28 @@ const groups: { name: string; pages: Page[] }[] = [
 ];
 const pages = groups.flatMap((group) => group.pages);
 
-const links = new Map<string, HTMLAnchorElement>();
+const nav = new List({
+    label: "Pages",
+    items: groups.flatMap((group) => [
+        { value: `group ${group.name}`, label: group.name, section: true },
+        ...group.pages.map((page) => ({ value: page.id, label: page.name })),
+    ]),
+    onChange: (id) => (location.hash = `/${id}`),
+});
 const content = el("main", "sb-content");
 
 const themeButtons = themes.map((theme) =>
     el("button", { className: "pk-button", type: "button", onclick: () => chooseTheme(theme.id) }, theme.name),
 );
 
+const toolbar = el("div", "pk-toolbar", el("h1", "pk-panel-title", "Persephone UI kit"), ...themeButtons);
+toolbar.setAttribute("role", "toolbar");
+toolbar.setAttribute("aria-label", "Theme");
+themeButtons[0]!.classList.add("pk-push");
+
 document.querySelector("#app")!.append(
-    el(
-        "section",
-        "pk-panel sb-top",
-        el("header", "pk-panel-header", el("h1", "pk-panel-title", "Persephone UI kit"), el("div", "sb-themes pk-push", ...themeButtons)),
-    ),
-    el(
-        "div",
-        "sb-columns",
-        el(
-            "nav",
-            "pk-panel sb-nav",
-            el(
-                "div",
-                "pk-panel-body",
-                ...groups.flatMap((group) => [
-                    el("div", "sb-nav-group", group.name),
-                    ...group.pages.map((page) => {
-                        const link = el("a", { className: "sb-nav-link", href: `#/${page.id}` }, page.name);
-                        links.set(page.id, link);
-                        return link;
-                    }),
-                ]),
-            ),
-        ),
-        content,
-    ),
+    el("header", "pk-panel sb-top", toolbar),
+    el("div", "sb-columns", el("nav", "pk-panel sb-nav", nav.mount()), content),
 );
 
 for (const button of themeButtons) button.dataset.size = "small";
@@ -83,10 +71,7 @@ function currentPage(): Page {
 
 function showPage(): void {
     const page = currentPage();
-    for (const [id, link] of links) {
-        if (id === page.id) link.setAttribute("aria-current", "page");
-        else link.removeAttribute("aria-current");
-    }
+    nav.update({ value: page.id });
     const element = page.render();
     fillIcons(element);
     content.replaceChildren(element);
