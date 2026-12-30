@@ -14,6 +14,7 @@ import { checkbox } from "./components/choice/checkbox.story.js";
 import { radio } from "./components/choice/radio.story.js";
 import { switchStory } from "./components/choice/switch.story.js";
 import { flyout } from "./components/flyout/flyout.story.js";
+import { imageViewport } from "./components/image-viewport/imageViewport.story.js";
 import { input } from "./components/input/input.story.js";
 import { list } from "./components/list/list.story.js";
 import { multiList } from "./components/list/multiList.story.js";
@@ -74,6 +75,12 @@ export const storyGroups: StoryGroup[] = [
         name: "Lists",
         summary: "Many items, of which only those in view are drawn.",
         stories: [list, multiList, tree, categoryList],
+    },
+    {
+        id: "media",
+        name: "Media",
+        summary: "Pictures and drawings.",
+        stories: [imageViewport],
     },
     {
         id: "overlays",

@@ -63,6 +63,14 @@ export const texts = {
     rangeDisabled: "Not all of these days can be chosen",
     /** Between two months that don't follow each other. */
     monthsLeftOut: "Months are left out here",
+    zoomIn: "Zoom in",
+    zoomOut: "Zoom out",
+    /** All of a picture. */
+    fit: "Fit",
+    /** One pixel of a picture is one of the screen. */
+    actualSize: "Actual size",
+    /** Instead of a picture that is broken or not there. */
+    noPicture: "The picture can't be shown",
     selectAll: "Select all",
     /** The same while searching: only those that are found. */
     selectFound: "Select all found",

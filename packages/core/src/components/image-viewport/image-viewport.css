@@ -1,0 +1,152 @@
+/* The three change together, so what is under the mouse stays there while the picture grows. */
+@property --pk-zoom {
+    syntax: "<number>";
+    inherits: true;
+    initial-value: 1;
+}
+
+@property --pk-zoom-x {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0;
+}
+
+@property --pk-zoom-y {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0;
+}
+
+/* It fills its container, and has the ground of the panel that it is in. */
+.pk-image-viewport {
+    position: relative;
+    flex: 1 1 auto;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+    min-height: 60px;
+    overflow: clip; /* unlike hidden, it isn't scrolled when something in it gets the focus */
+    outline: 0 solid transparent;
+    color: var(--pk-text);
+    font-family: var(--pk-font);
+    font-size: var(--pk-font-size);
+    user-select: none;
+}
+
+.pk-image-viewport[hidden] {
+    display: none;
+}
+
+.pk-image-viewport[data-state="ready"] {
+    cursor: grab;
+    touch-action: none;
+}
+
+.pk-image-viewport[data-dragging],
+.pk-image-viewport[data-dragging] * {
+    cursor: grabbing;
+}
+
+/* Above the picture, which may reach the edges. */
+.pk-image-viewport:focus-visible::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 2px solid var(--pk-focus);
+    border-radius: inherit;
+    pointer-events: none;
+}
+
+.pk-image-viewport-content {
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform: translate(var(--pk-zoom-x), var(--pk-zoom-y)) scale(var(--pk-zoom));
+    transform-origin: 0 0;
+}
+
+.pk-image-viewport[data-animated] > .pk-image-viewport-content {
+    transition:
+        --pk-zoom 0.1s ease-out,
+        --pk-zoom-x 0.1s ease-out,
+        --pk-zoom-y 0.1s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pk-image-viewport[data-animated] > .pk-image-viewport-content {
+        transition: none;
+    }
+}
+
+.pk-image-viewport:not([data-state="ready"]) > :is(.pk-image-viewport-content, .pk-image-viewport-bar) {
+    display: none;
+}
+
+.pk-image-viewport-content > img {
+    display: block;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+}
+
+/* The overlay: as large as the picture. */
+.pk-image-viewport-content > :not(img) {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.pk-image-viewport-bar {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 2px;
+    border: 1px solid var(--pk-border);
+    border-radius: calc(var(--pk-radius-small) + 3px);
+    background: var(--pk-surface-raised);
+    cursor: default;
+}
+
+.pk-image-viewport-bar[hidden] {
+    display: none;
+}
+
+.pk-image-viewport-bar > .pk-button {
+    width: 48px; /* the same for 5% and 1000% */
+    padding: 0;
+}
+
+.pk-image-viewport-message {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--pk-padding);
+    color: var(--pk-text-muted);
+    text-align: center;
+}
+
+.pk-image-viewport[data-state="ready"] > .pk-image-viewport-message {
+    display: none;
+}
+
+/* Most pictures are there at once, and a spinner would only flash. */
+.pk-image-viewport-message > .pk-spinner {
+    animation:
+        pk-spin 1.5s steps(10) infinite,
+        pk-image-viewport-wait 0.3s step-end;
+}
+
+@keyframes pk-image-viewport-wait {
+    from {
+        opacity: 0;
+    }
+}

@@ -39,7 +39,7 @@ The order is a proposal: the user names the next component. The names in bracket
 - [x] Time input, for boards too
 - [x] Path input (`PathInput`), with the suggestions that the tags input has too (`Suggestions`)
 - [ ] If it is wanted: paths that are loaded one folder at a time, for folders on a disk
-- [ ] Image viewport, minimap (`ImageViewport`, `Minimap`): decide whether they belong here
+- [x] Image viewport (`ImageViewport`)
 
 ## 3. Large parts
 
@@ -49,7 +49,7 @@ The order is a proposal: the user names the next component. The names in bracket
       row was asked for. `ListBase.fitScrollbar` avoids it and goes then.
     - With `growToHeight` in a container that is lower, it is cut off and can't be scrolled. Two rules in `list.css`
       (`.avg-viewport`) avoid it and go then.
-- [ ] `markdown-viewer`
+- [ ] `markdown-viewer`, with the minimap (`Minimap`), which only Persephone's markdown view uses
 
 ## 4. Boards
 

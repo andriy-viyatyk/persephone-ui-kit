@@ -9,6 +9,7 @@ export { DateInput, type DateInputProps } from "./components/date-input/DateInpu
 export { DateRangeInput, type DateRangeInputProps } from "./components/date-input/DateRangeInput.js";
 export { ask, askText, type AskOptions, type AskTextOptions } from "./components/dialog/ask.js";
 export { Dialog, type DialogButton, type DialogProps } from "./components/dialog/Dialog.js";
+export { ImageViewport, type ImageViewportProps } from "./components/image-viewport/ImageViewport.js";
 export { startClearButtons } from "./components/input/clearButtons.js";
 export { Flyout, type FlyoutProps } from "./components/flyout/Flyout.js";
 export { List, type ListProps } from "./components/list/List.js";

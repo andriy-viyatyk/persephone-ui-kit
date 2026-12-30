@@ -54,6 +54,9 @@ An input with suggestions below it (tags input, path input) has a `Suggestions`:
 reader needs. The field says what there is to choose from, and keeps the focus and the keys that aren't for the list.
 A tab list isn't one of them, because every tab is a flyout; it only uses `rowDrag.ts` too.
 
+An image viewport moves and zooms its picture with a transform; the overlay is inside of it, so it needs no calculation. The
+sums are in `zoomSteps.ts`, without the DOM.
+
 The tooltip and the x of the inputs are neither: `startTooltips()` listens on the document and shows every `title`, so elements come and go freely.
 `startClearButtons()` does the same for every input. A page calls both once.
 

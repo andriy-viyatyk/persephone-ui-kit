@@ -5,6 +5,13 @@ with the same title (`git log --grep "<title>"`).
 
 ## 2026-12-30
 
+### Image viewport
+- `ImageViewport`: a picture that is zoomed and moved, with an overlay for what belongs to places in it. A new group
+  "Media" in the storybook, and the icon `minus`.
+- The minimap comes with the markdown viewer.
+- Tested in Edge in the three themes. Not tested: the copy button of its third example, a touchpad, touch, a screen reader.
+- Not there: zooming with two fingers on a touch screen.
+
 ### Path input
 - `PathInput`: a field for a path, with what is in the typed folder below it, level by level.
 - `Suggestions`: the list below a field, taken out of `TagsInput`, which uses it now. `ListBase.wordsOf` says what to look

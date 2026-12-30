@@ -111,3 +111,9 @@ What was decided and why, so that it isn't discussed or undone again. How things
 | 2026-12-30 | A folder is a path too: Enter on "work/" takes "work". The value never ends with a separator, except a root such as "C:\". In Persephone Enter does nothing there. | agent, approved |
 | 2026-12-30 | `onChange` comes when the path is finished, `onInput` with every letter. Any path can be typed; the field doesn't check whether it exists. | agent, approved |
 | 2026-12-30 | With `maxDepth` a folder on the last level is a whole path. In Persephone the suggestions only end below it. | agent, approved |
+| 2026-12-30 | The kit gets an image viewport. The minimap is built together with the markdown viewer, the only one that uses it. | user |
+| 2026-12-30 | In the image viewport every mouse button drags the picture, not an option as in Persephone. The right one opens the menu only when it hasn't moved. | agent, approved |
+| 2026-12-30 | A double click changes between all of the picture and its own size. In Persephone it only shows all of it. | agent, approved |
+| 2026-12-30 | A strip of the picture always stays in view, and a picture that fits has 8 px around it, for the round corners of a panel. | agent, approved |
+| 2026-12-30 | With `keepView` a new version of a drawing keeps zoom and place. In Persephone a diagram jumps back with every letter that is typed. | agent, approved |
+| 2026-12-30 | Ctrl+C calls `onCopy`, and `toPng()` makes the picture; the page writes the clipboard, because a board and Persephone do that differently. | agent, approved |
