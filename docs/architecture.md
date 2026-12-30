@@ -39,8 +39,10 @@ rule draws them.
 ## Two kinds of component
 
 1. **No behaviour: a class on a native element.** Button, input, panel. No script, works in any HTML.
-2. **Behaviour: a TypeScript class.** Popover, list, dialog. The base class comes with the first of them, from
-   Persephone's `VanillaView`: an element (`root`), `mount`, `update`, `dispose`.
+2. **Behaviour: a TypeScript class.** Textarea, later popover, list, dialog. They extend
+   [`View`](../packages/core/src/view.ts), a small version of Persephone's `VanillaView`: an element (`root`), `mount`,
+   `update`, `dispose`. `update` takes only the options that change. What the user enters is kept by the component, so
+   `value` is always the current one. `View` gets more, for example child components, when a component needs it.
 
 For both:
 
@@ -55,5 +57,6 @@ For both:
 1. `packages/core/src/components/<name>/<name>.css`, listed in `src/index.css`.
 2. `<name>.story.ts` beside it, listed in `src/stories.ts`: what it is for, rules, all classes and attributes, examples.
    It is written for an agent that has never seen the component; the reference for agents will be made from it.
-3. For behaviour, `<Name>.ts`, exported from `src/index.ts`.
+3. For behaviour, `<Name>.ts`, exported from `src/index.ts`. The examples in its story have a `script`: the storybook
+   runs exactly the text that it shows.
 4. `npm run typecheck`, then look at it: hover, pressed, keyboard focus, disabled, and the themes.

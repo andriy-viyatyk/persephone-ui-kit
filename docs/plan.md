@@ -7,15 +7,16 @@ The order is a proposal: the user names the next component. The names in bracket
 - [x] Look: colours, sizes, corners, distances (page *Sample page*)
 - [x] Panel (`Panel`)
 - [x] Button, icon button (`Button`, `IconButton`)
-- [x] Input, textarea, field (`Input`, `Textarea`, `Label`)
+- [x] Input, field (`Input`, `Label`)
 - [x] Icons (`theme/icons.ts`)
 
 ## 2. Components, one by one
 
-- [ ] Checkbox, radio button, switch (`Checkbox`, `RadioGroup`, `Switch`): **in review**
+- [x] Checkbox, radio button, switch (`Checkbox`, `RadioGroup`, `Switch`)
+- [x] Textarea (`Textarea`), instead of the native `<textarea>`; with it the base class for behaviour
 - [ ] Segmented control, split button, toolbar (`SegmentedControl`, `SplitButton`, `Toolbar`)
 - [ ] Tag, dot, spinner, progress (`Tag`, `Dot`, `Spinner`, `ProgressBar`)
-- [ ] Popover, tooltip, menu (`Popover`, `Tooltip`, `Menu`); with them the base class for behaviour
+- [ ] Popover, tooltip, menu (`Popover`, `Tooltip`, `Menu`)
 - [ ] Dialog, notification, progress overlay (`Dialog`, `Notification`, `Progress`)
 - [ ] `render-grid` moves in; list, select, multi-select (`ListBox`, `Select`, `MultiSelect`, `MultiListBox`)
 - [ ] Tree, breadcrumb, category list (`Tree`, `Breadcrumb`, `CategoryList`)

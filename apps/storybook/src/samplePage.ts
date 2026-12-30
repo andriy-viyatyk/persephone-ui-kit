@@ -1,3 +1,4 @@
+import { Textarea } from "@persephone-ui/core";
 import { el } from "./dom.js";
 
 /** All components together, to judge the look of a whole page. Not a template: the list has no component yet. */
@@ -63,6 +64,9 @@ export function samplePage(): HTMLElement {
                     <label class="pk-choice"><input type="checkbox" class="pk-checkbox" checked>Follow redirects</label>
                     <label class="pk-choice"><input type="checkbox" class="pk-checkbox">Send cookies</label>
                 </fieldset>
+                <div class="pk-field sb-sample-wide" id="sample-body">
+                    <span class="pk-field-label">Body</span>
+                </div>
                 <div class="sb-sample-actions sb-sample-wide">
                     <button class="pk-button" data-variant="primary"><svg data-icon="run"></svg>Send</button>
                     <button class="pk-button">Copy as cURL</button>
@@ -84,5 +88,8 @@ export function samplePage(): HTMLElement {
         </section>
     </div>
 </div>`;
+    const body = page.querySelector("#sample-body")!;
+    const label = body.querySelector<HTMLElement>(".pk-field-label")!;
+    body.append(new Textarea({ label, minRows: 2, maxRows: 6, value: '{ "days": 7,\n  "units": "metric" }' }).mount());
     return page;
 }

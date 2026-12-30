@@ -1,4 +1,4 @@
-/* .pk-input is on the <input> or <textarea> itself, or, with an icon or a button in it, on a box around it. */
+/* .pk-input is on the <input> itself, or, with an icon or a button in it, on a box around it. Textarea has it too. */
 .pk-input {
     box-sizing: border-box;
     width: 100%;
@@ -41,16 +41,6 @@
 .pk-input:has(> input:disabled) {
     opacity: 0.45;
     pointer-events: none;
-}
-
-textarea.pk-input {
-    display: block;
-    height: auto;
-    min-height: calc(var(--pk-height) * 2);
-    padding-block: 5px;
-    resize: vertical;
-    scrollbar-color: var(--pk-scrollbar) transparent;
-    scrollbar-width: thin;
 }
 
 .pk-input[data-size="small"] {

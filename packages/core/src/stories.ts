@@ -5,9 +5,10 @@ import { radio } from "./components/choice/radio.story.js";
 import { switchStory } from "./components/choice/switch.story.js";
 import { input } from "./components/input/input.story.js";
 import { panel } from "./components/panel/panel.story.js";
+import { textarea } from "./components/textarea/textarea.story.js";
 import type { Story } from "./story.js";
 
 export type { ApiRow, Example, Story } from "./story.js";
 
 /** In the order in which the storybook lists them. */
-export const stories: Story[] = [panel, button, iconButton, input, checkbox, radio, switchStory];
+export const stories: Story[] = [panel, button, iconButton, input, textarea, checkbox, radio, switchStory];

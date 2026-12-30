@@ -3,15 +3,16 @@ import type { Story } from "../../story.js";
 export const input: Story = {
     id: "input",
     name: "Input",
-    summary: "A line of text, or a <textarea> for several. With a label, a hint and an error when it is part of a form.",
+    summary: "A line of text. With a label, a hint and an error when it is part of a form.",
     rules: [
         "In a form every input has a label above it. A placeholder is an example, never the label.",
         "An error says what to do: “Use a number from 1 to 65535”, not “Invalid value”.",
+        "For several lines take Textarea, never a <textarea>.",
         "An input is as wide as its container; the container decides.",
         "To put an icon or a button inside, move pk-input from the <input> to a box around it.",
     ],
     api: [
-        { name: "pk-input", description: "On <input>, on <textarea>, or on a <label> or <div> with an <input> in it." },
+        { name: "pk-input", description: "On <input>, or on a <label> or <div> with an <input> in it." },
         { name: 'data-size="small"', description: "24 px high, for a dense toolbar." },
         { name: 'aria-invalid="true"', description: "On the <input>: the value is wrong." },
         { name: "disabled", description: "As in HTML." },
@@ -59,11 +60,6 @@ export const input: Story = {
     <input class="pk-input" value="80800" aria-invalid="true">
     <span class="pk-field-error">Use a number from 1 to 65535.</span>
 </label>`,
-        },
-        {
-            title: "Several lines",
-            html: `<textarea class="pk-input" rows="3" aria-label="Notes">First line
-Second line</textarea>`,
         },
         {
             title: "Small and disabled",

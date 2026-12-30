@@ -1,4 +1,4 @@
-import { icon } from "@persephone-ui/core";
+import * as kit from "@persephone-ui/core";
 import type { Example, Story } from "@persephone-ui/core/stories";
 import { copyText, el, panel } from "./dom.js";
 
@@ -10,7 +10,7 @@ export function storyPage(story: Story): HTMLElement {
         ...story.examples.map(examplePanel),
         panel("Rules", el("ul", "sb-rules", ...story.rules.map((rule) => el("li", "", rule)))),
         panel(
-            "Classes and attributes",
+            story.apiTitle ?? "Classes and attributes",
             el("dl", "sb-api", ...story.api.flatMap((row) => [el("dt", "", row.name), el("dd", "", row.description)])),
         ),
     );
@@ -18,12 +18,16 @@ export function storyPage(story: Story): HTMLElement {
 
 function examplePanel(example: Example): HTMLElement {
     const html = example.html.trim();
+    const script = example.script?.trim() ?? "";
+    const source = [html, script].filter(Boolean).join("\n\n");
 
     const stage = el("div", `sb-stage sb-stage-${example.layout ?? "column"}`);
     stage.innerHTML = html;
     example.run?.(stage);
+    // What is shown is what runs, so an example can't be out of date.
+    new Function("root", ...Object.keys(kit), script)(stage, ...Object.values(kit));
 
-    const code = el("pre", { className: "sb-code", hidden: true }, html);
+    const code = el("pre", { className: "sb-code", hidden: true }, source);
     const showCode = el("button", { className: "pk-button pk-push", type: "button" }, "Code");
     showCode.dataset.size = "small";
     showCode.dataset.variant = "quiet";
@@ -32,10 +36,10 @@ function examplePanel(example: Example): HTMLElement {
         code.hidden = !code.hidden;
         showCode.setAttribute("aria-pressed", String(!code.hidden));
     };
-    const copy = el("button", { className: "pk-icon-button", type: "button", title: "Copy the code" }, icon("copy"));
+    const copy = el("button", { className: "pk-icon-button", type: "button", title: "Copy the code" }, kit.icon("copy"));
     copy.dataset.size = "small";
     copy.setAttribute("aria-label", "Copy the code");
-    copy.onclick = () => copyText(html, copy);
+    copy.onclick = () => copyText(source, copy);
 
     const header = el("header", "pk-panel-header", el("h2", "pk-panel-title", example.title));
     if (example.note) header.append(el("span", "sb-note", example.note));

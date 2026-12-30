@@ -10,6 +10,8 @@ export interface Story {
     summary: string;
     /** Rules, one sentence each. */
     rules: string[];
+    /** Title of the next list, when it isn't about classes and attributes. */
+    apiTitle?: string;
     /** The classes and attributes, or the options, that exist. */
     api: ApiRow[];
     examples: Example[];
@@ -28,6 +30,8 @@ export interface Example {
     note?: string;
     /** `row` puts the elements beside each other; `page` shows them on the ground of the page instead of on a panel. */
     layout?: "row" | "page";
-    /** Makes the example react, where a real page would have a script. */
+    /** Runs after the HTML, and is shown as code below it. `root` is the element around the example; the kit's exports are there by name. */
+    script?: string;
+    /** Makes the example react, where the code to do it doesn't matter to the reader. */
     run?: (root: HTMLElement) => void;
 }
