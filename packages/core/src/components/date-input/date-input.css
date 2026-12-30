@@ -1,0 +1,19 @@
+/* A pk-input with an <input> and the button for the calendar. */
+.pk-date-input > input {
+    font-variant-numeric: tabular-nums;
+}
+
+.pk-date-input > input[data-empty] {
+    color: var(--pk-text-muted);
+}
+
+/* As wide as a date needs, with the x and the button */
+.pk-toolbar > .pk-date-input,
+.pk-panel-header > .pk-date-input {
+    flex: 0 0 138px;
+}
+
+.pk-toolbar > .pk-date-range-input,
+.pk-panel-header > .pk-date-range-input {
+    flex-basis: 226px;
+}

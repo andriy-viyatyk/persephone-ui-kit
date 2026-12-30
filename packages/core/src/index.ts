@@ -1,6 +1,12 @@
 export { fillIcons, icon, iconNames, type IconName } from "./icons/icon.js";
 export { Breadcrumb, type BreadcrumbProps } from "./components/breadcrumb/Breadcrumb.js";
+export { Calendar, type CalendarProps, type CalendarSelection, type CalendarValue } from "./components/calendar/Calendar.js";
+export type { DatePreset } from "./components/calendar/CalendarBase.js";
+export type { DayExtras } from "./components/calendar/DayCell.js";
+export { DualCalendar, type DualCalendarProps, type RangeValue, type TwoMonths } from "./components/calendar/DualCalendar.js";
 export { CategoryList, isInCategory, type CategoryItem, type CategoryListProps } from "./components/category-list/CategoryList.js";
+export { DateInput, type DateInputProps } from "./components/date-input/DateInput.js";
+export { DateRangeInput, type DateRangeInputProps } from "./components/date-input/DateRangeInput.js";
 export { ask, askText, type AskOptions, type AskTextOptions } from "./components/dialog/ask.js";
 export { Dialog, type DialogButton, type DialogProps } from "./components/dialog/Dialog.js";
 export { startClearButtons } from "./components/input/clearButtons.js";
@@ -24,6 +30,10 @@ export { TagsInput, type TagsInputProps } from "./components/tags-input/TagsInpu
 export { Textarea, type TextareaProps } from "./components/textarea/Textarea.js";
 export { Tree, type TreeItem, type TreeProps } from "./components/tree/Tree.js";
 export { setTooltip, startTooltips, type TooltipContent } from "./components/tooltip/tooltip.js";
+export { addDays, addMonths, dateDefaults, isDate, toDateString, today, weekdayOf } from "./dates/dates.js";
+export type { DateProblem, DisabledDays } from "./dates/dayRules.js";
+export { formatDate, formatRange, parseDate, parseRange } from "./dates/format.js";
+export type { DateRange, OpenDateRange, RangeProblem } from "./dates/ranges.js";
 export type { Anchor, Point } from "./floating/follow.js";
 export type { Placement } from "./floating/place.js";
 export { texts } from "./texts.js";

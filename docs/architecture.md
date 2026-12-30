@@ -80,6 +80,18 @@ parts.
 - A flyout is different: its content is always in the page, and is lifted into the top layer where it stands. It is a layer
   too, so a menu opened from it keeps it open.
 
+## Dates
+
+In [`packages/core/src/dates`](../packages/core/src/dates), without the DOM: `dates.ts` (sums, names, `dateDefaults`),
+`format.ts` (to a text and back), `dayRules.ts` (what can be chosen), `ranges.ts` (the same for a range). A date is a text, "2026-03-11"; sums use the number
+of the day in UTC, never a local `Date`. `MaskedInput` is for everything with a fixed form: it knows parts and digits, and
+`dateMask.ts` says what they mean.
+
+`CalendarBase` selects days and ranges, with the mouse and the keyboard, and has the presets. `Calendar` and `DualCalendar` say
+which days are there and how one gets to others. Days are painted again in place, never replaced, so the pointer and the
+focus stay on them. `StripMotion` moves the weeks of a calendar that scrolls: they have numbers, and only those in view are in
+the page. `DateFieldBase` is the field with a calendar below it; `DateInput` and `DateRangeInput` say what is typed.
+
 ## Add a component
 
 1. `packages/core/src/components/<name>/<name>.css`, listed in `src/index.css`.

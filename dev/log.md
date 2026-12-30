@@ -5,6 +5,15 @@ with the same title (`git log --grep "<title>"`).
 
 ## 2026-12-30
 
+### Calendars and date inputs
+- `Calendar` for a day or a range, also with weeks that scroll without an end; `DualCalendar` with two months for one range;
+  `DateInput` and `DateRangeInput`, which are typed part by part and open them. With `openEnded` a range may have one end.
+- Dates are texts, "2026-03-11". `dateDefaults` has format, first day of the week and language for the whole page.
+- Written from a description of what such a kit does, not from its code.
+- `MaskedInput` and `DateFieldBase` are made for other fields with a fixed form too, such as a time.
+- At an emulated scale of 150% fine lines appear between the days of a range. At a real one they aren't there.
+- Not there: whole months to choose from.
+
 ### Tree in the storybook
 - The left panel is a `Tree`: Overview, then a root for every package. `core` is divided into groups, `storyGroups` in
   `packages/core/src/stories.ts`; a new component goes into one of them.

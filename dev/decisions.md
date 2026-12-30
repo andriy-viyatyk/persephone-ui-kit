@@ -89,3 +89,16 @@ What was decided and why, so that it isn't discussed or undone again. How things
 | 2026-12-30 | A tag that differs only in upper and lower case is the same tag. A comma ends a tag, and a pasted list becomes several. | agent, approved |
 | 2026-12-30 | The storybook has a tree at the left: Overview, then a root for every package, with its components in groups. | user |
 | 2026-12-30 | The groups of core are Layout, Navigation, Buttons, Inputs, Lists, Overlays and Status. | agent, approved |
+| 2026-12-30 | Calendar, date range and time input are part of the kit, although Persephone doesn't need them: boards do. | user |
+| 2026-12-30 | A date is a text such as "2026-03-11", never a `Date`, so no time zone can move it. The value of Persephone's date input is the same, but empty it is `null` here, as in a select. | agent, approved |
+| 2026-12-30 | `dateDefaults` has format, first day of the week and language for the whole page. Without it: year first, Monday, English. | agent, approved |
+| 2026-12-30 | A date is typed part by part, in a form that is always there. Persephone has the native date field, whose calendar can't have the look of the kit. | agent, approved |
+| 2026-12-30 | A date that can't be taken stays in the field, marked, and the tooltip says why. April 31 is refused and not changed to another day. | agent, approved |
+| 2026-12-30 | `Calendar` has options for a range and for weeks that scroll. Two months are a component of their own, `DualCalendar`, and `DateRangeInput` opens it. | user |
+| 2026-12-30 | The value of a calendar is a date, and only with `selection: "range"` { from, to }; never a range of one day for a day. | agent, approved |
+| 2026-12-30 | A range is dragged, or clicked with Shift, as in a list. A second click without Shift begins anew. | agent, approved |
+| 2026-12-30 | One notch of the mouse wheel is one week, and after a touchpad the strip goes to a whole week, so no week stays cut off. | agent, approved |
+| 2026-12-30 | A date range input takes each range at once and stays open, so that the user can correct it. A double click, Enter and a preset close it. | agent, approved |
+| 2026-12-30 | A preset in a date input closes the calendar, as a click on a day does. | agent, approved |
+| 2026-12-30 | With `openEnded` a range may have only one end, in the dual calendar and in the date range input. A switch From, To, Range says what a click chooses. | user |
+| 2026-12-30 | The days on the open side are shaded, and without the focus the field says "From 2026-03-05". | agent, approved |

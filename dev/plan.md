@@ -33,8 +33,11 @@ The order is a proposal: the user names the next component. The names in bracket
       Persephone; not its page tabs). Narrow, each tab is a flyout; check it there above a `<webview>`
 - [x] Slider, tags input (`Slider`, `TagsInput`); choosing a colour by clicking on dots (`BrowserProfilesSection.ts` in
       Persephone)
-- [ ] Date and path input (`DateInput`, `PathInput`). The path input has suggestions below it as the tags input has: take
-      out what both need
+- [x] Calendar for a day or a range, weeks that scroll without an end, date input (`DateInput`)
+- [x] Dual calendar, date range input. Persephone has none of them; they are for boards
+- [ ] If it is wanted: whole months to choose from
+- [ ] Time input, for boards too
+- [ ] Path input (`PathInput`). It has suggestions below it as the tags input has: take out what both need
 - [ ] Image viewport, minimap (`ImageViewport`, `Minimap`): decide whether they belong here
 
 ## 3. Large parts

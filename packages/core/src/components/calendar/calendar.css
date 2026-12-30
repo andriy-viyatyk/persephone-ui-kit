@@ -1,0 +1,507 @@
+/* Days of a month, or of two. It brings no ground of its own: it stands on a panel or in a popover. */
+.pk-calendar {
+    --day-width: 32px;
+    --day-height: 28px;
+    --week-gap: 1px;
+
+    display: inline-flex;
+    flex: none;
+    flex-direction: column;
+    gap: var(--pk-gap-small);
+    box-sizing: content-box;
+    width: calc(7 * var(--day-width));
+    padding: 8px;
+    color: var(--pk-text);
+    font-family: var(--pk-font);
+    font-size: var(--pk-font-size);
+    line-height: 1;
+    user-select: none;
+}
+
+.pk-calendar[data-size="large"] {
+    --day-width: 44px;
+    --day-height: 40px;
+}
+
+.pk-calendar[hidden] {
+    display: none;
+}
+
+/* ‹ March ▾ 2026 ▾ › */
+.pk-calendar-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+}
+
+.pk-calendar-header > .pk-button {
+    gap: 5px;
+    padding: 0 6px;
+    color: var(--pk-text-strong);
+}
+
+.pk-calendar-header > .pk-button > svg {
+    width: 10px;
+    height: 10px;
+}
+
+.pk-calendar-header > .pk-icon-button:first-child {
+    margin-right: auto;
+}
+
+.pk-calendar-header > .pk-icon-button:last-child {
+    margin-left: auto;
+}
+
+.pk-calendar-header > .pk-icon-button[aria-disabled="true"] {
+    opacity: 0.45;
+    pointer-events: none;
+}
+
+.pk-calendar-list {
+    width: 140px;
+}
+
+/* Days */
+.pk-calendar-grid,
+.pk-calendar-weeks {
+    display: flex;
+    flex-direction: column;
+    gap: var(--week-gap);
+}
+
+/* Six weeks of an endless strip. --at is the place of a week, counted from the first one in view. */
+.pk-calendar[data-scrollable] .pk-calendar-weeks {
+    display: block;
+    position: relative;
+    height: calc(6 * (var(--day-height) + var(--week-gap)));
+    margin-bottom: calc(-1 * var(--week-gap));
+    overflow: clip;
+    overflow-clip-margin: 1px;
+    touch-action: none;
+}
+
+.pk-calendar[data-scrollable] .pk-calendar-weeks > .pk-calendar-week {
+    position: absolute;
+    /* Not a transform, so that a week stands on whole pixels. */
+    top: calc(var(--at) * (var(--day-height) + var(--week-gap)));
+    left: 0;
+}
+
+.pk-calendar-week {
+    display: flex;
+}
+
+.pk-calendar-week[hidden] {
+    display: none;
+}
+
+.pk-calendar-weekday {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--day-width);
+    height: 20px;
+    color: var(--pk-text-muted);
+    font-size: var(--pk-font-size-small);
+}
+
+.pk-calendar-day {
+    position: relative;
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: var(--day-width);
+    height: var(--day-height);
+    border: 1px solid transparent;
+    border-radius: var(--pk-radius-small);
+    outline: 0;
+    cursor: pointer;
+}
+
+.pk-calendar-day:hover {
+    background: var(--pk-control-hover);
+}
+
+.pk-calendar-day[data-outside] {
+    color: var(--pk-text-muted);
+}
+
+.pk-calendar-day[data-outside] > * {
+    opacity: 0.6;
+}
+
+.pk-calendar-day[aria-disabled] {
+    background: none;
+    cursor: default;
+}
+
+.pk-calendar-day[aria-disabled] > * {
+    opacity: 0.35;
+}
+
+.pk-calendar-day[aria-selected="true"] {
+    border-color: var(--pk-accent-edge);
+    background: var(--pk-selected);
+    color: var(--pk-selected-text);
+}
+
+.pk-calendar-day[aria-selected="true"] > * {
+    opacity: 1;
+}
+
+/* A range is one band: strong at both ends, paler between them. */
+.pk-calendar-day[data-range] {
+    border-radius: 0;
+}
+
+.pk-calendar-day[data-range="middle"] {
+    border-color: transparent;
+    background: color-mix(in srgb, var(--pk-selected) 40%, transparent);
+    color: inherit;
+}
+
+.pk-calendar-day[data-range="middle"][data-outside] {
+    color: var(--pk-text-muted);
+}
+
+.pk-calendar-day[data-range="middle"]:hover {
+    background: color-mix(in srgb, var(--pk-selected) 65%, transparent);
+}
+
+/* The side without an end: all these days belong to it. */
+.pk-calendar-day[data-range="open"] {
+    border-color: transparent;
+    background: color-mix(in srgb, var(--pk-selected) 20%, transparent);
+    color: inherit;
+}
+
+.pk-calendar-day[data-range="open"]:hover {
+    background: color-mix(in srgb, var(--pk-selected) 45%, transparent);
+}
+
+.pk-calendar-day[data-range="start"],
+.pk-calendar-day[data-range]:first-child {
+    border-start-start-radius: var(--pk-radius-small);
+    border-end-start-radius: var(--pk-radius-small);
+}
+
+.pk-calendar-day[data-range="end"],
+.pk-calendar-day[data-range]:last-child {
+    border-start-end-radius: var(--pk-radius-small);
+    border-end-end-radius: var(--pk-radius-small);
+}
+
+.pk-calendar[data-dragging],
+.pk-calendar[data-dragging] * {
+    cursor: default;
+}
+
+.pk-calendar-day:focus-visible {
+    outline: 2px solid var(--pk-focus);
+    outline-offset: -1px;
+}
+
+/* Today: a ground behind the number, so that it is seen on the selected day too. */
+.pk-calendar-number {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-width: 24px;
+    height: 22px;
+    border-radius: 11px;
+}
+
+.pk-calendar-day[aria-current] > .pk-calendar-number {
+    background: color-mix(in srgb, currentColor 24%, transparent);
+    font-weight: bold;
+}
+
+/* What the page adds to a day */
+.pk-calendar-day > .pk-dot {
+    position: absolute;
+    bottom: 2px;
+    left: calc(50% - 2.5px);
+    width: 5px;
+    height: 5px;
+}
+
+.pk-calendar-day:has(> .pk-dot) > .pk-calendar-number {
+    height: 18px;
+    margin-bottom: 5px;
+}
+
+/* In a strip: where a month begins */
+.pk-calendar-month-label {
+    position: absolute;
+    right: 0;
+    bottom: 2px;
+    left: 0;
+    overflow: hidden;
+    color: var(--pk-text-strong);
+    font-size: var(--pk-font-size-small);
+    line-height: 12px;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.pk-calendar-day:has(> .pk-calendar-month-label) > .pk-calendar-number {
+    height: 13px;
+    margin-bottom: 12px;
+    font-size: var(--pk-font-size-small);
+}
+
+.pk-calendar-day:has(> .pk-calendar-month-label) > .pk-dot {
+    top: 3px;
+    right: 3px;
+    bottom: auto;
+    left: auto;
+}
+
+.pk-calendar-day[aria-selected="true"] > .pk-calendar-month-label {
+    color: inherit;
+}
+
+.pk-calendar-text {
+    position: absolute;
+    right: 3px;
+    bottom: 2px;
+    color: var(--pk-text-muted);
+    font-size: var(--pk-font-size-small);
+}
+
+.pk-calendar-day[aria-selected="true"] > .pk-calendar-text {
+    color: inherit;
+}
+
+/* As soon as one day has a text, every day is a box with its number in the corner, so that one sees what belongs together. */
+.pk-calendar[data-texts] {
+    --week-gap: 2px;
+}
+
+.pk-calendar[data-texts] .pk-calendar-week {
+    gap: 2px;
+}
+
+.pk-calendar[data-texts] .pk-calendar-day,
+.pk-calendar[data-texts] .pk-calendar-weekday {
+    width: calc(var(--day-width) - 12px / 7);
+}
+
+.pk-calendar[data-texts] .pk-calendar-day:not(:hover, [aria-disabled], [aria-selected="true"]) {
+    background: color-mix(in srgb, var(--pk-control) 50%, transparent);
+}
+
+.pk-calendar[data-texts] .pk-calendar-number {
+    position: absolute;
+    top: 1px;
+    left: 1px;
+    min-width: 16px;
+    height: 16px;
+    margin: 0;
+    padding: 0 2px;
+    font-size: var(--pk-font-size-small);
+}
+
+/* There the name of the month stands at the top, instead of the 1. */
+.pk-calendar[data-texts] .pk-calendar-month-label {
+    top: 3px;
+    right: 2px;
+    bottom: auto;
+    left: 3px;
+    text-align: start;
+}
+
+.pk-calendar[data-texts] .pk-calendar-day:has(> .pk-calendar-month-label) > .pk-calendar-number {
+    display: none;
+}
+
+/* Two months side by side. The days of a week go down, so that one column of names is enough for both. */
+.pk-dual-calendar {
+    --names: 30px;
+    --month-gap: 20px;
+    --month-width: calc(6 * var(--day-width) + 5 * var(--week-gap));
+
+    display: inline-grid;
+    grid-template-areas:
+        ". first . second"
+        "names days-1 gap days-2"
+        "presets presets presets presets";
+    grid-template-columns: var(--names) var(--month-width) var(--month-gap) var(--month-width);
+    width: max-content;
+}
+
+.pk-dual-calendar > .pk-calendar-header {
+    grid-area: first;
+}
+
+.pk-dual-calendar > .pk-calendar-header + .pk-calendar-header {
+    grid-area: second;
+}
+
+/* From, To or Range: what a click chooses */
+.pk-dual-calendar[data-open-ended] {
+    grid-template-areas:
+        "ends ends ends ends"
+        ". first . second"
+        "names days-1 gap days-2"
+        "presets presets presets presets";
+}
+
+.pk-dual-calendar > .pk-segments {
+    grid-area: ends;
+    justify-self: center;
+}
+
+/* A long name of a month must fit into six weeks, and may not widen them. */
+.pk-dual-calendar > .pk-calendar-header {
+    gap: 0;
+    min-width: 0;
+}
+
+.pk-dual-calendar > .pk-calendar-header > .pk-button {
+    flex: 0 1 auto;
+    gap: 4px;
+    min-width: 0;
+    padding: 0 4px;
+}
+
+.pk-dual-calendar > .pk-calendar-header > .pk-button > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.pk-dual-calendar > .pk-calendar-header > .pk-icon-button {
+    width: 24px;
+}
+
+.pk-calendar-weekdays {
+    display: flex;
+    grid-area: names;
+    flex-direction: column;
+}
+
+.pk-calendar-weekdays > .pk-calendar-weekday {
+    width: auto;
+    height: var(--day-height);
+}
+
+.pk-calendar-month {
+    display: flex;
+    grid-area: days-1;
+    gap: var(--week-gap);
+}
+
+.pk-calendar-gap + .pk-calendar-month {
+    grid-area: days-2;
+}
+
+.pk-calendar-month > .pk-calendar-week {
+    flex-direction: column;
+}
+
+.pk-calendar-gap {
+    grid-area: gap;
+}
+
+/* The months between them are left out. */
+.pk-calendar-gap[data-torn] {
+    margin: 0 calc(var(--month-gap) / 2 - 1px);
+    background: repeating-linear-gradient(var(--pk-border) 0 4px, transparent 4px 8px);
+}
+
+.pk-dual-calendar > .pk-calendar-presets {
+    grid-area: presets;
+    /* No wider than the months */
+    width: 0;
+    min-width: 100%;
+}
+
+.pk-dual-calendar:not([data-orientation]) .pk-calendar-day[data-range]:not([data-range="start"], :first-child) {
+    border-start-start-radius: 0;
+    border-start-end-radius: 0;
+}
+
+.pk-dual-calendar:not([data-orientation]) .pk-calendar-day[data-range]:is([data-range="start"], :first-child) {
+    border-start-start-radius: var(--pk-radius-small);
+    border-start-end-radius: var(--pk-radius-small);
+}
+
+.pk-dual-calendar:not([data-orientation]) .pk-calendar-day[data-range]:not([data-range="end"], :last-child) {
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+}
+
+.pk-dual-calendar:not([data-orientation]) .pk-calendar-day[data-range]:is([data-range="end"], :last-child) {
+    border-end-start-radius: var(--pk-radius-small);
+    border-end-end-radius: var(--pk-radius-small);
+}
+
+/* One month below the other */
+.pk-dual-calendar[data-orientation="vertical"] {
+    grid-template-areas:
+        "first"
+        "names"
+        "days-1"
+        "gap"
+        "second"
+        "days-2"
+        "presets";
+    grid-template-columns: calc(7 * var(--day-width));
+}
+
+.pk-dual-calendar[data-orientation="vertical"][data-open-ended] {
+    grid-template-areas:
+        "ends"
+        "first"
+        "names"
+        "days-1"
+        "gap"
+        "second"
+        "days-2"
+        "presets";
+}
+
+.pk-dual-calendar[data-orientation="vertical"] > .pk-calendar-weekdays {
+    flex-direction: row;
+}
+
+.pk-dual-calendar[data-orientation="vertical"] .pk-calendar-weekday {
+    width: var(--day-width);
+    height: 20px;
+}
+
+.pk-dual-calendar[data-orientation="vertical"] > .pk-calendar-month {
+    flex-direction: column;
+}
+
+.pk-dual-calendar[data-orientation="vertical"] .pk-calendar-week {
+    flex-direction: row;
+}
+
+.pk-dual-calendar[data-orientation="vertical"] > .pk-calendar-gap {
+    height: 1px;
+    margin: 0;
+}
+
+.pk-dual-calendar[data-orientation="vertical"] > .pk-calendar-gap[data-torn] {
+    background: repeating-linear-gradient(90deg, var(--pk-border) 0 4px, transparent 4px 8px);
+}
+
+/* Presets */
+.pk-calendar-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--pk-gap-small);
+    padding-top: var(--pk-gap-small);
+}
+
+.pk-calendar-presets > .pk-button {
+    flex: 1 0 auto;
+    max-width: 100%;
+}

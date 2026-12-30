@@ -5,6 +5,9 @@ import { texts } from "../../texts.js";
 /** With these one types a text. The others, such as a date, have something of the browser at their end. */
 const TYPES = ["text", "search", "url", "tel", "email", "password", "number"];
 
+/** Comes before the input is emptied. A component with a value of its own prevents it, and clears that. */
+export const CLEAR_EVENT = "pk-clear";
+
 /**
  * Gives every input on the page, now and later, an x that empties it. It is there while the mouse is on an input with a
  * text. A second call changes nothing. The returned function ends it.
@@ -84,6 +87,7 @@ class ClearButtons {
         const input = this.shownAt;
         if (!input) return;
         input.focus({ preventScroll: true });
+        if (!input.dispatchEvent(new Event(CLEAR_EVENT, { cancelable: true }))) return this.show();
         input.select();
         // As if the user had deleted it: the page gets its events, and Ctrl+Z brings the text back.
         document.execCommand("delete");
@@ -96,6 +100,7 @@ class ClearButtons {
 }
 
 function canBeCleared(input: HTMLInputElement): boolean {
-    if (input.value === "" || input.readOnly || input.matches(":disabled")) return false;
+    // data-empty: what stands in it is only the form of a date.
+    if (input.value === "" || input.hasAttribute("data-empty") || input.readOnly || input.matches(":disabled")) return false;
     return TYPES.includes(input.type) && input.dataset.clearable !== "false" && input.isConnected;
 }

@@ -27,6 +27,33 @@ export const texts = {
     newTab: "New tab",
     /** What a splitter does. For a screen reader. */
     resize: "Resize",
+    previousMonth: "Previous month",
+    nextMonth: "Next month",
+    month: "Month",
+    year: "Year",
+    chooseDate: "Choose a date",
+    /** Why a typed date is refused. */
+    noDate: "This isn't a complete date",
+    dateTooEarly: "Not before {date}",
+    dateTooLate: "Not after {date}",
+    dateDisabled: "This day can't be chosen",
+    chooseRange: "Choose the first and the last day",
+    /** What the user chooses, when a range may have only one end. */
+    whichEnds: "First day, last day or both",
+    from: "From",
+    to: "To",
+    range: "Range",
+    /** A range with only one end. */
+    fromDate: "From {date}",
+    toDate: "To {date}",
+    /** Why a typed range is refused. */
+    noRange: "These aren't two complete dates",
+    rangeOrder: "The end is before the beginning",
+    rangeTooShort: "At least {count} days",
+    rangeTooLong: "At most {count} days",
+    rangeDisabled: "Not all of these days can be chosen",
+    /** Between two months that don't follow each other. */
+    monthsLeftOut: "Months are left out here",
     selectAll: "Select all",
     /** The same while searching: only those that are found. */
     selectFound: "Select all found",

@@ -1,8 +1,12 @@
 import { breadcrumb } from "./components/breadcrumb/breadcrumb.story.js";
+import { calendar } from "./components/calendar/calendar.story.js";
+import { dualCalendar } from "./components/calendar/dualCalendar.story.js";
 import { categoryList } from "./components/category-list/categoryList.story.js";
 import { colorDots } from "./components/color-dots/colorDots.story.js";
 import { button } from "./components/button/button.story.js";
 import { iconButton } from "./components/button/iconButton.story.js";
+import { dateInput } from "./components/date-input/dateInput.story.js";
+import { dateRangeInput } from "./components/date-input/dateRangeInput.story.js";
 import { dialog } from "./components/dialog/dialog.story.js";
 import { notification } from "./components/notification/notification.story.js";
 import { progressOverlay } from "./components/progress-overlay/progressOverlay.story.js";
@@ -61,7 +65,7 @@ export const storyGroups: StoryGroup[] = [
         id: "inputs",
         name: "Inputs",
         summary: "What the user types, chooses or switches on.",
-        stories: [input, textarea, select, multiSelect, tagsInput, checkbox, radio, switchStory, segmentedControl, slider, colorDots],
+        stories: [input, textarea, select, multiSelect, tagsInput, dateInput, dateRangeInput, calendar, dualCalendar, checkbox, radio, switchStory, segmentedControl, slider, colorDots],
     },
     {
         id: "lists",
