@@ -1,5 +1,7 @@
 # Plan
 
+All steps, done and to do. What is going on right now is in [`status.md`](status.md).
+
 The order is a proposal: the user names the next component. The names in brackets are the counterparts in Persephone.
 
 ## 1. First components — done

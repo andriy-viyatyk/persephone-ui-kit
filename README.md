@@ -6,7 +6,7 @@ no framework.
 
 They are made for Persephone itself, for its boards, and for the AI agents that write those boards.
 
-**Status:** started. The first components are in review; nothing is published.
+**Status:** started. The first components exist; nothing is published.
 
 | Command | |
 |---|---|
@@ -16,4 +16,4 @@ They are made for Persephone itself, for its boards, and for the AI agents that 
 | `npm run typecheck` | |
 
 - How it is built, and how to add a component: [`docs/architecture.md`](docs/architecture.md)
-- What is done and what comes next: [`docs/plan.md`](docs/plan.md)
+- What is in progress, done and next: [`dev/status.md`](dev/status.md)
