@@ -92,6 +92,7 @@
     /* Heights and icons */
     --pk-height: 26px; /* controls */
     --pk-height-small: 24px; /* controls in a dense toolbar or a list */
+    --pk-height-compact: 22px; /* rows of a compact list or tree, such as many files */
     --pk-height-large: 32px; /* the one main action of a page or a dialog */
     --pk-height-bar: 38px; /* header of a panel, toolbar */
     --pk-icon: 16px; /* icons in controls */

@@ -13,9 +13,12 @@ export interface ListProps<Item extends ListItem> extends ListBaseProps<Item> {
 }
 
 /** Items below each other, of which one can be selected. */
-export class List<Item extends ListItem = ListItem> extends ListBase<Item, ListProps<Item>> {
+export class List<Item extends ListItem = ListItem, Props extends ListProps<Item> = ListProps<Item>> extends ListBase<
+    Item,
+    Props
+> {
     constructor(props: ListProps<Item> = {}) {
-        super(props);
+        super(props as Props);
     }
 
     /** The value of the selected item, or `null`. */
@@ -27,11 +30,11 @@ export class List<Item extends ListItem = ListItem> extends ListBase<Item, ListP
         super.onMount();
         this.listen(this.root, "dblclick", (event) => {
             const item = this.itemAt(event);
-            if (item && this.props.selectable !== false) this.props.onOpen?.(item);
+            if (item && this.props.selectable !== false) this.open(item);
         });
     }
 
-    protected override showChoice(row: HTMLElement, item: Item): void {
+    protected override showItem(row: HTMLElement, item: Item): void {
         setAttribute(row, "aria-selected", item.section ? undefined : String(item.value === this.value));
     }
 
@@ -41,17 +44,21 @@ export class List<Item extends ListItem = ListItem> extends ListBase<Item, ListP
     }
 
     protected override pick(index: number): void {
-        if (this.props.selectable === false) this.props.onOpen?.(this.shown[index]!);
+        if (this.props.selectable === false) this.open(this.shown[index]!);
         else this.select(index);
     }
 
     protected override enter(index: number): void {
         const item = this.shown[index]!;
         this.select(index);
+        this.open(item);
+    }
+
+    protected open(item: Item): void {
         this.props.onOpen?.(item);
     }
 
-    private select(index: number): void {
+    protected select(index: number): void {
         const item = this.shown[index]!;
         if (this.props.selectable === false || item.value === this.value) return;
         const before = this.indexOf(this.value);

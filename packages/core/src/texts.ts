@@ -11,6 +11,8 @@ export const texts = {
     nothingFound: "Nothing found",
     /** Instead of the items of a select, when the function that brings them has failed. */
     notLoaded: "Couldn't be loaded",
+    /** The button beside it. */
+    tryAgain: "Try again",
     /** In the empty search field of a list. */
     search: "Search",
     selectAll: "Select all",

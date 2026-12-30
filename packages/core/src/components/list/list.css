@@ -36,6 +36,19 @@
     --pk-font-size: var(--pk-font-size-small);
 }
 
+/* A whole number of pixels for the small text. With a part of one the browser rounds down, and it stands too high. */
+.pk-list[data-size="small"],
+.pk-list-trailing {
+    line-height: 1.5;
+}
+
+/* Only the rows; the search above them keeps its height. */
+.pk-list[data-compact] > .pk-list-rows {
+    --pk-height: var(--pk-height-compact);
+    --pk-height-small: calc(var(--pk-height-compact) - 2px);
+    --pk-radius-small: 4px;
+}
+
 .pk-list[data-message] > .pk-list-rows {
     display: none;
 }
@@ -140,6 +153,47 @@
 .pk-list[data-keys] .pk-list-item[data-active] {
     outline: 1px solid var(--pk-focus);
     outline-offset: -1px;
+}
+
+/* Dragging a row. The one that is dragged stays, pale; a line, or the filled row, shows where it would be dropped. */
+.pk-list-item[data-dragged] {
+    opacity: 0.45;
+}
+
+:is(.pk-list-item, .pk-list-section)[data-drop] {
+    position: relative;
+}
+
+:is(.pk-list-item, .pk-list-section):is([data-drop="before"], [data-drop="after"])::after {
+    position: absolute;
+    right: 4px;
+    left: calc(4px + var(--drop-level, 0) * 16px);
+    height: 2px;
+    border-radius: 1px;
+    background: var(--pk-focus);
+    content: "";
+    pointer-events: none;
+}
+
+[data-drop="before"]:is(.pk-list-item, .pk-list-section)::after {
+    top: -1px;
+}
+
+[data-drop="after"]:is(.pk-list-item, .pk-list-section)::after {
+    bottom: -1px;
+}
+
+:is(.pk-list-item, .pk-list-section)[data-drop="inside"],
+.pk-list[data-drop][data-message] {
+    border-radius: var(--pk-radius-small);
+    background: color-mix(in srgb, var(--pk-focus) 18%, transparent);
+    outline: 1px solid var(--pk-focus);
+    outline-offset: -1px;
+}
+
+/* Under a dragged row the mouse isn't "on" the others. */
+.pk-list[data-drop] .pk-list-item:not([aria-selected="true"], [data-drop="inside"]):hover {
+    background: none;
 }
 
 .pk-list-icon {

@@ -5,6 +5,15 @@ with the same title (`git log --grep "<title>"`).
 
 ## 2026-12-30
 
+### Tree, dragging rows, and compact lists
+- `Tree` extends `List`: branches that open and close, `loadItems` for those that are loaded when opened, search in all
+  levels.
+- `draggable`, `canDrop` and `onDrop` for all lists (`rowDrag.ts`), also from one list to another and for files from
+  outside; `moveItem()` gives the items after a drop.
+- `compact`: rows of 22 px with the normal text.
+- Small text in a row has a whole line height, 18 px. With 17.4 px it stood 1 px too high.
+- The icon `folder-plus` is called `folder`.
+
 ### Select, multi-select and list with checkboxes
 - `Select`: typing in the field searches; items may be loaded by a function; `clearable`.
 - `MultiList`: search and "Select all" above the rows, Shift+click for a range. `MultiSelect` opens one in a popover.

@@ -22,7 +22,10 @@ The order is a proposal: the user names the next component. The names in bracket
 - [x] Dialog, notification, progress overlay (`Dialog`, `Notification`, `Progress`)
 - [x] `render-grid` moves in; list (`ListBox`)
 - [x] Select, multi-select, list with checkboxes (`Select`, `MultiSelect`, `MultiListBox`)
-- [ ] Tree, breadcrumb, category list (`Tree`, `Breadcrumb`, `CategoryList`); dragging rows, for the list too
+- [x] Tree (`Tree`); dragging rows, for the list too
+- [ ] Breadcrumb, category list (`Breadcrumb`, `CategoryList`)
+- [ ] What Persephone's Explorer needs of the tree besides: several selected items (Ctrl, Shift, Ctrl+A), dragging them
+      together, a root that can't be closed, a second, paler label
 - [ ] Splitter, collapsible panels (`Splitter`, `CollapsiblePanelStack`)
 - [ ] Date, path, tags, slider (`DateInput`, `PathInput`, `TagsInput`, `Slider`); choosing a colour by clicking on dots
       (`BrowserProfilesSection.ts` in Persephone)
@@ -30,8 +33,12 @@ The order is a proposal: the user names the next component. The names in bracket
 
 ## 3. Large parts
 
-- [ ] `av-grid` moves in and uses `core`. It has users outside of Persephone, so this is a major version of `av-grid`
-      with the same package name.
+- [ ] `av-grid` is copied and becomes `@persephone-ui/av-grid`, which uses `core`. The old package `av-grid` is deprecated
+      then. With it `render-grid` gets its tests back and is changed here, and its two bugs are repaired:
+    - After the rows get fewer, its scrollbar jumps to the end and takes the view along, also when a scroll to another
+      row was asked for. `ListBase.fitScrollbar` avoids it and goes then.
+    - With `growToHeight` in a container that is lower, it is cut off and can't be scrolled. Two rules in `list.css`
+      (`.avg-viewport`) avoid it and go then.
 - [ ] `markdown-viewer`
 
 ## 4. Boards
@@ -45,7 +52,8 @@ The order is a proposal: the user names the next component. The names in bracket
 
 ## Open questions
 
-- **Names on npm.** `@persephone-ui/core` is a working name; the scope has to be free, or the packages are named without one.
+- **Names on npm.** The names are decided: `@persephone-ui/core`, `@persephone-ui/av-grid`. Before the first publish the
+  scope has to be made on npm, and `av-render-grid` needs a name in it too.
 - **Weak themes.** In Monokai the accent (`#49483e`) is hardly different from a normal button, so the main action doesn't
   stand out. Muted text has a contrast below 4.5 in Monokai (3.0), both Solarized themes (2.8, 2.5) and Quiet Light (4.1).
   These are values of Persephone's themes; the kit can't repair them well.

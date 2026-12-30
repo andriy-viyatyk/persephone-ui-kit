@@ -1,0 +1,476 @@
+import { icon, type IconName } from "../../icons/icon.js";
+import { setAttribute } from "../../label.js";
+import { hasWords } from "../../search.js";
+import { texts } from "../../texts.js";
+import { List, type ListProps } from "../list/List.js";
+import type { ListItem } from "../list/ListBase.js";
+import type { Drop, DropSpot } from "../list/rowDrag.js";
+
+export interface TreeItem extends ListItem {
+    /** The items in it. With them it is a branch. Those of a heading (`section`) are always shown, below it. */
+    items?: TreeItem[] | undefined;
+    /** It is a branch also while it has no items: an empty folder, or one whose items are loaded when it is opened. */
+    hasItems?: boolean | undefined;
+    /** Instead of `icon` while the branch is open. */
+    openIcon?: IconName | Element | undefined;
+}
+
+export interface TreeProps<Item extends TreeItem> extends ListProps<Item> {
+    /** The values of the open branches, or "all" for every one that has its items. */
+    expanded?: Item["value"][] | "all" | undefined;
+    /** Branches were opened or closed. To remember them for the next time. */
+    onExpandedChange?: ((expanded: Item["value"][]) => void) | undefined;
+    /** Brings the items of a branch that has `hasItems` and no `items`, when it is opened for the first time. */
+    loadItems?: ((branch: Item) => Promise<Item[]>) | undefined;
+    /** A double click or Enter on a branch calls `onOpen` too, instead of opening and closing it. */
+    openBranches?: boolean | undefined;
+}
+
+/** The distance from one level to the next; `tree.css` has the same. */
+const INDENT = 16;
+/** So long the mouse rests on a closed branch while dragging until it opens. */
+const OPEN_WHILE_DRAGGING = 600;
+
+/** Where an item is. */
+interface Place<Item> {
+    item: Item;
+    parent: Item | undefined;
+    level: number;
+    /** Among the items with the same parent, from 0. */
+    position: number;
+    count: number;
+}
+
+/** A row that isn't an item of the page: a branch is empty, or couldn't be loaded. */
+interface Note extends TreeItem {
+    level: number;
+}
+
+/** Items in branches that open and close. Everything else is as in a list. */
+export class Tree<Item extends TreeItem = TreeItem> extends List<Item, TreeProps<Item>> {
+    private places = new Map<Item["value"], Place<Item>>();
+    /** Opened (`true`) or closed. What isn't in it is as `expanded` says. */
+    private states = new Map<Item["value"], boolean>();
+
+    /** While searching: the items that are found, and all that hold one. */
+    private found = new Set<Item["value"]>();
+    /** While searching: those that hold one. They are open, unless the user closes them. */
+    private holders = new Set<Item["value"]>();
+    private searchStates = new Map<Item["value"], boolean>();
+    private searchedFor = "";
+
+    private readonly loaded = new Map<Item["value"], Item[]>();
+    private readonly loading = new Map<Item["value"], Promise<Item[]>>();
+    private readonly failed = new Map<Item["value"], unknown>();
+    private readonly notes = new WeakSet<ListItem>();
+    private opening = 0;
+
+    constructor(props: TreeProps<Item> = {}) {
+        super(props);
+    }
+
+    /** The values of the open branches, also of those that aren't loaded yet. */
+    get expanded(): Item["value"][] {
+        const known = [...this.places.values()].filter(({ item }) => this.isBranch(item) && this.isOpen(item, false));
+        const unknown = [...this.states].filter(([value, isOpen]) => isOpen && !this.places.has(value));
+        return [...known.map(({ item }) => item.value), ...unknown.map(([value]) => value)];
+    }
+
+    expand(value: Item["value"]): void {
+        const item = this.places.get(value)?.item;
+        if (item) this.setOpen(item, true);
+    }
+
+    collapse(value: Item["value"]): void {
+        const item = this.places.get(value)?.item;
+        if (item) this.setOpen(item, false);
+    }
+
+    /** Opens every branch that has its items. */
+    expandAll(): void {
+        this.setAll(true);
+    }
+
+    collapseAll(): void {
+        this.setAll(false);
+    }
+
+    /** Loads the items of a branch again. Until they are there, the old ones stay. */
+    reload(value: Item["value"]): void {
+        const item = this.places.get(value)?.item;
+        if (!item) return;
+        this.load(item);
+        this.refresh();
+    }
+
+    /** Opens the branches around an item, and brings it into view. */
+    override scrollTo(value: Item["value"], align?: Parameters<List["scrollTo"]>[1]): void {
+        if (this.openAround(value)) this.expandedChanged();
+        super.scrollTo(value, align);
+    }
+
+    protected override get roles(): { box: string; row: string } {
+        return { box: "tree", row: "treeitem" };
+    }
+
+    protected override onMount(): void {
+        this.readExpanded();
+        this.readItems();
+        this.openAround(this.value);
+        super.onMount();
+        this.root.classList.add("pk-tree");
+        this.listen(this.root, "click", (event) => {
+            const item = this.isOnArrow(event) ? this.rowItem(event) : undefined;
+            if (item) this.toggle(item);
+        });
+        this.own(() => clearTimeout(this.opening));
+        // What comes after the end isn't wanted any more.
+        this.own(() => this.loading.clear());
+    }
+
+    protected override onUpdate(changes: Partial<TreeProps<Item>>): void {
+        if ("expanded" in changes) this.readExpanded();
+        if ("items" in changes) this.readItems();
+        if ("value" in changes) this.openAround(this.value);
+        this.filter();
+        super.onUpdate(changes);
+    }
+
+    // Items
+
+    private readExpanded(): void {
+        const { expanded } = this.props;
+        this.states = new Map(Array.isArray(expanded) ? expanded.map((value) => [value, true]) : []);
+    }
+
+    private readItems(): void {
+        const places = new Map<Item["value"], Place<Item>>();
+        const read = (items: Item[], parent: Item | undefined, level: number) => {
+            items.forEach((item, position) => {
+                places.set(item.value, { item, parent, level, position, count: items.length });
+                read(this.itemsOf(item) ?? [], item, item.section ? level : level + 1);
+            });
+        };
+        read(this.props.items ?? [], undefined, 0);
+        this.places = places;
+        for (const map of [this.loaded, this.loading, this.failed]) {
+            for (const value of map.keys()) if (!places.has(value)) map.delete(value);
+        }
+    }
+
+    /** `undefined` when they aren't loaded. */
+    private itemsOf(item: Item): Item[] | undefined {
+        return (item.items as Item[] | undefined) ?? this.loaded.get(item.value);
+    }
+
+    private isBranch(item: Item): boolean {
+        return !item.section && (item.hasItems ?? (this.itemsOf(item)?.length ?? 0) > 0);
+    }
+
+    private isOpen(item: Item, isSearching = this.words.length > 0): boolean {
+        if (isSearching) return this.searchStates.get(item.value) ?? this.holders.has(item.value);
+        return this.states.get(item.value) ?? (this.props.expanded === "all" && this.itemsOf(item) !== undefined);
+    }
+
+    private isIn(item: Item | undefined, branch: Item): boolean {
+        for (let at = item; at; at = this.places.get(at.value)?.parent) if (at.value === branch.value) return true;
+        return false;
+    }
+
+    // What is shown
+
+    protected override find(words: string[]): Item[] {
+        const isSearching = words.length > 0;
+        const search = words.join(" ");
+        if (search !== this.searchedFor) this.searchStates.clear();
+        this.searchedFor = search;
+        this.found.clear();
+        this.holders.clear();
+        if (isSearching) this.findIn(this.props.items ?? [], words);
+
+        const rows: Item[] = [];
+        const add = (items: Item[], isAll: boolean) => {
+            for (const item of items) {
+                if (!isAll && !this.found.has(item.value)) continue;
+                rows.push(item);
+                if (!item.section && !(this.isBranch(item) && this.isOpen(item, isSearching))) continue;
+                const inner = this.itemsOf(item);
+                if (this.failed.has(item.value)) rows.push(this.failedNote(item));
+                else if (!inner && this.props.loadItems) this.load(item);
+                else {
+                    // A branch that was found itself, and nothing in it: opening it shows everything.
+                    add(inner ?? [], isAll || !this.holders.has(item.value));
+                    if (!inner?.length && !item.section) rows.push(this.note(item, texts.noItems));
+                }
+            }
+        };
+        add(this.props.items ?? [], !isSearching);
+        return rows;
+    }
+
+    private findIn(items: Item[], words: string[]): boolean {
+        let hasFound = false;
+        for (const item of items) {
+            const isHolder = this.findIn(this.itemsOf(item) ?? [], words);
+            if (isHolder) this.holders.add(item.value);
+            if (!isHolder && (item.section || !hasWords(item.label, words))) continue;
+            this.found.add(item.value);
+            hasFound = true;
+        }
+        return hasFound;
+    }
+
+    /** Not the branch above it, which only holds what was found. */
+    protected override firstFound(): number {
+        const index = this.shown.findIndex((item, at) => this.isUsable(at) && hasWords(item.label, this.words));
+        return index >= 0 ? index : super.firstFound();
+    }
+
+    private note(branch: Item, label: string, more: Partial<Note> = {}): Item {
+        const level = this.places.get(branch.value)!.level + 1;
+        const note: Note = { value: `note ${branch.value}`, label, section: true, level, ...more };
+        this.notes.add(note);
+        return note as ListItem as Item;
+    }
+
+    private failedNote(branch: Item): Item {
+        const error = this.failed.get(branch.value);
+        return this.note(branch, texts.notLoaded, {
+            tooltip: error instanceof Error ? error.message : undefined,
+            trailing: () => {
+                const button = document.createElement("button");
+                button.type = "button";
+                button.className = "pk-button";
+                button.dataset.size = "small";
+                button.dataset.variant = "quiet";
+                button.textContent = texts.tryAgain;
+                button.onclick = () => {
+                    this.focus();
+                    this.reload(branch.value);
+                };
+                return button;
+            },
+        });
+    }
+
+    /** The items, the open branches or the search have changed. */
+    private refresh(): void {
+        if (!this.root.classList.contains("pk-tree")) return;
+        this.filter();
+        this.showRows();
+    }
+
+    // Loading
+
+    /** `find` calls it too, so it never draws at once. */
+    private load(branch: Item): void {
+        const { value } = branch;
+        const { loadItems } = this.props;
+        if (!loadItems || this.loading.has(value)) return;
+        this.failed.delete(value);
+        const items = Promise.resolve().then(() => loadItems(branch));
+        this.loading.set(value, items);
+        const finish = (keep: () => void) => {
+            if (this.loading.get(value) !== items) return;
+            this.loading.delete(value);
+            keep();
+            this.readItems();
+            // The selected item may be among them, but not in view: the user is somewhere else by now.
+            this.refresh();
+        };
+        items.then(
+            (loaded) => finish(() => this.loaded.set(value, loaded)),
+            (error: unknown) => {
+                console.error(error);
+                finish(() => this.failed.set(value, error));
+            },
+        );
+    }
+
+    // Open and close
+
+    private toggle(item: Item): void {
+        if (this.isBranch(item)) this.setOpen(item, !this.isOpen(item));
+    }
+
+    private setOpen(item: Item, isOpen: boolean): void {
+        if (!this.isBranch(item) || this.isOpen(item) === isOpen) return;
+        const isSearching = this.words.length > 0;
+        const active = this.shown[this.active];
+        (isSearching ? this.searchStates : this.states).set(item.value, isOpen);
+        // Opened again, it is tried again.
+        if (!isOpen) this.failed.delete(item.value);
+        this.refresh();
+        // The keyboard was in what is closed now.
+        if (this.active < 0 && active && this.isIn(active, item)) this.activate(this.indexOf(item.value));
+        if (!isSearching) this.expandedChanged();
+    }
+
+    private setAll(isOpen: boolean): void {
+        const active = this.shown[this.active];
+        const isSearching = this.words.length > 0;
+        const states = isSearching ? this.searchStates : this.states;
+        if (!isOpen) states.clear();
+        for (const { item } of this.places.values()) {
+            if (this.isBranch(item) && (!isOpen || this.itemsOf(item))) states.set(item.value, isOpen);
+        }
+        this.refresh();
+        // The nearest one that is still there
+        for (let at = active; at && this.active < 0; at = this.places.get(at.value)?.parent) {
+            const index = this.indexOf(at.value);
+            if (index >= 0) this.moveTo(index);
+        }
+        if (!isSearching) this.expandedChanged();
+    }
+
+    /** So that the item can be seen. Returns whether something was closed. */
+    private openAround(value: Item["value"] | null): boolean {
+        let hasChanged = false;
+        let at = value === null ? undefined : this.places.get(value)?.parent;
+        for (; at; at = this.places.get(at.value)?.parent) {
+            if (at.section || this.isOpen(at, false)) continue;
+            this.states.set(at.value, true);
+            hasChanged = true;
+        }
+        if (hasChanged) this.refresh();
+        return hasChanged;
+    }
+
+    private expandedChanged(): void {
+        this.props.onExpandedChange?.(this.expanded);
+    }
+
+    // Choosing
+
+    /** What was selected in a search is still there when the search is over. */
+    protected override select(index: number): void {
+        const item = this.shown[index]!;
+        super.select(index);
+        if (this.words.length > 0 && this.value === item.value && this.openAround(item.value)) this.expandedChanged();
+    }
+
+    protected override open(item: Item): void {
+        if (this.isBranch(item) && !this.props.openBranches) this.toggle(item);
+        else super.open(item);
+    }
+
+    private isOnArrow(event: Event): boolean {
+        return event.target instanceof Element && event.target.closest(".pk-tree-arrow") !== null;
+    }
+
+    protected override itemAt(event: Event): Item | undefined {
+        return this.isOnArrow(event) ? undefined : super.itemAt(event);
+    }
+
+    protected override pressed(key: string): boolean {
+        if (key !== "ArrowRight" && key !== "ArrowLeft") return false;
+        const item = this.shown[this.active];
+        if (!item) return true;
+        const isOpen = this.isBranch(item) && this.isOpen(item);
+        if (key === "ArrowRight") {
+            if (!isOpen) this.setOpen(item, true);
+            else {
+                const next = this.usableFrom(this.active + 1, 1);
+                if (this.isIn(this.shown[next], item)) this.moveTo(next);
+            }
+        } else if (isOpen) this.setOpen(item, false);
+        else {
+            let parent = this.places.get(item.value)?.parent;
+            while (parent && (parent.section || parent.disabled)) parent = this.places.get(parent.value)?.parent;
+            if (parent) this.moveTo(this.indexOf(parent.value));
+        }
+        return true;
+    }
+
+    // Rows
+
+    protected override showItem(row: HTMLElement, item: Item): void {
+        super.showItem(row, item);
+        const place = this.places.get(item.value);
+        const isNote = this.notes.has(item);
+        const level = isNote ? (item as TreeItem as Note).level : (place?.level ?? 0);
+        const isBranch = this.isBranch(item);
+        const isOpen = isBranch && this.isOpen(item);
+        const isLoading = this.loading.has(item.value);
+        row.style.setProperty("--level", String(level));
+        row.toggleAttribute("data-note", isNote);
+        setAttribute(row, "aria-level", item.section ? undefined : String(level + 1));
+        setAttribute(row, "aria-posinset", item.section ? undefined : String(place!.position + 1));
+        setAttribute(row, "aria-setsize", item.section ? undefined : String(place!.count));
+        setAttribute(row, "aria-expanded", isBranch ? String(isOpen) : undefined);
+        setAttribute(row, "aria-busy", isLoading ? "true" : undefined);
+
+        // An item without an arrow has the empty place, so that the labels of one level are below each other.
+        let arrow = row.querySelector<HTMLElement>(":scope > .pk-tree-arrow");
+        if (item.section) {
+            arrow?.remove();
+            return;
+        }
+        if (!arrow) {
+            arrow = document.createElement("span");
+            arrow.className = "pk-tree-arrow";
+        }
+        if (row.firstChild !== arrow) row.prepend(arrow);
+        const shows = !isBranch ? "nothing" : isLoading ? "spinner" : isOpen ? "chevron-down" : "chevron-right";
+        if (arrow.dataset.shows === shows) return;
+        arrow.dataset.shows = shows;
+        if (shows === "nothing") arrow.replaceChildren();
+        else if (shows === "spinner") {
+            const spinner = document.createElement("span");
+            spinner.className = "pk-spinner";
+            arrow.replaceChildren(spinner);
+        } else arrow.replaceChildren(icon(shows));
+    }
+
+    protected override iconOf(item: Item): ListItem["icon"] {
+        return item.openIcon && this.isBranch(item) && this.isOpen(item) ? item.openIcon : item.icon;
+    }
+
+    // Dragging
+
+    protected override spotAt(index: number, place: Drop<Item>["place"], x: number): DropSpot<Item> {
+        const item = this.shown[index]!;
+        const isNote = this.notes.has(item);
+        let at = isNote ? this.placeOfNote(index) : this.places.get(item.value)!;
+        if (isNote) return { target: at.item, place: "inside", level: at.level };
+        if (place !== "after") return { target: item, place, level: at.level };
+
+        // Below an open branch is above its first item.
+        const next = this.shown[index + 1];
+        if (next && this.places.get(next.value)?.parent === item) {
+            return { target: next, place: "before", level: this.places.get(next.value)!.level };
+        }
+        // Below the last item of a branch is also below the branch. How far to the left the mouse is says which one.
+        const row = this.root.querySelector(".pk-list-row")!.getBoundingClientRect();
+        const level = Math.floor((x - row.left) / INDENT) - 1;
+        while (at.position === at.count - 1 && at.parent && !at.parent.section && level < at.level) {
+            at = this.places.get(at.parent.value)!;
+        }
+        return { target: at.item, place, level: at.level };
+    }
+
+    /** It stands right below its branch. */
+    private placeOfNote(index: number): Place<Item> {
+        return this.places.get(this.shown[index - 1]!.value)!;
+    }
+
+    protected override accepts(drop: Drop<Item>): boolean {
+        if (drop.source !== this) return false;
+        return drop.place !== "inside" || (drop.target !== undefined && this.isBranch(drop.target));
+    }
+
+    protected override holds(item: Item, other: Item): boolean {
+        return this.isIn(other, item);
+    }
+
+    protected override dragOver(index: number): void {
+        clearTimeout(this.opening);
+        const item = this.shown[index];
+        if (!item || !this.isBranch(item) || this.isOpen(item)) return;
+        this.opening = window.setTimeout(() => this.setOpen(item, true), OPEN_WHILE_DRAGGING);
+    }
+
+    private rowItem(event: Event): Item | undefined {
+        return this.shown[this.rowOf(event.target)];
+    }
+}

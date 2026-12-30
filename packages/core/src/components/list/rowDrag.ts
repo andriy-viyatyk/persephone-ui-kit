@@ -1,0 +1,192 @@
+import type { ListItem } from "./ListBase.js";
+
+/** A row that is dropped, or would be if the mouse button were released now. */
+export interface Drop<Item extends ListItem> {
+    /** What is dragged. `undefined` for something from outside of the kit, such as files: `event.dataTransfer` has it. */
+    item: Item | undefined;
+    /** The list or tree that the item comes from. */
+    source: object | undefined;
+    /** The item it is dropped at. `undefined` for the place below all rows. */
+    target: Item | undefined;
+    /** Where, seen from the target. Without a target it is "after". */
+    place: "before" | "inside" | "after";
+    event: DragEvent;
+}
+
+/** What belongs to a place in a row. `level` is how far the line that marks it is indented. */
+export type DropSpot<Item extends ListItem> = Pick<Drop<Item>, "target" | "place"> & { level: number };
+
+export interface RowDragProps<Item extends ListItem> {
+    /** The user can drag the rows, or those for which it returns `true`. */
+    draggable?: boolean | ((item: Item) => boolean) | undefined;
+    /** Whether this may be dropped there. Without it only the own rows may: a list between its rows, a tree also in a branch. */
+    canDrop?: ((drop: Drop<Item>) => boolean) | undefined;
+    /** Something was dropped. The page changes its items, for example with `moveItem`, and gives the new ones. */
+    onDrop?: ((drop: Drop<Item>) => void) | undefined;
+    /** A row begins to be dragged. `event.dataTransfer.setData(…)` makes it known to something that isn't of the kit. */
+    onDragStart?: ((item: Item, event: DragEvent) => void) | undefined;
+}
+
+/** What the list does for it. */
+interface Rows<Item extends ListItem> {
+    props(): RowDragProps<Item>;
+    /** -1 below the rows, `undefined` where nothing can be dropped. */
+    rowAt(target: EventTarget | null): number | undefined;
+    itemAt(index: number): Item | undefined;
+    lastRow(): number;
+    spotAt(index: number, place: Drop<Item>["place"], x: number): DropSpot<Item>;
+    accepts(drop: Drop<Item>): boolean;
+    holds(item: Item, other: Item): boolean;
+    dragOver(index: number): void;
+    redraw(): void;
+}
+
+/** The place that is marked: in, above or below this row. */
+interface Mark {
+    index: number;
+    place: Drop<ListItem>["place"];
+    level: number;
+}
+
+/** So near to its edge, as a part of its height, a place is above or below a row, and not in it. */
+const EDGE = 0.25;
+
+/** One at a time, in the whole page: from one list it can go to another. */
+let dragged: { source: object; item: ListItem } | undefined;
+
+/** Dragging rows, in a list, to another list, and from outside. It uses the drag and drop of the browser. */
+export class RowDrag<Item extends ListItem> {
+    private mark: Mark | undefined;
+    private hovered = -1;
+
+    constructor(
+        private readonly list: { readonly root: HTMLElement },
+        private readonly rows: Rows<Item>,
+    ) {}
+
+    /** Listens until the returned function is called. */
+    start(): () => void {
+        const { root } = this.list;
+        const stop = new AbortController();
+        const { signal } = stop;
+        root.addEventListener("dragstart", (event) => this.onStart(event), { signal });
+        root.addEventListener("dragover", (event) => this.onOver(event), { signal });
+        root.addEventListener("drop", (event) => this.onDrop(event), { signal });
+        root.addEventListener(
+            "dragleave",
+            (event) => {
+                if (!(event.relatedTarget instanceof Node && root.contains(event.relatedTarget))) this.leave();
+            },
+            { signal },
+        );
+        return () => {
+            stop.abort();
+            this.leave();
+        };
+    }
+
+    /** What a drawn row shows of it. */
+    showRow(row: HTMLElement, item: Item, index: number): void {
+        const { draggable } = this.rows.props();
+        const isDraggable = !item.disabled && !item.section && (typeof draggable === "function" ? draggable(item) : draggable);
+        if (isDraggable) row.draggable = true;
+        else row.removeAttribute("draggable");
+        row.toggleAttribute("data-dragged", dragged?.source === this.list && dragged.item.value === item.value);
+        const mark = this.mark?.index === index ? this.mark : undefined;
+        if (mark) row.dataset.drop = mark.place;
+        else delete row.dataset.drop;
+        row.style.setProperty("--drop-level", mark ? String(mark.level) : null);
+    }
+
+    private onStart(event: DragEvent): void {
+        const item = this.rows.itemAt(this.rows.rowAt(event.target) ?? -1);
+        // A link or a selected text in a row is dragged by the browser.
+        if (!item || !(event.target instanceof HTMLElement) || !event.target.draggable || !event.dataTransfer) return;
+        event.dataTransfer.effectAllowed = "copyMove";
+        event.dataTransfer.setData("text/plain", item.label);
+        this.rows.props().onDragStart?.(item, event);
+        if (event.defaultPrevented) return;
+        dragged = { source: this.list, item };
+        // The browser takes its picture of the row now, so the row gets pale only after that.
+        requestAnimationFrame(() => this.rows.redraw());
+
+        // While the list scrolls, its row may leave the page, and then it never hears of the end. No pointer moves during
+        // a drag, so the first one that does says the same.
+        const ended = new AbortController();
+        const end = () => {
+            ended.abort();
+            dragged = undefined;
+            this.rows.redraw();
+        };
+        event.target.addEventListener("dragend", end, { signal: ended.signal });
+        document.addEventListener("pointermove", end, { signal: ended.signal });
+    }
+
+    private onOver(event: DragEvent): void {
+        if (!this.rows.props().onDrop) return;
+        const found = this.find(event);
+        if (found) {
+            event.preventDefault();
+            event.stopPropagation();
+        }
+        this.show(found?.mark);
+    }
+
+    private onDrop(event: DragEvent): void {
+        const found = this.rows.props().onDrop && this.find(event);
+        this.leave();
+        if (!found) return;
+        event.preventDefault();
+        event.stopPropagation();
+        this.rows.props().onDrop?.(found.drop);
+    }
+
+    /** The first place that is allowed, the nearest one to the mouse before the others. */
+    private find(event: DragEvent): { drop: Drop<Item>; mark: Mark } | undefined {
+        const index = this.rows.rowAt(event.target);
+        const { dataTransfer } = event;
+        if (index === undefined || !dataTransfer) return;
+        const { source } = dragged ?? {};
+        const item = dragged?.item as Item | undefined;
+        dataTransfer.dropEffect = item ? "move" : "copy";
+        const accepts = (drop: Drop<Item>) => (this.rows.props().canDrop ?? ((asked) => this.rows.accepts(asked)))(drop);
+
+        if (index < 0) {
+            this.hover(-1);
+            const drop: Drop<Item> = { item, source, target: undefined, place: "after", event };
+            return accepts(drop) ? { drop, mark: { index: this.rows.lastRow(), place: "after", level: 0 } } : undefined;
+        }
+        const row = (event.target as Element).closest(".pk-list-row")!.getBoundingClientRect();
+        const part = (event.clientY - row.top) / row.height;
+        const nearest = part < 0.5 ? "before" : "after";
+        const other = part < 0.5 ? "after" : "before";
+        const isInMiddle = part >= EDGE && part <= 1 - EDGE;
+        this.hover(isInMiddle ? index : -1);
+        for (const place of isInMiddle ? (["inside", nearest, other] as const) : ([nearest, "inside", other] as const)) {
+            const spot = this.rows.spotAt(index, place, event.clientX);
+            const drop: Drop<Item> = { item, source, target: spot.target, place: spot.place, event };
+            const isItself = source === this.list && item && spot.target && this.rows.holds(item, spot.target);
+            if (!isItself && accepts(drop)) return { drop, mark: { index, place, level: spot.level } };
+        }
+        return undefined;
+    }
+
+    private leave(): void {
+        this.hover(-1);
+        this.show(undefined);
+    }
+
+    private hover(index: number): void {
+        if (index === this.hovered) return;
+        this.hovered = index;
+        this.rows.dragOver(index);
+    }
+
+    private show(mark: Mark | undefined): void {
+        const before = this.mark;
+        if (before?.index === mark?.index && before?.place === mark?.place && before?.level === mark?.level) return;
+        this.mark = mark;
+        this.list.root.toggleAttribute("data-drop", mark !== undefined);
+        this.rows.redraw();
+    }
+}

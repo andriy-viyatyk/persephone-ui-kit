@@ -56,7 +56,7 @@ export class MultiList<Item extends ListItem = ListItem> extends ListBase<Item, 
         this.showAll();
     }
 
-    protected override showChoice(row: HTMLElement, item: Item): void {
+    protected override showItem(row: HTMLElement, item: Item): void {
         let box = row.querySelector<HTMLInputElement>(":scope > .pk-checkbox");
         if (item.section) {
             box?.remove();

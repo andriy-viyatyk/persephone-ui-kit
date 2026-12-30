@@ -6,17 +6,12 @@ Read this first. It says where the work stands today; keep it to one screen.
 
 ## In progress
 
-Nothing. Select, multi-select and the list with checkboxes were the last step; the user has approved them.
+Scrollbars that are seen only under the mouse, for lists, lists with checkboxes and trees.
 
 ## Waiting for the user
 
-- A yes to start the next step.
-- A bug in `av-render-grid`: after the rows get fewer, its scrollbar jumps to the end and takes the view along, also when a
-  scroll to another row was asked for. `List.fitScrollbar` avoids it. To be fixed in `av-grid`, when the user agrees.
-- Also in `av-render-grid`: with `growToHeight` in a container that is lower, it is cut off and can't be scrolled. Two rules in
-  `list.css` avoid it (`.avg-viewport`).
-- Is `@persephone-ui/core` a good package name? Asked, not answered; needed before the first publish.
+- Whether the tree gets selecting several items with Ctrl and Shift now, or when Persephone's Explorer moves over.
 
 ## Next
 
-Tree, breadcrumb, category list, and dragging rows: [plan](plan.md), section 2.
+Breadcrumb and category list: [plan](plan.md), section 2.

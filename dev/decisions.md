@@ -50,3 +50,12 @@ What was decided and why, so that it isn't discussed or undone again. How things
 | 2026-12-30 | Inputs, selects and multi-selects that aren't empty have an x to clear them, only while the mouse is on them. | user |
 | 2026-12-30 | An input and a multi-select have the x by themselves, a select only with `clearable`, because most have to have a value. The Delete key does the same in both selects. | agent, approved |
 | 2026-12-30 | One button for the whole page lies above the input that the mouse is on (`startClearButtons()`, CSS anchor positioning), so an input stays a plain `<input class="pk-input">`. Textarea has no x. | agent, approved |
+| 2026-12-30 | `av-grid` is copied into this repository as `@persephone-ui/av-grid`, and the old package is deprecated. Its two scrolling bugs are repaired in the copy, not in the old repository. | user |
+| 2026-12-30 | The name `@persephone-ui/core`. | user |
+| 2026-12-30 | A tree is a list whose rows open and close, so search, menu and keyboard are the same. A click selects a branch, the arrow opens it, as in Persephone. New: a double click or Enter opens it too; `openBranches` gives them to `onOpen` instead. | agent, approved |
+| 2026-12-30 | The tree loads the items of a branch itself with `loadItems`, and shows that it is loading, is empty, or has failed, with "Try again". In Persephone every page does this. | agent, approved |
+| 2026-12-30 | A search in a tree opens the branches with what was found, and afterwards they are as before. Branches are found by their name too; in Persephone only files are. | agent, approved |
+| 2026-12-30 | A row can be dropped between two others, into a branch, or below all; `canDrop` limits it. Persephone's tree knows only dropping onto a row. One option, `draggable`, and `onDrop` take the place of its trait types. | agent, approved |
+| 2026-12-30 | The icon `folder-plus` of Persephone has no plus: here it is called `folder`. | agent, approved |
+| 2026-12-30 | A tree has a compact mode with the row height of Persephone's Explorer (22px, the text stays as it is). | user |
+| 2026-12-30 | It is an option of its own, `compact`, for lists too; `size: "small"` is for smaller text. The normal height stays 26px. | agent, approved |

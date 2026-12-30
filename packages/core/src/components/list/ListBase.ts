@@ -7,6 +7,7 @@ import { TypeAhead } from "../../typeAhead.js";
 import { View } from "../../view.js";
 import { Menu, type MenuItem } from "../menu/Menu.js";
 import { setTooltip } from "../tooltip/tooltip.js";
+import { RowDrag, type Drop, type DropSpot, type RowDragProps } from "./rowDrag.js";
 
 export interface ListItem {
     /** What tells it from the others. */
@@ -25,7 +26,7 @@ export interface ListItem {
     section?: boolean | undefined;
 }
 
-export interface ListBaseProps<Item extends ListItem> {
+export interface ListBaseProps<Item extends ListItem> extends RowDragProps<Item> {
     items?: Item[] | undefined;
     /** Its context menu. `undefined` stands for the empty place below the rows. */
     menu?: ((item: Item | undefined) => MenuItem[]) | undefined;
@@ -39,6 +40,8 @@ export interface ListBaseProps<Item extends ListItem> {
     /** As high as its rows, up to this number. Without it the list is as high as its container. */
     maxRows?: number | undefined;
     size?: "small" | undefined;
+    /** Lower rows with the same text, to see more of them. */
+    compact?: boolean | undefined;
     /** In pixels, when rows of the normal height don't fit. */
     rowHeight?: number | undefined;
     /** Shows a spinner instead of the rows. */
@@ -79,12 +82,23 @@ export abstract class ListBase<Item extends ListItem, Props extends ListBaseProp
     private readonly rows = new WeakMap<Element, Row>();
     private readonly typeAhead = new TypeAhead();
     private engine!: RenderGrid;
+    private readonly drag = new RowDrag<Item>(this, {
+        props: () => this.props,
+        rowAt: (target) => (target instanceof Node && this.head.contains(target) ? undefined : this.rowOf(target)),
+        itemAt: (index) => this.shown[index],
+        lastRow: () => this.shown.length - 1,
+        spotAt: (index, place, x) => this.spotAt(index, place, x),
+        accepts: (drop) => this.accepts(drop),
+        holds: (item, other) => this.holds(item, other),
+        dragOver: (index) => this.dragOver(index),
+        redraw: () => this.redraw(),
+    });
 
     /** The items that the search has found, with the headings above them. */
     protected shown: Item[] = [];
     protected words: string[] = [];
     /** Where the keyboard is, in `shown`. */
-    private active = -1;
+    protected active = -1;
     private rowHeight = 26;
     /** Of what scrolls, before it changed its size. */
     private lastHeight = 0;
@@ -99,8 +113,13 @@ export abstract class ListBase<Item extends ListItem, Props extends ListBaseProp
         super(document.createElement("div"), props);
     }
 
-    /** In the row: whether the item is chosen. A heading can't be. */
-    protected abstract showChoice(row: HTMLElement, item: Item): void;
+    /** What a screen reader calls the list and its rows. */
+    protected get roles(): { box: string; row: string } {
+        return { box: "listbox", row: "option" };
+    }
+
+    /** In a row that is drawn: whether the item is chosen, which a heading can't be, and what else the subclass shows. */
+    protected abstract showItem(row: HTMLElement, item: Item): void;
 
     /** A click or Space on an item that can be chosen. */
     protected abstract pick(index: number, withShift: boolean): void;
@@ -114,6 +133,55 @@ export abstract class ListBase<Item extends ListItem, Props extends ListBaseProp
     protected startIndex(): number {
         return -1;
     }
+
+    protected iconOf(item: Item): ListItem["icon"] {
+        return item.icon;
+    }
+
+    /** The rows to show for a search; without words, for none. */
+    protected find(words: string[]): Item[] {
+        const { items = [] } = this.props;
+        if (words.length === 0) return items;
+        const found: Item[] = [];
+        let heading: Item | undefined;
+        for (const item of items) {
+            if (item.section) heading = item;
+            else if (hasWords(item.label, words)) {
+                if (heading) found.push(heading);
+                heading = undefined;
+                found.push(item);
+            }
+        }
+        return found;
+    }
+
+    /** Where the keyboard goes when a search has found something. */
+    protected firstFound(): number {
+        return this.usableFrom(0, 1);
+    }
+
+    /** A key that only the subclass knows, pressed in the list and not in its search. Returns whether it was one. */
+    protected pressed(_key: string): boolean {
+        return false;
+    }
+
+    /** What a drop at this edge, or in the middle, of a row means. `x` is where the mouse is. */
+    protected spotAt(index: number, place: Drop<Item>["place"], _x: number): DropSpot<Item> {
+        return { target: this.shown[index], place, level: 0 };
+    }
+
+    /** What may be dropped where, when the page doesn't say it. */
+    protected accepts({ source, place }: Drop<Item>): boolean {
+        return source === this && place !== "inside";
+    }
+
+    /** Whether it is the same item, or a part of it: an item can't be dropped into itself. */
+    protected holds(item: Item, other: Item): boolean {
+        return item.value === other.value;
+    }
+
+    /** While dragging, the mouse is in the middle of this row, or, with -1, not any more. */
+    protected dragOver(_index: number): void {}
 
     focus(): void {
         (this.ownSearch ?? this.box)?.focus({ preventScroll: true });
@@ -154,7 +222,7 @@ export abstract class ListBase<Item extends ListItem, Props extends ListBaseProp
         root.append(message);
         this.box.tabIndex = 0;
         this.box.id = this.id;
-        this.box.setAttribute("role", "listbox");
+        this.box.setAttribute("role", this.roles.box);
 
         this.listen(root, "click", (event) => this.onClick(event));
         this.listen(root, "contextmenu", (event) => this.onContextMenu(event));
@@ -163,6 +231,7 @@ export abstract class ListBase<Item extends ListItem, Props extends ListBaseProp
             if (event.target === this.box) this.onKeyDown(event);
         });
         this.listen(this.box, "focus", () => this.onFocus());
+        this.own(this.drag.start());
 
         // Its row height is a variable of the theme, which has a value only in the page.
         const sizes = new ResizeObserver(() => {
@@ -192,35 +261,30 @@ export abstract class ListBase<Item extends ListItem, Props extends ListBaseProp
         this.redraw();
         if ("value" in changes) this.goToStart();
         // Typed before the items were there
-        if (this.active < 0 && this.words.length > 0) this.activate(this.usableFrom(0, 1));
+        if (this.active < 0 && this.words.length > 0) this.activate(this.firstFound());
     }
 
     // What is shown
 
-    private filter(): void {
-        const { items = [] } = this.props;
+    protected filter(): void {
         const activeValue = this.shown[this.active]?.value;
         this.words = searchWords(this.searchInput?.value ?? "");
-        if (this.words.length === 0) this.shown = items;
-        else {
-            this.shown = [];
-            let heading: Item | undefined;
-            for (const item of items) {
-                if (item.section) heading = item;
-                else if (hasWords(item.label, this.words)) {
-                    if (heading) this.shown.push(heading);
-                    heading = undefined;
-                    this.shown.push(item);
-                }
-            }
-        }
+        this.shown = this.find(this.words);
         this.active = activeValue === undefined ? -1 : this.indexOf(activeValue);
         this.menuRow = -1;
     }
 
+    /** After `filter`. */
+    protected showRows(): void {
+        this.showState();
+        this.fitScrollbar();
+        this.redraw();
+    }
+
     protected showState(): void {
-        const { size, loading, empty, maxRows, items = [] } = this.props;
+        const { size, compact, loading, empty, maxRows, items = [] } = this.props;
         setAttribute(this.root, "data-size", size);
+        this.root.toggleAttribute("data-compact", compact ?? false);
         this.root.toggleAttribute("data-grows", maxRows !== undefined);
         const hasMessage = loading || this.shown.length === 0;
         this.root.toggleAttribute("data-message", hasMessage);
@@ -250,7 +314,7 @@ export abstract class ListBase<Item extends ListItem, Props extends ListBaseProp
     }
 
     private readRowHeight(): void {
-        const fromTheme = parseFloat(getComputedStyle(this.root).getPropertyValue("--pk-height"));
+        const fromTheme = parseFloat(getComputedStyle(this.engine.root).getPropertyValue("--pk-height"));
         const height = this.props.rowHeight ?? (fromTheme || this.rowHeight);
         if (height === this.rowHeight) return;
         this.rowHeight = height;
@@ -297,20 +361,22 @@ export abstract class ListBase<Item extends ListItem, Props extends ListBaseProp
         row.item = item;
         content.className = isSection ? "pk-list-section" : "pk-list-item";
         content.id = `${this.id}-${index}`;
-        setAttribute(content, "role", isSection ? "presentation" : "option");
+        setAttribute(content, "role", isSection ? "presentation" : this.roles.row);
         setAttribute(content, "aria-posinset", isSection ? undefined : String(index + 1));
         setAttribute(content, "aria-setsize", isSection ? undefined : String(this.shown.length));
         setAttribute(content, "aria-disabled", item.disabled ? "true" : undefined);
         setAttribute(content, "data-trailing", item.trailingVisibility === "hover" ? "hover" : undefined);
         content.toggleAttribute("data-active", index === this.active);
         content.toggleAttribute("data-menu", index === this.menuRow);
+        this.drag.showRow(content, item, index);
         showMatches(label, item.label, isSection ? [] : this.words);
 
         // An element of the page can be in one row only. When another row has taken it, it comes back here.
-        const iconIsHere = !(item.icon instanceof Element) || item.icon.parentNode === iconPlace;
-        if (item.icon !== row.icon || !iconIsHere) {
-            row.icon = item.icon;
-            iconPlace.replaceChildren(...(item.icon ? [typeof item.icon === "string" ? icon(item.icon) : item.icon] : []));
+        const itemIcon = this.iconOf(item);
+        const iconIsHere = !(itemIcon instanceof Element) || itemIcon.parentNode === iconPlace;
+        if (itemIcon !== row.icon || !iconIsHere) {
+            row.icon = itemIcon;
+            iconPlace.replaceChildren(...(itemIcon ? [typeof itemIcon === "string" ? icon(itemIcon) : itemIcon] : []));
         }
         if (iconPlace.firstChild) label.before(iconPlace);
         else iconPlace.remove();
@@ -325,7 +391,7 @@ export abstract class ListBase<Item extends ListItem, Props extends ListBaseProp
         }
         if (trailingPlace.firstChild) label.after(trailingPlace);
         else trailingPlace.remove();
-        this.showChoice(content, item);
+        this.showItem(content, item);
         return element;
     }
 
@@ -353,7 +419,7 @@ export abstract class ListBase<Item extends ListItem, Props extends ListBaseProp
         return value === null ? -1 : this.shown.findIndex((item) => item.value === value && !item.section);
     }
 
-    private rowOf(target: EventTarget | null): number {
+    protected rowOf(target: EventTarget | null): number {
         const element = target instanceof Element ? target.closest(".pk-list-row") : null;
         return element ? (this.rows.get(element)?.index ?? -1) : -1;
     }
@@ -371,7 +437,7 @@ export abstract class ListBase<Item extends ListItem, Props extends ListBaseProp
     }
 
     /** From `index` on to the first one that can be chosen, or -1. */
-    private usableFrom(index: number, step: 1 | -1): number {
+    protected usableFrom(index: number, step: 1 | -1): number {
         for (let at = index; at >= 0 && at < this.shown.length; at += step) {
             if (this.isUsable(at)) return at;
         }
@@ -387,7 +453,7 @@ export abstract class ListBase<Item extends ListItem, Props extends ListBaseProp
         this.engine.model.scrollToRowAfterPaint(index, "nearest");
     }
 
-    private activate(index: number): void {
+    protected activate(index: number): void {
         const before = this.active;
         this.active = index;
         if (before !== index) this.redraw({ rows: [before, index].filter((row) => row >= 0) });
@@ -401,7 +467,7 @@ export abstract class ListBase<Item extends ListItem, Props extends ListBaseProp
         if (this.searchInput) setAttribute(this.searchInput, "aria-activedescendant", id);
     }
 
-    private moveTo(index: number): void {
+    protected moveTo(index: number): void {
         if (index < 0) return;
         this.activate(index);
         void this.engine.model.scrollToRow(index);
@@ -477,6 +543,7 @@ export abstract class ListBase<Item extends ListItem, Props extends ListBaseProp
                 return true;
         }
         if (target === this.searchInput) return false;
+        if (this.pressed(key)) return true;
         if (key === "Home" || key === "End") {
             this.moveTo(key === "Home" ? this.usableFrom(0, 1) : this.usableFrom(last, -1));
             return true;
@@ -544,11 +611,9 @@ export abstract class ListBase<Item extends ListItem, Props extends ListBaseProp
         this.filter();
         const start = this.startIndex();
         const isSearching = this.words.length > 0;
-        this.active = start >= 0 ? start : isSearching ? this.usableFrom(0, 1) : -1;
+        this.active = start >= 0 ? start : isSearching ? this.firstFound() : -1;
         this.root.toggleAttribute("data-keys", isSearching);
-        this.showState();
-        this.fitScrollbar();
-        this.redraw();
+        this.showRows();
         this.engine.model.scrollToRowAfterPaint(Math.max(0, this.active), "nearest");
     }
 }

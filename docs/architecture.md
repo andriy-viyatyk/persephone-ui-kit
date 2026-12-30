@@ -17,8 +17,8 @@ Each package may use only the ones above it.
 - A part gets a package of its own when it is large, or brings a third-party library with it.
 - In development the names point to the source (`vite.aliases.ts`, and `paths` in `tsconfig.json`).
 - **`render-grid` is an unchanged copy** of `packages/render-grid` in the repository `av-grid`, version 2.16.1, without its
-  tests. Until `av-grid` moves in, it is changed and tested there and copied again, so that there aren't two versions of
-  it. It is compiled with its own settings, so `npm run typecheck` makes its types first.
+  tests. It stays unchanged until `av-grid` is copied too and becomes `@persephone-ui/av-grid`; what it gets wrong, a
+  component avoids until then. It is compiled with its own settings, so `npm run typecheck` makes its types first.
 
 ## Theme
 
@@ -48,7 +48,8 @@ rule draws them.
    `value` is always the current one. `View` gets more, for example child components, when a component needs it.
 
 What two components have in common is in an abstract class: `Floating` (popover, menu), `ListBase` (list, list with
-checkboxes), `SelectBase` (select, multi-select). A select makes a list each time it opens, in a popover.
+checkboxes), `SelectBase` (select, multi-select). A select makes a list each time it opens, in a popover. A tree is a list
+that works out itself which rows it has; dragging rows, `rowDrag.ts`, belongs to all lists.
 
 The tooltip and the x of the inputs are neither: `startTooltips()` listens on the document and shows every `title`, so elements come and go freely.
 `startClearButtons()` does the same for every input. A page calls both once.

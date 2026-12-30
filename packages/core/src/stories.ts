@@ -23,6 +23,7 @@ import { splitButton } from "./components/split-button/splitButton.story.js";
 import { textarea } from "./components/textarea/textarea.story.js";
 import { tooltip } from "./components/tooltip/tooltip.story.js";
 import { toolbar } from "./components/toolbar/toolbar.story.js";
+import { tree } from "./components/tree/tree.story.js";
 import type { Story } from "./story.js";
 
 export type { ApiRow, Example, Story } from "./story.js";
@@ -36,6 +37,7 @@ export const stories: Story[] = [
     splitButton,
     list,
     multiList,
+    tree,
     menu,
     popover,
     tooltip,
