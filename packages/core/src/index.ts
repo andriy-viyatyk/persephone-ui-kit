@@ -1,8 +1,13 @@
 export { fillIcons, icon, iconNames, type IconName } from "./icons/icon.js";
+export { ask, askText, type AskOptions, type AskTextOptions } from "./components/dialog/ask.js";
+export { Dialog, type DialogButton, type DialogProps } from "./components/dialog/Dialog.js";
 export { Menu, type MenuItem, type MenuProps } from "./components/menu/Menu.js";
+export { notify, type Notification, type NotificationProps, type Tone } from "./components/notification/Notification.js";
 export { Popover, type PopoverProps } from "./components/popover/Popover.js";
+export { showProgress, type Progress, type ProgressOptions } from "./components/progress-overlay/showProgress.js";
 export { Textarea, type TextareaProps } from "./components/textarea/Textarea.js";
 export { setTooltip, startTooltips, type TooltipContent } from "./components/tooltip/tooltip.js";
 export type { Anchor, Point } from "./floating/follow.js";
 export type { Placement } from "./floating/place.js";
+export { texts } from "./texts.js";
 export { View } from "./view.js";

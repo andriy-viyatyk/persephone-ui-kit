@@ -1,0 +1,81 @@
+.pk-notifications {
+    position: fixed;
+    inset: 12px 12px auto auto;
+    display: none;
+    flex-direction: column;
+    align-items: end;
+    gap: 8px;
+    box-sizing: border-box;
+    width: max-content;
+    max-width: min(420px, calc(100vw - 24px));
+    max-height: calc(100vh - 24px);
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    background: none;
+    color: var(--pk-text);
+    font-family: var(--pk-font);
+    font-size: var(--pk-font-size);
+    line-height: 1.45;
+    pointer-events: none; /* between them one clicks on the page */
+}
+
+.pk-notifications:popover-open {
+    display: flex;
+}
+
+/* A little of the tone in the ground, so that it is noticed; the text keeps its colour and can be read in every theme. */
+.pk-notification {
+    --edge: var(--tone, var(--pk-text-muted));
+
+    display: flex;
+    align-items: start;
+    gap: 8px;
+    box-sizing: border-box;
+    max-width: 100%;
+    max-height: 50vh;
+    padding: 6px 6px 6px 10px;
+    border: 1px solid color-mix(in srgb, var(--edge) 50%, var(--pk-border));
+    border-radius: var(--pk-radius-panel);
+    background: color-mix(in srgb, var(--tone, var(--pk-surface-raised)) 14%, var(--pk-surface-raised));
+    box-shadow: var(--pk-shadow);
+    pointer-events: auto;
+    -webkit-app-region: no-drag;
+}
+
+.pk-notification[hidden] {
+    display: none;
+}
+
+/* Icon and buttons are in line with the first line of the text, which is 24 px high with its padding. */
+.pk-notification > svg {
+    margin-top: 4px;
+    color: var(--tone);
+}
+
+.pk-notification-text {
+    flex: 1 1 auto;
+    align-self: stretch;
+    min-width: 0;
+    overflow: auto;
+    padding: 2px 6px 2px 0;
+    overflow-wrap: anywhere;
+    scrollbar-color: var(--pk-scrollbar) transparent;
+    scrollbar-width: thin;
+    user-select: text;
+    white-space: pre-line;
+}
+
+.pk-notifications-more {
+    padding: 2px 10px;
+    border-radius: var(--pk-radius-small);
+    background: var(--pk-surface-raised);
+    box-shadow: var(--pk-shadow);
+    color: var(--pk-text-muted);
+    font-size: var(--pk-font-size-small);
+}
+
+.pk-notifications-more[hidden] {
+    display: none;
+}

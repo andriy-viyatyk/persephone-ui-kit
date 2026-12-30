@@ -26,3 +26,9 @@ What was decided and why, so that it isn't discussed or undone again. How things
 | 2026-12-30 | A menu closes before its action runs, so that a dialog opened by the action keeps the focus. In Persephone it is the other way round. | agent, approved |
 | 2026-12-30 | The mouse may cross other items on its way into a submenu; Persephone closes the submenu at once. | agent, approved |
 | 2026-12-30 | Menus and popovers have the colour of a panel in a light theme and are a little lighter in a dark one. In Persephone they always have the colour of a panel. | agent, approved |
+| 2026-12-30 | The dialog is the native modal `<dialog>`; the browser makes the page behind it unusable. As in Persephone the page isn't darkened, and a click beside the dialog doesn't close it. | agent, approved |
+| 2026-12-30 | A button of a dialog closes it, unless its `onClick` returns `false`; for a promise it waits and shows a spinner. In Persephone every dialog does this itself. | agent, approved |
+| 2026-12-30 | In a dialog the main action is the last button. In Persephone it is the last one in forms and the first one in questions. | agent, approved |
+| 2026-12-30 | A notification keeps the normal text colour, with the tone in ground, edge and icon. It has a button for an action, where in Persephone one clicks on the whole notification. Its time stops while the mouse is on it. | agent, approved |
+| 2026-12-30 | `showProgress` can cover one panel; Persephone's always covers the window. The box is in the middle, in Persephone at the top. | agent, approved |
+| 2026-12-30 | No `notifyProgress` and `addScreenLock`: a notification and `showProgress` do the same. | agent, approved |

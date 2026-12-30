@@ -1,0 +1,67 @@
+/* Over a panel, or, on a <dialog>, over the page */
+.pk-progress-cover {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-sizing: border-box;
+    padding: 12px;
+    overflow: hidden;
+    border-radius: inherit;
+    outline: 0;
+    background: var(--pk-veil);
+    color: var(--pk-text);
+    font-family: var(--pk-font);
+    font-size: var(--pk-font-size);
+    line-height: 1.45;
+    animation: pk-progress-cover 0.15s ease-out;
+}
+
+dialog.pk-progress-cover {
+    position: fixed;
+    width: 100vw;
+    max-width: none;
+    height: 100vh;
+    max-height: none;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+}
+
+dialog.pk-progress-cover::backdrop {
+    background: transparent;
+}
+
+@keyframes pk-progress-cover {
+    from {
+        opacity: 0;
+    }
+}
+
+.pk-progress-box {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 8px 10px;
+    box-sizing: border-box;
+    max-width: 100%;
+    padding: 10px 14px;
+    border: 1px solid var(--pk-border);
+    border-radius: var(--pk-radius-panel);
+    background: var(--pk-surface-raised);
+    box-shadow: var(--pk-shadow);
+    overflow-wrap: anywhere;
+}
+
+/* With a number the box doesn't change its width with every text. */
+.pk-progress-box:has(> .pk-progress:not([hidden])) {
+    width: min(320px, 100%);
+}
+
+.pk-progress-box > .pk-progress {
+    grid-column: 1 / -1;
+}

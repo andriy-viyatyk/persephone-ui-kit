@@ -1,4 +1,4 @@
-import { Menu, Textarea } from "@persephone-ui/core";
+import { ask, Menu, notify, showProgress, Textarea } from "@persephone-ui/core";
 import { el } from "./dom.js";
 
 /** All components together, to judge the look of a whole page. Not a template: the list has no component yet. */
@@ -108,6 +108,15 @@ export function samplePage(): HTMLElement {
             { label: "Send 10 times", icon: "run-all" },
         ],
     });
+    const button = (selector: string) => page.querySelector<HTMLElement>(selector)!;
+    button("[aria-label=Delete]").onclick = async () => {
+        const isSure = await ask({ title: "Delete “Get weather”?", text: "This can't be undone.", action: "Delete", danger: true });
+        if (isSure) notify("“Get weather” deleted", { action: { label: "Undo", onClick: () => {} } });
+    };
+    button(".sb-sample-actions .pk-split-button .pk-button").onclick = () => {
+        const answer = new Promise((done) => setTimeout(done, 1500));
+        void showProgress(answer, { text: "Sending", over: button(".sb-sample-response") });
+    };
     // Only to see how it looks here: a real list has its items in a component.
     const requestMenu = new Menu({
         items: [

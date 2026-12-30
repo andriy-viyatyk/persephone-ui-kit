@@ -6,7 +6,7 @@ Read this first. It says where the work stands today; keep it to one screen.
 
 ## In progress
 
-Nothing. Popover, tooltip and menu were the last step; the user has approved them.
+Nothing. Dialog, notification and progress overlay were the last step; the user has approved them.
 
 ## Waiting for the user
 
@@ -15,4 +15,4 @@ Nothing. Popover, tooltip and menu were the last step; the user has approved the
 
 ## Next
 
-Dialog, notification, progress overlay: [plan](plan.md), section 2.
+`render-grid` moves in; list, select, multi-select: [plan](plan.md), section 2.

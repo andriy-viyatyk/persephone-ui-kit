@@ -1,16 +1,16 @@
 /* What something means, for the components that show it: the attribute only sets --tone. */
-:is(.pk-tag, .pk-dot, .pk-progress)[data-tone="success"] {
+:is(.pk-tag, .pk-dot, .pk-progress, .pk-notification)[data-tone="success"] {
     --tone: var(--pk-success);
 }
 
-:is(.pk-tag, .pk-dot, .pk-progress)[data-tone="warning"] {
+:is(.pk-tag, .pk-dot, .pk-progress, .pk-notification)[data-tone="warning"] {
     --tone: var(--pk-warning);
 }
 
-:is(.pk-tag, .pk-dot, .pk-progress)[data-tone="danger"] {
+:is(.pk-tag, .pk-dot, .pk-progress, .pk-notification)[data-tone="danger"] {
     --tone: var(--pk-danger);
 }
 
-:is(.pk-tag, .pk-dot, .pk-progress)[data-tone="info"] {
+:is(.pk-tag, .pk-dot, .pk-progress, .pk-notification)[data-tone="info"] {
     --tone: var(--pk-info);
 }

@@ -44,6 +44,7 @@
     --pk-surface: var(--p-bg); /* panels */
     /* Lighter than a panel in a dark theme, equal to it in a light one; how that is found out: --pk-field below. */
     --pk-surface-raised: oklab(from var(--p-bg) calc(l + 0.035 * clamp(0, (0.6 - l) * 100, 1)) a b); /* what lies above a panel: menus, popovers, dialogs */
+    --pk-veil: var(--p-overlay); /* over what can't be used while something is running */
     --pk-border: var(--p-border); /* edge of a panel and of a field */
     --pk-divider: var(--p-border-light); /* line inside a panel */
     --pk-shadow: 0 4px 16px var(--p-shadow); /* below what lies above a panel */

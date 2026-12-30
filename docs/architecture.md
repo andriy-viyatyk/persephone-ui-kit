@@ -39,7 +39,7 @@ rule draws them.
 ## Two kinds of component
 
 1. **No behaviour: a class on a native element.** Button, input, panel. No script, works in any HTML.
-2. **Behaviour: a TypeScript class.** Textarea, popover, menu, later list and dialog. They extend
+2. **Behaviour: a TypeScript class.** Textarea, popover, menu, dialog, later the lists. They extend
    [`View`](../packages/core/src/view.ts), a small version of Persephone's `VanillaView`: an element (`root`), `mount`,
    `update`, `dispose`. `update` takes only the options that change. What the user enters is kept by the component, so
    `value` is always the current one. `View` gets more, for example child components, when a component needs it.
@@ -52,7 +52,8 @@ For both:
   attribute HTML has already (`disabled`, `aria-pressed`, `aria-invalid`).
 - The same words everywhere: variants `primary`, `quiet`, `danger`; sizes `small`, `large`.
 - Styles aren't in a layer. Persephone imports the stylesheet into its own layer when it needs to.
-- No text that a user sees is fixed in a component: Persephone is translated.
+- No text that a user sees is fixed in a component: Persephone is translated. The few that components bring themselves,
+  such as "Cancel", are in [`texts.ts`](../packages/core/src/texts.ts), where a page replaces them.
 
 ## What opens above the page
 
@@ -64,6 +65,8 @@ parts.
 - `place.ts` calculates the place, without the DOM. `follow.ts` keeps it, and closes when the anchor is gone.
 - `layers.ts` has one stack of all that is open: Escape closes the top one, a press closes all that don't hold it. A
   submenu, or a menu in a popover, needs nothing special.
+- A dialog and the progress overlay of the page are a native modal `<dialog>`, and layers too, with `isModal`. Whatever
+  opens while one is in front is put into it; the notifications move into it, and back when it closes.
 - Closed, it isn't in the page and listens to nothing but its button.
 
 ## Add a component

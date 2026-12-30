@@ -1,5 +1,8 @@
 import { button } from "./components/button/button.story.js";
 import { iconButton } from "./components/button/iconButton.story.js";
+import { dialog } from "./components/dialog/dialog.story.js";
+import { notification } from "./components/notification/notification.story.js";
+import { progressOverlay } from "./components/progress-overlay/progressOverlay.story.js";
 import { checkbox } from "./components/choice/checkbox.story.js";
 import { radio } from "./components/choice/radio.story.js";
 import { switchStory } from "./components/choice/switch.story.js";
@@ -30,6 +33,8 @@ export const stories: Story[] = [
     menu,
     popover,
     tooltip,
+    dialog,
+    notification,
     input,
     textarea,
     checkbox,
@@ -40,4 +45,5 @@ export const stories: Story[] = [
     dot,
     spinner,
     progress,
+    progressOverlay,
 ];

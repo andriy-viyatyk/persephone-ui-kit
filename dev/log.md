@@ -5,6 +5,13 @@ with the same title (`git log --grep "<title>"`).
 
 ## 2026-12-30
 
+### Dialog, notification and progress overlay
+- `Dialog`, and for simple cases `ask()` and `askText()`; `notify()`; `showProgress()` over a panel or the page.
+- Dialog and page overlay are layers with `isModal` in `floating/layers.ts`; notifications move into the dialog in front,
+  because outside of it nothing can be clicked.
+- The edge of the dialog has the focus colour: the accent of Monokai is hardly seen.
+- `texts.ts` has the few texts that components bring themselves.
+
 ### Popover, tooltip and menu
 - `Popover` and `Menu` extend `Floating` (`packages/core/src/floating`): place, stack of what is open, closing, focus.
   The arrow of the split button has its menu now.

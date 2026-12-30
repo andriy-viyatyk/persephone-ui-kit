@@ -1,6 +1,8 @@
 /** Something open above the page. Those that opened later lie above, and close first. */
 export interface Layer {
     readonly root: HTMLElement;
+    /** Nothing behind it can be used while it is open. */
+    readonly isModal?: boolean;
     /** Whether a press on this element belongs to it: it is inside, or it is the button that opened it. */
     holds(target: Node): boolean;
     /** Closes because the user pressed somewhere else, so the focus goes where they pressed. */
@@ -9,6 +11,7 @@ export interface Layer {
 }
 
 const layers: Layer[] = [];
+const modalListeners = new Set<() => void>();
 
 export function addLayer(layer: Layer): void {
     if (layers.length === 0) {
@@ -18,14 +21,18 @@ export function addLayer(layer: Layer): void {
         window.addEventListener("blur", onBlur);
     }
     layers.push(layer);
+    if (layer.isModal) for (const listener of modalListeners) listener();
 }
 
-/** Takes it out, after everything that lies above it is closed. */
+/** Takes it out, after what was opened from it is closed. A dialog has its own life, and stays. */
 export function removeLayer(layer: Layer): void {
     const index = layers.indexOf(layer);
     if (index < 0) return;
-    for (const above of layers.slice(index + 1).reverse()) above.close();
+    const above = layers.slice(index + 1);
+    const nextModal = above.findIndex((other) => other.isModal);
+    for (const other of above.slice(0, nextModal < 0 ? undefined : nextModal).reverse()) other.close();
     layers.splice(index, 1);
+    if (layer.isModal) for (const listener of modalListeners) listener();
     if (layers.length === 0) {
         document.removeEventListener("pointerdown", onPress, true);
         document.removeEventListener("keydown", onKeyDown);
@@ -36,6 +43,16 @@ export function removeLayer(layer: Layer): void {
 /** Something is open, and the element isn't in it. */
 export function isBehindLayers(element: Element): boolean {
     return layers.length > 0 && !layers.some((layer) => layer.root.contains(element));
+}
+
+/** The dialog in front, the only thing that can be used while it is open. */
+export function topModal(): HTMLElement | undefined {
+    return layers.findLast((layer) => layer.isModal)?.root;
+}
+
+/** Calls `listener` when another dialog is in front, or none any more. */
+export function onModalChange(listener: () => void): void {
+    modalListeners.add(listener);
 }
 
 /** Where to put something that lies above the page: outside of an open <dialog> it couldn't be used. */
@@ -75,8 +92,13 @@ let restoring = false;
 /** Gives the focus back. The user didn't move it, so nothing should open because of it, for example a tooltip. */
 export function restoreFocus(element: Element | null): void {
     if (!(element instanceof HTMLElement || element instanceof SVGElement)) return;
+    asRestoring(() => element.focus({ preventScroll: true }));
+}
+
+/** For what moves the focus back by itself, as a <dialog> does. */
+export function asRestoring(run: () => void): void {
     restoring = true;
-    element.focus({ preventScroll: true });
+    run();
     restoring = false;
 }
 

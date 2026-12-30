@@ -1,0 +1,98 @@
+/* On a <dialog>, which the browser shows above everything. The page behind isn't darkened, so what the question is about
+   can still be read. The bright edge and the deep shadow make the dialog stand out instead. */
+.pk-dialog {
+    box-sizing: border-box;
+    width: max-content;
+    min-width: min(300px, calc(100vw - 24px));
+    max-width: min(640px, calc(100vw - 24px));
+    max-height: calc(100vh - 24px);
+    margin: auto;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid color-mix(in srgb, var(--pk-focus) 45%, var(--pk-border));
+    border-radius: var(--pk-radius-panel);
+    outline: 0;
+    background: var(--pk-surface-raised);
+    box-shadow:
+        0 12px 36px var(--p-shadow),
+        var(--pk-shadow);
+    color: var(--pk-text);
+    font-family: var(--pk-font);
+    font-size: var(--pk-font-size);
+    line-height: 1.45;
+    -webkit-app-region: no-drag;
+}
+
+/* A given width is what the page wants, also a large one. */
+.pk-dialog[style*="width"] {
+    max-width: calc(100vw - 24px);
+}
+
+.pk-dialog[open] {
+    display: flex;
+    flex-direction: column;
+    animation: pk-dialog 0.1s ease-out;
+}
+
+.pk-dialog::backdrop {
+    background: transparent;
+}
+
+@keyframes pk-dialog {
+    from {
+        transform: scale(0.95);
+    }
+}
+
+.pk-dialog > .pk-panel-header > svg {
+    color: var(--pk-text-muted);
+}
+
+.pk-dialog > .pk-panel-body {
+    padding: 14px var(--pk-padding);
+    overflow-wrap: anywhere; /* a long path has no space to break at */
+}
+
+.pk-dialog > .pk-panel-body[hidden] {
+    display: none;
+}
+
+/* A text and no elements: its line breaks count. */
+.pk-dialog > .pk-panel-body[data-text] {
+    white-space: pre-line;
+}
+
+.pk-dialog-buttons {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    justify-content: end;
+    gap: var(--pk-gap);
+    padding: 0 var(--pk-padding) var(--pk-padding);
+}
+
+.pk-dialog-buttons[hidden] {
+    display: none;
+}
+
+.pk-dialog-buttons > [data-start] {
+    margin-right: auto;
+}
+
+/* The dialog has put the focus there itself, so the user has to see where Enter goes, also after a click. */
+.pk-dialog-buttons > .pk-button:focus {
+    outline: 2px solid var(--pk-focus);
+    outline-offset: 1px;
+}
+
+.pk-dialog-ask {
+    display: grid;
+    gap: 10px;
+    white-space: pre-line;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pk-dialog[open] {
+        animation: none;
+    }
+}

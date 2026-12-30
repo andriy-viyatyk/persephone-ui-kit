@@ -1,4 +1,5 @@
 import { Floating, type FloatingProps } from "../../floating/Floating.js";
+import { isSameStop, tabStops } from "../../floating/tabStops.js";
 import type { Placement } from "../../floating/place.js";
 import { icon, fillIcons } from "../../icons/icon.js";
 
@@ -154,19 +155,4 @@ export class Popover extends Floating<PopoverProps> {
         );
         handle.addEventListener("lostpointercapture", () => ended.abort(), { signal });
     }
-}
-
-/** What Tab stops at, in order. */
-function tabStops(root: HTMLElement): HTMLElement[] {
-    const all = root.querySelectorAll<HTMLElement>("a[href], button, input, select, textarea, summary, iframe, [tabindex]");
-    return [...all].filter(
-        (element) => element.tabIndex >= 0 && !element.matches(":disabled") && element.checkVisibility({ visibilityProperty: true }),
-    );
-}
-
-/** Tab stops once at a group of radio buttons. */
-function isSameStop(a: Element | null, b: Element): boolean {
-    if (a === b) return true;
-    const isGroup = a instanceof HTMLInputElement && b instanceof HTMLInputElement && a.type === "radio" && b.type === "radio";
-    return isGroup && a.name !== "" && a.name === b.name;
 }
