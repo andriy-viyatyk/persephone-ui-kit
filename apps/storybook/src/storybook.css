@@ -249,10 +249,6 @@ body {
     flex: none;
 }
 
-.sb-sample-search {
-    width: 220px;
-}
-
 .sb-sample-columns {
     display: flex;
     flex: 1;

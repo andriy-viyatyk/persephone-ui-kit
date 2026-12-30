@@ -5,6 +5,11 @@ with the same title (`git log --grep "<title>"`).
 
 ## 2026-12-30
 
+### Segmented control, split button and toolbar
+- Styles only, no script. The segmented control is made of native radio inputs, so the browser does the keyboard.
+- The arrow of the split button has no menu yet.
+- `aria-expanded="true"` keeps any button pressed while its menu is open.
+
 ### Textarea that grows with its text or fills its container, and the View base class
 - `Textarea`, the first component with a script, and `View`, the base class for the ones to come.
 - The native `<textarea>` is no longer supported by `pk-input`.

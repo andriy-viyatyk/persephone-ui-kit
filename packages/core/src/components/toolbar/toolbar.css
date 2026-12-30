@@ -1,0 +1,68 @@
+/* A row of controls. Too narrow, it takes a second row, so nothing gets out of reach. */
+.pk-toolbar {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--pk-gap);
+    box-sizing: border-box;
+    min-width: 0;
+    min-height: var(--pk-height-bar);
+    padding: 5px var(--pk-gap);
+    color: var(--pk-text);
+    font-family: var(--pk-font);
+    font-size: var(--pk-font-size);
+}
+
+.pk-toolbar[hidden] {
+    display: none;
+}
+
+/* In a panel a line divides it from what is below, or, at the bottom, from what is above. */
+.pk-panel > .pk-toolbar:not(:last-child) {
+    border-bottom: 1px solid var(--pk-divider);
+}
+
+.pk-panel > .pk-toolbar:last-child:not(:first-child) {
+    border-top: 1px solid var(--pk-divider);
+}
+
+/* A title or a text at the start keeps the distance that a title has in the header of a panel. */
+.pk-toolbar > .pk-panel-title:first-child {
+    margin-left: calc(var(--pk-padding) - var(--pk-gap));
+}
+
+.pk-toolbar-text {
+    padding: 0 calc(var(--pk-padding) - var(--pk-gap));
+    color: var(--pk-text-muted);
+    white-space: nowrap;
+}
+
+.pk-toolbar > .pk-push {
+    margin-left: auto;
+}
+
+/* An input is as wide as its container; here that would be the whole row. */
+.pk-toolbar > .pk-input,
+.pk-panel-header > .pk-input {
+    flex: 0 1 220px;
+}
+
+.pk-toolbar > .pk-separator,
+.pk-panel-header > .pk-separator {
+    flex: none;
+    width: 1px;
+    height: var(--pk-icon);
+    background: var(--pk-border);
+}
+
+/* Everything in it becomes small, because all controls are made from these variables. */
+.pk-toolbar[data-size="small"] {
+    --pk-height: var(--pk-height-small);
+    --pk-height-bar: 32px;
+    --pk-font-size: var(--pk-font-size-small);
+    --pk-radius-control: var(--pk-radius-small);
+    --pk-gap: var(--pk-gap-small);
+
+    padding-block: 3px;
+}

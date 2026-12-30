@@ -5,3 +5,6 @@
 @import "./components/input/input.css";
 @import "./components/textarea/textarea.css";
 @import "./components/choice/choice.css";
+@import "./components/segmented-control/segmented-control.css";
+@import "./components/split-button/split-button.css";
+@import "./components/toolbar/toolbar.css";

@@ -121,6 +121,12 @@
     color: inherit;
 }
 
+/* Its menu is open. */
+.pk-button[aria-expanded="true"],
+.pk-icon-button[aria-expanded="true"] {
+    background: var(--ground-active);
+}
+
 /* Sizes */
 .pk-button[data-size="small"],
 .pk-icon-button[data-size="small"] {

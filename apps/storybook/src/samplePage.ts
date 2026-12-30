@@ -8,7 +8,7 @@ export function samplePage(): HTMLElement {
 <section class="pk-panel">
     <header class="pk-panel-header">
         <h1 class="pk-panel-title">Rest client</h1>
-        <label class="pk-input sb-sample-search pk-push">
+        <label class="pk-input pk-push">
             <svg data-icon="search"></svg>
             <input type="search" placeholder="Find a request" aria-label="Find a request">
         </label>
@@ -68,7 +68,10 @@ export function samplePage(): HTMLElement {
                     <span class="pk-field-label">Body</span>
                 </div>
                 <div class="sb-sample-actions sb-sample-wide">
-                    <button class="pk-button" data-variant="primary"><svg data-icon="run"></svg>Send</button>
+                    <div class="pk-split-button">
+                        <button class="pk-button" data-variant="primary"><svg data-icon="run"></svg>Send</button>
+                        <button class="pk-button" data-variant="primary" aria-label="More ways to send" title="More ways to send" aria-haspopup="menu"><svg data-icon="chevron-down"></svg></button>
+                    </div>
                     <button class="pk-button">Copy as cURL</button>
                     <button class="pk-button" data-variant="quiet">Reset</button>
                 </div>
@@ -77,7 +80,11 @@ export function samplePage(): HTMLElement {
         <section class="pk-panel sb-sample-response">
             <header class="pk-panel-header">
                 <h2 class="pk-panel-title">Response</h2>
-                <button class="pk-icon-button pk-push" aria-pressed="true" aria-label="Wrap lines" title="Wrap lines"><svg data-icon="wrap-text"></svg></button>
+                <div class="pk-segments pk-push" role="radiogroup" aria-label="Show">
+                    <label><input type="radio" name="sample-show" checked>Body</label>
+                    <label><input type="radio" name="sample-show">Headers</label>
+                </div>
+                <button class="pk-icon-button" aria-pressed="true" aria-label="Wrap lines" title="Wrap lines"><svg data-icon="wrap-text"></svg></button>
                 <button class="pk-icon-button" aria-label="Copy" title="Copy"><svg data-icon="copy"></svg></button>
             </header>
             <pre class="pk-panel-body">{
