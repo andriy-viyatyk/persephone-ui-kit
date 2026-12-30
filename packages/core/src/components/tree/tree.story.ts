@@ -29,6 +29,7 @@ export const tree: Story = {
         { name: "onExpandedChange(expanded)", description: "Branches were opened or closed. Not called for what a search opens, nor after update." },
         { name: "openBranches", description: "true: a double click or Enter on a branch calls onOpen too, instead of opening and closing it." },
         { name: "compact", description: "true: lower rows with the same text, 22 pixels instead of 26. For a list too." },
+        { name: "scrollbar", description: "“always”: it is always seen. Without it only while the mouse is on the tree. For a list too." },
         { name: "rowHeight", description: "The height of a row in pixels, when none of these fits. For a list too." },
         { name: "draggable", description: "The user can drag the rows, or those for which the function returns true. For a list too." },
         { name: "onDrop({ item, target, place, source, event })", description: "Something was dropped before, inside or after the item target, or below all rows: then there is no target. source is the list or tree that the item comes from; for files from outside there is no item, and event.dataTransfer has them. For a list too." },

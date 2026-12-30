@@ -103,6 +103,15 @@
 .pk-list-rows .avg-scrollbar-y {
     scrollbar-color: var(--pk-scrollbar) transparent;
     scrollbar-width: thin;
+    transition: scrollbar-color 0.3s ease;
+}
+
+/* A page with several lists is calmer without the scrollbars that nobody uses at the moment. Its place stays free, so
+   nothing moves. It is there too while it is dragged, or a row is, and where there is no mouse. */
+@media (hover: hover) {
+    .pk-list:not([data-scrollbar="always"], [data-drop], :hover) .avg-scrollbar-y:not(:active) {
+        scrollbar-color: transparent transparent;
+    }
 }
 
 /* The engine places this one; the item in it keeps a distance to the edges. */

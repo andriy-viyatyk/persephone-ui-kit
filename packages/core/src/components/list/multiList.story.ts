@@ -5,7 +5,7 @@ export const multiList: Story = {
     name: "List with checkboxes",
     summary: "A list in which any number of items can be selected: files to copy, columns to show, stations for a report.",
     rules: [
-        "Everything that a list has works here too: headings, icons, trailing, context menu, search, maxRows, loading. See List.",
+        "Everything that a list has works here too: headings, icons, trailing, context menu, search, maxRows, scrollbar, loading. See List.",
         "Up to about 7 fixed choices are simpler as checkboxes below each other, with pk-choices.",
         "In a form, or where there is little room, take a MultiSelect.",
         "Every change works at once. When the user has to confirm, read value when they press the button.",

@@ -173,6 +173,8 @@ export abstract class SelectBase<Item extends ListItem, Props extends SelectBase
             items: this.items,
             loading: this.itemsState === "loading",
             empty: this.itemsState === "failed" ? texts.notLoaded : empty,
+            // It is on the page only for a moment, and one should see that there is more.
+            scrollbar: "always",
             maxRows: this.isResized ? Math.max(1, this.items.length) : this.maxRows,
             size,
             label,

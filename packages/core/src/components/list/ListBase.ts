@@ -42,6 +42,8 @@ export interface ListBaseProps<Item extends ListItem> extends RowDragProps<Item>
     size?: "small" | undefined;
     /** Lower rows with the same text, to see more of them. */
     compact?: boolean | undefined;
+    /** "hover", the default: it is seen only while the mouse is on the list. */
+    scrollbar?: "hover" | "always" | undefined;
     /** In pixels, when rows of the normal height don't fit. */
     rowHeight?: number | undefined;
     /** Shows a spinner instead of the rows. */
@@ -282,9 +284,10 @@ export abstract class ListBase<Item extends ListItem, Props extends ListBaseProp
     }
 
     protected showState(): void {
-        const { size, compact, loading, empty, maxRows, items = [] } = this.props;
+        const { size, compact, scrollbar, loading, empty, maxRows, items = [] } = this.props;
         setAttribute(this.root, "data-size", size);
         this.root.toggleAttribute("data-compact", compact ?? false);
+        setAttribute(this.root, "data-scrollbar", scrollbar === "always" ? "always" : undefined);
         this.root.toggleAttribute("data-grows", maxRows !== undefined);
         const hasMessage = loading || this.shown.length === 0;
         this.root.toggleAttribute("data-message", hasMessage);

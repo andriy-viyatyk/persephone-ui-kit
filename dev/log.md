@@ -5,6 +5,9 @@ with the same title (`git log --grep "<title>"`).
 
 ## 2026-12-30
 
+### Scrollbars of lists only under the mouse
+- List, list with checkboxes and tree: `scrollbar: "always"` shows it always, as select and multi-select do.
+
 ### Tree, dragging rows, and compact lists
 - `Tree` extends `List`: branches that open and close, `loadItems` for those that are loaded when opened, search in all
   levels.

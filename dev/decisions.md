@@ -59,3 +59,4 @@ What was decided and why, so that it isn't discussed or undone again. How things
 | 2026-12-30 | The icon `folder-plus` of Persephone has no plus: here it is called `folder`. | agent, approved |
 | 2026-12-30 | A tree has a compact mode with the row height of Persephone's Explorer (22px, the text stays as it is). | user |
 | 2026-12-30 | It is an option of its own, `compact`, for lists too; `size: "small"` is for smaller text. The normal height stays 26px. | agent, approved |
+| 2026-12-30 | The scrollbar of a list, a list with checkboxes and a tree is seen only while the mouse is on it, because a page with several scrollbars looks restless; `scrollbar: "always"` shows it always. In a select and multi-select it is always seen, so that one knows there is more. | user |

@@ -6,10 +6,12 @@ Read this first. It says where the work stands today; keep it to one screen.
 
 ## In progress
 
-Scrollbars that are seen only under the mouse, for lists, lists with checkboxes and trees.
+Nothing. The tree, dragging rows, compact lists and their scrollbars were the last step; the user has approved them.
 
 ## Waiting for the user
 
+- A yes to start the next step.
+- Whether the body of a panel hides its scrollbar too, as in Persephone.
 - Whether the tree gets selecting several items with Ctrl and Shift now, or when Persephone's Explorer moves over.
 
 ## Next

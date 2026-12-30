@@ -8,6 +8,7 @@ export const list: Story = {
         "It fills its container, so the container needs a height. In a panel, put it into a pk-panel-body with data-flush. For a list as high as its rows there is maxRows.",
         "A click selects: show what belongs to the item beside the list. A double click or Enter opens it, for example in a new tab.",
         "When there is nothing to show beside the list and a click opens the item at once, set selectable: false.",
+        "The scrollbar is seen only while the mouse is on the list. For the main view of a page, where one should see that there is more, set scrollbar: “always”.",
         "Give every list a label.",
         "For more than about 20 items connect an input for searching, with search.",
         "Buttons in a row can't be reached with the keyboard, so put the same actions into its context menu.",
@@ -28,6 +29,7 @@ export const list: Story = {
         { name: "search", description: "An input of the page, or true for one that the list has itself, above the rows. The list shows the items that have all its words. Arrow keys and Enter in the input work in the list." },
         { name: "maxRows", description: "As high as its rows, up to this number of them; more scroll." },
         { name: "compact", description: "true: lower rows with the same text, to see more of them, as in a file tree." },
+        { name: "scrollbar", description: "“always”: it is always seen. Without it only while the mouse is on the list." },
         { name: "size", description: "“small” for smaller text." },
         { name: "draggable, onDrop, canDrop", description: "The user can drag the rows, to put them in order or into another list. See Tree, where they are the same." },
         { name: "rowHeight", description: "In pixels, when rows of the normal height don't fit." },
@@ -141,7 +143,7 @@ root.querySelector(".pk-panel-body").append(list.mount());`,
         },
         {
             title: "100,000 rows",
-            note: "Only those in view are drawn",
+            note: "Only those in view are drawn. Its scrollbar is always seen",
             html: `
 <section class="pk-panel" style="width: 340px; height: 260px">
     <div class="pk-toolbar">
@@ -157,6 +159,7 @@ const kinds = ["info", "warning", "info", "error", "info"];
 const lines = new List({
     label: "Lines",
     size: "small",
+    scrollbar: "always",
     search: root.querySelector("input"),
     items: Array.from({ length: 100000 }, (_, index) => ({ value: index, label: kinds[index % 5] + " " + (index + 1) })),
 });
