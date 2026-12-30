@@ -24,6 +24,7 @@ import { panel } from "./components/panel/panel.story.js";
 import { dot } from "./components/dot/dot.story.js";
 import { panelStack } from "./components/panel-stack/panelStack.story.js";
 import { splitter } from "./components/splitter/splitter.story.js";
+import { pathInput } from "./components/path-input/pathInput.story.js";
 import { popover } from "./components/popover/popover.story.js";
 import { progress } from "./components/progress/progress.story.js";
 import { spinner } from "./components/spinner/spinner.story.js";
@@ -66,7 +67,7 @@ export const storyGroups: StoryGroup[] = [
         id: "inputs",
         name: "Inputs",
         summary: "What the user types, chooses or switches on.",
-        stories: [input, textarea, select, multiSelect, tagsInput, dateInput, dateRangeInput, timeInput, calendar, dualCalendar, checkbox, radio, switchStory, segmentedControl, slider, colorDots],
+        stories: [input, textarea, select, multiSelect, tagsInput, pathInput, dateInput, dateRangeInput, timeInput, calendar, dualCalendar, checkbox, radio, switchStory, segmentedControl, slider, colorDots],
     },
     {
         id: "lists",

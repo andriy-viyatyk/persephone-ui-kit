@@ -29,6 +29,7 @@
 @import "./components/category-list/category-list.css";
 @import "./components/select/select.css";
 @import "./components/tags-input/tags-input.css";
+@import "./components/path-input/path-input.css";
 @import "./components/calendar/calendar.css";
 @import "./components/masked-input/masked-input.css";
 @import "./components/date-input/date-input.css";

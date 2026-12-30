@@ -5,6 +5,12 @@ with the same title (`git log --grep "<title>"`).
 
 ## 2026-12-30
 
+### Path input
+- `PathInput`: a field for a path, with what is in the typed folder below it, level by level.
+- `Suggestions`: the list below a field, taken out of `TagsInput`, which uses it now. `ListBase.wordsOf` says what to look
+  for, when it isn't the whole text of the search.
+- Not tested: a screen reader, and Persephone's own browser.
+
 ### Time input
 - `TimeInput`: hour and minute, typed part by part, with a block of each below the field; AM and PM as an option.
   `dateDefaults.hours24`, `formatTime`, `parseTime`, `toTimeString`, `isTime`; icon `clock`.

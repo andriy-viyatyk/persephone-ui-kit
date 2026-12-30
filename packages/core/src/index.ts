@@ -19,6 +19,7 @@ export { MultiList, type MultiListProps } from "./components/list/MultiList.js";
 export { Menu, type MenuItem, type MenuProps } from "./components/menu/Menu.js";
 export { notify, type Notification, type NotificationProps, type Tone } from "./components/notification/Notification.js";
 export { PanelStack, type PanelStackProps, type StackPanel } from "./components/panel-stack/PanelStack.js";
+export { PathInput, type PathInputProps } from "./components/path-input/PathInput.js";
 export { Popover, type PopoverProps } from "./components/popover/Popover.js";
 export { MultiSelect, type MultiSelectProps } from "./components/select/MultiSelect.js";
 export { Select, type SelectProps } from "./components/select/Select.js";

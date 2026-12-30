@@ -106,3 +106,8 @@ What was decided and why, so that it isn't discussed or undone again. How things
 | 2026-12-30 | A time is a text with 24 hours, "14:30". The field shows it so too, as the date looks like its value; AM and PM are an option, for one field or the whole page. | user |
 | 2026-12-30 | What is chosen below a time input is taken when it closes, with one `onChange`, and not with Escape: an hour alone is only half of a choice. A date is taken at once. | agent, approved |
 | 2026-12-30 | Hours and minutes stand one below the other, six in a row, so that every step from 1 to 60 minutes fits. | agent, approved |
+| 2026-12-30 | Suggestions of a path go level by level, as in Persephone, and find a part of a name too, not only its beginning. Names that begin with the text come first. | agent, approved |
+| 2026-12-30 | A click into a path shows the whole level with the current name marked. In Persephone it shows only what is like that name, often just the name itself. | agent, approved |
+| 2026-12-30 | A folder is a path too: Enter on "work/" takes "work". The value never ends with a separator, except a root such as "C:\". In Persephone Enter does nothing there. | agent, approved |
+| 2026-12-30 | `onChange` comes when the path is finished, `onInput` with every letter. Any path can be typed; the field doesn't check whether it exists. | agent, approved |
+| 2026-12-30 | With `maxDepth` a folder on the last level is a whole path. In Persephone the suggestions only end below it. | agent, approved |

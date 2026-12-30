@@ -37,7 +37,8 @@ The order is a proposal: the user names the next component. The names in bracket
 - [x] Dual calendar, date range input. Persephone has none of them; they are for boards
 - [ ] If it is wanted: whole months to choose from
 - [x] Time input, for boards too
-- [ ] Path input (`PathInput`). It has suggestions below it as the tags input has: take out what both need
+- [x] Path input (`PathInput`), with the suggestions that the tags input has too (`Suggestions`)
+- [ ] If it is wanted: paths that are loaded one folder at a time, for folders on a disk
 - [ ] Image viewport, minimap (`ImageViewport`, `Minimap`): decide whether they belong here
 
 ## 3. Large parts

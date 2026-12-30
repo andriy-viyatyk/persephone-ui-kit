@@ -140,6 +140,11 @@ export abstract class ListBase<Item extends ListItem, Props extends ListBaseProp
         return item.icon;
     }
 
+    /** What to look for, when this text is in the search. */
+    protected wordsOf(text: string): string[] {
+        return searchWords(text);
+    }
+
     /** The rows to show for a search; without words, for none. */
     protected find(words: string[]): Item[] {
         const { items = [] } = this.props;
@@ -280,7 +285,7 @@ export abstract class ListBase<Item extends ListItem, Props extends ListBaseProp
 
     protected filter(): void {
         const activeValue = this.shown[this.active]?.value;
-        this.words = searchWords(this.searchInput?.value ?? "");
+        this.words = this.wordsOf(this.searchInput?.value ?? "");
         this.shown = this.find(this.words);
         this.active = activeValue === undefined ? -1 : this.indexOf(activeValue);
         this.menuRow = -1;

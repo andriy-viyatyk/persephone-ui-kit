@@ -1,0 +1,4 @@
+/* A pk-input for paths, which are often longer than the field. The tooltip has all of it. */
+.pk-path-input {
+    text-overflow: ellipsis;
+}

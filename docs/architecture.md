@@ -50,6 +50,8 @@ rule draws them.
 What two components have in common is in an abstract class: `Floating` (popover, menu), `ListBase` (list, list with
 checkboxes), `SelectBase` (select, multi-select). A select makes a list each time it opens, in a popover. A tree and a category list are
 lists that work out themselves which rows they have; dragging rows, `rowDrag.ts`, belongs to all lists.
+An input with suggestions below it (tags input, path input) has a `Suggestions`: the list, its popover, and what a screen
+reader needs. The field says what there is to choose from, and keeps the focus and the keys that aren't for the list.
 A tab list isn't one of them, because every tab is a flyout; it only uses `rowDrag.ts` too.
 
 The tooltip and the x of the inputs are neither: `startTooltips()` listens on the document and shows every `title`, so elements come and go freely.

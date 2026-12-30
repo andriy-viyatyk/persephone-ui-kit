@@ -3,9 +3,8 @@ import { setAttribute, showLabel } from "../../label.js";
 import { hasWords, searchWords } from "../../search.js";
 import { texts } from "../../texts.js";
 import { View } from "../../view.js";
-import { List } from "../list/List.js";
 import type { ListItem } from "../list/ListBase.js";
-import { Popover } from "../popover/Popover.js";
+import { Suggestions } from "../suggestions/Suggestions.js";
 import { setTooltip } from "../tooltip/tooltip.js";
 
 export interface TagsInputProps {
@@ -29,7 +28,6 @@ export interface TagsInputProps {
     invalid?: boolean | undefined;
 }
 
-const MAX_ROWS = 10;
 /** Ends a tag, typed or pasted. */
 const SEPARATOR = /[,\n]/;
 
@@ -37,21 +35,20 @@ const SEPARATOR = /[,\n]/;
 export class TagsInput extends View<TagsInputProps> {
     private readonly input = document.createElement("input");
     private readonly tags = new Map<string, HTMLElement>();
-    private readonly popover: Popover;
-    /** Made when it opens, and gone when it closes. */
-    private list: SuggestionList | undefined;
+    private readonly suggestions: Suggestions;
     private releaseLabel: (() => void) | undefined;
 
     constructor(props: TagsInputProps = {}) {
         super(document.createElement("div"), props);
-        this.popover = new Popover({
-            content: document.createDocumentFragment(),
-            matchWidth: true,
-            takesFocus: false,
-            onClose: () => {
-                this.list?.dispose();
-                this.list = undefined;
-                this.showState();
+        const { root, input } = this;
+        this.suggestions = new Suggestions({
+            field: root,
+            input,
+            words: () => searchWords(input.value),
+            takesFirst: () => this.props.allowNew === false,
+            onPick: (item) => {
+                input.value = "";
+                this.add([item.label]);
             },
         });
     }
@@ -65,15 +62,13 @@ export class TagsInput extends View<TagsInputProps> {
     }
 
     protected override onMount(): void {
-        const { root, input, popover } = this;
+        const { root, input } = this;
         root.className = "pk-input pk-tags-input";
         input.type = "text";
         input.autocomplete = "off";
         input.spellcheck = false;
         input.dataset.clearable = "false"; // every tag has its own x
         root.append(input);
-        popover.root.classList.add("pk-select-list");
-        popover.root.removeAttribute("role"); // the list in it has one
 
         this.listen(root, "mousedown", (event) => this.onPress(event));
         this.listen(root, "click", (event) => this.onClick(event));
@@ -91,9 +86,7 @@ export class TagsInput extends View<TagsInputProps> {
             // The input still has the focus when the whole window has lost it.
             if (!isInside && document.activeElement !== input) this.leave();
         });
-        // A press in the list leaves the focus in the field, so that one can go on typing.
-        this.listen(popover.root, "mousedown", (event) => event.preventDefault());
-        this.own(() => popover.dispose());
+        this.own(() => this.suggestions.dispose());
         this.own(() => this.releaseLabel?.());
         this.showName();
         this.showTags();
@@ -102,7 +95,7 @@ export class TagsInput extends View<TagsInputProps> {
 
     protected override onUpdate(changes: Partial<TagsInputProps>): void {
         if ("label" in changes) this.showName();
-        if (this.props.disabled || this.props.readOnly) this.closeList();
+        if (this.props.disabled || this.props.readOnly) this.suggestions.close();
         this.showTags();
         this.showState();
         this.showSuggestions();
@@ -118,11 +111,7 @@ export class TagsInput extends View<TagsInputProps> {
         input.disabled = disabled ?? false;
         input.readOnly = readOnly ?? false;
         setAttribute(input, "aria-invalid", invalid ? "true" : undefined);
-        const hasList = suggestions !== undefined && !readOnly;
-        setAttribute(input, "role", hasList ? "combobox" : undefined);
-        setAttribute(input, "aria-autocomplete", hasList ? "list" : undefined);
-        setAttribute(input, "aria-haspopup", hasList ? "listbox" : undefined);
-        setAttribute(input, "aria-expanded", hasList ? String(this.list !== undefined) : undefined);
+        this.suggestions.offer(suggestions !== undefined && !readOnly);
     }
 
     private showName(): void {
@@ -226,42 +215,23 @@ export class TagsInput extends View<TagsInputProps> {
     }
 
     private openList(): void {
-        const { disabled, readOnly, allowNew, label } = this.props;
-        if (this.list || disabled || readOnly || !this.hasSuggestions(this.free)) return;
-        this.list = new SuggestionList(
-            {
-                items: this.free.map(toItem),
-                search: this.input,
-                selectable: false,
-                scrollbar: "always",
-                maxRows: this.props.maxRows ?? MAX_ROWS,
-                size: this.props.size,
-                label,
-                onOpen: (item) => {
-                    this.input.value = "";
-                    this.add([item.label]);
-                },
-            },
-            allowNew === false,
-        );
-        this.popover.update({ content: this.list.mount() });
-        this.popover.open(this.root);
-        // For a list that opens because something was typed.
-        if (this.input.value) this.input.dispatchEvent(new Event("input"));
-        this.showState();
+        if (this.suggestions.isOpen || this.props.disabled || this.props.readOnly) return;
+        if (this.hasSuggestions(this.free)) this.showList();
     }
 
-    /** Never gives the focus back: it is in the field, or the user has gone on. */
-    private closeList(): void {
-        this.popover.closeByPress();
+    private showList(): void {
+        this.suggestions.show(this.free.map(toItem), {
+            label: this.props.label,
+            size: this.props.size,
+            maxRows: this.props.maxRows,
+        });
     }
 
     /** After a change of the tags, or of what there is to choose from. */
     private showSuggestions(): void {
-        if (!this.list) return;
-        const { free } = this;
-        if (this.hasSuggestions(free)) this.list.update({ items: free.map(toItem), size: this.props.size, label: this.props.label });
-        else this.closeList();
+        if (!this.suggestions.isOpen) return;
+        if (this.hasSuggestions(this.free)) this.showList();
+        else this.suggestions.close();
     }
 
     /** "Nothing found" is only worth a list when nothing else can be added. */
@@ -298,19 +268,19 @@ export class TagsInput extends View<TagsInputProps> {
                 if (event.ctrlKey || event.metaKey) {
                     // It is for the form around it, which gets the typed text as a tag.
                     this.addTyped();
-                    this.closeList();
-                } else if (this.list?.isAtItem) {
+                    this.suggestions.close();
+                } else if (this.suggestions.isAtItem) {
                     return; // the list takes it
                 } else if (input.value.trim() === "") {
-                    this.closeList(); // now it is for the form
+                    this.suggestions.close(); // now it is for the form
                 } else {
                     event.preventDefault();
-                    if (this.addTyped()) this.closeList();
+                    if (this.addTyped()) this.suggestions.close();
                 }
                 return;
             case "ArrowDown":
             case "ArrowUp":
-                if (this.list) return;
+                if (this.suggestions.isOpen) return;
                 this.openList();
                 event.preventDefault();
                 return;
@@ -326,7 +296,7 @@ export class TagsInput extends View<TagsInputProps> {
         const last = input.previousElementSibling;
         if (!last || this.props.readOnly) return;
         event.preventDefault();
-        this.closeList();
+        this.suggestions.close();
         this.focusOn(last);
     }
 
@@ -377,9 +347,9 @@ export class TagsInput extends View<TagsInputProps> {
         const { input } = this;
         if (event instanceof InputEvent && event.isComposing) return;
         if (SEPARATOR.test(input.value)) this.addSeveral(input.value);
-        if (input.value === "" && !this.list) return;
+        if (input.value === "" && !this.suggestions.isOpen) return;
         if (this.hasSuggestions(this.free)) this.openList();
-        else this.closeList();
+        else this.suggestions.close();
     }
 
     /** An `<input>` would join several lines to one. */
@@ -396,33 +366,14 @@ export class TagsInput extends View<TagsInputProps> {
         this.input.value = "";
         this.add(text.split(SEPARATOR));
         this.input.value = refused.map((part) => part.trim()).join(" ");
-        if (!this.input.value) this.closeList();
+        if (!this.input.value) this.suggestions.close();
     }
 
     /** The user goes on somewhere else, perhaps with a click on "Save". */
     private leave(): void {
-        this.closeList();
+        this.suggestions.close();
         this.addTyped();
         this.input.value = "";
-    }
-}
-
-/** Finds what is typed, but Enter takes the typed text, unless `takesFirst`. */
-class SuggestionList extends List {
-    private readonly takesFirst: boolean;
-
-    constructor(props: ConstructorParameters<typeof List>[0], takesFirst: boolean) {
-        super(props);
-        this.takesFirst = takesFirst;
-    }
-
-    /** The keyboard is on one of them. */
-    get isAtItem(): boolean {
-        return this.active >= 0;
-    }
-
-    protected override firstFound(): number {
-        return this.takesFirst ? super.firstFound() : -1;
     }
 }
 
