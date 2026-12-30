@@ -1,4 +1,4 @@
-import { ask, List, Menu, notify, showProgress, Textarea } from "@persephone-ui/core";
+import { ask, List, Menu, MultiSelect, notify, Select, showProgress, Textarea } from "@persephone-ui/core";
 import { el } from "./dom.js";
 
 /** All components together, to judge the look of a whole page. */
@@ -39,6 +39,12 @@ export function samplePage(): HTMLElement {
                     <span class="pk-field-label">Address</span>
                     <input class="pk-input" value="https://api.example.com/weather?city=Lviv">
                 </label>
+                <div class="pk-field" id="sample-method">
+                    <span class="pk-field-label">Method</span>
+                </div>
+                <div class="pk-field" id="sample-log">
+                    <span class="pk-field-label">Write into the log</span>
+                </div>
                 <label class="pk-field">
                     <span class="pk-field-label">Timeout, seconds</span>
                     <input class="pk-input" value="soon" aria-invalid="true">
@@ -94,6 +100,28 @@ export function samplePage(): HTMLElement {
     const body = page.querySelector("#sample-body")!;
     const label = body.querySelector<HTMLElement>(".pk-field-label")!;
     body.append(new Textarea({ label, minRows: 2, maxRows: 6, value: '{ "days": 7,\n  "units": "metric" }' }).mount());
+    const field = (id: string) => {
+        const element = page.querySelector(id)!;
+        return { element, label: element.querySelector<HTMLElement>(".pk-field-label")! };
+    };
+    const method = field("#sample-method");
+    method.element.append(
+        new Select({
+            label: method.label,
+            value: "GET",
+            items: ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD"].map((name) => ({ value: name, label: name })),
+        }).mount(),
+    );
+    const log = field("#sample-log");
+    log.element.append(
+        new MultiSelect({
+            label: log.label,
+            placeholder: "Nothing",
+            selectAll: true,
+            value: ["Address", "Status"],
+            items: ["Address", "Headers", "Body", "Status", "Time"].map((name) => ({ value: name, label: name })),
+        }).mount(),
+    );
     new Menu({
         button: page.querySelector<HTMLElement>(".pk-split-button [aria-haspopup]")!,
         items: [

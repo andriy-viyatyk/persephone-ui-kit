@@ -1,10 +1,15 @@
 export { fillIcons, icon, iconNames, type IconName } from "./icons/icon.js";
 export { ask, askText, type AskOptions, type AskTextOptions } from "./components/dialog/ask.js";
 export { Dialog, type DialogButton, type DialogProps } from "./components/dialog/Dialog.js";
-export { List, type ListItem, type ListProps } from "./components/list/List.js";
+export { startClearButtons } from "./components/input/clearButtons.js";
+export { List, type ListProps } from "./components/list/List.js";
+export type { ListItem } from "./components/list/ListBase.js";
+export { MultiList, type MultiListProps } from "./components/list/MultiList.js";
 export { Menu, type MenuItem, type MenuProps } from "./components/menu/Menu.js";
 export { notify, type Notification, type NotificationProps, type Tone } from "./components/notification/Notification.js";
 export { Popover, type PopoverProps } from "./components/popover/Popover.js";
+export { MultiSelect, type MultiSelectProps } from "./components/select/MultiSelect.js";
+export { Select, type SelectProps } from "./components/select/Select.js";
 export { showProgress, type Progress, type ProgressOptions } from "./components/progress-overlay/showProgress.js";
 export { Textarea, type TextareaProps } from "./components/textarea/Textarea.js";
 export { setTooltip, startTooltips, type TooltipContent } from "./components/tooltip/tooltip.js";

@@ -20,6 +20,17 @@
     height: auto;
 }
 
+/* Where there is less room than its rows need, what scrolls gets lower too. The engine alone would only cut it off. */
+.pk-list[data-grows] > .pk-list-rows {
+    display: flex;
+    flex-direction: column;
+}
+
+.pk-list[data-grows] > .pk-list-rows > .avg-viewport {
+    flex: 0 1 auto;
+    min-height: 0;
+}
+
 .pk-list[data-size="small"] {
     --pk-height: var(--pk-height-small);
     --pk-font-size: var(--pk-font-size-small);
@@ -27,6 +38,53 @@
 
 .pk-list[data-message] > .pk-list-rows {
     display: none;
+}
+
+/* Above the rows: the list's own search, and "Select all" */
+.pk-list-head {
+    flex: none;
+}
+
+.pk-list-head:not(:empty) {
+    margin-top: -4px;
+    border-bottom: 1px solid var(--pk-divider);
+}
+
+.pk-list-search {
+    width: auto;
+    margin: 6px;
+}
+
+/* As a row, so that its checkbox stands above the others */
+.pk-list-all {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-sizing: border-box;
+    height: calc(var(--pk-height) + 6px);
+    padding: 0 12px;
+    cursor: pointer;
+}
+
+.pk-list-search + .pk-list-all {
+    margin-top: -3px;
+}
+
+.pk-list-all:has(> :disabled) {
+    cursor: default;
+}
+
+.pk-list-item > .pk-checkbox {
+    pointer-events: none; /* the row is what one clicks */
+}
+
+:is(.pk-list-all:hover > .pk-checkbox:enabled, .pk-list:not([data-readonly]) .pk-list-item:not([aria-disabled]):hover > .pk-checkbox):not(:checked, :indeterminate) {
+    --edge: var(--pk-text);
+}
+
+.pk-list[data-readonly] .pk-list-item {
+    background: none;
+    cursor: default;
 }
 
 .pk-list-rows .avg-scrollbar-y {
@@ -66,18 +124,19 @@
     opacity: 0.45;
 }
 
-/* What is selected is grey while the keyboard is somewhere else, so one sees which list has it. */
+/* What is selected is grey while the keyboard is somewhere else, so one sees which list has it. The list of a select has
+   it always, through the field. */
 .pk-list-item[aria-selected="true"] {
     background: var(--pk-selected-rest);
 }
 
-.pk-list:focus-within .pk-list-item[aria-selected="true"] {
+:is(.pk-list:focus-within, .pk-select-list > .pk-list) .pk-list-item[aria-selected="true"] {
     background: var(--pk-selected);
     color: var(--pk-selected-text);
 }
 
 /* The lighter edge: the selected item, and where the keyboard is, which may be another one */
-.pk-list:focus-within .pk-list-item[aria-selected="true"],
+:is(.pk-list:focus-within, .pk-select-list > .pk-list) .pk-list-item[aria-selected="true"],
 .pk-list[data-keys] .pk-list-item[data-active] {
     outline: 1px solid var(--pk-focus);
     outline-offset: -1px;
@@ -128,7 +187,7 @@
     visibility: hidden;
 }
 
-.pk-list:focus-within .pk-list-item[aria-selected="true"] :is(.pk-list-icon, .pk-list-trailing, .pk-icon-button) {
+:is(.pk-list:focus-within, .pk-select-list > .pk-list) .pk-list-item[aria-selected="true"] :is(.pk-list-icon, .pk-list-trailing, .pk-icon-button) {
     color: inherit;
 }
 
@@ -152,7 +211,7 @@
     font-weight: bold;
 }
 
-.pk-list:focus-within .pk-list-item[aria-selected="true"] .pk-match {
+:is(.pk-list:focus-within, .pk-select-list > .pk-list) .pk-list-item[aria-selected="true"] .pk-match {
     color: inherit;
 }
 

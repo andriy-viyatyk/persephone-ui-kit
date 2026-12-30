@@ -1,6 +1,6 @@
 import "@persephone-ui/core/core.css";
 import "./storybook.css";
-import { fillIcons, icon, List, startTooltips } from "@persephone-ui/core";
+import { fillIcons, icon, List, startClearButtons, startTooltips } from "@persephone-ui/core";
 import { stories } from "@persephone-ui/core/stories";
 import { el } from "./dom.js";
 import { iconsPage } from "./iconsPage.js";
@@ -79,6 +79,7 @@ function showPage(): void {
 }
 
 startTooltips();
+startClearButtons();
 window.addEventListener("hashchange", showPage);
 chooseTheme(savedTheme());
 if (currentPage().id !== "theme") showPage();

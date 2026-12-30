@@ -9,6 +9,7 @@ export const input: Story = {
         "An error says what to do: “Use a number from 1 to 65535”, not “Invalid value”.",
         "For several lines take Textarea, never a <textarea>.",
         "An input is as wide as its container; the container decides.",
+        "Call startClearButtons() once, when the page starts: every input with a text has an x then, while the mouse is on it. Don't add one yourself.",
         "To put an icon or a button inside, move pk-input from the <input> to a box around it.",
     ],
     api: [
@@ -16,6 +17,8 @@ export const input: Story = {
         { name: 'data-size="small"', description: "24 px high, for a dense toolbar." },
         { name: 'aria-invalid="true"', description: "On the <input>: the value is wrong." },
         { name: "disabled", description: "As in HTML." },
+        { name: 'data-clearable="false"', description: "On the <input>: it has no x." },
+        { name: "startClearButtons()", description: "Gives all inputs the x, also those that come later. It sends the event input, as typing does. Returns a function that ends it." },
         { name: "pk-field", description: "Label, input and hint below each other." },
         { name: "pk-field-label", description: "The label." },
         { name: "pk-field-hint", description: "What to type, when the label can't say it." },
@@ -24,7 +27,8 @@ export const input: Story = {
     examples: [
         {
             title: "Text",
-            html: `<input class="pk-input" placeholder="Name of the file" aria-label="File name">`,
+            note: "The x is there while the mouse is on it",
+            html: `<input class="pk-input" placeholder="Name of the file" value="stations.csv" aria-label="File name">`,
         },
         {
             title: "With icon and button",
@@ -32,16 +36,8 @@ export const input: Story = {
 <label class="pk-input">
     <svg data-icon="search"></svg>
     <input type="search" placeholder="Search in files" value="TODO" aria-label="Search in files">
-    <button class="pk-icon-button" aria-label="Clear" title="Clear"><svg data-icon="close"></svg></button>
+    <button class="pk-icon-button" aria-label="Settings of the search" title="Settings of the search"><svg data-icon="settings"></svg></button>
 </label>`,
-            run(root) {
-                const text = root.querySelector("input")!;
-                root.querySelector("button")!.addEventListener("click", (event) => {
-                    event.preventDefault();
-                    text.value = "";
-                    text.focus();
-                });
-            },
         },
         {
             title: "In a form",

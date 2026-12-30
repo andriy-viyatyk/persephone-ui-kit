@@ -1,0 +1,134 @@
+import type { Story } from "../../story.js";
+
+export const select: Story = {
+    id: "select",
+    name: "Select",
+    summary: "A field with a list below it, of which one item is selected. Typing in the field searches in the list.",
+    rules: [
+        "Take it instead of a native <select>, whose list can't have the look of the kit.",
+        "For 2 to 4 short choices a segmented control or radio buttons are better: one sees all of them.",
+        "When it may be empty, set clearable, and say with the placeholder what that means, for example “All cities” in a filter.",
+        "With a label above it, put both into a <div class=\"pk-field\">, not into a <label>, and give the label element to the select.",
+        "It is as wide as its container, in a toolbar 220px. Another width is a style on select.root. The list gets wider when its labels need it.",
+        "Items that take time to load: give a function, not an array.",
+        "For actions take a menu or a split button, for several values a MultiSelect.",
+    ],
+    apiTitle: "Options and members",
+    api: [
+        { name: "items", description: "As for a list: value, label, icon, trailing, tooltip, disabled, section. Or a function that returns them, or a promise of them. It is called once: when the list opens, or at once, when there is a value whose label isn't known." },
+        { name: "value", description: "The value of the selected item, or null. select.value is always the current one." },
+        { name: "onChange(value, item)", description: "The user has selected another item, or emptied the field: null and undefined. Not called after update." },
+        { name: "clearable", description: "The user can empty the field: with an x while the mouse is on it, or with the Delete key." },
+        { name: "label", description: "The element with the label, or a text when none is shown." },
+        { name: "placeholder", description: "Stands in the field while nothing is selected." },
+        { name: "maxRows", description: "Height of the list at most, in rows; 10 without it. With more items the list has a handle, with which the user makes it larger; it remembers the size." },
+        { name: "empty", description: "A text or an element for a list without items." },
+        { name: "size", description: "“small” for a dense toolbar." },
+        { name: "disabled, readOnly, invalid", description: "As for an input. With readOnly the text can be copied, and nothing opens." },
+        { name: "open(), close(), isOpen, focus()", description: "For the rare case that the page does it." },
+        { name: "update({ … }), dispose()", description: "Changes the options that are given; ends it." },
+        { name: "Keys", description: "Arrow keys, Space or typing open the list. Arrows and Page up and down go to an item, Enter selects it, Escape closes." },
+    ],
+    examples: [
+        {
+            title: "In a form",
+            note: "Type to search",
+            html: `
+<div style="display: grid; gap: 12px; width: 280px">
+    <div class="pk-field"><span class="pk-field-label">Station</span></div>
+    <div class="pk-field"><span class="pk-field-label">Units</span></div>
+    <div class="pk-field"><span class="pk-field-label">Send to</span></div>
+    <span class="result"></span>
+</div>`,
+            script: `
+const [station, units, target] = root.querySelectorAll(".pk-field");
+const result = root.querySelector(".result");
+const names = ("Lviv, airport|Lviv, centre|Odesa, harbour|Odesa, lighthouse|Kharkiv, north|Kharkiv, university|Poltava, station|" +
+    "Uzhhorod, castle|Chernivtsi, roof|Dnipro, bridge|Dnipro, island|Rivne, park|Lutsk, tower|Ternopil, lake|Sumy, garden").split("|");
+
+station.append(
+    new Select({
+        label: station.firstElementChild,
+        placeholder: "Select a station",
+        clearable: true,
+        items: names.map((name, index) => ({ value: index, label: name, disabled: name === "Dnipro, island" })),
+        onChange: (value, item) => (result.textContent = "Selected: " + (item?.label ?? "nothing")),
+    }).mount(),
+);
+units.append(
+    new Select({
+        label: units.firstElementChild,
+        value: "metric",
+        items: [
+            { value: "metric", label: "Metric", trailing: "°C, km/h" },
+            { value: "imperial", label: "Imperial", trailing: "°F, mph" },
+        ],
+    }).mount(),
+);
+target.append(
+    new Select({
+        label: target.firstElementChild,
+        value: "file",
+        items: [
+            { value: "file", label: "File", icon: "save" },
+            { value: "clipboard", label: "Clipboard", icon: "copy" },
+            { value: "browser", label: "Browser", icon: "globe" },
+        ],
+    }).mount(),
+);`,
+        },
+        {
+            title: "In a toolbar",
+            note: "The list is wider than the field",
+            html: `
+<section class="pk-panel" style="width: 560px">
+    <div class="pk-toolbar">
+        <span class="pk-toolbar-text">Model</span>
+        <button class="pk-button pk-push"><svg data-icon="run"></svg>Run</button>
+    </div>
+</section>`,
+            script: `
+const model = new Select({
+    label: "Model",
+    value: "short",
+    items: [
+        { value: "global", label: "Whole world", section: true },
+        { value: "short", label: "Short, 3 days" },
+        { value: "long", label: "Long, 14 days, calculated twice a day" },
+        { value: "local", label: "Only Europe", section: true },
+        { value: "fine", label: "Fine, 2 km, for the mountains", trailing: "slow" },
+    ],
+});
+model.root.style.flexBasis = "150px";
+root.querySelector(".pk-toolbar-text").after(model.mount());`,
+        },
+        {
+            title: "Items that are loaded",
+            note: "The second one has a value, so it loads at once; the third fails",
+            layout: "row",
+            html: "",
+            script: `
+const load = () =>
+    new Promise((done) => setTimeout(() => done(["Lviv", "Odesa", "Kharkiv"].map((name, index) => ({ value: index, label: name }))), 1500));
+const fail = () => new Promise((_, failed) => setTimeout(() => failed(new Error("No connection")), 800));
+
+for (const options of [{ items: load }, { items: load, value: 1 }, { items: fail }]) {
+    const city = new Select({ label: "City", placeholder: "City", ...options });
+    city.root.style.width = "160px";
+    root.append(city.mount());
+}`,
+        },
+        {
+            title: "States",
+            layout: "row",
+            html: "",
+            script: `
+const items = ["Lviv", "Odesa", "Kharkiv"].map((name) => ({ value: name, label: name }));
+for (const options of [{ size: "small" }, { disabled: true }, { readOnly: true }, { invalid: true, value: null }]) {
+    const city = new Select({ label: "City", placeholder: "Select a city", value: "Lviv", items, ...options });
+    city.root.style.width = "150px";
+    root.append(city.mount());
+}`,
+        },
+    ],
+};

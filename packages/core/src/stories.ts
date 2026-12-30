@@ -8,6 +8,9 @@ import { radio } from "./components/choice/radio.story.js";
 import { switchStory } from "./components/choice/switch.story.js";
 import { input } from "./components/input/input.story.js";
 import { list } from "./components/list/list.story.js";
+import { multiList } from "./components/list/multiList.story.js";
+import { multiSelect } from "./components/select/multiSelect.story.js";
+import { select } from "./components/select/select.story.js";
 import { menu } from "./components/menu/menu.story.js";
 import { panel } from "./components/panel/panel.story.js";
 import { dot } from "./components/dot/dot.story.js";
@@ -32,6 +35,7 @@ export const stories: Story[] = [
     iconButton,
     splitButton,
     list,
+    multiList,
     menu,
     popover,
     tooltip,
@@ -39,6 +43,8 @@ export const stories: Story[] = [
     notification,
     input,
     textarea,
+    select,
+    multiSelect,
     checkbox,
     radio,
     switchStory,

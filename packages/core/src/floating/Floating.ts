@@ -20,7 +20,8 @@ const GAP = 4;
  * Escape or a press somewhere else. It is in the top layer of the browser, so nothing cuts it off or lies above it.
  */
 export abstract class Floating<Props extends FloatingProps> extends View<Props> implements Layer {
-    private anchor: Anchor | undefined;
+    /** What it is open at. */
+    protected anchor: Anchor | undefined;
     private releaseButton: (() => void) | undefined;
     private stopFollowing: (() => void) | undefined;
     private focusBefore: Element | null = null;

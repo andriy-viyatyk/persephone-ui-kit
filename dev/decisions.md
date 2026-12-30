@@ -38,3 +38,15 @@ What was decided and why, so that it isn't discussed or undone again. How things
 | 2026-12-30 | In a list a click or Space selects, a double click or Enter opens. In Persephone Enter does the same as a click. | agent, approved |
 | 2026-12-30 | A list keeps its selected value itself, as every component of the kit; in Persephone the page does. | agent, approved |
 | 2026-12-30 | The selected item of a list that has the keyboard has a lighter edge, as in Persephone's file tree: it looks better. | user |
+| 2026-12-30 | One types into the field of a select to search, as in Persephone. New: while it is open, the old value stays as the placeholder. | agent, approved |
+| 2026-12-30 | The list of a select gets wider than the field when its labels need it, up to 480px. In Persephone it is as wide as the field. | agent, approved |
+| 2026-12-30 | The value of a select is the `value` of an item; in Persephone it is the item. When items are loaded by a function and there is a value, they load at once, because the label is needed. | agent, approved |
+| 2026-12-30 | Enter on a closed select does nothing, so that it can confirm a dialog, as with a native select. In Persephone it opens the list. | agent, approved |
+| 2026-12-30 | A multi-select shows the labels and their number; Persephone shows "(3) selected". `format` changes it. | agent, approved |
+| 2026-12-30 | A multi-select has a search only when its list scrolls; Persephone always has one. | agent, approved |
+| 2026-12-30 | In a list with checkboxes a click with Shift selects up to there, and "Select all" leaves out disabled items. Persephone has no Shift and selects them too. | agent, approved |
+| 2026-12-30 | The list of a select or multi-select that scrolls can be made larger with a handle. | user |
+| 2026-12-30 | The height that the user drags is the most the list gets, so a search still makes it lower; it keeps the size until the page is closed. | agent, approved |
+| 2026-12-30 | Inputs, selects and multi-selects that aren't empty have an x to clear them, only while the mouse is on them. | user |
+| 2026-12-30 | An input and a multi-select have the x by themselves, a select only with `clearable`, because most have to have a value. The Delete key does the same in both selects. | agent, approved |
+| 2026-12-30 | One button for the whole page lies above the input that the mouse is on (`startClearButtons()`, CSS anchor positioning), so an input stays a plain `<input class="pk-input">`. Textarea has no x. | agent, approved |

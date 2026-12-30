@@ -12,11 +12,19 @@ export interface PopoverProps extends FloatingProps {
     matchWidth?: boolean | undefined;
     /** Height at most, in pixels; more scrolls. It is never higher than the room there is. */
     maxHeight?: number | undefined;
-    /** Has a handle to make it larger. The next time it has its own size again. */
-    resizable?: boolean | undefined;
+    /**
+     * Has a handle to make it larger. The next time it has its own size again. "limit": the height that the user drags is
+     * the most it gets, so with less content it is lower; this one it remembers.
+     */
+    resizable?: boolean | "limit" | undefined;
+    /** The user begins to drag the handle. */
+    onResize?: (() => void) | undefined;
     /** `false`: the focus stays where it is, for example in an input with suggestions below it. */
     takesFocus?: boolean | undefined;
 }
+
+/** The least height that the user can drag it to; the least width is in the CSS. */
+const MIN_HEIGHT = 80;
 
 let lastButtonId = 0;
 
@@ -51,8 +59,9 @@ export class Popover extends Floating<PopoverProps> {
     }
 
     protected override beforeOpen(): void {
-        const { matchWidth, button } = this.props;
-        this.root.style.minWidth = matchWidth && button ? `${button.offsetWidth}px` : "";
+        const { anchor } = this;
+        const isWide = this.props.matchWidth && anchor instanceof HTMLElement;
+        this.root.style.minWidth = isWide ? `${anchor.offsetWidth}px` : "";
         fillIcons(this.root);
     }
 
@@ -70,6 +79,7 @@ export class Popover extends Floating<PopoverProps> {
     }
 
     protected override onClosed(): void {
+        if (this.props.resizable === "limit") return;
         this.root.style.width = this.root.style.height = "";
         this.showMaxHeight();
     }
@@ -142,14 +152,19 @@ export class Popover extends Floating<PopoverProps> {
         // Centred, it grows to both sides, and only half of it at the mouse.
         const perPixelX = (atLeft ? -1 : 1) * (isCentred && !isBeside ? 2 : 1);
         const perPixelY = (atTop ? -1 : 1) * (isCentred && isBeside ? 2 : 1);
-        root.style.removeProperty("--max-height"); // it is for a size that the user hasn't chosen
+        const isLimit = this.props.resizable === "limit";
+        if (isLimit) root.style.setProperty("--max-height", `${offsetHeight}px`);
+        else root.style.removeProperty("--max-height"); // it is for a size that the user hasn't chosen
+        this.props.onResize?.();
         const ended = new AbortController();
         const { signal } = ended;
         handle.addEventListener(
             "pointermove",
             (event) => {
                 root.style.width = `${offsetWidth + (event.clientX - start.clientX) * perPixelX}px`;
-                root.style.height = `${offsetHeight + (event.clientY - start.clientY) * perPixelY}px`;
+                const height = `${Math.max(MIN_HEIGHT, offsetHeight + (event.clientY - start.clientY) * perPixelY)}px`;
+                if (isLimit) root.style.setProperty("--max-height", height);
+                else root.style.height = height;
             },
             { signal },
         );

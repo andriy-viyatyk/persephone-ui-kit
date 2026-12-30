@@ -5,6 +5,15 @@ with the same title (`git log --grep "<title>"`).
 
 ## 2026-12-30
 
+### Select, multi-select and list with checkboxes
+- `Select`: typing in the field searches; items may be loaded by a function; `clearable`.
+- `MultiList`: search and "Select all" above the rows, Shift+click for a range. `MultiSelect` opens one in a popover.
+- `List` and `MultiList` extend `ListBase`, `Select` and `MultiSelect` extend `SelectBase`.
+- A list that scrolls can be made larger with a handle: `resizable: "limit"` of `Popover`.
+- `startClearButtons()` gives every input an x while the mouse is on it.
+- The scrolling box of the engine shrinks with a list that has too little room (`list.css`); before, it was cut off and
+  couldn't be scrolled.
+
 ### The storybook uses the kit's list and toolbar
 - The left panel is a `List`, the top panel a `pk-toolbar`.
 - `List`: when it gets lower, the item where the keyboard is stays in view.

@@ -21,7 +21,7 @@ The order is a proposal: the user names the next component. The names in bracket
 - [x] Popover, tooltip, menu (`Popover`, `Tooltip`, `Menu`); the split button gets its menu
 - [x] Dialog, notification, progress overlay (`Dialog`, `Notification`, `Progress`)
 - [x] `render-grid` moves in; list (`ListBox`)
-- [ ] Select, multi-select, list with checkboxes (`Select`, `MultiSelect`, `MultiListBox`)
+- [x] Select, multi-select, list with checkboxes (`Select`, `MultiSelect`, `MultiListBox`)
 - [ ] Tree, breadcrumb, category list (`Tree`, `Breadcrumb`, `CategoryList`); dragging rows, for the list too
 - [ ] Splitter, collapsible panels (`Splitter`, `CollapsiblePanelStack`)
 - [ ] Date, path, tags, slider (`DateInput`, `PathInput`, `TagsInput`, `Slider`); choosing a colour by clicking on dots

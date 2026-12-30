@@ -1,12 +1,22 @@
 /** The few texts that components bring themselves. Replace them for another language: `texts.cancel = "Скасувати"`. */
 export const texts = {
     close: "Close",
+    /** The x in an input. */
+    clear: "Clear",
     cancel: "Cancel",
     loading: "Loading",
     /** In a list without items. */
     noItems: "No items",
     /** In a list, when a search has no result. */
     nothingFound: "Nothing found",
+    /** Instead of the items of a select, when the function that brings them has failed. */
+    notLoaded: "Couldn't be loaded",
+    /** In the empty search field of a list. */
+    search: "Search",
+    selectAll: "Select all",
+    /** The same while searching: only those that are found. */
+    selectFound: "Select all found",
+    countOfAll: "{count} of {all}",
     /** Below the notifications, when there are too many to show. */
     moreNotifications: "{count} more",
 };

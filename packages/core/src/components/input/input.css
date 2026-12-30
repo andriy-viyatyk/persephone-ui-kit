@@ -23,7 +23,9 @@
     opacity: 0.75;
 }
 
-.pk-input:hover {
+.pk-input:hover,
+.pk-input[data-clear],
+.pk-input:has(> [data-clear]) {
     border-color: var(--pk-field-border-hover);
 }
 
@@ -73,8 +75,40 @@
     font: inherit;
 }
 
-.pk-input > input[type="search"]::-webkit-search-cancel-button {
+:is(.pk-input, .pk-input > input)[type="search"]::-webkit-search-cancel-button {
     display: none;
+}
+
+/* Has the x of clearButtons.ts at its end now. */
+input[data-clear] {
+    anchor-name: --pk-clear;
+}
+
+input.pk-input[data-clear],
+.pk-input > input[data-clear] {
+    padding-right: 25px;
+}
+
+/* It lies above the input. Without one, or with one that is scrolled away, it isn't seen. */
+.pk-clear {
+    position: fixed;
+    position-anchor: --pk-clear;
+    inset: anchor(top, -100px) calc(anchor(right, 200vw) + 2px) auto auto;
+    width: 20px;
+    height: 20px;
+    margin: calc((anchor-size(height, 20px) - 20px) / 2) 0 0;
+    border-radius: calc(var(--pk-radius-control) - 2px);
+    position-visibility: anchors-visible;
+}
+
+/* The button of the browser would be white. */
+.pk-clear:not(:hover) {
+    background: transparent;
+}
+
+.pk-clear > svg {
+    width: 14px;
+    height: 14px;
 }
 
 /* Two pixels smaller than the box on each side, with a corner that follows it. */

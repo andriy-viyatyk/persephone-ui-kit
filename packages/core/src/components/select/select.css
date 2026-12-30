@@ -1,0 +1,113 @@
+/* The field: a pk-input, on a <div> with an <input> in it, or on a <button> when several can be selected. */
+.pk-input.pk-select {
+    display: flex;
+    align-items: center;
+    gap: var(--pk-gap);
+    padding: 0 7px 0 9px;
+    color: var(--pk-text);
+    cursor: pointer;
+    text-align: start;
+    user-select: none;
+}
+
+.pk-input.pk-select:has(> .pk-select-icon) {
+    padding-left: 7px;
+}
+
+.pk-input.pk-select[data-readonly] {
+    cursor: default;
+}
+
+.pk-input.pk-select[data-open] {
+    border-color: var(--pk-focus);
+}
+
+.pk-select > input {
+    cursor: inherit;
+    text-overflow: ellipsis;
+}
+
+.pk-select[data-open] > input {
+    cursor: text;
+}
+
+.pk-select-icon {
+    display: flex;
+    flex: none;
+    color: var(--pk-text-muted);
+}
+
+.pk-select > svg:last-child {
+    flex: none;
+    width: 12px;
+    height: 12px;
+    color: var(--pk-text-muted);
+    transition: rotate var(--pk-transition);
+}
+
+/* The x takes its place only while the mouse is on the field. A select that is open has its search there. */
+.pk-input.pk-select > .pk-select-clear {
+    display: none;
+    margin: 0 -3px;
+}
+
+.pk-input.pk-select:is(button, :not([data-open])):hover > .pk-select-clear {
+    display: inline-flex;
+}
+
+.pk-select > .pk-select-clear > svg {
+    width: 14px;
+    height: 14px;
+}
+
+.pk-select[data-open] > svg:last-child {
+    rotate: 180deg;
+}
+
+.pk-select[data-readonly]:not(button) > svg:last-child {
+    display: none; /* nothing opens */
+}
+
+.pk-select-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.pk-select-text[data-empty] {
+    color: var(--pk-text-muted);
+    opacity: 0.75;
+}
+
+/* A strip for the handle, so that it doesn't lie on the scrollbar */
+.pk-select-list:has(> .pk-popover-handle[data-corner^="bottom"]) {
+    padding-bottom: 12px;
+}
+
+.pk-select-list:has(> .pk-popover-handle[data-corner^="top"]) {
+    padding-top: 12px;
+}
+
+/* Gives the list its width, because the rows themselves don't: they are as wide as the list. */
+.pk-select-widest {
+    box-sizing: border-box;
+    max-width: 480px;
+    flex: none;
+    height: 0;
+    overflow: hidden;
+    padding: 0 16px 0 4px; /* on the right there may be a scrollbar */
+    visibility: hidden;
+}
+
+.pk-select-widest > .pk-list-item > * {
+    flex: none;
+    max-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pk-select > svg:last-child {
+        transition: none;
+    }
+}
