@@ -3,7 +3,7 @@
  *
  * A rewrite of `SelectColumn.tsx`, which was two React components wrapping UIKit's
  * `IconButton`. Here it is what the public API already offers a host: an ordinary `Column`
- * whose `render` and `headerRender` hooks return markup. Nothing about it is privileged, and a
+ * whose `render` and `headerRender` hooks return checkboxes. Nothing about it is privileged, and a
  * host could write the same column by hand — which is the honest test of whether those two
  * hooks are good enough.
  *
@@ -23,7 +23,8 @@
 
 import type { Column } from "../types.js";
 import type { AVGridModel } from "../model/AVGridModel.js";
-import { checkedIcon, indeterminateIcon, uncheckedIcon } from "./icons.js";
+import { texts } from "@persephone-ui/core";
+import { gridTexts } from "../texts.js";
 
 /**
  * The select column's key. Deliberately not a valid property name, so it can never collide
@@ -32,9 +33,8 @@ import { checkedIcon, indeterminateIcon, uncheckedIcon } from "./icons.js";
  */
 export const SELECT_COLUMN_KEY = "--select-column--";
 
-const CHECKED = `<span class="pk-grid-select-box pk-grid-checked">${checkedIcon}</span>`;
-const UNCHECKED = `<span class="pk-grid-select-box">${uncheckedIcon}</span>`;
-const INDETERMINATE = `<span class="pk-grid-select-box pk-grid-checked">${indeterminateIcon}</span>`;
+const boxHtml = (isChecked: boolean): string =>
+    `<span class="pk-grid-box"><input class="pk-checkbox" type="checkbox" tabindex="-1" aria-label="${gridTexts.selectRow}"${isChecked ? " checked" : ""}></span>`;
 
 /**
  * Build the column bound to one grid.
@@ -53,18 +53,22 @@ export function createSelectColumn<R>(model: AVGridModel<R>): Column<R> {
         readonly: true,
         align: "center",
 
+        // "Some of them" can't be said in HTML, so this one is an element.
         headerRender: () => {
-            switch (model.models.selected.selectAllState) {
-                case "all":
-                    return CHECKED;
-                case "some":
-                    return INDETERMINATE;
-                default:
-                    return UNCHECKED;
-            }
+            const state = model.models.selected.selectAllState;
+            const input = document.createElement("input");
+            input.type = "checkbox";
+            input.className = "pk-checkbox";
+            input.tabIndex = -1;
+            input.checked = state === "all";
+            input.indeterminate = state === "some";
+            input.setAttribute("aria-label", texts.selectAll);
+            const box = document.createElement("span");
+            box.className = "pk-grid-box";
+            box.append(input);
+            return box;
         },
 
-        render: (cell) =>
-            model.models.selected.isSelected(cell.rowKey) ? CHECKED : UNCHECKED,
+        render: (cell) => boxHtml(model.models.selected.isSelected(cell.rowKey)),
     };
 }

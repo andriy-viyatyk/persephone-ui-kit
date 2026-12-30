@@ -541,7 +541,8 @@ export abstract class ListBase<Item extends ListItem, Props extends ListBaseProp
         this.root.setAttribute("data-keys", "");
     }
 
-    private handleKey({ key, repeat, target }: KeyboardEvent): boolean {
+    /** Does what a key means in a list. Returns whether it means something. */
+    protected handleKey({ key, repeat, target }: KeyboardEvent): boolean {
         const { active } = this;
         const last = this.shown.length - 1;
         const page = Math.max(1, this.engine.model.visibleRowCount - 1);

@@ -38,20 +38,8 @@ import { isChromeColumn } from "../gridUtils.js";
 import type { AVGridModel } from "../model/AVGridModel.js";
 import type { AVGridOptions } from "../options.js";
 import type { GridContextMenuEvent, MenuItem } from "../types.js";
-import { copyIcon, deleteIcon, pasteIcon, plusIcon } from "./icons.js";
-import { popoverHost } from "./Popover.js";
-import { Menu } from "./Menu.js";
-
-/**
- * `1 row` / `3 rows` — the labels count what the action will actually touch.
- *
- * The noun is `options.rowNoun` for the row items, so a grid of links offers `Insert 3 links`.
- * The column items keep saying "column": nothing has asked to rename those, and one option that
- * renamed both would be one option meaning two things.
- */
-function plural(count: number, noun: string): string {
-    return `${count} ${noun}${count === 1 ? "" : "s"}`;
-}
+import { Menu, texts } from "@persephone-ui/core";
+import { gridTexts } from "../texts.js";
 
 /** Give the grid's own items, and those in their submenus, the icons of the host. */
 function setIcons(items: MenuItem[], icons: AVGridOptions["menuIcons"]): void {
@@ -74,7 +62,7 @@ function setIcons(items: MenuItem[], icons: AVGridOptions["menuIcons"]): void {
  * than the label, because the labels are counted and pluralised (`Insert 3 rows`) and a host
  * that re-icons the items has nothing else to match on. The prefix is load-bearing twice over:
  * host items from `getContextMenuItems` share this array and `id` is what the menu uses for
- * keyboard navigation, so a collision is a real bug — and `item.id?.startsWith("pk-grid-")` is a
+ * nothing else, but a page may look an item up by it — and `item.id?.startsWith("pk-grid-")` is a
  * usable test for "this is the library's own item".
  */
 export function gridContextMenuItems<R>(
@@ -84,7 +72,7 @@ export function gridContextMenuItems<R>(
     const options = model.options;
     const { copyPaste, structure } = model.models;
     const { rows, columns } = e.selectedCount;
-    const rowNoun = options.rowNoun ?? "row";
+    const noun = options.rowNoun ?? gridTexts.row;
 
     const items: MenuItem[] = [];
 
@@ -98,8 +86,8 @@ export function gridContextMenuItems<R>(
         items.push(
             {
                 id: "pk-grid-insert-column",
-                label: "Insert column",
-                icon: plusIcon,
+                label: gridTexts.insertColumn,
+                icon: "plus",
                 startGroup: custom.length > 0,
                 invisible: !structure.canAddColumns || isChromeColumn(e.column),
                 // By key, not by the header's display index: `addColumns` indexes the host's
@@ -113,8 +101,9 @@ export function gridContextMenuItems<R>(
             },
             {
                 id: "pk-grid-delete-column",
-                label: "Delete column",
-                icon: deleteIcon,
+                label: gridTexts.deleteColumn,
+                icon: "delete",
+            danger: true,
                 invisible: !structure.canDeleteColumns || isChromeColumn(e.column),
                 onClick: () => structure.deleteColumns([columnKey]),
             },
@@ -130,42 +119,42 @@ export function gridContextMenuItems<R>(
     items.push(
         {
             id: "pk-grid-copy",
-            label: "Copy",
-            icon: copyIcon,
-            hotKey: "(Ctrl+C)",
+            label: gridTexts.copy,
+            icon: "copy",
+            hotKey: "Ctrl+C",
             startGroup: custom.length > 0,
             invisible: !copyPaste.enabled,
             onClick: () => void copyPaste.copySelection(),
         },
         {
             id: "pk-grid-copy-as",
-            label: "Copy as...",
-            icon: copyIcon,
+            label: gridTexts.copyAs,
+            icon: "copy",
             invisible: !copyPaste.enabled,
             items: [
                 {
                     id: "pk-grid-copy-as-headers",
-                    label: "With Headers",
-                    hotKey: "(Ctrl+Shift+C)",
+                    label: gridTexts.copyWithHeaders,
+                    hotKey: "Ctrl+Shift+C",
                     onClick: () => void copyPaste.copySelection("copyWithHeaders"),
                 },
                 {
                     id: "pk-grid-copy-as-json",
-                    label: "JSON",
+                    label: gridTexts.copyAsJson,
                     onClick: () => void copyPaste.copySelection("copyAsJson"),
                 },
                 {
                     id: "pk-grid-copy-as-html",
-                    label: "Formatted (HTML Table)",
+                    label: gridTexts.copyAsTable,
                     onClick: () => void copyPaste.copySelection("copyAsHtmlTable"),
                 },
             ],
         },
         {
             id: "pk-grid-paste",
-            label: "Paste",
-            icon: pasteIcon,
-            hotKey: "(Ctrl+V)",
+            label: gridTexts.paste,
+            icon: "paste",
+            hotKey: "Ctrl+V",
             // The clipboard read needs a permission the async API only grants from a user
             // gesture, and a menu click is one — see `CopyPasteModel.paste`.
             invisible: !copyPaste.enabled || !options.editable,
@@ -173,55 +162,52 @@ export function gridContextMenuItems<R>(
         },
         {
             id: "pk-grid-insert-rows",
-            label: `Insert ${plural(rows, rowNoun)}`,
-            icon: plusIcon,
-            hotKey: "(Ctrl+Insert)",
+            label: gridTexts.insertRows(rows, noun),
+            icon: "plus",
+            hotKey: "Ctrl+Insert",
             startGroup: true,
             invisible: !structure.canAddRows,
             onClick: () => structure.insertRowsAtSelection(),
         },
         {
             id: "pk-grid-add-rows",
-            label: `Add ${plural(rows, rowNoun)}`,
-            icon: plusIcon,
-            hotKey: rows === 1 ? "(Last Row ↓)" : undefined,
+            label: gridTexts.addRows(rows, noun),
+            icon: "plus",
+            hotKey: rows === 1 ? gridTexts.onLastRow : undefined,
             invisible: !structure.canAddRows,
             onClick: () => structure.addBlankRows(rows),
         },
         {
             id: "pk-grid-delete-rows",
-            label: `Delete ${plural(rows, rowNoun)}`,
-            icon: deleteIcon,
-            hotKey: "(Ctrl+Delete)",
+            label: gridTexts.deleteRows(rows, noun),
+            icon: "delete",
+            danger: true,
+            hotKey: "Ctrl+Delete",
             invisible: !structure.canDeleteRows,
             onClick: () => structure.deleteSelectedRows(),
         },
-        // Columns are `minor`: a grid whose columns are the host's schema gets these too, and
-        // dimming them keeps a right-click on a cell reading as being about rows.
         {
             id: "pk-grid-insert-columns",
-            label: `Insert ${plural(columns, "column")}`,
-            icon: plusIcon,
-            hotKey: "(Ctrl+Shift+Insert)",
+            label: gridTexts.insertColumns(columns),
+            icon: "plus",
+            hotKey: "Ctrl+Shift+Insert",
             startGroup: true,
-            minor: true,
             invisible: !structure.canAddColumns,
             onClick: () => structure.insertColumnsAtSelection(),
         },
         {
             id: "pk-grid-add-columns",
-            label: `Add ${plural(columns, "column")}`,
-            icon: plusIcon,
-            minor: true,
+            label: gridTexts.addColumns(columns),
+            icon: "plus",
             invisible: !structure.canAddColumns,
             onClick: () => structure.addBlankColumns(columns),
         },
         {
             id: "pk-grid-delete-columns",
-            label: `Delete ${plural(columns, "column")}`,
-            icon: deleteIcon,
-            hotKey: "(Ctrl+Shift+Delete)",
-            minor: true,
+            label: gridTexts.deleteColumns(columns),
+            icon: "delete",
+            danger: true,
+            hotKey: "Ctrl+Shift+Delete",
             invisible: !structure.canDeleteColumns,
             onClick: () => structure.deleteSelectedColumns(),
         },
@@ -304,25 +290,22 @@ export function showGridContextMenu<R>(
 
     if (!items.length) return false;
 
-    // One at a time, and closed on `destroy()`: the menu lives outside everything the grid's
-    // own teardown reaches. Structural rather than typed, like `flags.filterPopover`, so the
-    // model layer keeps not knowing about the view.
+    // One at a time, and closed on `destroy()`: the menu isn't in the grid. Not by its type, so that the models don't
+    // know the views.
     model.flags.contextMenu?.close();
-    // The only popover in the library anchored to a *point*, so the only one with no element to
-    // resolve a mount host from: the grid root answers for it. Without this, a grid inside a
-    // modal `<dialog>` opens its menu on the body, where the dialog's top layer makes it inert
-    // — the menu is built, and right-click looks like it does nothing (task 63).
+    // The menu goes where the focus is: into an open dialog, because the rest of the page can't be used. And after it the
+    // keyboard is in the grid.
     const root = model.renderModel?.gridRef.current;
+    if (root && !root.contains(root.ownerDocument.activeElement)) root.focus({ preventScroll: true });
     const menu = new Menu({
-        anchor: { x: event.x, y: event.y },
         items,
-        container: popoverHost(root, root?.ownerDocument ?? document),
+        search: texts.search,
+        onClose: () => {
+            if (model.flags.contextMenu === open) model.flags.contextMenu = undefined;
+        },
     });
-    model.flags.contextMenu = { close: menu.close };
-    void menu.show().then(() => {
-        if (model.flags.contextMenu?.close === menu.close) {
-            model.flags.contextMenu = undefined;
-        }
-    });
+    const open = { close: () => menu.close() };
+    model.flags.contextMenu = open;
+    menu.open({ x: event.x, y: event.y });
     return true;
 }

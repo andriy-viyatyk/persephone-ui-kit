@@ -456,8 +456,8 @@ describe("menuIcons", () => {
             canAddRows: true,
             canAddColumns: true,
             getContextMenuItems: () => [
-                { label: "Mine", icon: "mine" },
-                { id: "pk-grid-copy", label: "A host's own", icon: "own" },
+                { label: "Mine", icon: "star" },
+                { id: "pk-grid-copy", label: "A host's own", icon: "home" },
             ],
             ...extra,
         });
@@ -474,28 +474,29 @@ describe("menuIcons", () => {
     it("replaces the icon of a built-in item, also in a submenu and on a header", () => {
         const node = document.createElement("i");
         const list = items({
-            menuIcons: { "pk-grid-copy": "copy", "pk-grid-copy-as-json": node, "pk-grid-insert-column": "in", "pk-grid-paste": undefined, typo: "x" },
+            menuIcons: { "pk-grid-copy": "duplicate", "pk-grid-copy-as-json": node, "pk-grid-insert-column": "edit", "pk-grid-paste": undefined, typo: "edit" },
         });
-        expect(list.find((i) => i.label === "Copy")?.icon).toBe("copy");
+        expect(list.find((i) => i.label === "Copy")?.icon).toBe("duplicate");
         expect(list.find((i) => i.id === "pk-grid-copy-as")?.items?.map((i) => i.icon)).toEqual([undefined, node, undefined]);
-        expect(icon(list, "pk-grid-insert-column")).toBe("in");
+        expect(icon(list, "pk-grid-insert-column")).toBe("edit");
         expect(icon(list, "pk-grid-paste")).toBeUndefined();
-        expect(icon(list, "pk-grid-add-rows")).toContain("<svg");
-        expect(list.find((i) => i.label === "Mine")?.icon).toBe("mine");
-        expect(list.find((i) => i.label === "A host's own")?.icon).toBe("own");
+        expect(icon(list, "pk-grid-add-rows")).toBe("plus");
+        expect(list.find((i) => i.label === "Mine")?.icon).toBe("star");
+        expect(list.find((i) => i.label === "A host's own")?.icon).toBe("home");
     });
 
     it("reaches the menu, a host's own menu, and a grid that is live", () => {
         const onGridContextMenu = vi.fn();
-        const g = create({ rows: [{ a: 1 }], menuIcons: { "pk-grid-copy": '<svg data-mine=""></svg>' } });
+        const mine = document.createElement("i");
+        const g = create({ rows: [{ a: 1 }], menuIcons: { "pk-grid-copy": mine } });
         const open = () =>
             cell(g, 0, "a").dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
         g.focusCell(0, 0);
         open();
-        expect(document.querySelectorAll(".pk-grid-menu [data-mine]")).toHaveLength(1);
+        expect(mine.closest(".pk-menu")).not.toBeNull();
 
-        g.setOptions({ menuIcons: { "pk-grid-copy": "other" }, onGridContextMenu });
+        g.setOptions({ menuIcons: { "pk-grid-copy": "star" }, onGridContextMenu });
         open();
-        expect(icon(onGridContextMenu.mock.calls[0][1], "pk-grid-copy")).toBe("other");
+        expect(icon(onGridContextMenu.mock.calls[0][1], "pk-grid-copy")).toBe("star");
     });
 });

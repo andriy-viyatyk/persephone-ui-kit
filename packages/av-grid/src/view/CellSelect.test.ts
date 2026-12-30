@@ -108,14 +108,14 @@ async function open(
 const freeColumn = (options: any = ["open", "pending", "closed"]) =>
     ({ key: "status", options, freeText: true }) as any;
 
-const popover = (): HTMLElement | null => document.querySelector(".pk-grid-cell-select-popover");
+const popover = (): HTMLElement | null => document.querySelector(".pk-grid-options");
 
 const rows = (): HTMLElement[] =>
     Array.from(
         document.querySelectorAll<HTMLElement>(
-            ".pk-grid-cell-select-popover .pk-grid-list-item[data-index]",
+            ".pk-grid-options .pk-list-row > .pk-list-item",
         ),
-    ).sort((a, b) => Number(a.dataset.index) - Number(b.dataset.index));
+    ).sort((a, b) => Number(a.getAttribute("aria-posinset")) - Number(b.getAttribute("aria-posinset")));
 
 const labels = (): string[] => rows().map((r) => r.textContent ?? "");
 
@@ -192,7 +192,7 @@ describe("the editor in the cell", () => {
         await open();
         expect(document.activeElement).toBe(input());
         expect(popover()).not.toBeNull();
-        expect(document.querySelector(".pk-grid-cell-select-popover .pk-grid-list-search")).toBeNull();
+        expect(document.querySelector(".pk-grid-options .pk-grid-list-search")).toBeNull();
     });
 });
 
@@ -203,7 +203,7 @@ describe("opening", () => {
         expect(input().selectionEnd).toBe("pending".length);
         expect(labels()).toEqual(["open", "pending", "closed"]);
         expect(active()).toBe("pending");
-        const selected = rows().filter((r) => r.hasAttribute("data-selected"));
+        const selected = rows().filter((r) => r.getAttribute("aria-selected") === "true");
         expect(selected.map((r) => r.textContent)).toEqual(["pending"]);
     });
 
@@ -244,12 +244,10 @@ describe("opening", () => {
         expect(labels()).toEqual(["a", "b"]);
     });
 
-    it("sizes the popover to its rows", async () => {
+    it("is as high as its rows", async () => {
         await open();
-        const content = document.querySelector<HTMLElement>(
-            ".pk-grid-cell-select-popover .pk-grid-popover-content",
-        )!;
-        expect(content.style.height).toBe(`${12 + 3 * 24}px`);
+        const list = document.querySelector<HTMLElement>(".pk-grid-options .pk-list")!;
+        expect(list.hasAttribute("data-grows")).toBe(true);
     });
 });
 
@@ -301,9 +299,7 @@ describe("strict (the default)", () => {
         expect(cancel).not.toHaveBeenCalled();
         expect(popover()).not.toBeNull();
         expect(input().getAttribute("aria-invalid")).toBe("true");
-        const empty = document.querySelector<HTMLElement>(".pk-grid-cell-select-popover .pk-grid-list-empty")!;
-        expect(empty.style.display).toBe("");
-        expect(empty.textContent).toBe("no matching options");
+        expect(document.querySelector(".pk-grid-options .pk-list-message")?.textContent).toBe("Nothing found");
 
         await type("clo");
         expect(input().hasAttribute("aria-invalid")).toBe(false);
@@ -482,12 +478,12 @@ describe("suggest (freeText: true)", () => {
     it("hides the popup when nothing matches, and is a plain text box", async () => {
         const { setValue } = await open({ column: freeColumn() });
         await type("zzz");
-        expect(popover()!.style.display).toBe("none");
+        expect(popover()).toBeNull();
         expect(input().getAttribute("aria-expanded")).toBe("false");
         expect(input().hasAttribute("aria-invalid")).toBe(false);
 
         await type("pe");
-        expect(popover()!.style.display).toBe("");
+        expect(popover()).not.toBeNull();
         expect(input().getAttribute("aria-expanded")).toBe("true");
 
         await type("zzz");
@@ -497,7 +493,7 @@ describe("suggest (freeText: true)", () => {
 
     it("is simply a text editor with no options", async () => {
         const { setValue } = await open({ value: "x", row: { status: "x" }, column: freeColumn([]) });
-        expect(popover()!.style.display).toBe("none");
+        expect(popover()).toBeNull();
         await type("hello");
         await press("Enter");
         expect(setValue).toHaveBeenCalledWith("hello");
@@ -629,7 +625,7 @@ describe("accessibility", () => {
         expect(box.getAttribute("aria-autocomplete")).toBe("list");
         expect(box.getAttribute("aria-expanded")).toBe("true");
 
-        const listbox = document.querySelector('.pk-grid-cell-select-popover [role="listbox"]')!;
+        const listbox = document.querySelector('.pk-grid-options [role="listbox"]')!;
         expect(listbox).not.toBeNull();
         expect(box.getAttribute("aria-controls")).toBe(listbox.id);
         for (const row of rows()) {

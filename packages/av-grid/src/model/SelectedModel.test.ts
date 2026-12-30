@@ -309,8 +309,8 @@ describe("the select column", () => {
 
         expect(classesAt(g, 2, 1)).toContain("pk-grid-row-selected");
         expect(classesAt(g, 1, 1)).not.toContain("pk-grid-row-selected");
-        expect(cellAt(g, 2, 0)?.innerHTML).toContain("pk-grid-checked");
-        expect(cellAt(g, 1, 0)?.innerHTML).not.toContain("pk-grid-checked");
+        expect(cellAt(g, 2, 0)?.querySelector("input")?.checked).toBe(true);
+        expect(cellAt(g, 1, 0)?.querySelector("input")?.checked).toBe(false);
     });
 
     it("still fires onCellClick for ordinary columns", async () => {

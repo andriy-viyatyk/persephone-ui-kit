@@ -5,6 +5,18 @@ with the same title (`git log --grep "<title>"`).
 
 ## 2026-12-30
 
+### The data grid, step 2: look and parts of the kit
+- The menu, the options editor, icons, checkboxes, tooltips and all colours and sizes come from `core`. Its texts are in
+  `gridTexts`.
+- A footer row has no checkbox any more; it did nothing.
+- `widestRow` is exported by `core`, and `ListBase.handleKey` is there for subclasses.
+- 2,046 unit tests; tested in Edge in the three themes, not in Persephone's own browser, with touch or a screen reader.
+
+### The data grid, step 1: the copy
+- `@persephone-ui/av-grid` and `@persephone-ui/render-grid`, from `av-grid` 2.16.1, with their tests (`npm test`).
+- `npm run typecheck` is a script now, `scripts/typecheck.mjs`.
+- `Tree` throws when two items have the same value. Below itself, it froze the page.
+
 ### Image viewport
 - `ImageViewport`: a picture that is zoomed and moved, with an overlay for what belongs to places in it. A new group
   "Media" in the storybook, and the icon `minus`.

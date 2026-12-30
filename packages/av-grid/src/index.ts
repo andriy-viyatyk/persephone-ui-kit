@@ -76,8 +76,6 @@ export type {
     VirtualListOptions,
     VirtualListValue,
 } from "./view/VirtualList.js";
-export { Menu, showMenu, MENU_SEARCH_THRESHOLD, MENU_SUBMENU_DELAY_MS } from "./view/Menu.js";
-export type { MenuOptions } from "./view/Menu.js";
 export {
     gridContextMenuItems,
     gridContextMenuEvent,
@@ -103,6 +101,8 @@ export type { TextFilterOpInfo } from "./textFilterOps.js";
 export { FilterBar, optionsFilterValues, describeFilter } from "./view/FilterBar.js";
 export type { FilterBarOptions, FilterChipText } from "./view/FilterBar.js";
 export { createButton, createIconButton } from "./view/Button.js";
+
+export { gridTexts } from "./texts.js";
 
 // --- helpers --------------------------------------------------------------
 

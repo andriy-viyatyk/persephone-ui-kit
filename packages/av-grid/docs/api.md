@@ -1,5 +1,8 @@
 # av-grid API reference
 
+> Not up to date: it still describes the menu, the theme variables and the filters of the old grid. It is replaced in step 5 of
+> `dev/tasks/av-grid.md`.
+
 A dependency-free, framework-agnostic virtualized data grid that renders straight to the DOM.
 Built for 100,000+ rows with no lag while scrolling, selecting or editing.
 

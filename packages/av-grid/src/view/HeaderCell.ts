@@ -17,8 +17,8 @@
 import { isChromeColumn, isPinnedLeft, sortAsList } from "../gridUtils.js";
 import { applyCellStyle, type RenderCellParams, type RenderedCell } from "@persephone-ui/render-grid";
 import type { AVGridModel } from "../model/AVGridModel.js";
-import { filterIcon, sortAscIcon, sortDescIcon } from "./icons.js";
-import { appendClass, setText } from "./cellDom.js";
+import { iconHtml } from "./icons.js";
+import { appendClass, cellElement, setText } from "./cellDom.js";
 
 interface HeaderParts {
     sort: HTMLSpanElement;
@@ -55,7 +55,7 @@ function build(el: HTMLElement): HeaderParts {
     filter.type = "button";
     filter.tabIndex = -1;
     filter.setAttribute("data-type", "filter-button");
-    filter.innerHTML = filterIcon;
+    filter.innerHTML = iconHtml("filter-table");
 
     el.append(sort, title, space, filter);
 
@@ -71,8 +71,7 @@ export function renderHeaderCell<R>(
     const column = model.data.columns[p.col];
     if (!column) return undefined;
 
-    const el =
-        p.previous ?? p.recycle?.() ?? document.createElement("div");
+    const el = cellElement(p);
 
     // Reuse the structure only if this element is already a header cell — the pool is shared
     // with data cells, whose children are laid out differently.
@@ -151,7 +150,7 @@ export function renderHeaderCell<R>(
                 ? `<span class="pk-grid-sort-pos">${sortIndex + 1}</span>`
                 : "";
         structure.sort.innerHTML =
-            (direction === "asc" ? sortAscIcon : sortDescIcon) + position;
+            iconHtml(direction === "asc" ? "filter-arrow-down" : "filter-arrow-up") + position;
     } else {
         el.removeAttribute("data-sort");
         el.removeAttribute("aria-sort");
@@ -162,14 +161,11 @@ export function renderHeaderCell<R>(
     const custom = column.headerRender?.({ column, colIndex: p.col });
     if (custom === undefined || custom === null) {
         setText(structure.title, column.name ?? String(column.key));
-        el.title = column.name ?? String(column.key);
     } else if (typeof custom === "string") {
         structure.title.innerHTML = custom;
-        el.removeAttribute("title");
     } else {
         structure.title.textContent = "";
         structure.title.appendChild(custom);
-        el.removeAttribute("title");
     }
 
     // --- filter funnel

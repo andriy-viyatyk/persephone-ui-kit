@@ -844,6 +844,14 @@ describe("footerRows", () => {
         expect(grid.getSelected().every((k) => !k.startsWith("pk-grid-footer"))).toBe(true);
     });
 
+    it("has no checkbox to select it by", async () => {
+        const grid = footerGrid({ selectColumn: true });
+        await settle();
+        const cell = grid.element.querySelector('.pk-grid-footer-cell[data-column-key="--select-column--"]');
+        expect(cell).not.toBeNull();
+        expect(cell?.querySelector("input")).toBeNull();
+    });
+
     it("getVisibleRows and onVisibleRowsChange keep meaning data rows", async () => {
         const seen: number[] = [];
         const grid = footerGrid({
@@ -1020,11 +1028,11 @@ describe("keyboard reach", () => {
             new MouseEvent("contextmenu", { bubbles: true, cancelable: true }),
         );
         await settle();
-        const menu = document.querySelector(".pk-grid-menu");
+        const menu = document.querySelector(".pk-menu");
         expect(menu).not.toBeNull();
         // Cell-level items are present, which proves the hit resolved to the focused cell
         // rather than to the bare grid.
-        expect(menu!.querySelector('[data-id="pk-grid-copy"]')).not.toBeNull();
+        expect(menu!.textContent).toContain("Copy");
     });
 });
 
@@ -1914,7 +1922,7 @@ describe("treeColumn — the tree gutter on one column", () => {
             expect(slot.getAttribute("data-part")).toBe("tree-chevron");
             expect(slot.hasAttribute("data-expanded")).toBe(false);
             expect(slot.hasAttribute("data-inert")).toBe(true);
-            expect(slot.querySelector("svg")).not.toBeNull();
+            expect(slot.querySelector(".pk-spinner")).not.toBeNull();
             expect(cell.getAttribute("aria-busy")).toBe("true");
             // Loading is not expanding — the node is still the collapsed node it was.
             expect(cell.getAttribute("aria-expanded")).toBe("false");
@@ -1966,7 +1974,7 @@ describe("treeColumn — the tree gutter on one column", () => {
             expect(slot.getAttribute("data-expanded")).toBe("true");
             expect(slot.hasAttribute("data-inert")).toBe(false);
             expect(slot.innerHTML).toContain("<svg");
-            expect(slot.innerHTML).not.toContain("fill-opacity");
+            expect(slot.innerHTML).not.toContain("pk-spinner");
             expect(labelCell(grid, 3).hasAttribute("aria-busy")).toBe(false);
         });
 
@@ -2046,7 +2054,7 @@ describe("treeColumn — the tree gutter on one column", () => {
             const loading = new Set(["p2"]);
             const { grid } = busyGrid(loading, { spinner: () => undefined });
             await settle();
-            expect((labelCell(grid, 3).children[1] as HTMLElement).innerHTML).toContain("fill-opacity");
+            expect((labelCell(grid, 3).children[1] as HTMLElement).innerHTML).toContain("pk-spinner");
 
             const other = create({
                 rows: nodes(),

@@ -9,7 +9,7 @@ import type { GridContextMenuEvent, MenuItem } from "../types.js";
 /**
  * What the context menu offers, and who gets asked first.
  *
- * The menu's own behaviour — rows, keyboard, submenus — is `Menu.test.ts`. This suite is about
+ * The menu itself is the kit's. This suite is about
  * the grid: which items appear for a cell and which for a header, that they act on the
  * selection rather than on the cell under the pointer, and that a host can add to the list or
  * take it over entirely.
@@ -89,14 +89,14 @@ function rightClick(el: Element): MouseEvent {
 }
 
 const menuLabels = (): string[] =>
-    Array.from(document.querySelectorAll(".pk-grid-menu .pk-grid-menu-label")).map(
+    Array.from(document.querySelectorAll(".pk-menu .pk-menu-label")).map(
         (l) => l.textContent ?? "",
     );
 
 const menuItem = (label: string): HTMLElement => {
     const el = Array.from(
-        document.querySelectorAll<HTMLElement>('[data-type="menu-item"]'),
-    ).find((r) => r.querySelector(".pk-grid-menu-label")?.textContent === label);
+        document.querySelectorAll<HTMLElement>(".pk-menu-item"),
+    ).find((r) => r.querySelector(".pk-menu-label")?.textContent === label);
     if (!el) throw new Error(`no menu item "${label}" in ${menuLabels().join(" | ")}`);
     return el;
 };
@@ -116,7 +116,7 @@ describe("opening", () => {
         const grid = create({ rows });
         const e = rightClick(cell(grid, 0, 0));
 
-        expect(document.querySelector(".pk-grid-menu")).not.toBeNull();
+        expect(document.querySelector(".pk-menu")).not.toBeNull();
         expect(e.defaultPrevented).toBe(true);
         expect(menuLabels()).toContain("Copy");
     });
@@ -132,7 +132,7 @@ describe("opening", () => {
         const grid = create({ rows, disableContextMenu: true });
         const e = rightClick(cell(grid, 0, 0));
 
-        expect(document.querySelector(".pk-grid-menu")).toBeNull();
+        expect(document.querySelector(".pk-menu")).toBeNull();
         expect(e.defaultPrevented).toBe(false);
     });
 
@@ -156,7 +156,7 @@ describe("opening", () => {
         const e = new MouseEvent("contextmenu", { bubbles: true, cancelable: true });
         input.dispatchEvent(e);
 
-        expect(document.querySelector(".pk-grid-menu")).toBeNull();
+        expect(document.querySelector(".pk-menu")).toBeNull();
         expect(e.defaultPrevented).toBe(false);
     });
 
@@ -165,16 +165,16 @@ describe("opening", () => {
         rightClick(cell(grid, 0, 0));
         rightClick(cell(grid, 1, 0));
 
-        expect(document.querySelectorAll(".pk-grid-menu")).toHaveLength(1);
+        expect(document.querySelectorAll(".pk-menu")).toHaveLength(1);
     });
 
     it("closes with the grid", () => {
         const grid = create({ rows });
         rightClick(cell(grid, 0, 0));
-        expect(document.querySelector(".pk-grid-menu")).not.toBeNull();
+        expect(document.querySelector(".pk-menu")).not.toBeNull();
 
         grid.destroy();
-        expect(document.querySelector(".pk-grid-menu")).toBeNull();
+        expect(document.querySelector(".pk-menu")).toBeNull();
     });
 });
 
@@ -220,7 +220,7 @@ describe("what the items do", () => {
         });
         rightClick(cell(grid, 0, 0));
 
-        expect(menuLabels()).toEqual(["Copy", "Copy as..."]);
+        expect(menuLabels()).toEqual(["Copy", "Copy as"]);
     });
 
     it("drops the clipboard group when the clipboard is off", () => {
@@ -308,15 +308,14 @@ describe("built-in item ids", () => {
     });
 
     it("is what a host matches on to re-icon the items", () => {
-        // The motivating case: a menu whose `icon` is a component, not this library's SVG
-        // source, has to replace every icon and only the id is a stable handle.
+        // The motivating case: a menu that has icons of its own has to replace every icon and only the id is a stable handle.
         const { grid, items } = captureItems();
         rightClick(cell(grid, 0, 0));
 
         for (const item of items()) {
-            if (item.id === "pk-grid-copy") item.icon = "<svg id='mine'/>";
+            if (item.id === "pk-grid-copy") item.icon = "duplicate";
         }
-        expect(items().find((i) => i.id === "pk-grid-copy")?.icon).toBe("<svg id='mine'/>");
+        expect(items().find((i) => i.id === "pk-grid-copy")?.icon).toBe("duplicate");
     });
 });
 
@@ -376,22 +375,22 @@ describe("rowNoun", () => {
         const grid = create({ rows, canAddRows: true, rowNoun: "link" });
         const button = (): HTMLElement =>
             grid.element.querySelector(".pk-grid-add-row") as HTMLElement;
-        expect(button().textContent).toBe("+ add link");
-        expect(button().title).toBe("add link (Ctrl+Insert)");
+        expect(button().textContent).toBe("Add link");
+        expect(button().title).toBe("Ctrl+Insert");
 
         grid.setOptions({ addRowLabel: "new entry" });
-        expect(button().textContent).toBe("+ new entry");
+        expect(button().textContent).toBe("new entry");
     });
 
     it("updates the button through setOptions, without a re-create", () => {
         const grid = create({ rows, canAddRows: true });
         const button = (): HTMLElement =>
             grid.element.querySelector(".pk-grid-add-row") as HTMLElement;
-        expect(button().textContent).toBe("+ add row");
+        expect(button().textContent).toBe("Add row");
 
         grid.setOptions({ rowNoun: "variable" });
-        expect(button().textContent).toBe("+ add variable");
-        expect(button().title).toBe("add variable (Ctrl+Insert)");
+        expect(button().textContent).toBe("Add variable");
+        expect(button().title).toBe("Ctrl+Insert");
     });
 
     it("reaches the menu through setOptions too", () => {
@@ -430,7 +429,7 @@ describe("host hooks", () => {
         const grid = create({ rows, onGridContextMenu });
         const e = rightClick(cell(grid, 0, 0));
 
-        expect(document.querySelector(".pk-grid-menu")).toBeNull();
+        expect(document.querySelector(".pk-menu")).toBeNull();
         // Suppressed anyway: the host said it would draw a menu, and two is one too many.
         expect(e.defaultPrevented).toBe(true);
 
@@ -477,7 +476,7 @@ describe("a grid inside an open dialog", () => {
         const grid = createIn(dialog, { rows });
         rightClick(cell(grid, 0, 0));
 
-        const menu = document.querySelector(".pk-grid-menu") as HTMLElement;
+        const menu = document.querySelector(".pk-menu") as HTMLElement;
         expect(menu).not.toBeNull();
         expect(menu.parentElement).toBe(dialog);
     });
@@ -486,7 +485,7 @@ describe("a grid inside an open dialog", () => {
         const grid = create({ rows });
         rightClick(cell(grid, 0, 0));
 
-        const menu = document.querySelector(".pk-grid-menu") as HTMLElement;
+        const menu = document.querySelector(".pk-menu") as HTMLElement;
         expect(menu.parentElement).toBe(document.body);
     });
 });

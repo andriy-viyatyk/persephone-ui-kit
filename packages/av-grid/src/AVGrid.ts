@@ -45,7 +45,10 @@ import {
     type RenderCellFunc,
     type RowAlign,
 } from "@persephone-ui/render-grid";
-import { isTextCut, renderDataCell, renderFooterCell } from "./view/DataCell.js";
+import { icon } from "@persephone-ui/core";
+import { gridTexts } from "./texts.js";
+import { isTextCut } from "./view/cellDom.js";
+import { renderDataCell, renderFooterCell } from "./view/DataCell.js";
 import { renderHeaderCell } from "./view/HeaderCell.js";
 import { GridInteractions } from "./view/GridInteractions.js";
 import { createDefaultEditor } from "./view/DefaultEditFormatter.js";
@@ -1439,10 +1442,9 @@ export class AVGrid<R = any> {
                 this.render.addOverlay(this.addRowButton, "content");
             }
             // `addRowLabel` wins outright; `rowNoun` only supplies the default's noun, so a
-            // grid of links reads "+ add link" without the host writing the label twice.
-            const label = addRowLabel ?? `add ${rowNoun ?? "row"}`;
-            this.addRowButton.textContent = `+ ${label}`;
-            this.addRowButton.title = `${label} (Ctrl+Insert)`;
+            // grid of links reads "Add link" without the host writing the label twice.
+            this.addRowButton.replaceChildren(icon("plus"), addRowLabel ?? gridTexts.addRow(rowNoun ?? gridTexts.row));
+            this.addRowButton.title = "Ctrl+Insert";
         } else {
             this.addRowButton?.remove();
             this.addRowButton = undefined;
@@ -1457,8 +1459,9 @@ export class AVGrid<R = any> {
                 this.addColumnButton.tabIndex = -1;
                 this.addColumnButton.className = "pk-grid-add-column";
                 this.addColumnButton.setAttribute("data-pk-grid-action", "add-column");
-                this.addColumnButton.textContent = "+";
-                this.addColumnButton.title = "Add column (Ctrl+→)";
+                this.addColumnButton.append(icon("plus"));
+                this.addColumnButton.title = `${gridTexts.addColumn} (Ctrl+→)`;
+                this.addColumnButton.setAttribute("aria-label", gridTexts.addColumn);
                 this.render.addOverlay(this.addColumnButton, "header");
             }
         } else {

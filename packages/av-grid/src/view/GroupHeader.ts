@@ -22,7 +22,7 @@
 import { getLength, getStarts, type Unsubscribe, type RenderGrid } from "@persephone-ui/render-grid";
 import type { AVGridModel } from "../model/AVGridModel.js";
 import type { ColumnGroupContext } from "../types.js";
-import { appendClass } from "./cellDom.js";
+import { appendClass, newCell } from "./cellDom.js";
 
 const px = (n: number) => `${n}px`;
 
@@ -118,7 +118,7 @@ export class GroupHeader<R> {
             let el = this.cells.get(key);
             let fresh = false;
             if (!el) {
-                el = document.createElement("div");
+                el = newCell();
                 el.setAttribute("data-type", "group-cell");
                 this.band.append(el);
                 this.cells.set(key, el);
@@ -148,15 +148,15 @@ export class GroupHeader<R> {
                 );
                 const custom = this.model.options.columnGroupRender?.(context);
                 if (custom === undefined || custom === null) {
-                    el.textContent = group;
-                    el.title = group;
+                    const title = document.createElement("span");
+                    title.className = "pk-grid-header-title";
+                    title.textContent = group;
+                    el.replaceChildren(title);
                 } else if (typeof custom === "string") {
                     el.innerHTML = custom;
-                    el.removeAttribute("title");
                 } else {
                     el.textContent = "";
                     el.appendChild(custom);
-                    el.removeAttribute("title");
                 }
             }
 

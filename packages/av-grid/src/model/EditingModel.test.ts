@@ -122,9 +122,9 @@ function selectEditor(g: AVGrid<Row>): HTMLElement | null {
 function dropdownRows(): HTMLElement[] {
     return Array.from(
         document.querySelectorAll<HTMLElement>(
-            ".pk-grid-cell-select-popover .pk-grid-list-item[data-index]",
+            ".pk-grid-options .pk-list-row > .pk-list-item",
         ),
-    ).sort((a, b) => Number(a.dataset.index) - Number(b.dataset.index));
+    ).sort((a, b) => Number(a.getAttribute("aria-posinset")) - Number(b.getAttribute("aria-posinset")));
 }
 
 /**
@@ -594,7 +594,7 @@ describe("committing and cancelling", () => {
 
         expect(g.isEditing()).toBe(false);
         expect(g.getRows()[0].status).toBe("closed");
-        expect(document.querySelector(".pk-grid-cell-select-popover")).toBeNull();
+        expect(document.querySelector(".pk-grid-options")).toBeNull();
     });
 });
 
@@ -673,7 +673,7 @@ describe("the options editor in a grid", () => {
         g.focusCell(0, 0);
         key(g, { key: "F2", code: "F2" });
         await paintWithLayout(g);
-        expect(dialog.querySelector(".pk-grid-cell-select-popover")).not.toBeNull();
+        expect(dialog.querySelector(".pk-grid-options")).not.toBeNull();
 
         await typeInto(g, "clo");
         const esc = new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true });
@@ -790,33 +790,18 @@ describe("the boolean cell's checkbox", () => {
         const g = grid();
         await paint(g);
 
-        // Row 0 is active, row 1 is not. Nothing has been hovered or focused, and the hit
-        // target is there anyway — an empty box for the unchecked cell.
-        expect(toggleBox(g, 0, 2)?.className).toBe("pk-grid-bool-box pk-grid-checked");
-        expect(toggleBox(g, 1, 2)?.className).toBe("pk-grid-bool-box");
-        expect(cellAt(g, 0, 2)?.querySelector(".pk-grid-check-icon")).not.toBeNull();
+        // Row 0 is active, row 1 is not. Nothing has been hovered or focused, and what one presses is there anyway.
+        expect(toggleBox(g, 0, 2)?.querySelector(".pk-grid-check-icon")).not.toBeNull();
         expect(toggleBox(g, 1, 2)?.innerHTML).toBe("");
     });
 
-    it("frames its glyph for the cell under the pointer, and only that cell", async () => {
+    it("stays the same element while its row is hovered, so that a press on it isn't lost", async () => {
         const g = grid();
         await paint(g);
-
-        // At rest a checked cell is a bare tick; hovered, the tick becomes a framed box. Both
-        // are inside the same wrapper, so the target does not move when the glyph changes.
-        expect(cellAt(g, 0, 2)?.querySelector(".pk-grid-check-icon")).not.toBeNull();
-
+        const box = toggleBox(g, 0, 2);
         hover(g, 0, 2);
         await paint(g);
-        expect(cellAt(g, 0, 2)?.querySelector(".pk-grid-check-icon")).toBeNull();
-        expect(toggleBox(g, 0, 2)?.className).toBe("pk-grid-bool-box pk-grid-checked");
-        expect(toggleBox(g, 0, 2)?.innerHTML).not.toBe("");
-
-        // A different cell in the *same* row. Row hover would have framed this one too, and
-        // only one cell of the row is ever under the pointer.
-        hover(g, 0, 0);
-        await paint(g);
-        expect(cellAt(g, 0, 2)?.querySelector(".pk-grid-check-icon")).not.toBeNull();
+        expect(toggleBox(g, 0, 2)).toBe(box);
     });
 
     it("flips the pressed row when the press takes the blank row above it away", async () => {

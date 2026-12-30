@@ -28,43 +28,49 @@
  *   (case-insensitively); anything else commits as typed. With no matching suggestion the popup
  *   hides and the editor is a plain text box.
  *
- * **Why it is not a `<select>`.** A native dropdown cannot be themed — its popup is drawn by the
- * platform — so this is `Popover` + `VirtualList` in single-pick mode, which brings: 10,000 options
- * open instantly (virtualized); **the picked value keeps its type** (the list addresses options by
- * *position*, so a numeric or `Date` option commits as itself rather than as `String(value)`, which
- * `defaultValidate`'s identity check against `column.options` needs); and theming by the grid's
- * own tokens.
+ * **Why it is not a `Select` of the kit.** There the field shows a value, and is typed in only to search. Here the text *is*
+ * what is entered, as in every other cell. The list and the popover are the kit's. The list knows an option by its *place*,
+ * so a number or a `Date` stays one, which `defaultValidate`'s check against `column.options` needs.
  *
- * **Why the popup never takes the focus.** An outside click must commit through the blur rule,
- * and a click on a row must not blur the input first — so the popover swallows `mousedown` (the
- * event whose default action moves focus) and is told not to dismiss itself on Escape or on an
- * outside press: Escape reaches the input, and an outside press is reported here in the document's
- * capture phase, before whatever the press lands on can act — a press on another grid cell moves
- * the grid's focus, which would otherwise commit the edit first.
+ * **The popup never takes the focus.** A press outside is told to the editor before the press does anything, because one on
+ * another cell moves the focus of the grid, which would end the edit first.
  *
  * `Column.options` may be an array, a function, or a function returning a promise. All three
  * resolve on every open, so a column can look its choices up when the cell is opened rather than
  * at definition time; the user may type while a promise is pending.
  *
  * Listeners are bound to elements created for this one edit and discarded with it, which the
- * root-delegation invariant allows: it is about pooled elements. The list's own rows are pooled,
- * and `VirtualList` delegates on its root as always.
+ * root-delegation invariant allows: it is about pooled elements.
  */
 
+import { Popover, widestRow } from "@persephone-ui/core";
 import { isImeKey, isTabKey } from "../core/keys.js";
 import { activeElementOf } from "../core/utils.js";
 import type { EditorContext, MountedCellEditor } from "../types.js";
 import { caretIndexAt } from "./CellInput.js";
-import { chevronDownIcon } from "./icons.js";
-import { Popover } from "./Popover.js";
-import { VirtualList } from "./VirtualList.js";
+import { iconHtml } from "./icons.js";
+import { OptionList, type Option } from "./OptionList.js";
 
-/** The list's padding — everything in the popover that is not a row. */
-const PADDING_HEIGHT = 12;
-const ROW_HEIGHT = 24;
-/** Two rows — enough that a list still loading, or saying nothing matches, is not a sliver. */
-const MIN_ROWS = 2;
-const MAX_HEIGHT = 320;
+const MAX_ROWS = 12;
+
+/** A press outside is reported, and doesn't close it: that ends the edit, which takes the popover with it. */
+class OptionsPopover extends Popover {
+    constructor(
+        content: Node,
+        private readonly onPressOutside: () => void,
+    ) {
+        super({ content, matchWidth: true, takesFocus: false });
+        const { root } = this;
+        root.classList.add("pk-select-list", "pk-grid-options");
+        root.removeAttribute("role"); // the list in it has one
+        // `mousedown`, not `pointerdown`: moving the focus is mousedown's default action.
+        root.addEventListener("mousedown", (event) => event.preventDefault());
+    }
+
+    override closeByPress(): void {
+        this.onPressOutside();
+    }
+}
 
 function label(value: unknown): string {
     return value === null || value === undefined ? "" : String(value);
@@ -86,40 +92,25 @@ export function createCellSelect<R>(ctx: EditorContext<R>): MountedCellEditor {
     if (freeText) element.setAttribute("data-free-text", "");
     element.innerHTML =
         `<input class="pk-grid-cell-select-input" type="text" autocomplete="off" spellcheck="false">` +
-        `<span class="pk-grid-cell-select-caret" aria-hidden="true">${chevronDownIcon}</span>`;
+        `<span class="pk-grid-cell-select-caret" aria-hidden="true">${iconHtml("chevron-down")}</span>`;
     const input = element.firstElementChild as HTMLInputElement;
     const caret = element.lastElementChild as HTMLElement;
     input.value = typed ? label(ctx.value) : currentLabel;
 
-    const list = new VirtualList({
-        className: "pk-grid-cell-select-list",
-        multiple: false,
-        // The input in the cell is the search box; the list only narrows to it.
-        search: false,
-        emptyLabel: "no matching options",
-        onActivate: (item) => finish(commitOf(values[Number(item.value)])),
+    const list = new OptionList({
+        maxRows: MAX_ROWS,
+        scrollbar: "always",
+        selectable: false, // one click takes it
+        onOpen: (option) => finish(commitOf(values[option.value])),
     });
+    const content = document.createDocumentFragment();
+    content.append(list.mount());
+    const popover = new OptionsPopover(content, () => leave());
 
     input.setAttribute("role", "combobox");
     input.setAttribute("aria-autocomplete", "list");
     input.setAttribute("aria-expanded", "false");
-    if (list.listId) input.setAttribute("aria-controls", list.listId);
-
-    const popover = new Popover({
-        anchor: element,
-        placement: "bottom-start",
-        // Flush under the cell's border rather than the 4px a filter popover stands off by:
-        // this one is the cell, continued.
-        offset: [0, 1],
-        className: "pk-grid-cell-select-popover",
-        matchAnchorWidth: true,
-        // The input keeps the focus for the whole edit; see the file comment.
-        autoFocus: false,
-        closeOnEscape: false,
-        closeOnOutside: false,
-        onOutside: () => leave(),
-    });
-    popover.content.appendChild(list.element);
+    input.setAttribute("aria-controls", list.listId);
 
     /** Resolved options in list order — plus, in strict mode, the cell's own value first. */
     let values: unknown[] = [];
@@ -129,7 +120,8 @@ export function createCellSelect<R>(ctx: EditorContext<R>): MountedCellEditor {
     let pending = false;
     /** No keystroke yet — the open-time highlight (the current value) still stands. */
     let pristine = !typed;
-    let popupVisible = false;
+    /** The edit has begun, so the popup may be shown. */
+    let isShown = false;
     let done = false;
     let disposed = false;
 
@@ -150,17 +142,17 @@ export function createCellSelect<R>(ctx: EditorContext<R>): MountedCellEditor {
                 : [current, ...options];
         lowered = values.map((v) => label(v).toLowerCase());
 
-        // `setItems` re-applies the current search text, so options arriving mid-typing land
-        // already narrowed to it.
-        list.setItems(values.map((v, index) => ({ value: index, label: label(v) })));
+        const items = values.map((v, index): Option => ({ value: index, label: label(v) }));
         const selected = values.findIndex((v) => label(v) === currentLabel);
-        list.setSelected(selected >= 0 ? [selected] : []);
+        // The text is applied to them, also when they arrive while the user is typing.
+        list.update({ items, value: selected >= 0 ? selected : null, loading: pending });
+        popover.root.querySelector(".pk-select-widest")?.remove();
+        popover.root.prepend(widestRow(items));
 
         if (pristine) {
-            // Opened by key or pointer, nothing typed: the whole list, the current value
-            // highlighted and centred. The search is empty, so a value index is a row index.
-            list.setActiveIndex(selected);
-            if (selected >= 0) list.scrollToIndex(selected, "center");
+            // Opened by key or pointer, nothing typed: the whole list, with the current value highlighted.
+            list.highlightAt(selected);
+            if (selected >= 0) list.scrollTo(selected, "center");
         } else {
             highlightForText();
         }
@@ -173,49 +165,37 @@ export function createCellSelect<R>(ctx: EditorContext<R>): MountedCellEditor {
         if (freeText || !text) {
             // Suggest never pre-picks — Enter must keep what was typed. Strict with no text has
             // nothing to match, and Enter then clears.
-            list.setActiveIndex(-1);
+            list.highlightAt(-1);
             return;
         }
-        const visible = list.getVisibleItems();
+        const visible = list.found;
         let index = visible.findIndex((item) => item.label === text);
         if (index < 0) {
             const lower = text.toLowerCase();
-            index = visible.findIndex((item) => lowered[Number(item.value)] === lower);
+            index = visible.findIndex((item) => lowered[item.value] === lower);
         }
         if (index < 0) index = visible.length ? 0 : -1;
-        list.setActiveIndex(index);
-        if (index >= 0) list.scrollToIndex(index);
+        list.highlightAt(index);
     }
 
-    /** Popup visibility and size, and every ARIA attribute the input carries. */
+    /** Shows or hides the popup, and says on the input what a screen reader has to know. */
     function sync(): void {
         if (disposed) return;
-        const count = list.getVisibleItems().length;
+        const count = list.found.length;
         // Suggest with nothing to suggest is a plain text box; strict always shows the list,
-        // which then says that nothing matches.
-        const visible = popover.isOpen && (!freeText || count > 0);
-        if (visible !== popupVisible) {
-            popupVisible = visible;
-            popover.root.style.display = visible ? "" : "none";
-        }
+        // which then says that nothing matches. Outside of the page there is nothing to stand beside.
+        const visible = isShown && element.isConnected && (!freeText || count > 0);
+        if (visible && !popover.isOpen) popover.open(element);
+        else if (!visible) popover.close();
         input.setAttribute("aria-expanded", visible ? "true" : "false");
 
-        const id = visible ? list.optionId(list.activeIndex) : undefined;
+        const id = visible ? list.highlightId : null;
         if (id) input.setAttribute("aria-activedescendant", id);
         else input.removeAttribute("aria-activedescendant");
 
         const invalid = !freeText && !pending && count === 0 && input.value.trim() !== "";
         if (invalid) input.setAttribute("aria-invalid", "true");
         else input.removeAttribute("aria-invalid");
-
-        if (!visible) return;
-        const rows = freeText ? Math.max(1, count) : Math.max(MIN_ROWS, count);
-        popover.content.style.height = `${Math.min(
-            MAX_HEIGHT,
-            PADDING_HEIGHT + rows * ROW_HEIGHT,
-        )}px`;
-        popover.reposition();
-        list.measure();
     }
 
     // =========================================================================================
@@ -242,10 +222,10 @@ export function createCellSelect<R>(ctx: EditorContext<R>): MountedCellEditor {
 
     function decide(trigger: "enter" | "tab" | "blur"): Decision {
         const text = input.value;
-        const active = popupVisible ? list.getActiveItem() : undefined;
+        const active = popover.isOpen ? list.highlighted : undefined;
 
         if (freeText) {
-            if (active) return commitOf(values[Number(active.value)]);
+            if (active) return commitOf(values[active.value]);
             if (text === currentLabel) return { kind: "keep" };
             const named = optionNamed(text);
             // Exactly as typed otherwise — no trim: the text is the value.
@@ -259,7 +239,7 @@ export function createCellSelect<R>(ctx: EditorContext<R>): MountedCellEditor {
             return named >= 0 ? commitOf(values[named]) : { kind: "keep" };
         }
         if (pending && trigger === "enter") return { kind: "stay" };
-        if (active) return commitOf(values[Number(active.value)]);
+        if (active) return commitOf(values[active.value]);
         if (text.trim() === "") return commitOf("");
         return trigger === "enter" ? { kind: "stay" } : { kind: "keep" };
     }
@@ -290,7 +270,7 @@ export function createCellSelect<R>(ctx: EditorContext<R>): MountedCellEditor {
 
     function onInput(): void {
         pristine = false;
-        list.setSearch(input.value);
+        list.search(input.value);
         highlightForText();
         sync();
     }
@@ -305,14 +285,13 @@ export function createCellSelect<R>(ctx: EditorContext<R>): MountedCellEditor {
             case "ArrowUp": {
                 e.preventDefault();
                 e.stopPropagation();
-                if (!popupVisible) return;
-                const up = e.key === "ArrowUp";
-                if (up && list.activeIndex <= 0) {
+                if (!popover.isOpen) return;
+                if (e.key === "ArrowUp" && list.highlight <= 0) {
                     // Suggest: back above the first suggestion — nothing highlighted, the typed
                     // text stands. Strict stays on the first row; from none, ↑ has nowhere to go.
-                    if (freeText) list.setActiveIndex(-1);
+                    if (freeText) list.highlightAt(-1);
                 } else {
-                    list.moveActive(up ? -1 : 1);
+                    list.moveBy(e);
                 }
                 sync();
                 return;
@@ -321,8 +300,8 @@ export function createCellSelect<R>(ctx: EditorContext<R>): MountedCellEditor {
             case "PageUp":
                 e.preventDefault();
                 e.stopPropagation();
-                if (!popupVisible) return;
-                list.moveActive(e.key === "PageUp" ? "pageUp" : "pageDown");
+                if (!popover.isOpen) return;
+                list.moveBy(e);
                 sync();
                 return;
             case "Enter":
@@ -356,14 +335,9 @@ export function createCellSelect<R>(ctx: EditorContext<R>): MountedCellEditor {
         leave();
     }
 
-    /** The grid gives the focus back after moving the editor to where its row is displayed now. */
+    /** The grid gives the focus back after it has moved the editor to another cell; meanwhile the popup may have closed. */
     function onFocus(): void {
-        if (popover.isOpen) popover.reposition();
-    }
-
-    /** A press on a row, the list's padding or its scrollbar must not take the focus. */
-    function keepFocus(e: Event): void {
-        e.preventDefault();
+        sync();
     }
 
     /** A press inside the editor is editing text, not selecting a range in the grid. */
@@ -383,10 +357,6 @@ export function createCellSelect<R>(ctx: EditorContext<R>): MountedCellEditor {
     element.addEventListener("pointerdown", stop);
     element.addEventListener("dblclick", stop);
     caret.addEventListener("mousedown", onCaretDown);
-    // `mousedown`, not `pointerdown`: moving the focus is mousedown's default action, and
-    // cancelling a pointerdown would suppress the compatibility mouse events as well.
-    popover.root.addEventListener("mousedown", keepFocus);
-
     return {
         element,
         focus: () => {
@@ -404,9 +374,8 @@ export function createCellSelect<R>(ctx: EditorContext<R>): MountedCellEditor {
                 input.setSelectionRange?.(at, at);
             }
 
-            void popover.show();
-            popupVisible = true;
-            if (typed) list.setSearch(input.value);
+            isShown = true;
+            if (typed) list.search(input.value);
 
             const source = ctx.column.options;
             let resolved: unknown;
@@ -440,9 +409,8 @@ export function createCellSelect<R>(ctx: EditorContext<R>): MountedCellEditor {
             element.removeEventListener("pointerdown", stop);
             element.removeEventListener("dblclick", stop);
             caret.removeEventListener("mousedown", onCaretDown);
-            popover.root.removeEventListener("mousedown", keepFocus);
-            popover.destroy();
-            list.destroy();
+            popover.dispose();
+            list.dispose();
             element.remove();
         },
     };

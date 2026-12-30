@@ -532,14 +532,13 @@ describe("renderDataCell — the text wrapper", () => {
         const releasedHeader = (grid: AVGrid<any>, pool: CellPool): HTMLElement => {
             const header = renderHeaderCell(grid.model, params(pool, 0, 1)) as HTMLElement;
             expect(header.getAttribute("data-type")).toBe("header-cell");
-            expect(header.title).toBe("Total");
             expect(header.getAttribute("aria-sort")).toBe("ascending");
             expect(header.draggable).toBe(true);
             expect(pool.release(header)).toBe(true);
             return header;
         };
 
-        it("a data cell taken from the pool has no title, no aria-sort and is not draggable", () => {
+        it("a data cell taken from the pool has no aria-sort and is not draggable", () => {
             const grid = make();
             const pool = new CellPool();
             const header = releasedHeader(grid, pool);
@@ -548,7 +547,6 @@ describe("renderDataCell — the text wrapper", () => {
             expect(cell).toBe(header); // through the pool, not a fresh element
             expect(cell.getAttribute("data-type")).toBe("data-cell");
             expect(cell.getAttribute("role")).toBe("gridcell");
-            expect(cell.hasAttribute("title")).toBe(false);
             expect(cell.hasAttribute("aria-sort")).toBe(false);
             expect(cell.draggable).toBe(false);
         });
@@ -563,7 +561,6 @@ describe("renderDataCell — the text wrapper", () => {
             const cell = renderFooterCell(grid.model, params(pool, footerRow, 0)) as HTMLElement;
             expect(cell).toBe(header);
             expect(cell.getAttribute("data-type")).toBe("footer-cell");
-            expect(cell.hasAttribute("title")).toBe(false);
             expect(cell.hasAttribute("aria-sort")).toBe(false);
             expect(cell.hasAttribute("data-row")).toBe(false);
             expect(cell.draggable).toBe(false);
@@ -577,30 +574,8 @@ describe("renderDataCell — the text wrapper", () => {
 
             const header = renderHeaderCell(grid.model, params(pool, 0, 1)) as HTMLElement;
             expect(header).toBe(data);
-            expect(header.title).toBe("Total");
             expect(header.getAttribute("aria-sort")).toBe("ascending");
             expect(header.draggable).toBe(true);
-        });
-
-        it("a header whose headerRender returns markup has no title, and a plain header keeps its own", () => {
-            const grid = create({
-                rows: [{ id: 1, m: 1 }],
-                columns: [
-                    { key: "id", name: "Plain" },
-                    { key: "m", name: "Markup", headerRender: () => "<b>M</b>" } as any,
-                ],
-            });
-            const pool = new CellPool();
-            const plain = renderHeaderCell(grid.model, params(pool, 0, 0)) as HTMLElement;
-            expect(plain.title).toBe("Plain");
-            // Not recycled — re-rendered in place — and still carrying its title: the guard
-            // against fixing task 61 by clearing too widely.
-            const again = renderHeaderCell(grid.model, params(pool, 0, 0, plain)) as HTMLElement;
-            expect(again).toBe(plain);
-            expect(again.title).toBe("Plain");
-
-            const markup = renderHeaderCell(grid.model, params(pool, 0, 1)) as HTMLElement;
-            expect(markup.hasAttribute("title")).toBe(false);
         });
     });
 

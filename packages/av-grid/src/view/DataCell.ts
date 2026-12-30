@@ -24,36 +24,25 @@ import { applyCellStyle, type RenderCellParams, type RenderedCell } from "@perse
 import type { AVGridModel } from "../model/AVGridModel.js";
 import type { CellContext, Column, TreeColumnOptions } from "../types.js";
 import { cellText, gridBoolean } from "../cellValue.js";
-import { checkedIcon, checkIcon, chevronRightIcon, spinnerIcon, uncheckedIcon } from "./icons.js";
+import { isChromeColumn } from "../gridUtils.js";
+import { iconHtml } from "./icons.js";
 import type { TreeGutter } from "../model/TreeColumnModel.js";
-import { appendClass, setText } from "./cellDom.js";
+import { appendClass, cellElement, setText } from "./cellDom.js";
 import { highlightMarkup } from "../highlight.js";
 
 type ContentMode = "text" | "bool" | "html" | "node" | "editor" | "match" | "tree";
 
 /**
- * The shapes a boolean cell takes, as constant markup.
- *
- * A boolean shows a tick or nothing — never the word "false". On an **editable** column the tick
- * is wrapped in a checkbox, which is the only way to change a boolean with the pointer: there is
- * no text editor to open. Under the pointer the wrapper shows a framed box instead, so the thing
- * to click is visible before it is clicked.
- *
- * **The box is in the DOM whether or not the cell is hovered, and that is the whole point.** The
- * first version emitted it only for the hovered cell, which meant the hit target did not exist
- * until the frame *after* the pointer arrived — so clicking a checkbox the moment you reached it
- * landed on an empty cell, and marking a column of records cost two clicks each: one to conjure
- * the box, one to use it. Only the glyph inside the wrapper is hovered now. An unchecked cell at
- * rest is therefore an empty 16×16 wrapper: invisible, and already under the pointer.
- *
- * `data-type` is what `GridInteractions` resolves the click by; the element carries no listener
- * of its own, because it is pooled.
+ * What a boolean shows: a tick or nothing, never the word "false". Where it can be changed, the tick is in a box, which a
+ * press changes at once. The box is seen only while the mouse is on the cell, but it is always there (see grid.css): a box
+ * that came with the mouse would miss the press of somebody who is quick. It has the `data-type` that `GridInteractions`
+ * looks for, and no listener, because cells are pooled.
  */
-const TICK = `<span class="pk-grid-check-icon">${checkIcon}</span>`;
-const BOX_ON = `<span class="pk-grid-bool-box pk-grid-checked" data-type="bool-toggle">${TICK}</span>`;
-const BOX_OFF = `<span class="pk-grid-bool-box" data-type="bool-toggle"></span>`;
-const BOX_ON_HOVERED = `<span class="pk-grid-bool-box pk-grid-checked" data-type="bool-toggle">${checkedIcon}</span>`;
-const BOX_OFF_HOVERED = `<span class="pk-grid-bool-box" data-type="bool-toggle">${uncheckedIcon}</span>`;
+const tick = (): string => `<span class="pk-grid-check-icon">${iconHtml("check")}</span>`;
+const toggleHtml = (isChecked: boolean): string =>
+    `<span class="pk-grid-bool-box" data-type="bool-toggle" role="checkbox" aria-checked="${isChecked}">${isChecked ? tick() : ""}</span>`;
+
+const SPINNER = `<span class="pk-spinner"></span>`;
 
 const mode = new WeakMap<HTMLElement, ContentMode>();
 /**
@@ -169,12 +158,6 @@ function setCellText(el: HTMLElement, text: string, cleared: boolean): void {
     setText(inner, text);
 }
 
-/** Is the text of this cell cut off? A cell without a text wrapper cuts nothing with an ellipsis. */
-export function isTextCut(cell: HTMLElement): boolean {
-    const inner = cell.querySelector(`.${TEXT_CLASS}`);
-    return inner !== null && inner.scrollWidth > inner.clientWidth;
-}
-
 /**
  * Reset an element's children when the content shape changes under it.
  *
@@ -198,6 +181,15 @@ function setMode(el: HTMLElement, next: ContentMode): boolean {
     el.textContent = "";
     mode.set(el, next);
     return true;
+}
+
+/** Write markup, unless the element holds this very markup already. */
+function setMarkup(el: HTMLElement, next: ContentMode, markup: string): void {
+    // `true` means it cleared the element, so the record of what was written no longer describes it.
+    if (setMode(el, next)) written.delete(el);
+    if (written.get(el) === markup) return;
+    el.innerHTML = markup;
+    written.set(el, markup);
 }
 
 // ---------------------------------------------------------------------------
@@ -291,7 +283,7 @@ function syncTreeGutter<R>(
                 slot.textContent = "";
                 if (typeof custom === "string") slot.innerHTML = custom;
                 else if (custom) slot.appendChild(custom);
-                else slot.innerHTML = spinnerIcon;
+                else slot.innerHTML = SPINNER;
                 slot.removeAttribute("data-expanded");
                 slot.setAttribute("data-inert", "");
             } else {
@@ -305,7 +297,7 @@ function syncTreeGutter<R>(
                     state.chevron === "stub" ||
                     state.chevron === "busy"
                 ) {
-                    slot.innerHTML = chevronRightIcon;
+                    slot.innerHTML = iconHtml("chevron-right");
                 }
                 if (g.chevron === "open") slot.setAttribute("data-expanded", "true");
                 else slot.removeAttribute("data-expanded");
@@ -356,10 +348,9 @@ type CellKind = "data-cell" | "footer-cell";
  *    and shows the header's children instead (task 62 — a data cell reading `All`). Dropped only
  *    when the kind changed, so a repaint through `previous`, or a data cell taking another data
  *    cell's element, costs one attribute read.
- * 2. **The header's attributes**: a native tooltip (`title`, the column name), the sort
- *    announcement, and the reorder handle. A data cell sets none of them, so each is removed
- *    here or it names the column whose header last held this element (task 61 — the stale
- *    tooltip). `data-sort`, `data-resizable` and `data-pinned` also survive the recycle and are
+ * 2. **The header's attributes**: the sort announcement and the reorder handle. A data cell
+ *    sets none of them, so each is removed here, or it belongs to the column whose header last
+ *    held this element. `data-sort`, `data-resizable` and `data-pinned` also survive the recycle and are
  *    deliberately left: every rule and every reader of them is qualified on the header, so on a
  *    data cell they are inert.
  */
@@ -372,7 +363,6 @@ function claim(el: HTMLElement, kind: CellKind): void {
         el.removeAttribute("aria-expanded");
         el.removeAttribute("aria-busy");
     }
-    el.removeAttribute("title");
     el.removeAttribute("aria-sort");
     if (el.draggable) el.draggable = false;
 }
@@ -386,7 +376,7 @@ export function renderDataCell<R>(
     const row = model.data.rows[dataRow];
     if (!column || row === undefined) return undefined;
 
-    const el = p.previous ?? p.recycle?.() ?? document.createElement("div");
+    const el = cellElement(p);
     claim(el, "data-cell");
 
     const value = (row as any)[column.key];
@@ -520,39 +510,16 @@ export function renderDataCell<R>(
             // reader, and for the branch below, to have to know about.
             setCellText(target, "", setMode(target, "text"));
         } else if (typeof rendered === "string") {
-            // `setMode` returning true means it cleared the element, so the record of what was
-            // written no longer describes it.
-            if (setMode(target, "html")) written.delete(target);
-            if (written.get(target) !== rendered) {
-                target.innerHTML = rendered;
-                written.set(target, rendered);
-            }
+            setMarkup(target, "html", rendered);
         } else {
             setCellNode(target, rendered, row, column);
         }
     } else if (column.dataType === "boolean") {
-        setMode(target, "bool");
-        const checked = gridBoolean(value);
-        // The glyph is chosen per *cell*, not per row: a row-wide swap would frame a box in every
-        // boolean column at once when only one of them is under the pointer. `hovered.col` is
-        // already tracked and the hovered row is already repainted on every hover move, so this
-        // costs two comparisons rather than a repaint. Every branch is a constant, so a cell
-        // whose state did not change compares equal and is not touched at all.
-        let wanted: string;
-        // A column with its own editor gets a tick and no box, even when editable: the box's
-        // press is intercepted by `GridInteractions` and toggles, which would make the editor
-        // unreachable by pointer.
-        if (!editing.canEdit(column) || column.editor) {
-            wanted = checked ? TICK : "";
-        } else if (
-            model.data.hovered.row === dataRow &&
-            model.data.hovered.col === p.col
-        ) {
-            wanted = checked ? BOX_ON_HOVERED : BOX_OFF_HOVERED;
-        } else {
-            wanted = checked ? BOX_ON : BOX_OFF;
-        }
-        if (target.innerHTML !== wanted) target.innerHTML = wanted;
+        const isChecked = gridBoolean(value);
+        // With an editor of its own the column gets a tick, also when it can be changed: a press on a checkbox changes it,
+        // so the editor couldn't be reached with the pointer.
+        const canToggle = editing.canEdit(column) && !column.editor;
+        setMarkup(target, "bool", canToggle ? toggleHtml(isChecked) : isChecked ? tick() : "");
     } else {
         const text = cellText(column, row, value);
         // The search words are already split and lowercased on `data` — this is a length check
@@ -562,13 +529,7 @@ export function renderDataCell<R>(
         if (markup === null) {
             setCellText(target, text, setMode(target, "text"));
         } else {
-            // See `written` for why this compares against the last assignment rather than
-            // against `innerHTML`.
-            if (setMode(target, "match")) written.delete(target);
-            if (written.get(target) !== markup) {
-                target.innerHTML = markup;
-                written.set(target, markup);
-            }
+            setMarkup(target, "match", markup);
         }
     }
 
@@ -601,7 +562,7 @@ export function renderFooterCell<R>(
     const row = model.options.footerRows?.[footerIndex];
     if (!column || row === undefined) return undefined;
 
-    const el = p.previous ?? p.recycle?.() ?? document.createElement("div");
+    const el = cellElement(p);
     claim(el, "footer-cell");
 
     // A recycled element may have held the open editor when it was evicted — the same guard the
@@ -657,23 +618,20 @@ export function renderFooterCell<R>(
     // data coordinate, and a stale `data-row` would make it one to every selector.
     el.removeAttribute("data-row");
 
-    if (column.render && context) {
+    if (isChromeColumn(column)) {
+        // No checkbox: a footer row can't be selected.
+        setCellText(el, "", setMode(el, "text"));
+    } else if (column.render && context) {
         const rendered = column.render(context);
         if (rendered === null || rendered === undefined) {
             setCellText(el, "", setMode(el, "text"));
         } else if (typeof rendered === "string") {
-            if (setMode(el, "html")) written.delete(el);
-            if (written.get(el) !== rendered) {
-                el.innerHTML = rendered;
-                written.set(el, rendered);
-            }
+            setMarkup(el, "html", rendered);
         } else {
             setCellNode(el, rendered, row, column);
         }
     } else if (column.dataType === "boolean") {
-        setMode(el, "bool");
-        const wanted = gridBoolean(value) ? TICK : "";
-        if (el.innerHTML !== wanted) el.innerHTML = wanted;
+        setMarkup(el, "bool", gridBoolean(value) ? tick() : "");
     } else {
         setCellText(
             el,

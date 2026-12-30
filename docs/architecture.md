@@ -8,7 +8,7 @@ Each package may use only the ones above it.
 |---|---|---|
 | `packages/render-grid` | the engine that draws only the rows in view, `@persephone-ui/render-grid` | copied, with its tests |
 | `packages/core` | theme, icons, all general components; long lists use `render-grid` | started |
-| `packages/av-grid` | the data grid; its popovers, menus, inputs and lists come from `core` | copied; it still has its own parts |
+| `packages/av-grid` | the data grid; its popovers, menus, inputs and lists come from `core` | copied; its filters still have parts of their own |
 | `packages/markdown-viewer`, others | one large part each, so that a page without it doesn't load it | planned |
 | `apps/storybook` | shows everything; never published | started |
 

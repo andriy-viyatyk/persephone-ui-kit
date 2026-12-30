@@ -18,6 +18,7 @@
  * `React.MouseEvent` / `React.DragEvent` handler types (replaced with DOM events).
  */
 
+import type { MenuItem as KitMenuItem } from "@persephone-ui/core";
 import type { GridSelection, SelectedCount } from "./model/FocusModel.js";
 import type { Percent, RenderCellParams } from "@persephone-ui/render-grid";
 
@@ -1127,45 +1128,23 @@ export interface ColumnState {
 // ---------------------------------------------------------------------------
 
 /**
- * One row of a menu — the grid's context menu, or any menu opened with `showMenu()`.
- *
- * Ported unchanged from Persephone's `MenuItem`, so a host that already builds these for its
- * own menus can hand the same array to either. The only field that differs is `icon`, which is
- * a DOM node or a string of SVG markup rather than a React element.
+ * An item of the context menu, as the menu of the kit has it, and an id.
  *
  * ```js
- * { label: "Delete row", icon: deleteIcon, hotKey: "(Ctrl+Delete)", onClick: () => grid.deleteSelectedRows() }
+ * { label: "Archive", icon: "board", hotKey: "Ctrl+E", onClick: () => archive(e.row) }
  * ```
  */
-export interface MenuItem {
-    label: string;
-    /** Run when the item is picked. An item with `items` opens a submenu instead. */
-    onClick?: () => void;
-    /** A `Node`, or a string inserted as markup — the library's own icons are SVG source. */
-    icon?: Node | string;
-    /** Shown but not pickable. */
-    disabled?: boolean;
-    /** Left out of the menu entirely. A `startGroup` on it passes to the next visible item. */
-    invisible?: boolean;
-    /** Draw a separator above this item. */
-    startGroup?: boolean;
-    /** Right-aligned hint, e.g. `"(Ctrl+C)"`. Text only — the menu binds no shortcuts. */
-    hotKey?: string;
-    /** Marked with a check, and highlighted when the menu opens. */
-    selected?: boolean;
-    /** Dimmed: a secondary action sharing the menu with the primary ones. */
-    minor?: boolean;
-    /** Identity for keyboard navigation. Defaults to the index and the label. */
-    id?: string;
-    /** Submenu, opened by hovering the item or clicking it. */
-    items?: MenuItem[];
+export interface MenuItem extends KitMenuItem {
+    /** Tells the items of the grid apart, whatever their text is: they are listed in `docs/api.md`. */
+    id?: string | undefined;
+    items?: MenuItem[] | undefined;
 }
 
 /**
  * What the pointer was over when a context menu was asked for.
  *
  * Passed to `getContextMenuItems` and `onGridContextMenu`. `x` / `y` are viewport coordinates,
- * which is exactly what `showMenu({ anchor: { x, y } })` wants — so a host drawing its own menu
+ * which is what `menu.open({ x, y })` of the kit wants — so a host drawing its own menu
  * can position it without touching the event.
  */
 export interface GridContextMenuEvent<R = any> {

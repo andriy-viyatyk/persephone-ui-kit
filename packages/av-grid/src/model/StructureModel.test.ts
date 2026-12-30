@@ -591,7 +591,7 @@ describe("the add-row affordance", () => {
         g.setOptions({ canAddRows: true, addRowLabel: "add person" });
         const button = g.element.querySelector(".pk-grid-add-row") as HTMLElement;
         expect(button).not.toBeNull();
-        expect(button.textContent).toBe("+ add person");
+        expect(button.textContent).toBe("add person");
 
         button.dispatchEvent(new MouseEvent("click", { bubbles: true }));
         expect(g.getVisibleRows()).toHaveLength(3);

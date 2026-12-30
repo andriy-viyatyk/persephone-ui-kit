@@ -5,7 +5,39 @@
  * the library, called for each of the ~250 cells a full repaint touches.
  */
 
+import { setTooltip } from "@persephone-ui/core";
+import type { RenderCellParams } from "@persephone-ui/render-grid";
 import type { ClassValue } from "../types.js";
+
+/** Longer than this, a tooltip isn't a quick look any more: a cell may hold a whole file. */
+const MAX_TOOLTIP = 2000;
+
+/** The text of a cell or a header. A cell can't cut off its own text, see `DataCell`. */
+const TEXT_SELECTOR = ".pk-grid-cell-text, .pk-grid-header-title";
+
+/** The element to draw a cell in: the one that is there, one that was given back, or a new one. */
+export function cellElement(p: RenderCellParams): HTMLElement {
+    return p.previous ?? p.recycle?.() ?? newCell();
+}
+
+/** An element whose text is shown as a tooltip when it is cut off. */
+export function newCell(): HTMLDivElement {
+    const el = document.createElement("div");
+    setTooltip(el, () => cutText(el));
+    return el;
+}
+
+/** Is the text of this cell cut off? A cell without a text of the grid cuts nothing with an ellipsis. */
+export function isTextCut(cell: HTMLElement): boolean {
+    const text = cell.querySelector(TEXT_SELECTOR);
+    return text !== null && text.scrollWidth > text.clientWidth;
+}
+
+function cutText(cell: HTMLElement): string | undefined {
+    if (!isTextCut(cell)) return undefined;
+    const text = cell.querySelector(TEXT_SELECTOR)?.textContent ?? "";
+    return text.length > MAX_TOOLTIP ? `${text.slice(0, MAX_TOOLTIP)}…` : text;
+}
 
 /**
  * Append a class hook's return value to a class name being assembled.

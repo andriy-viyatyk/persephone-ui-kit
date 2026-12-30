@@ -4,6 +4,7 @@ import { texts } from "../../texts.js";
 import { View } from "../../view.js";
 import type { ListBase, ListBaseProps, ListItem } from "../list/ListBase.js";
 import { Popover } from "../popover/Popover.js";
+import { widestRow } from "./widestRow.js";
 
 export interface SelectBaseProps<Item extends ListItem> {
     /**
@@ -252,33 +253,4 @@ export abstract class SelectBase<Item extends ListItem, Props extends SelectBase
     }
 
     protected abstract readonly hasCheckboxes: boolean;
-}
-
-/** An invisible row, as wide as the longest one. */
-function widestRow(items: ListItem[], hasCheckbox: boolean): HTMLElement {
-    const textOf = ({ label, trailing }: ListItem) => [label, typeof trailing === "string" ? trailing : ""] as const;
-    let longest: readonly [string, string] = ["", ""];
-    let hasIcon = false;
-    for (const item of items) {
-        const text = textOf(item);
-        if (text[0].length + text[1].length > longest[0].length + longest[1].length) longest = text;
-        hasIcon ||= item.icon !== undefined;
-    }
-    const element = document.createElement("div");
-    element.className = "pk-select-widest";
-    element.setAttribute("aria-hidden", "true");
-    const row = document.createElement("div");
-    row.className = "pk-list-item";
-    const add = (className: string, text = "") => {
-        const part = document.createElement("span");
-        part.className = className;
-        part.textContent = text;
-        row.append(part);
-    };
-    if (hasCheckbox) add("pk-list-icon"); // as wide as a checkbox
-    if (hasIcon) add("pk-list-icon");
-    add("pk-list-label", longest[0]);
-    if (longest[1]) add("pk-list-trailing", longest[1]);
-    element.append(row);
-    return element;
 }

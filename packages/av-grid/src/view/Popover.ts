@@ -34,7 +34,7 @@
  */
 
 import { isImeKey } from "../core/keys.js";
-import { resizeHandleIcon } from "./icons.js";
+import { iconHtml } from "./icons.js";
 
 /** `side-align`. `bottom-start` means below the anchor, left edges aligned. */
 export type PopoverPlacement =
@@ -263,7 +263,7 @@ export class Popover<T = void> {
             const handle = this.doc.createElement("div");
             handle.className = "pk-grid-popover-resize";
             handle.setAttribute("data-type", "popover-resize-handle");
-            handle.innerHTML = resizeHandleIcon;
+            handle.innerHTML = iconHtml("resize-handle");
             handle.addEventListener("pointerdown", this.onResizePointerDown);
             this.root.appendChild(handle);
         }

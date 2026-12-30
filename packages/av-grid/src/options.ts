@@ -253,7 +253,7 @@ export interface AVGridOptions<R = any> {
      */
     newColumn?: ((index: number) => Column<R>) | undefined;
 
-    /** Text on the add-row button. Default `` `add ${rowNoun}` ``, so `"add row"`. */
+    /** Text on the add-row button. Default "Add", and what a row is called: "Add row". */
     addRowLabel?: string | undefined;
 
     /**
@@ -799,10 +799,10 @@ export interface AVGridOptions<R = any> {
      * Your own icons for the built-in items of the context menu, by item id.
      *
      * ```js
-     * menuIcons: { "pk-grid-copy": copySvg, "pk-grid-delete-rows": trashElement, "pk-grid-paste": undefined }
+     * menuIcons: { "pk-grid-copy": "duplicate", "pk-grid-delete-rows": myIcon, "pk-grid-paste": undefined }
      * ```
      *
-     * An icon is a string of markup or a `Node`, as in any `MenuItem`, and `undefined` takes the
+     * An icon is the name of one of the kit, or an element, as in any `MenuItem`, and `undefined` takes the
      * icon away. An id that is not named keeps the grid's icon. The items `onGridContextMenu` gets
      * have these icons too. The ids are in `docs/api.md`.
      */

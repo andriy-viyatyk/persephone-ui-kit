@@ -20,10 +20,10 @@ published.
 
 Each one is shown to the user and committed after their yes.
 
-1. [ ] *(in review)* **The copy.** Engine and grid with all their tests, new names, builds, the first page in the storybook. It works
+1. [x] **The copy.** Engine and grid with all their tests, new names, builds, the first page in the storybook. It works
        as the old one does, and still has its look.
-2. [ ] **Look and parts.** With it, the checkbox in a footer row goes (see below). Colours, sizes and corners of the kit; its popover, menu, tooltip, icons, checkboxes; the
-       options editor with its list. The old parts are deleted.
+2. [x] **Look and parts.** Colours, sizes and corners of the kit; its menu, tooltip, icons, checkboxes; the
+       options editor with its list and popover. The old menu and the old look are deleted.
 3. [ ] **Filters.** The filter popovers with the kit's lists, inputs and buttons, and extended: each kind of column gets
        conditions of its own, such as contains, is empty, a range of numbers, a period with the calendar. The filter bar
        with the kit's tags. Its own plan first, because the value of a filter gets a new form.
@@ -35,13 +35,26 @@ Each one is shown to the user and committed after their yes.
 
 ## Progress
 
-- **Step 1, in review.** Copied by a script from `d721966`; the only hand-made changes are the stylesheet as a file, no
+- **Step 1.** Copied by a script from `d721966`; the only hand-made changes are the stylesheet as a file, no
   `injectStyles`, version 0.1.0, and three tests that had to do with these. Left out: the React wrapper, the test of the
   documents, `docs/` except `api.md`. That still describes the old look and theming; step 5 replaces it.
 - Tested: 397 tests of the engine and 1,674 of the grid. In Edge: sorting, search, filter, menu, scrolling through 100,000
   rows, editing, options, a number, Delete, checkbox, tree; and the lists, selects, tree and calendars of `core`, because
   the classes of the engine have new names.
 
-## Found
-
-- With `selectColumn` and `footerRows` a footer row has a checkbox, which does nothing. The old grid has it too.
+- **Step 2.**
+  - The look is `src/grid.css`, new and only with the kit's variables. `src/oldFilters.css`, `view/Popover.ts`,
+    `view/VirtualList.ts` and `view/Button.ts` are the old parts that the filters still use; they go in step 3.
+  - The menu is the kit's. Its items may have an `id`; `icon` is the name of an icon or an element, no longer SVG text.
+    `minor` is gone, and what deletes is red. `Menu` and `showMenu` are no longer exported by the grid.
+  - `view/OptionList.ts` is a `List` of the kit that the options editor moves, because the focus stays in the cell. For it
+    `handleKey` of `ListBase` is `protected`, and `widestRow` has a file of its own in `core`.
+  - A yes / no column looks as in the old grid, which the user wants: a tick or nothing, and an outlined box only under the
+    mouse. The checkboxes that select rows are the kit's.
+  - A cut off text in a cell or a header is shown as a tooltip, when the page has called `startTooltips()`. The header had a
+    `title` always.
+  - All texts are in `gridTexts`, except those of the filters. "Add row" and "Copy as" changed a little.
+  - A footer row has no checkbox any more.
+  - Tested: 2,046 unit tests of the engine and the grid; in Edge 45 checks with mouse and keyboard in Persephone and
+    Persephone Light, 17 of them in Monokai too, also in a dialog; selects and tree of `core`. With 100,000 rows creating,
+    repainting and scrolling take as long as in the old grid.

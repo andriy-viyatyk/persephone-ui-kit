@@ -1,0 +1,539 @@
+/* The filter popovers and the filter bar as they were in av-grid. They are replaced by parts of the kit in step 3 of
+   dev/tasks/av-grid.md, and this file goes then. */
+
+/* --- Popover ---------------------------------------------------------------------------
+   Mounted on document.body, so it is outside the grid root and inherits none of the tokens
+   defined there. It repeats the theme contract rather than reaching for it: a popover has to
+   look like it belongs to the grid it was opened from, and both read the same --p-* tokens. */
+.pk-grid-popover {
+    --pk-grid-font-family: var(--p-font-family, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif);
+    --pk-grid-font-size: var(--p-font-base, 13px);
+    --pk-grid-text: var(--p-text, #202020);
+    --pk-grid-text-muted: var(--p-text-muted, #767676);
+    --pk-grid-bg: var(--p-bg, #ffffff);
+    --pk-grid-accent: var(--p-accent, #0078d4);
+    --pk-grid-border-color: color-mix(in srgb, var(--pk-grid-text) 22%, transparent);
+    --pk-grid-hover-bg: color-mix(in srgb, var(--pk-grid-text) 6%, transparent);
+    --pk-grid-selection-bg: color-mix(in srgb, var(--pk-grid-accent) 18%, transparent);
+    /* A menu row is picked, not marked. A checklist can tint its rows — several are on at once
+       and the text under them has to stay readable — but exactly one menu row is under the
+       pointer, and the platform draws that one in the full selection colour. */
+    --pk-grid-menu-selection-bg: var(--p-selection-bg, var(--pk-grid-accent));
+    --pk-grid-menu-selection-text: var(--p-selection-text, #ffffff);
+    /* Apply is the same gesture as picking a menu row, so it takes the same pair. The accent is
+       a *line* colour — dark enough to read against a light background — and filling a button
+       with it left the label, which was --pk-grid-bg, near-black on dark blue in a dark theme. */
+    --pk-grid-button-primary-bg: var(--p-selection-bg, var(--pk-grid-accent));
+    --pk-grid-button-primary-text: var(--p-selection-text, var(--pk-grid-bg));
+
+    position: fixed;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    overflow: hidden;
+    font-family: var(--pk-grid-font-family);
+    font-size: var(--pk-grid-font-size);
+    color: var(--pk-grid-text);
+    background-color: var(--pk-grid-bg);
+    border: solid 1px var(--pk-grid-border-color);
+    border-radius: 6px;
+    box-shadow: 0 2px 8px color-mix(in srgb, var(--pk-grid-text) 25%, transparent);
+    outline: none;
+}
+
+.pk-grid-popover-content {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: auto;
+}
+
+.pk-grid-popover-resize {
+    position: absolute;
+    right: 1px;
+    bottom: 1px;
+    width: 14px;
+    height: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: nwse-resize;
+    color: var(--pk-grid-text-muted);
+    opacity: 0.6;
+    user-select: none;
+    touch-action: none;
+    z-index: 1;
+}
+
+.pk-grid-popover-resize:hover {
+    opacity: 1;
+}
+
+.pk-grid-popover-resize > svg {
+    width: 12px;
+    height: 12px;
+}
+
+/* Opened above its anchor, the popover grows upward, so the grip moves to the top corner. */
+.pk-grid-popover[data-placement^="top"] .pk-grid-popover-resize {
+    top: 1px;
+    bottom: auto;
+    cursor: nesw-resize;
+    transform: rotate(-90deg);
+}
+
+/* --- VirtualList -----------------------------------------------------------------------
+   Mounted wherever its caller puts it — inside a popover, usually — so like the popover it
+   defines its own tokens rather than inheriting the grid's. */
+.pk-grid-list {
+    --pk-grid-text: var(--p-text, #202020);
+    --pk-grid-text-muted: var(--p-text-muted, #767676);
+    --pk-grid-bg: var(--p-bg, #ffffff);
+    --pk-grid-accent: var(--p-accent, #0078d4);
+    --pk-grid-border-color: color-mix(in srgb, var(--pk-grid-text) 22%, transparent);
+    --pk-grid-hover-bg: color-mix(in srgb, var(--pk-grid-text) 6%, transparent);
+    --pk-grid-selection-bg: color-mix(in srgb, var(--pk-grid-accent) 18%, transparent);
+
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    color: var(--pk-grid-text);
+}
+
+/* Width stated rather than stretched. An input in a flex column does not fill it: its width:auto
+   resolves to the intrinsic size a text field has, so align-items:stretch never applies and the
+   box sits at ~120px however wide the popover is. The calc is the two 4px margins. */
+/* One look for every text input a filter popover holds — the checklist's search box and the
+   text filter's input are the same control in two panels, and must read as one. Only layout
+   (width, margin) differs, below. */
+.pk-grid-list-search,
+.pk-grid-text-filter-input {
+    box-sizing: border-box;
+    padding: 2px 6px;
+    /* After the shorthand, which would otherwise reset it. */
+    font: inherit;
+    line-height: 18px;
+    color: var(--pk-grid-text);
+    background-color: transparent;
+    border: solid 1px var(--pk-grid-border-color);
+    border-radius: 4px;
+    outline: none;
+}
+
+.pk-grid-list-search {
+    flex: 0 0 auto;
+    width: calc(100% - 8px);
+    margin: 4px;
+}
+
+/* The whole popover width; the body's own padding is the margin. */
+.pk-grid-text-filter-input {
+    width: 100%;
+}
+
+/* Under a text-free operator (is empty / is not empty) the input is read-only and empty: the
+   library's own inert look, so a host need not supply one. Both hooks named — the property on
+   the input, the state class on the popover body around it. */
+.pk-grid-text-filter-text-unused .pk-grid-text-filter-input,
+.pk-grid-text-filter-body .pk-grid-text-filter-input:read-only {
+    color: var(--pk-grid-text-muted);
+    background-color: var(--pk-grid-hover-bg);
+    cursor: default;
+}
+
+/* The 1px border is the focus indicator, for both inputs. A host's own :focus-visible ring
+   would sit outside it at whatever width that host chose — 2px on a Persephone board — and a
+   bare class selector ties with a bare :focus-visible on specificity, so it loses on source
+   order. Scoped to the panel to outrank it, and both states named because the host may style
+   either. */
+.pk-grid-list .pk-grid-list-search:focus,
+.pk-grid-list .pk-grid-list-search:focus-visible,
+.pk-grid-text-filter-body .pk-grid-text-filter-input:focus,
+.pk-grid-text-filter-body .pk-grid-text-filter-input:focus-visible {
+    border-color: var(--pk-grid-accent);
+    outline: none;
+}
+
+/* The highlighted row is the focus indicator of the list. */
+.pk-grid-list-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    outline: none;
+}
+
+/* The rows are engine-rendered, so the item rule has to cover both the pooled cells and the
+   select-all row, which is an ordinary element above the scroll area. */
+.pk-grid-list-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 6px;
+    box-sizing: border-box;
+    white-space: nowrap;
+    overflow: hidden;
+    cursor: pointer;
+    user-select: none;
+}
+
+/* The engine positions its rows; it does not position them *absolutely* — that is the
+   stylesheet's job, exactly as it is for .pk-grid-data-cell. Without this the rows lay out in
+   flow, which looks right at the top of the list only because each row's inline width fills the
+   container and forces a wrap, and then shows an empty band everywhere below: the top the
+   engine wrote is ignored, so scrolling reveals content nobody positioned. Scoped to the grid
+   region, so the select-all row above it stays in flow. */
+.pk-grid-list-grid .pk-grid-list-item {
+    position: absolute;
+}
+
+.pk-grid-list-all {
+    display: flex;
+    flex: 0 0 auto;
+    height: 24px;
+    border-bottom: solid 1px var(--pk-grid-border-color);
+    color: var(--pk-grid-text-muted);
+}
+
+.pk-grid-list .pk-grid-list-all:focus-visible {
+    outline: solid 1px var(--pk-grid-accent);
+    outline-offset: -1px;
+}
+
+.pk-grid-list-item:hover {
+    background-color: var(--pk-grid-hover-bg);
+}
+
+.pk-grid-list-item[data-selected] {
+    background-color: var(--pk-grid-selection-bg);
+}
+
+.pk-grid-list-item[data-active] {
+    outline: solid 1px var(--pk-grid-accent);
+    outline-offset: -1px;
+}
+
+.pk-grid-list-item[data-disabled] {
+    color: var(--pk-grid-text-muted);
+    cursor: default;
+    opacity: 0.6;
+}
+
+.pk-grid-list-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.pk-grid-list-count {
+    margin-left: auto;
+    padding-left: 8px;
+    color: var(--pk-grid-text-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.pk-grid-list-box {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    color: var(--pk-grid-text-muted);
+}
+
+.pk-grid-list-box.pk-grid-checked {
+    color: var(--pk-grid-accent);
+}
+
+.pk-grid-list-box > svg {
+    width: 14px;
+    height: 14px;
+}
+
+/* A single-pick list has no checkboxes — the row highlight is the selection. */
+.pk-grid-list:not([data-multiple]) .pk-grid-list-box {
+    display: none;
+}
+
+.pk-grid-list-empty {
+    padding: 8px;
+    color: var(--pk-grid-text-muted);
+    text-align: center;
+}
+
+/* --- Filter popover --------------------------------------------------------------------
+   The body of a filter popover: the checklist, then the two buttons. It sets a min-width and
+   lets the popover take its width from it, so a narrow column still gets a readable list. */
+.pk-grid-filter-popover .pk-grid-popover-content {
+    /* The content scrolls nothing itself — the list inside it does, and a scrollbar on both
+       would let the buttons scroll out of reach. */
+    overflow: hidden;
+}
+
+.pk-grid-filter-content {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.pk-grid-filter-list {
+    padding: 0 2px;
+}
+
+.pk-grid-filter-buttons {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    /* The extra 14px on the right is the resize grip's own square, which sits at the bottom
+       corner with a z-index above this row. Without it "Clear" ends up under the grip: the
+       press that means "resize" lands on the button, and the press that means "Clear" is
+       taken by the grip. */
+    padding: 6px 20px 6px 6px;
+    border-top: solid 1px var(--pk-grid-border-color);
+}
+
+/* A custom filter body is host DOM, so the grid styles only the space around it: the panel
+   scrolls if the body is taller than the room under its anchor, and the buttons keep the row they
+   have under the checklist. No grip on this popover, so the 20px reserved for one comes back. */
+.pk-grid-custom-filter-content > .pk-grid-filter-buttons {
+    padding: 6px;
+}
+
+.pk-grid-custom-filter-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+    padding: 8px;
+}
+
+/* The built-in text filter: an input over a radio group. Intrinsic size, no grip, so the
+   buttons take the same padding a custom body's do. */
+.pk-grid-text-filter-content > .pk-grid-filter-buttons {
+    padding: 6px;
+}
+
+.pk-grid-text-filter-body {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 8px;
+}
+
+/* The input's look is shared with the checklist's search box — see .pk-grid-list-search above:
+   the two popovers must read as one control set. */
+
+/*
+ * The operators: a row of chips under the input, each stretched so they fill its width. The
+ * popover has an intrinsic width, so five chips widen it to one row (~354 px, measured) rather
+ * than wrapping; flex-wrap stays as the safety net under a host max-width, and it is why this is
+ * not space-between, which would spread a two-chip second row to the edges.
+ */
+.pk-grid-text-filter-ops {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.pk-grid-text-filter-op {
+    flex: 1 1 auto;
+    text-align: center;
+    padding: 1px 6px;
+    font: inherit;
+    font-size: 0.85em;
+    white-space: nowrap;
+    color: var(--pk-grid-text-muted);
+    background-color: transparent;
+    border: solid 1px var(--pk-grid-border-color);
+    /* The same rounding as the input and the buttons — the chips are part of one panel. */
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.pk-grid-text-filter-op:hover {
+    background-color: var(--pk-grid-hover-bg);
+}
+
+.pk-grid-text-filter-op-selected,
+.pk-grid-text-filter-op-selected:hover {
+    color: var(--pk-grid-button-primary-text);
+    background-color: var(--pk-grid-button-primary-bg);
+    border-color: var(--pk-grid-button-primary-bg);
+}
+
+.pk-grid-button {
+    padding: 3px 12px;
+    font: inherit;
+    color: var(--pk-grid-text);
+    background-color: transparent;
+    border: solid 1px var(--pk-grid-border-color);
+    border-radius: 4px;
+    cursor: pointer;
+    user-select: none;
+}
+
+.pk-grid-button:hover:not(:disabled) {
+    border-color: var(--pk-grid-accent);
+    color: var(--pk-grid-accent);
+}
+
+.pk-grid-button-primary {
+    color: var(--pk-grid-button-primary-text, var(--pk-grid-bg));
+    background-color: var(--pk-grid-button-primary-bg, var(--pk-grid-accent));
+    border-color: var(--pk-grid-button-primary-bg, var(--pk-grid-accent));
+}
+
+.pk-grid-button-primary:hover:not(:disabled) {
+    color: var(--pk-grid-button-primary-text, var(--pk-grid-bg));
+    opacity: 0.85;
+}
+
+.pk-grid-button:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.pk-grid-icon-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px;
+    color: inherit;
+    background-color: transparent;
+    border: none;
+    border-radius: 3px;
+    cursor: pointer;
+}
+
+.pk-grid-icon-button:hover {
+    color: var(--pk-grid-accent);
+}
+
+/* --- Filter bar ------------------------------------------------------------------------
+   The bar can be mounted anywhere on the page, not only above its grid, so it carries its own
+   copy of the token block for the same reason .pk-grid-popover does: it cannot count on inheriting
+   from a .pk-grid ancestor because it may not have one. */
+.pk-grid-filter-bar {
+    --pk-grid-font-family: var(--p-font-family, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif);
+    --pk-grid-font-size: var(--p-font-base, 13px);
+    --pk-grid-text: var(--p-text, #202020);
+    --pk-grid-text-muted: var(--p-text-muted, #767676);
+    --pk-grid-bg: var(--p-bg, #ffffff);
+    --pk-grid-accent: var(--p-accent, #0078d4);
+    --pk-grid-border-color: color-mix(in srgb, var(--pk-grid-text) 22%, transparent);
+    /* The same two the header band uses: the bar is the grid's chrome, and reading as a
+       separate surface is the point of it. */
+    --pk-grid-header-bg: var(--p-bg-dark, color-mix(in srgb, var(--pk-grid-text) 7%, var(--pk-grid-bg)));
+    --pk-grid-line: var(--p-border-light, color-mix(in srgb, var(--pk-grid-text) 11%, transparent));
+    --pk-grid-hover-bg: color-mix(in srgb, var(--pk-grid-text) 6%, transparent);
+
+    box-sizing: border-box;
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 4px;
+    font-family: var(--pk-grid-font-family);
+    font-size: var(--pk-grid-font-size);
+    color: var(--pk-grid-text);
+    background-color: var(--pk-grid-header-bg);
+    border-bottom: solid 1px var(--pk-grid-line);
+}
+
+/* No filters, no bar — not an empty strip of chrome, and no height taken from the grid. */
+.pk-grid-filter-bar.pk-grid-filter-bar-empty {
+    display: none;
+}
+
+.pk-grid-filter-bar-chips {
+    display: flex;
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    gap: 4px;
+    min-width: 0;
+}
+
+.pk-grid-filter-chip {
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    background-color: var(--pk-grid-bg);
+    border: solid 1px var(--pk-grid-border-color);
+    border-radius: 4px;
+}
+
+.pk-grid-filter-chip-open,
+.pk-grid-filter-chip:hover {
+    border-color: var(--pk-grid-accent);
+}
+
+.pk-grid-filter-chip--inactive {
+    background-color: var(--pk-grid-bg);
+    color: var(--pk-grid-text-muted);
+}
+
+.pk-grid-filter-chip-body {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    min-width: 0;
+    padding: 1px 2px 1px 8px;
+    cursor: pointer;
+    user-select: none;
+    border-radius: 3px;
+}
+
+.pk-grid-filter-chip .pk-grid-filter-chip-body:focus {
+    outline: none;
+}
+
+.pk-grid-filter-chip .pk-grid-filter-chip-body:focus-visible {
+    outline: solid 1px var(--pk-grid-accent);
+    outline-offset: -1px;
+}
+
+.pk-grid-filter-chip-name {
+    flex: 0 0 auto;
+    color: var(--pk-grid-text-muted);
+}
+
+/* The one part that may not fit: the label is already truncated to a character budget, and
+   this catches what a wide font or a long single value gets past it. */
+.pk-grid-filter-chip-values {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.pk-grid-filter-chip-caret {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    padding: 0 2px;
+    color: var(--pk-grid-text-muted);
+}
+
+.pk-grid-filter-chip-open .pk-grid-filter-chip-caret {
+    color: var(--pk-grid-accent);
+}
+
+.pk-grid-filter-chip-remove {
+    flex: 0 0 auto;
+    margin-right: 2px;
+    border-left: solid 1px var(--pk-grid-border-color);
+    border-radius: 0;
+    color: var(--pk-grid-text-muted);
+}
+
+.pk-grid-filter-bar-clear {
+    flex: 0 0 auto;
+    color: var(--pk-grid-text-muted);
+}
+
+.pk-grid-filter-bar-clear-hidden { display: none; }
+
+.pk-grid-filter-bar .pk-grid-icon-button > svg {
+    width: 14px;
+    height: 14px;
+}

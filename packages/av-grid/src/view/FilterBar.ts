@@ -29,7 +29,7 @@ import type { Column, DisplayFormat, Filter, TextFilterValue } from "../types.js
 import { formatDisplayValue, valueLabel } from "../cellValue.js";
 import { textFilterOpLabel, textFilterOpNeedsText } from "../textFilterOps.js";
 import { createIconButton } from "./Button.js";
-import { chevronDownIcon, chevronUpIcon, closeIcon } from "./icons.js";
+import { iconHtml } from "./icons.js";
 import { showFilterPopover } from "./FilterPopover.js";
 
 /**
@@ -256,7 +256,7 @@ export class FilterBar<R = any> {
         this.chips.className = "pk-grid-filter-bar-chips";
         this.element.append(this.chips);
         if (options.clearButton !== false) {
-            this.clearButton = createIconButton(closeIcon, "clear-all", {
+            this.clearButton = createIconButton(iconHtml("close"), "clear-all", {
                 title: "Remove all filters",
                 className: "pk-grid-filter-bar-clear",
             });
@@ -401,14 +401,14 @@ export class FilterBar<R = any> {
 
         const caret = document.createElement("span");
         caret.className = "pk-grid-filter-chip-caret";
-        caret.innerHTML = chevronDownIcon;
+        caret.innerHTML = iconHtml("chevron-down");
 
         body.append(name);
         if (filter) body.append(values, caret);
         chip.append(body);
         if (filter) {
             chip.append(
-                createIconButton(closeIcon, "remove", {
+                createIconButton(iconHtml("close"), "remove", {
                     title: "Remove filter",
                     className: "pk-grid-filter-chip-remove",
                 }),
@@ -424,7 +424,7 @@ export class FilterBar<R = any> {
             chip.classList.toggle("pk-grid-filter-chip-open", open);
             chip.firstElementChild?.setAttribute("aria-expanded", String(open));
             const caret = chip.querySelector(".pk-grid-filter-chip-caret");
-            if (caret) caret.innerHTML = open ? chevronUpIcon : chevronDownIcon;
+            if (caret) caret.innerHTML = open ? iconHtml("chevron-up") : iconHtml("chevron-down");
         }
     }
 

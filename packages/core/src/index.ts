@@ -24,6 +24,7 @@ export { PathInput, type PathInputProps } from "./components/path-input/PathInpu
 export { Popover, type PopoverProps } from "./components/popover/Popover.js";
 export { MultiSelect, type MultiSelectProps } from "./components/select/MultiSelect.js";
 export { Select, type SelectProps } from "./components/select/Select.js";
+export { widestRow } from "./components/select/widestRow.js";
 export { showProgress, type Progress, type ProgressOptions } from "./components/progress-overlay/showProgress.js";
 export { Splitter, type SplitterProps, type SplitterSize } from "./components/splitter/Splitter.js";
 export { TabList, type TabListProps } from "./components/tab-list/TabList.js";
