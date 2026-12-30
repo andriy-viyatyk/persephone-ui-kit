@@ -5,6 +5,12 @@ with the same title (`git log --grep "<title>"`).
 
 ## 2026-12-30
 
+### Tab list
+- `TabList`: tabs below each other, for browser pages and terminals. Below 70px only the icons are seen, and each tab is a
+  flyout. x, middle button, Delete, moving, buttons such as the sound, dot, spinner, groups, "New tab" with a menu.
+- A flyout doesn't expand while one of its neighbours is moved. `rowDrag.ts` knows the rows of the tabs.
+- Not tested: a narrow tab above a `<webview>`, only possible in Persephone.
+
 ### Flyout
 - `Flyout` shows a small part of its content on the page, and lifts all of it above the page under the mouse, in one of four
   directions. A toolbar shows its first line and how many controls are out of sight.

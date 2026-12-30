@@ -11,7 +11,7 @@ export const flyout: Story = {
         "direction says where it grows. The opposite edge stays in its place, so choose the direction away from the edge of the window.",
         "The panel around it, with its edge, belongs to the page: put the flyout into it, not the panel into the flyout.",
         "In narrow tabs the icon comes first. With direction: “left” it comes last (flex-direction: row-reverse).",
-        "Tabs are one flyout each. When one is expanded, the next one expands at once.",
+        "Tabs are one flyout each. When one is expanded, the next one expands at once. For tabs that are opened, closed and moved there is the Tab list.",
         "To keep it open, for example with a pin, set disabled: then all of the content is on the page, which makes room for it. The button for it belongs to the page.",
         "Don't hide in it what the user has to see, such as an error or a filter that is set. onToggle(false) is the moment to move that to the front.",
     ],

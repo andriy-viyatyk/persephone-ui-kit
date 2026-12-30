@@ -1,0 +1,268 @@
+/*
+ * Tabs below each other. Every line is a flyout, which only works when the list is narrow (data-narrow, from TabList.ts);
+ * otherwise the tab lies in the page. --width is that of the list.
+ */
+.pk-tabs {
+    --edge-distance: 4px;
+
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden auto;
+    padding: 3px var(--edge-distance);
+    color: var(--pk-text);
+    font-family: var(--pk-font);
+    font-size: var(--pk-font-size);
+    scrollbar-color: var(--pk-scrollbar) transparent;
+    scrollbar-width: thin;
+    transition: scrollbar-color 0.3s ease;
+    user-select: none;
+}
+
+.pk-tabs[hidden] {
+    display: none;
+}
+
+@media (hover: hover) {
+    .pk-tabs:not(:hover, :active) {
+        scrollbar-color: transparent transparent;
+    }
+}
+
+/* A scrollbar would cover half of the icons. */
+.pk-tabs[data-narrow] {
+    scrollbar-width: none;
+}
+
+/* The distance between two tabs is in the lines, so the mouse is always on one of them. */
+.pk-tab-row {
+    padding-block: 1px;
+}
+
+.pk-tab {
+    display: flex;
+    align-items: center;
+    height: var(--pk-height);
+    border-radius: var(--pk-radius-control);
+    cursor: pointer;
+}
+
+.pk-tab:hover,
+.pk-tab[data-menu] {
+    background: var(--pk-control);
+}
+
+.pk-tab[data-selected] {
+    background: var(--pk-selected-rest);
+}
+
+/* All of the tab is the ground, also below the x. */
+.pk-tab > .pk-tab-name {
+    --ground: transparent;
+    --ground-hover: transparent;
+    --ground-active: transparent;
+
+    flex: 1 1 auto;
+    justify-content: start;
+    min-width: 0;
+    padding: 0 6px 0 5px;
+    overflow: hidden;
+}
+
+/* The ring goes around the whole tab, as its ground does. */
+.pk-tab > .pk-tab-name:focus-visible {
+    outline: none;
+}
+
+.pk-tab:has(> .pk-tab-name:focus-visible) {
+    outline: 2px solid var(--pk-focus);
+    outline-offset: -2px;
+}
+
+.pk-tab[data-selected] > .pk-tab-name {
+    color: var(--pk-text-strong);
+}
+
+.pk-tab-icon {
+    position: relative;
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--pk-icon);
+    height: var(--pk-icon);
+    color: var(--pk-text-muted);
+}
+
+.pk-tab-icon:empty {
+    display: none;
+}
+
+/* Many pictures of web pages are black, and wouldn't be seen in a dark theme. */
+.pk-tab-icon > img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 0 1.5px var(--pk-text-strong));
+}
+
+.pk-tab-icon > .pk-dot {
+    position: absolute;
+    right: -2px;
+    bottom: -2px;
+    width: 7px;
+    height: 7px;
+}
+
+/* The ground around the dot has many colours, so the icon gets a gap there instead of the dot an edge. */
+.pk-tab-icon:has(> .pk-dot) > :first-child:not(.pk-spinner, .pk-dot) {
+    mask: radial-gradient(circle at calc(100% - 1.5px) calc(100% - 1.5px), transparent 5px, #000 5.5px);
+}
+
+.pk-tab-label {
+    overflow: hidden;
+    min-width: 0;
+    line-height: var(--pk-height);
+    text-overflow: ellipsis;
+}
+
+.pk-tab > .pk-icon-button {
+    width: 22px;
+    height: 22px;
+    border-radius: var(--pk-radius-small);
+}
+
+.pk-tab > .pk-icon-button:last-child {
+    margin-right: 2px;
+}
+
+.pk-tab > .pk-icon-button:focus-visible {
+    outline-offset: -2px;
+}
+
+/* The x: only where the user is, and in the selected tab */
+@media (hover: hover) {
+    .pk-tabs:not([data-narrow]) .pk-tab:not(:hover, [data-selected], [data-menu], :focus-within) > .pk-tab-close {
+        display: none;
+    }
+
+    /* Its place stays free beside another button, or that one would move away from the mouse, and the x come there. */
+    .pk-tabs:not([data-tight]) .pk-tab:not(:hover, [data-selected], [data-menu], :focus-within) > .pk-icon-button + .pk-tab-close {
+        display: inline-flex;
+        visibility: hidden;
+    }
+}
+
+.pk-tabs[data-tight]:not([data-narrow]) .pk-icon-button {
+    display: none;
+}
+
+/* The button for a new tab */
+.pk-tab-add > .pk-tab-name {
+    color: var(--pk-text-muted);
+}
+
+.pk-tab-add:hover > .pk-tab-name {
+    color: var(--pk-text);
+}
+
+.pk-tab-add > .pk-icon-button > svg {
+    width: 12px;
+    height: 12px;
+}
+
+/* Narrow: the icon stands in the middle, and stays there when the tab grows. */
+.pk-tabs[data-narrow] {
+    --inset: calc((var(--width) - 2 * var(--edge-distance) - var(--pk-icon)) / 2);
+}
+
+.pk-tabs[data-narrow] .pk-tab {
+    max-width: 280px;
+}
+
+.pk-tabs[data-narrow] .pk-tab-name {
+    padding-left: var(--inset);
+}
+
+.pk-tabs[data-narrow][data-direction="left"] :is(.pk-tab, .pk-tab-name) {
+    flex-direction: row-reverse;
+}
+
+.pk-tabs[data-narrow][data-direction="left"] .pk-tab-name {
+    padding-right: var(--inset);
+    padding-left: 6px;
+}
+
+.pk-tabs[data-narrow][data-direction="left"] .pk-icon-button:last-child {
+    margin-right: 0;
+    margin-left: 2px;
+}
+
+.pk-tabs[data-narrow] .pk-tab-row:not([data-expanded]) :is(.pk-tab-label, .pk-icon-button) {
+    opacity: 0;
+}
+
+/* Tabs that belong together: a line at the edge */
+.pk-tab-row[data-group]::before {
+    position: absolute;
+    top: 3px;
+    bottom: 3px;
+    left: -3px;
+    width: 2px;
+    border-radius: 1px;
+    background: var(--pk-text-muted);
+    opacity: 0.45;
+    content: "";
+}
+
+.pk-tab-row[data-group="1"]::before {
+    opacity: 0.9;
+}
+
+.pk-tab-row[data-joined-above]::before {
+    top: 0;
+    border-start-start-radius: 0;
+    border-start-end-radius: 0;
+}
+
+.pk-tab-row[data-joined-below]::before {
+    bottom: 0;
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+}
+
+.pk-tabs[data-narrow][data-direction="left"] > * > .pk-tab-row::before {
+    right: -3px;
+    left: auto;
+}
+
+/* Moving a tab: it stays, pale; a line shows where it would be dropped. */
+.pk-tab[data-dragged] {
+    opacity: 0.45;
+}
+
+.pk-tab-row:has(.pk-tab:is([data-drop="before"], [data-drop="after"]))::after {
+    position: absolute;
+    z-index: 1;
+    top: -1px;
+    right: 2px;
+    left: 2px;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--pk-focus);
+    content: "";
+    pointer-events: none;
+}
+
+.pk-tab-row:has(.pk-tab[data-drop="after"])::after {
+    top: auto;
+    bottom: -1px;
+}
+
+.pk-tabs[data-drop] .pk-tab:not([data-selected]):hover {
+    background: none;
+}

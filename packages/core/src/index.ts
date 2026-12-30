@@ -18,6 +18,8 @@ export { MultiSelect, type MultiSelectProps } from "./components/select/MultiSel
 export { Select, type SelectProps } from "./components/select/Select.js";
 export { showProgress, type Progress, type ProgressOptions } from "./components/progress-overlay/showProgress.js";
 export { Splitter, type SplitterProps, type SplitterSize } from "./components/splitter/Splitter.js";
+export { TabList, type TabListProps } from "./components/tab-list/TabList.js";
+export type { TabButton, TabItem } from "./components/tab-list/TabView.js";
 export { Textarea, type TextareaProps } from "./components/textarea/Textarea.js";
 export { Tree, type TreeItem, type TreeProps } from "./components/tree/Tree.js";
 export { setTooltip, startTooltips, type TooltipContent } from "./components/tooltip/tooltip.js";

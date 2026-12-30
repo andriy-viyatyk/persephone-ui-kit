@@ -37,6 +37,8 @@ const DRAG_PAUSE = 300;
 export class Flyout extends View<FlyoutProps> implements Layer {
     /** There is one at a time, except for one inside of another. */
     private static current: Flyout | undefined;
+    /** What the user drags at the moment. */
+    private static dragged: Flyout | undefined;
     private static last = { line: "", time: -Infinity };
 
     /** Holds the content; this is what is lifted above the page. */
@@ -134,10 +136,13 @@ export class Flyout extends View<FlyoutProps> implements Layer {
         this.listen(root, "dragstart", () => {
             this.isDragging = true;
             this.draggedOver = performance.now();
+            Flyout.dragged = this;
         });
         this.listen(root, "dragend", () => (this.isDragging = false));
         for (const type of ["dragenter", "dragover"] as const) {
             this.listen(root, type, () => {
+                // A tab that is moved to another place among its neighbours: they would only be in the way.
+                if (Flyout.dragged?.isDragging && Flyout.dragged.line === this.line) return;
                 this.draggedOver = performance.now();
                 this.start(true);
             });

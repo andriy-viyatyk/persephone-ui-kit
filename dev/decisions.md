@@ -74,3 +74,9 @@ What was decided and why, so that it isn't discussed or undone again. How things
 | 2026-12-30 | A pin isn't part of the flyout: the page has the button, and shows the content in full while it is pinned. The flyout only has `disabled` for that. | user |
 | 2026-12-30 | A flyout lifts its content above the page as it is, not a copy, so what is typed or scrolled in it stays. In Persephone a second part is drawn beside the tab. | agent, approved |
 | 2026-12-30 | It waits 200 ms, but the next tab in a row expands at once. A click before that only does its job. | agent, approved |
+| 2026-12-30 | The tab list is for tabs such as those of the browser page. Persephone's page tabs are special and stay a component of Persephone. | user |
+| 2026-12-30 | The tab list becomes narrow by itself below 70px, as in Persephone, so a splitter or a pin of the page only changes the width. | agent, approved |
+| 2026-12-30 | The list keeps the selected tab and the order, the page the items. When the selected tab is taken out, the list selects the next one and tells it with `onChange`: the only case without the user. | agent, approved |
+| 2026-12-30 | The arrow keys select at once, as in the Terminal board. The browser page has no keys for its tabs. | agent, approved |
+| 2026-12-30 | The state of a tab is a dot at its icon, narrow or wide, so nothing moves when it expands. The Terminal board has it at the right end in a wide list. | agent, approved |
+| 2026-12-30 | A group has one line that joins its tabs, and a single tab has none; in Persephone every tab has its own. | agent, approved |

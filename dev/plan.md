@@ -29,8 +29,8 @@ The order is a proposal: the user names the next component. The names in bracket
 - [x] Splitter, collapsible panels (`Splitter`, `CollapsiblePanelStack`)
 - [x] Flyout: expands above the page under the mouse. For the narrow tabs of Persephone's browser page and Terminal board,
       and for toolbars with many controls
-- [ ] Tab list, narrow or wide: highlight, close button, sound icon, groups, moving tabs (`BrowserTabsPanel.ts` in
-      Persephone). Narrow, each tab is a flyout; check it there above a `<webview>`
+- [x] Tab list, narrow or wide: highlight, close button, sound icon, groups, moving tabs (`BrowserTabsPanel.ts` in
+      Persephone; not its page tabs). Narrow, each tab is a flyout; check it there above a `<webview>`
 - [ ] Date, path, tags, slider (`DateInput`, `PathInput`, `TagsInput`, `Slider`); choosing a colour by clicking on dots
       (`BrowserProfilesSection.ts` in Persephone)
 - [ ] Image viewport, minimap (`ImageViewport`, `Minimap`): decide whether they belong here

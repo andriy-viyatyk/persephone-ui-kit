@@ -156,7 +156,7 @@ export class RowDrag<Item extends ListItem> {
             const drop: Drop<Item> = { item, source, target: undefined, place: "after", event };
             return accepts(drop) ? { drop, mark: { index: this.rows.lastRow(), place: "after", level: 0 } } : undefined;
         }
-        const row = (event.target as Element).closest(".pk-list-row")!.getBoundingClientRect();
+        const row = (event.target as Element).closest(".pk-list-row, .pk-tab-row")!.getBoundingClientRect();
         const part = (event.clientY - row.top) / row.height;
         const nearest = part < 0.5 ? "before" : "after";
         const other = part < 0.5 ? "after" : "before";

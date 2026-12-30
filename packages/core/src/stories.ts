@@ -25,6 +25,7 @@ import { spinner } from "./components/spinner/spinner.story.js";
 import { tag } from "./components/tag/tag.story.js";
 import { segmentedControl } from "./components/segmented-control/segmentedControl.story.js";
 import { splitButton } from "./components/split-button/splitButton.story.js";
+import { tabList } from "./components/tab-list/tabList.story.js";
 import { textarea } from "./components/textarea/textarea.story.js";
 import { tooltip } from "./components/tooltip/tooltip.story.js";
 import { toolbar } from "./components/toolbar/toolbar.story.js";
@@ -40,6 +41,7 @@ export const stories: Story[] = [
     splitter,
     toolbar,
     flyout,
+    tabList,
     breadcrumb,
     button,
     iconButton,
