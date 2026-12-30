@@ -5,6 +5,11 @@ with the same title (`git log --grep "<title>"`).
 
 ## 2026-12-30
 
+### Tag, dot, spinner and progress bar
+- Styles only, no script. The progress bar is the native `<progress>`; in a panel it is a thin line below the header.
+- The attribute `data-tone` (success, warning, danger, info) is shared by tag, dot and progress bar: `theme/tone.css`.
+- A tag with a tone has a solid ground, because red text on a green selected row can't be read.
+
 ### Segmented control, split button and toolbar
 - Styles only, no script. The segmented control is made of native radio inputs, so the browser does the keyboard.
 - The arrow of the split button has no menu yet.

@@ -6,7 +6,7 @@ Read this first. It says where the work stands today; keep it to one screen.
 
 ## In progress
 
-Nothing. Segmented control, split button and toolbar were the last step; the user has approved them.
+Nothing. Tag, dot, spinner and progress bar were the last step; the user has approved them.
 
 ## Waiting for the user
 
@@ -15,4 +15,4 @@ Nothing. Segmented control, split button and toolbar were the last step; the use
 
 ## Next
 
-Tag, dot, spinner, progress: [plan](plan.md), section 2.
+Popover, tooltip, menu: [plan](plan.md), section 2.

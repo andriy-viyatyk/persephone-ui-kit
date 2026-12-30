@@ -59,7 +59,7 @@
 }
 
 /* An icon stands closer to the edge than a text, so that both look the same. */
-.pk-button:has(> svg:first-child) {
+.pk-button:has(> svg:first-child, > .pk-spinner:first-child) {
     padding-left: 7px;
 }
 

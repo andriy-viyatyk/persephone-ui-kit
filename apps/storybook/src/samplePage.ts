@@ -21,6 +21,7 @@ export function samplePage(): HTMLElement {
     <section class="pk-panel sb-sample-list">
         <header class="pk-panel-header">
             <h2 class="pk-panel-title">Requests</h2>
+            <span class="pk-tag">5</span>
             <button class="pk-icon-button pk-push" aria-label="Collapse all" title="Collapse all"><svg data-icon="tree-collapsed"></svg></button>
             <button class="pk-icon-button" aria-label="Add" title="Add"><svg data-icon="plus"></svg></button>
         </header>
@@ -80,6 +81,7 @@ export function samplePage(): HTMLElement {
         <section class="pk-panel sb-sample-response">
             <header class="pk-panel-header">
                 <h2 class="pk-panel-title">Response</h2>
+                <span class="pk-tag" data-tone="success">200 OK</span>
                 <div class="pk-segments pk-push" role="radiogroup" aria-label="Show">
                     <label><input type="radio" name="sample-show" checked>Body</label>
                     <label><input type="radio" name="sample-show">Headers</label>

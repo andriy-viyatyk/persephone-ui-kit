@@ -5,6 +5,10 @@ import { radio } from "./components/choice/radio.story.js";
 import { switchStory } from "./components/choice/switch.story.js";
 import { input } from "./components/input/input.story.js";
 import { panel } from "./components/panel/panel.story.js";
+import { dot } from "./components/dot/dot.story.js";
+import { progress } from "./components/progress/progress.story.js";
+import { spinner } from "./components/spinner/spinner.story.js";
+import { tag } from "./components/tag/tag.story.js";
 import { segmentedControl } from "./components/segmented-control/segmentedControl.story.js";
 import { splitButton } from "./components/split-button/splitButton.story.js";
 import { textarea } from "./components/textarea/textarea.story.js";
@@ -26,4 +30,8 @@ export const stories: Story[] = [
     radio,
     switchStory,
     segmentedControl,
+    tag,
+    dot,
+    spinner,
+    progress,
 ];

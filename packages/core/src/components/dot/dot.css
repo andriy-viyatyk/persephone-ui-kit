@@ -1,0 +1,31 @@
+.pk-dot {
+    display: inline-block;
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--tone, var(--pk-text-muted));
+}
+
+.pk-dot[hidden] {
+    display: none;
+}
+
+.pk-dot[data-size="large"] {
+    width: 12px;
+    height: 12px;
+}
+
+/* In the corner of an icon button: something is new behind it. */
+.pk-icon-button:has(> .pk-dot) {
+    position: relative;
+}
+
+.pk-icon-button > .pk-dot {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 7px;
+    height: 7px;
+    box-shadow: 0 0 0 2px var(--pk-surface);
+}

@@ -1,0 +1,129 @@
+/* Without a tone it takes the colour of the text around it, so it fits on a selected row too. */
+.pk-tag {
+    --ground: 14%;
+
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: var(--pk-gap-small);
+    box-sizing: border-box;
+    min-width: var(--pk-tag);
+    max-width: 100%;
+    height: var(--pk-tag);
+    margin: 0;
+    padding: 0 7px;
+    border: 0;
+    border-radius: var(--pk-radius-small);
+    outline: 0 solid transparent;
+    background: color-mix(in srgb, currentColor var(--ground), transparent);
+    color: inherit;
+    font-family: var(--pk-font);
+    font-size: var(--pk-font-size-small);
+    font-weight: normal;
+    line-height: 1;
+    vertical-align: middle;
+    white-space: nowrap;
+    transition: background-color var(--pk-transition);
+}
+
+.pk-tag[hidden] {
+    display: none;
+}
+
+/* The tone alone is too weak as a text in light themes. The ground is solid: red text on a green selected row can't be read. */
+.pk-tag[data-tone] {
+    background: color-mix(in srgb, var(--tone) var(--ground), var(--pk-surface));
+    color: color-mix(in srgb, var(--tone), var(--pk-text) 25%);
+}
+
+.pk-tag > svg {
+    width: 12px;
+    height: 12px;
+}
+
+.pk-tag:has(> svg:first-child, > .pk-dot:first-child) {
+    padding-left: 5px;
+}
+
+/* A text that may be cut off when there is no room */
+.pk-tag:has(> .pk-tag-text) {
+    flex: 0 1 auto;
+}
+
+.pk-tag-text {
+    overflow: hidden;
+    min-width: 0;
+    line-height: var(--pk-tag);
+    text-overflow: ellipsis;
+}
+
+/* On a <button>: a filter that is on or off */
+button.pk-tag {
+    --ground: 10%;
+
+    color: var(--pk-text-muted);
+    cursor: pointer;
+    user-select: none;
+}
+
+button.pk-tag:hover {
+    --ground: 18%;
+
+    color: var(--pk-text-strong);
+}
+
+button.pk-tag:focus-visible,
+.pk-tag-remove:focus-visible {
+    outline: 2px solid var(--pk-focus);
+    outline-offset: 1px;
+}
+
+/* The edge is for a theme whose accent is almost grey. */
+button.pk-tag[aria-pressed="true"] {
+    background: var(--pk-accent);
+    box-shadow: inset 0 0 0 1px var(--pk-accent-edge);
+    color: var(--pk-accent-text);
+}
+
+button.pk-tag[aria-pressed="true"]:hover {
+    background: var(--pk-accent-hover);
+}
+
+button.pk-tag:disabled {
+    opacity: 0.45;
+    pointer-events: none;
+}
+
+/* The cross that takes the tag away */
+.pk-tag:has(> .pk-tag-remove) {
+    padding-right: 2px;
+}
+
+.pk-tag-remove {
+    display: grid;
+    flex: none;
+    place-content: center;
+    box-sizing: border-box;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--pk-radius-mark);
+    outline: 0 solid transparent;
+    background: none;
+    color: inherit;
+    opacity: 0.7;
+    cursor: pointer;
+}
+
+.pk-tag-remove > svg {
+    width: 12px;
+    height: 12px;
+}
+
+.pk-tag-remove:hover {
+    background: color-mix(in srgb, currentColor 18%, transparent);
+    opacity: 1;
+}

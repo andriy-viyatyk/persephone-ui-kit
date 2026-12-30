@@ -73,6 +73,9 @@
     --pk-focus: var(--p-accent-hover); /* ring around what has the keyboard */
     --pk-danger: var(--p-error); /* errors, actions that delete */
     --pk-danger-tint: color-mix(in srgb, var(--p-error) 16%, transparent); /* ground of a danger button under the mouse */
+    --pk-success: var(--p-success); /* it worked, it runs */
+    --pk-warning: var(--p-warning); /* look at it, but it isn't an error */
+    --pk-info: var(--p-link); /* something new */
 
     /* Text sizes */
     --pk-font: var(--p-font-family, Consolas, "Ubuntu Mono", "DejaVu Sans Mono", Menlo, monospace); /* font of all text */
@@ -87,6 +90,7 @@
     --pk-height-bar: 38px; /* header of a panel, toolbar */
     --pk-icon: 16px; /* icons in controls */
     --pk-mark: 16px; /* checkbox and radio button */
+    --pk-tag: 20px; /* height of a tag */
 
     /* Corners. The smaller the thing, the smaller its corner. */
     --pk-radius-panel: 10px; /* panels, dialogs */

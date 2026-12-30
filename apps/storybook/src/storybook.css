@@ -143,7 +143,7 @@ body {
 }
 
 [data-copied] {
-    color: var(--p-success) !important;
+    color: var(--pk-success) !important;
 }
 
 .sb-rules {

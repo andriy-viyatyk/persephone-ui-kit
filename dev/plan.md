@@ -17,13 +17,14 @@ The order is a proposal: the user names the next component. The names in bracket
 - [x] Checkbox, radio button, switch (`Checkbox`, `RadioGroup`, `Switch`)
 - [x] Textarea (`Textarea`), instead of the native `<textarea>`; with it the base class for behaviour
 - [x] Segmented control, split button, toolbar (`SegmentedControl`, `SplitButton`, `Toolbar`)
-- [ ] Tag, dot, spinner, progress (`Tag`, `Dot`, `Spinner`, `ProgressBar`)
+- [x] Tag, dot, spinner, progress (`Tag`, `Dot`, `Spinner`, `ProgressBar`)
 - [ ] Popover, tooltip, menu (`Popover`, `Tooltip`, `Menu`); the split button gets its menu
 - [ ] Dialog, notification, progress overlay (`Dialog`, `Notification`, `Progress`)
 - [ ] `render-grid` moves in; list, select, multi-select (`ListBox`, `Select`, `MultiSelect`, `MultiListBox`)
 - [ ] Tree, breadcrumb, category list (`Tree`, `Breadcrumb`, `CategoryList`)
 - [ ] Splitter, collapsible panels (`Splitter`, `CollapsiblePanelStack`)
-- [ ] Date, path, tags, slider (`DateInput`, `PathInput`, `TagsInput`, `Slider`)
+- [ ] Date, path, tags, slider (`DateInput`, `PathInput`, `TagsInput`, `Slider`); choosing a colour by clicking on dots
+      (`BrowserProfilesSection.ts` in Persephone)
 - [ ] Image viewport, minimap (`ImageViewport`, `Minimap`): decide whether they belong here
 
 ## 3. Large parts

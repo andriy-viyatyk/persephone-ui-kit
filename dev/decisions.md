@@ -16,3 +16,6 @@ What was decided and why, so that it isn't discussed or undone again. How things
 | 2026-12-30 | The toolbar has no arrow keys, only Tab: the toolbars of Persephone have none either, only the one in its storybook. So it needs no script. | agent, approved |
 | 2026-12-30 | A toolbar that is too narrow takes a second row, so that nothing gets out of reach. Persephone cuts it off. | agent, approved |
 | 2026-12-30 | `data-size="small"` on a toolbar makes everything in it small. It changes the variables `--pk-height` and others, so every new control has to be made from them. | agent, approved |
+| 2026-12-30 | The spinner is the turning icon of Persephone, not a ring. | user |
+| 2026-12-30 | A tag has one look and one size; Persephone has "filled" and "outlined" in two sizes. | agent, approved |
+| 2026-12-30 | The progress bar has the accent; Persephone's is blue. | agent, approved |
