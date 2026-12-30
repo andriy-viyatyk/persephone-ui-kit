@@ -1,6 +1,6 @@
 import "@persephone-ui/core/core.css";
 import "./storybook.css";
-import { fillIcons, icon, List, startClearButtons, startTooltips } from "@persephone-ui/core";
+import { fillIcons, icon, List, Splitter, startClearButtons, startTooltips } from "@persephone-ui/core";
 import { stories } from "@persephone-ui/core/stories";
 import { el } from "./dom.js";
 import { iconsPage } from "./iconsPage.js";
@@ -40,6 +40,7 @@ const nav = new List({
     onChange: (id) => (location.hash = `/${id}`),
 });
 const content = el("main", "sb-content");
+const navWidth = new Splitter({ label: "Width of the page list", size: 190, min: 120, minOther: 300 });
 
 const themeButtons = themes.map((theme) =>
     el("button", { className: "pk-button", type: "button", onclick: () => chooseTheme(theme.id) }, theme.name),
@@ -52,7 +53,7 @@ themeButtons[0]!.classList.add("pk-push");
 
 document.querySelector("#app")!.append(
     el("header", "pk-panel sb-top", toolbar),
-    el("div", "sb-columns", el("nav", "pk-panel sb-nav", nav.mount()), content),
+    el("div", "sb-columns", el("nav", "pk-panel sb-nav", nav.mount()), navWidth.mount(), content),
 );
 
 for (const button of themeButtons) button.dataset.size = "small";

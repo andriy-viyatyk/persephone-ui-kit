@@ -16,6 +16,8 @@ import { select } from "./components/select/select.story.js";
 import { menu } from "./components/menu/menu.story.js";
 import { panel } from "./components/panel/panel.story.js";
 import { dot } from "./components/dot/dot.story.js";
+import { panelStack } from "./components/panel-stack/panelStack.story.js";
+import { splitter } from "./components/splitter/splitter.story.js";
 import { popover } from "./components/popover/popover.story.js";
 import { progress } from "./components/progress/progress.story.js";
 import { spinner } from "./components/spinner/spinner.story.js";
@@ -33,6 +35,8 @@ export type { ApiRow, Example, Story } from "./story.js";
 /** In the order in which the storybook lists them. */
 export const stories: Story[] = [
     panel,
+    panelStack,
+    splitter,
     toolbar,
     breadcrumb,
     button,

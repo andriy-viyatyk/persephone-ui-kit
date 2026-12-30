@@ -1,0 +1,92 @@
+/*
+ * It lies in the gap between two panels (--gap, from Splitter.ts) and adds nothing to it. Where there is no gap, inside of
+ * a panel, it is the line between the two parts.
+ */
+.pk-splitter {
+    --thickness: max(var(--gap, 0px), 1px);
+
+    position: relative;
+    z-index: 1;
+    flex: none;
+    align-self: stretch;
+    outline: 0;
+    touch-action: none;
+    user-select: none;
+}
+
+.pk-splitter[data-direction="row"] {
+    width: var(--thickness);
+    margin: 0 calc(-1 * var(--gap, 0px));
+    cursor: ew-resize;
+}
+
+.pk-splitter[data-direction="column"] {
+    height: var(--thickness);
+    margin: calc(-1 * var(--gap, 0px)) 0;
+    cursor: ns-resize;
+}
+
+/* Clearer than other lines in a panel, because one can take it. */
+.pk-splitter[data-flat] {
+    background: var(--pk-border);
+}
+
+/* What the mouse can take: 8 pixels, also of a thin line */
+.pk-splitter::before {
+    position: absolute;
+    inset: 0;
+    content: "";
+}
+
+.pk-splitter[data-direction="row"]::before {
+    inset-inline: calc((var(--thickness) - 8px) / 2);
+}
+
+.pk-splitter[data-direction="column"]::before {
+    inset-block: calc((var(--thickness) - 8px) / 2);
+}
+
+/* The mark: seen under the mouse, while dragging, and with the keyboard */
+.pk-splitter::after {
+    position: absolute;
+    border-radius: 1px;
+    background: var(--pk-control-active);
+    content: "";
+    opacity: 0;
+    transition: opacity var(--pk-transition);
+}
+
+/* It ends where the round corners of the panels begin. */
+.pk-splitter[data-direction="row"]::after {
+    inset: var(--pk-radius-panel) calc((var(--thickness) - 2px) / 2);
+}
+
+.pk-splitter[data-direction="column"]::after {
+    inset: calc((var(--thickness) - 2px) / 2) var(--pk-radius-panel);
+}
+
+.pk-splitter[data-flat][data-direction="row"]::after {
+    inset-block: 0;
+}
+
+.pk-splitter[data-flat][data-direction="column"]::after {
+    inset-inline: 0;
+}
+
+/* Not at once, because the mouse often only crosses it. */
+.pk-splitter:hover::after {
+    opacity: 1;
+    transition-delay: 0.1s;
+}
+
+.pk-splitter:is([data-dragging], :focus-visible)::after {
+    background: var(--pk-focus);
+    opacity: 1;
+    transition-delay: 0s;
+}
+
+/* The panel that it resizes, or the one on its other side, isn't there. */
+[hidden] + .pk-splitter,
+.pk-splitter:has(+ [hidden]) {
+    display: none;
+}

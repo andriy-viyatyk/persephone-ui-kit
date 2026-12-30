@@ -6,7 +6,7 @@ Read this first. It says where the work stands today; keep it to one screen.
 
 ## In progress
 
-Nothing. The breadcrumb, the category list and the scrollbar of a panel were the last step; the user has approved them.
+Nothing. The splitter and the collapsible panels were the last step; the user has approved them.
 
 ## Waiting for the user
 
@@ -15,4 +15,4 @@ Nothing. The breadcrumb, the category list and the scrollbar of a panel were the
 
 ## Next
 
-Splitter and collapsible panels: [plan](plan.md), section 2.
+Date, path, tags, slider, and choosing a colour: [plan](plan.md), section 2.

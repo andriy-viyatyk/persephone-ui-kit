@@ -21,6 +21,8 @@ export const texts = {
     back: "Back",
     /** The button for the parts of a breadcrumb that have no room. */
     more: "More",
+    /** What a splitter does. For a screen reader. */
+    resize: "Resize",
     selectAll: "Select all",
     /** The same while searching: only those that are found. */
     selectFound: "Select all found",

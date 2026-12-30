@@ -1,0 +1,121 @@
+/* A panel that opens and closes: <details class="pk-panel"> with a <summary class="pk-panel-header">. */
+details.pk-panel {
+    --pk-height-bar: 32px;
+
+    flex: none;
+}
+
+details.pk-panel::details-content {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+}
+
+details.pk-panel > .pk-panel-header {
+    padding-left: 8px;
+    list-style: none;
+    cursor: pointer;
+    user-select: none;
+    transition: background-color var(--pk-transition);
+}
+
+details.pk-panel > .pk-panel-header::-webkit-details-marker {
+    display: none;
+}
+
+details.pk-panel:not([open]) > .pk-panel-header {
+    border-bottom-color: transparent;
+}
+
+details.pk-panel > .pk-panel-header:hover {
+    background: var(--pk-control);
+}
+
+/* A button in it is what one would press then. */
+details.pk-panel > .pk-panel-header:has(:is(button, a, input, label):hover) {
+    background: none;
+}
+
+details.pk-panel > .pk-panel-header:focus-visible {
+    border-radius: calc(var(--pk-radius-panel) - 1px);
+    outline: 2px solid var(--pk-focus);
+    outline-offset: -2px;
+}
+
+/* The arrow. Drawn here, so that the header needs nothing in it. */
+details.pk-panel > .pk-panel-header::before {
+    flex: none;
+    box-sizing: border-box;
+    width: 7px;
+    height: 7px;
+    margin: 0 4px 0 2px;
+    border: solid var(--pk-text-muted);
+    border-width: 0 1px 1px 0;
+    content: "";
+    transform: translateX(-1px) rotate(-45deg);
+    transition: transform 0.15s ease-out;
+}
+
+details.pk-panel[open] > .pk-panel-header::before {
+    transform: translateY(-2px) rotate(45deg);
+}
+
+details.pk-panel > .pk-panel-header > svg,
+.pk-panel-stack-icon > svg {
+    color: var(--pk-text-muted);
+}
+
+details.pk-panel:not([open]) > .pk-panel-header > .pk-panel-title {
+    color: var(--pk-text);
+    font-weight: normal;
+}
+
+details.pk-panel > .pk-panel-header :is(.pk-icon-button, .pk-button) {
+    --pk-height: var(--pk-height-small);
+}
+
+/* Panels below each other, of which one is open and has all the room */
+.pk-panel-stack {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: var(--pk-gap-panels);
+    box-sizing: border-box;
+    min-width: 0;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden auto; /* when there are more headers than fit */
+    border-radius: var(--pk-radius-panel);
+    scrollbar-color: var(--pk-scrollbar) transparent;
+    scrollbar-width: thin;
+}
+
+.pk-panel-stack > .pk-panel {
+    flex: 0 0 34px; /* the header and the edge */
+    transition: flex-grow 0.15s ease-out;
+}
+
+.pk-panel-stack > .pk-panel[open] {
+    flex-grow: 1;
+    min-height: 120px;
+}
+
+/* Only to find them; what is in them stands in the header. */
+.pk-panel-stack-icon,
+.pk-panel-stack-actions {
+    display: contents;
+}
+
+/* What closes is seen until it is closed. */
+.pk-panel-stack > .pk-panel::details-content {
+    transition: content-visibility 0.15s allow-discrete;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pk-panel-stack > .pk-panel,
+    .pk-panel-stack > .pk-panel::details-content,
+    details.pk-panel > .pk-panel-header::before {
+        transition: none;
+    }
+}

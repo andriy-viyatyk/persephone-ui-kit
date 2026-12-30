@@ -1,4 +1,4 @@
-import { ask, List, Menu, MultiSelect, notify, Select, showProgress, Textarea } from "@persephone-ui/core";
+import { ask, List, Menu, MultiSelect, notify, Select, showProgress, Splitter, Textarea } from "@persephone-ui/core";
 import { el } from "./dom.js";
 
 /** All components together, to judge the look of a whole page. */
@@ -158,5 +158,7 @@ export function samplePage(): HTMLElement {
                 : [{ label: "New request", icon: "plus" }],
     });
     button(".sb-sample-list .pk-panel-body").append(requests.mount());
+    const listWidth = new Splitter({ label: "Width of the requests", size: 230, min: 140, minOther: 300 });
+    button(".sb-sample-list").after(listWidth.mount());
     return page;
 }

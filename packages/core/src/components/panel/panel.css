@@ -24,6 +24,10 @@
     color: var(--pk-text);
 }
 
+.pk-panel[hidden] {
+    display: none;
+}
+
 .pk-panel-header {
     display: flex;
     flex: none;

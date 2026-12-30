@@ -26,7 +26,7 @@ The order is a proposal: the user names the next component. The names in bracket
 - [x] Breadcrumb, category list (`Breadcrumb`, `CategoryList`)
 - [ ] What Persephone's Explorer needs of the tree besides: several selected items (Ctrl, Shift, Ctrl+A), dragging them
       together, a root that can't be closed, a second, paler label
-- [ ] Splitter, collapsible panels (`Splitter`, `CollapsiblePanelStack`)
+- [x] Splitter, collapsible panels (`Splitter`, `CollapsiblePanelStack`)
 - [ ] Date, path, tags, slider (`DateInput`, `PathInput`, `TagsInput`, `Slider`); choosing a colour by clicking on dots
       (`BrowserProfilesSection.ts` in Persephone)
 - [ ] Image viewport, minimap (`ImageViewport`, `Minimap`): decide whether they belong here

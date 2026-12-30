@@ -22,7 +22,6 @@ body {
 
 .sb-nav {
     flex: none;
-    width: 190px;
 }
 
 .sb-content {
@@ -212,11 +211,6 @@ body {
     flex: 1;
     gap: var(--pk-gap-panels);
     min-height: 0;
-}
-
-.sb-sample-list {
-    flex: none;
-    width: 230px;
 }
 
 .sb-sample-right {

@@ -65,3 +65,7 @@ What was decided and why, so that it isn't discussed or undone again. How things
 | 2026-12-30 | A category list shows one level at a time, as in Persephone, and isn't a tree: it is for a narrow panel. New: categories in categories, search in all levels, keyboard, no arrows and no empty place when there are no categories. | agent, approved |
 | 2026-12-30 | In a category list a click on the open category selects all of it, as in Persephone; when it is selected already, the click goes back. | agent, approved |
 | 2026-12-30 | Breadcrumb and category list both divide at `/` by themselves. In Persephone the category list divides at `:`. | agent, approved |
+| 2026-12-30 | The splitter is the gap between two panels, and is seen only under the mouse; in Persephone it is a bar of its own. It sets the size of the panel itself, and tells the page only at the end of dragging. | agent, approved |
+| 2026-12-30 | A splitter always leaves room for the panel on the other side, also when the window gets smaller. In Persephone every page calculates that. New: double click for the first size, keyboard, percent. | agent, approved |
+| 2026-12-30 | In a stack one panel is always open, and a click on its header opens the one before it, as in Persephone. The content of a closed panel stays. | agent, approved |
+| 2026-12-30 | A collapsible panel is the native `<details>`, so a single one needs no script. | agent, approved |

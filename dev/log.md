@@ -5,6 +5,11 @@ with the same title (`git log --grep "<title>"`).
 
 ## 2026-12-30
 
+### Splitter and collapsible panels
+- `Splitter` lies in the gap between two panels, resizes one of them, and leaves room for the other.
+- `<details class="pk-panel">` is a collapsible panel; `PanelStack` has several, of which one is always open.
+- The storybook uses the splitter beside its page list and on the sample page.
+
 ### Breadcrumb, category list, and the scrollbar of a panel
 - `Breadcrumb`: a path as text; the first parts go into a menu when there is too little room.
 - `CategoryList` extends `List`: names in categories, one level at a time, with numbers. `isInCategory()` is the filter.
