@@ -6,7 +6,7 @@ Read this first. It says where the work stands today; keep it to one screen.
 
 ## In progress
 
-Nothing. Of the data grid, [`dev/tasks/av-grid.md`](tasks/av-grid.md), steps 1 to 3 are approved.
+Nothing. Of the data grid, [`dev/tasks/av-grid.md`](tasks/av-grid.md), steps 1 to 4 are approved.
 
 ## Waiting for the user
 
@@ -16,6 +16,6 @@ Nothing. Of the data grid, [`dev/tasks/av-grid.md`](tasks/av-grid.md), steps 1 t
 
 ## Next
 
-1. The data grid, step 4: the two bugs of the engine, and its speed.
+1. The data grid, step 5: stories, the reference for agents, the guide for moving over.
 
 See the [plan](plan.md), section 3.

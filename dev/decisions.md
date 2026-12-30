@@ -138,3 +138,4 @@ What was decided and why, so that it isn't discussed or undone again. How things
 | 2026-12-30 | A preset below two months, such as "Last month", selects its days, and the filter or the dropdown of the date range input stays open, so that the user can look at the range and change it. | user |
 | 2026-12-30 | A day in the filter bar looks as in the date field, 2026-03-11, and not as in the cells, which use the format of the computer. | agent, approved |
 | 2026-12-30 | The presets below a calendar stand in one line. Those that have no room are in the menu of the last button, "…". | user |
+| 2026-12-30 | The root of the engine is a flex column when it has `growToHeight`, written inline, because the engine has no stylesheet. | agent, approved |

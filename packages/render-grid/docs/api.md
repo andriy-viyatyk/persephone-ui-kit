@@ -110,7 +110,7 @@ later, and a listener bound to it goes along.
 | `overscanRow`, `overscanColumn` | `number` | `0` | Rows and columns drawn ahead, in the direction of the scroll. A browser scrolls first and tells the page afterwards, so with `0` a fast wheel shows a blank edge. 4 rows cover it. |
 | `whiteSpaceY`, `whiteSpaceX` | `number` | `20` | Room after the last row and column. `whiteSpaceY` is `0` by default with `stickyBottom`; `whiteSpaceX` is not used with `stickyRight`, `fitToWidth` or a percentage column. |
 | `height` | `string` | — | CSS height of the root. |
-| `growToHeight`, `growToWidth` | `string` | — | A cap instead: the root is as large as its content, up to this. A scrollbar on the other axis is part of that size, and within the cap. |
+| `growToHeight`, `growToWidth` | `string` | — | A cap instead: the root is as large as its content, up to this. A scrollbar on the other axis is part of that size, and within the cap. In a flex container with less room it is lower than the cap, and scrolls. In a block with a height of its own, write `"min(300px, 100%)"`. With `growToHeight` the root has an inline `display`: to hide it from a stylesheet needs `!important`. |
 | `fitToWidth` | `boolean` | `false` | No room after the last column, and no sideways scrolling while the columns fit. Fixed widths are not stretched. |
 | `className`, `name` | `string` | — | A class of the root, and its `data-name`. |
 | `watchHost` | `boolean` | `true` | See [Surviving a host that moves the grid](#surviving-a-host-that-moves-the-grid). |

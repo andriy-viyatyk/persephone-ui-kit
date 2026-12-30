@@ -387,7 +387,7 @@ see [What a copy carries](#what-a-copy-carries).
 | `headerHeight` | `number` | `rowHeight` | The header's own height — one header *band*, so with [`group`](#group--two-level-headers) shown the header is `headerHeight * 2`. Set it when tall rows (multi-line cell content) should not drag a one-line header up with them. The default is live: a grid that never sets it follows every later `rowHeight`. Footer rows keep `rowHeight`. |
 | `fitToWidth` | `boolean` | `false` | Keep the grid as wide as its host: no slack after the last column, and no sideways scrolling while the columns fit. Percentage [`width`](#width)s divide the space that is left, as they do without it. **Fixed widths are not stretched**: give one column a percentage, usually `"100%"`, to fill the width. Columns that do not fit scroll. |
 | `cellBorders` | `boolean` | `true` | `false` gives a borderless list look. |
-| `growToHeight` | `string` | — | CSS height cap: the grid grows to its content up to this, instead of filling its parent. A horizontal scrollbar is part of the height, and within the cap. |
+| `growToHeight` | `string` | — | CSS height cap: the grid grows to its content up to this, instead of filling its parent. A horizontal scrollbar is part of the height, and within the cap. In a flex container with less room it gets lower, and scrolls. |
 | `growToWidth` | `string` | — | The same, horizontally. |
 | `overscanRow` | `number` | `4` | Extra rows rendered outside the viewport. |
 | `overscanColumn` | `number` | `1` | Extra columns. |

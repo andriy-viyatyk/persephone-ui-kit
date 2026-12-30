@@ -274,7 +274,6 @@ export abstract class ListBase<Item extends ListItem, Props extends ListBaseProp
         this.showState();
         this.engine.setOptions(this.engineOptions());
         this.readRowHeight();
-        this.fitScrollbar();
         this.redraw();
         if ("value" in changes) this.goToStart();
         // Typed before the items were there
@@ -295,7 +294,6 @@ export abstract class ListBase<Item extends ListItem, Props extends ListBaseProp
     protected showRows(): void {
         this.showState();
         this.engine.setOptions(this.engineOptions());
-        this.fitScrollbar();
         this.redraw();
     }
 
@@ -355,16 +353,6 @@ export abstract class ListBase<Item extends ListItem, Props extends ListBaseProp
 
     protected redraw(what: RerenderInfo = { all: true }): void {
         this.engine.model.update(what);
-    }
-
-    /**
-     * Before fewer rows are drawn. Otherwise the browser moves the scrollbar of the engine to the new end, the engine
-     * takes that for a drag by the user, and what should be in view then isn't.
-     */
-    private fitScrollbar(): void {
-        const bar = this.engine.root.querySelector<HTMLElement>(".pk-render-scrollbar-y")!;
-        const end = Math.max(0, this.shown.length * this.rowHeight + ROOM - this.box.clientHeight);
-        if (bar.scrollTop > end) bar.scrollTop = end;
     }
 
     // Rows

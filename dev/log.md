@@ -5,6 +5,14 @@ with the same title (`git log --grep "<title>"`).
 
 ## 2026-12-30
 
+### The data grid, step 4: the engine
+- After the rows or columns get fewer, the view no longer jumps to the end, a scroll to a row arrives, and no frame is
+  painted without rows.
+- What grows with its rows (`growToHeight`) gets lower and scrolls in a lower flex container. The workarounds in `ListBase`
+  and `list.css` are gone.
+- As fast as the old grid with 100,000 rows; the numbers are in `dev/tasks/av-grid.md`.
+- 2,096 unit tests; tested in Edge, not in Persephone's own browser or with touch.
+
 ### The data grid, step 3, part 2: ranges, periods and ready values
 - Conditions "is in the range" and "is outside the range", for numbers and for dates. Columns with dates open with it.
 - `NumberRange` in `core`: two fields and a calculator, also for boards; `calculate()` is its arithmetic.

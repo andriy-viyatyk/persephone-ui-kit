@@ -20,17 +20,6 @@
     height: auto;
 }
 
-/* Where there is less room than its rows need, what scrolls gets lower too. The engine alone would only cut it off. */
-.pk-list[data-grows] > .pk-list-rows {
-    display: flex;
-    flex-direction: column;
-}
-
-.pk-list[data-grows] > .pk-list-rows > .pk-render-viewport {
-    flex: 0 1 auto;
-    min-height: 0;
-}
-
 .pk-list[data-size="small"] {
     --pk-height: var(--pk-height-small);
     --pk-font-size: var(--pk-font-size-small);
@@ -49,8 +38,9 @@
     --pk-radius-small: 4px;
 }
 
+/* Against the engine, which writes the display of a box that grows. */
 .pk-list[data-message] > .pk-list-rows {
-    display: none;
+    display: none !important;
 }
 
 /* Above the rows: the list's own search, and "Select all" */

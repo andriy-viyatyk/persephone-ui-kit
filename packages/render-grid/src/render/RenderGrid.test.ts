@@ -1034,6 +1034,67 @@ describe("own scrollbars", () => {
         expect(grid.container.scrollTop).toBe(90);
     });
 
+    describe("content that gets shorter", () => {
+        /** At row 900 of 1,000, then only 100 are left, and the browser has moved the thumb to their end. */
+        async function shortened() {
+            let rowCount = 1000;
+            const { grid } = track(createGrid({ rowCount: () => rowCount, whiteSpaceY: 0 }));
+            const y = stripsOf(grid).y!;
+            Object.defineProperty(y, "clientHeight", { configurable: true, get: () => 200 });
+            Object.defineProperty(y, "scrollHeight", { configurable: true, get: () => rowCount * 20 });
+            grid.container.scrollTop = 18000;
+            grid.container.dispatchEvent(new Event("scroll"));
+            for (let i = 0; i < 3; i++) await nextFrame();
+            expect(y.scrollTop).toBe(18000);
+
+            rowCount = 100;
+            y.scrollTop = 1800;
+            return { grid, y };
+        }
+
+        it("does not take the thumb's new place for a drag", async () => {
+            const { grid, y } = await shortened();
+            grid.container.scrollTop = 120; // what the host has asked for
+            y.dispatchEvent(new Event("scroll"));
+            expect(grid.container.scrollTop).toBe(120);
+
+            grid.container.dispatchEvent(new Event("scroll"));
+            await nextFrame();
+            await nextFrame();
+            expect(y.scrollTop).toBe(120);
+        });
+
+        it("still hears a drag, also one to the end", async () => {
+            const { grid, y } = await shortened();
+            y.dispatchEvent(new Event("scroll"));
+            for (const top of [300, 1800]) {
+                y.scrollTop = top;
+                y.dispatchEvent(new Event("scroll"));
+                expect(grid.container.scrollTop).toBe(top);
+            }
+        });
+
+        it("draws the rows of the new end in the same frame", async () => {
+            let rowCount = 1000;
+            const { grid } = track(createGrid({ rowCount: () => rowCount, whiteSpaceY: 0 }));
+            const { container } = grid;
+            container.scrollTop = 18000;
+            container.dispatchEvent(new Event("scroll"));
+            await nextFrame();
+            // As in a browser, which says so with an event of the next frame.
+            let top = 18000;
+            Object.defineProperty(container, "scrollTop", {
+                configurable: true,
+                get: () => Math.min(top, rowCount * 20 - 200),
+                set: (value: number) => (top = value),
+            });
+            rowCount = 100;
+            grid.flush({ all: true });
+            expect(grid.model.offset.y).toBe(1800);
+            expect(grid.area.querySelector('[data-row="99"]')).not.toBeNull();
+        });
+    });
+
     it("does not read its own thumb write back as a gesture", async () => {
         const { grid } = track(createGrid());
         const { y } = stripsOf(grid);
@@ -1124,6 +1185,17 @@ describe("setOptions applies shell layout", () => {
         grid.setOptions({ growToHeight: "260px" });
         expect(grid.root.style.maxHeight).toBe("260px");
         expect(grid.container.style.maxHeight).toBe("260px");
+    });
+
+    it("lets the viewport get lower than the cap, together with the root", () => {
+        const { grid } = track(createGrid({ height: undefined, growToHeight: "150px" }));
+        const { root, container } = grid;
+        expect([root.style.display, root.style.flexDirection]).toEqual(["flex", "column"]);
+        expect([container.style.flexShrink, container.style.minHeight]).toEqual(["1", "0px"]);
+
+        grid.setOptions({ height: "100%", growToHeight: undefined });
+        expect([root.style.display, root.style.flexDirection]).toEqual(["", ""]);
+        expect([container.style.flex, container.style.minHeight]).toEqual(["", ""]);
     });
 
     it("reapplies growToWidth and the overflow that follows fitToWidth", async () => {

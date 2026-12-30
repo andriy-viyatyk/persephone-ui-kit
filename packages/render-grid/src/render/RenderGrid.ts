@@ -175,6 +175,11 @@ function setStyle(el: HTMLElement, prop: string, value: string): void {
     }
 }
 
+/** Has the browser moved a scroller from an offset that it no longer has to the `end` that it has now? */
+function pulledBack(from: number, to: number, end: number): boolean {
+    return end > 0 && from > end && to > end - 1;
+}
+
 /** Is this cell hidden by the grid, and not by its renderer? See `RenderGrid.hideCell`. */
 function hiddenByGrid({ style }: HTMLElement): boolean {
     return style.display === "none" && style.getPropertyPriority("display") === "important";
@@ -731,15 +736,28 @@ export class RenderGrid {
      */
     private onStripScroll = (): void => {
         if (this.destroyed) return;
-        const y = this.stripY.scrollTop;
-        const x = this.stripX.scrollLeft;
+        let y = this.stripY.scrollTop;
+        let x = this.stripX.scrollLeft;
         // The echo of `writeStrips`. Only where it has put them: a drag that begins in the same frame
         // is the user's, and has to be able to get away from a view that follows its end.
         if (this.writtenStrips?.x === x && this.writtenStrips.y === y) return;
+        // Where the browser has put a strip whose content got shorter, nobody has scrolled to. The
+        // container has been told on its own, or is at a row the host has asked for since.
+        const { stripX, stripY } = this;
+        const shortX = pulledBack(this.syncedX, x, stripX.scrollWidth - stripX.clientWidth);
+        const shortY = pulledBack(this.syncedY, y, stripY.scrollHeight - stripY.clientHeight);
         // The thumbs are already here — the user put them here. Recording it keeps the paint
         // that follows from writing them back.
         this.syncedX = x;
         this.syncedY = y;
+        if (shortX || shortY) {
+            if (shortX) x = this.container.scrollLeft;
+            if (shortY) y = this.container.scrollTop;
+            if (x === this.container.scrollLeft && y === this.container.scrollTop) {
+                this.syncStrips();
+                return;
+            }
+        }
         this.scrollNow(x, y);
     };
 
@@ -927,6 +945,17 @@ export class RenderGrid {
         // left in the set is what nothing on screen stands for.
         this.reclaimLoaned(active);
 
+        // The content got so much shorter that it ends above the view. The browser has moved the
+        // container to the new end, now that the old cells don't hold the area open any more, and says
+        // so a frame later. Until then all cells would be out of sight.
+        if (settlePass < 2 && !this.model.scrollNeedsRestore && this.isPastEnd(info)) {
+            this.model.onScroll();
+            if (this.model.renderInfo.current !== info) {
+                this.paint(settlePass + 1);
+                return;
+            }
+        }
+
         // Hiding the container resets its scrollTop to 0 while the model keeps the real
         // offset; put it back once the content is there to scroll. Only then — a container
         // whose position merely differs from the model's is a container the user has just
@@ -949,6 +978,14 @@ export class RenderGrid {
 
         this._stats.lastPaintMs = performance.now() - startedAt;
         this._stats.totalPaintMs += this._stats.lastPaintMs;
+    }
+
+    /** Whether the view begins after the last offset that the content has. */
+    private isPastEnd({ innerSize }: RenderInputPrepared): boolean {
+        const { offset, size } = this.model;
+        const endX = Math.max(0, innerSize.width - (size.width ?? 0) + this.barW);
+        const endY = Math.max(0, innerSize.height - (size.height ?? 0) + this.barH);
+        return offset.x > endX + 1 || offset.y > endY + 1;
     }
 
     /** Zero the counters, so a benchmark can measure one phase in isolation. */
@@ -1142,6 +1179,14 @@ export class RenderGrid {
             this.options.height ?? (growToHeight ? "unset" : "100px"),
         );
         setStyle(this.root, "max-height", growToHeight ?? "unset");
+        // Where there is less room than it may take, the viewport gets lower together with the root,
+        // instead of being cut off by it. Hiding the root from a stylesheet needs `!important` then.
+        if (growToHeight || this.root.style.display === "flex") {
+            setStyle(this.root, "display", growToHeight ? "flex" : "");
+        }
+        setStyle(this.root, "flex-direction", growToHeight ? "column" : "");
+        setStyle(this.container, "flex", growToHeight ? "0 1 auto" : "");
+        setStyle(this.container, "min-height", growToHeight ? "0px" : "");
 
         setStyle(this.container, "overflow-y", "auto");
         // The viewport still scrolls — that is what keeps the wheel on the compositor and

@@ -27,7 +27,7 @@ Each one is shown to the user and committed after their yes.
 3. [x] **Filters.** The filter popovers with the kit's lists, inputs and buttons, and extended: each kind of column gets
        conditions of its own, such as contains, is empty, a range of numbers, a period with the calendar. The filter bar
        with the kit's tags. Its plan: [`av-grid-filters.md`](av-grid-filters.md).
-4. [ ] **The engine.** Its two bugs are repaired, and the workarounds in `ListBase` and `list.css` go. Speed with 100,000
+4. [x] **The engine.** Its two bugs are repaired, and the workarounds in `ListBase` and `list.css` go. Speed with 100,000
        rows is compared with the old one.
 5. [ ] **Stories and reference.** All options, written for an agent; `docs/grid.md` for whoever changes the grid; a guide
        for moving over from `av-grid`.
@@ -58,3 +58,15 @@ Each one is shown to the user and committed after their yes.
   - Tested: 2,046 unit tests of the engine and the grid; in Edge 45 checks with mouse and keyboard in Persephone and
     Persephone Light, 17 of them in Monokai too, also in a dialog; selects and tree of `core`. With 100,000 rows creating,
     repainting and scrolling take as long as in the old grid.
+
+- **Step 4.** In `RenderGrid.ts`:
+  - When the content gets shorter, the browser moves the engine's scrollbar to the new end. That is no longer taken for a
+    drag, so the view stays where it is or goes to the row that was asked for. The same sideways, with fewer columns.
+  - In that case one frame was painted without any row. Now the rows of the new end are in it.
+  - With `growToHeight` the root is a flex column with an inline `display`, so in a lower flex container the viewport gets
+    lower and scrolls. Who hides the root from a stylesheet needs `!important`.
+  - `ListBase.fitScrollbar` and the two rules of `list.css` are gone.
+  - Tested: 401 tests of the engine, 2,096 in all; in Edge 32 new checks of the engine and the grid, and the earlier ones
+    of the grid, lists, selects, tags, path, tree and calendars.
+  - With 100,000 rows and 12 columns, against `av-grid` 2.16.1 (ms, median): create 14.3 / 14.0; 60 jumps of the
+    scrollbar 569 / 564; 60 steps of the wheel 76 / 73; draw all cells again 2.0 / 1.5; search 97 / 94; sort 17 / 17.

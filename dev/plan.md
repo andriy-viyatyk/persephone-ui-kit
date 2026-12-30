@@ -44,11 +44,8 @@ The order is a proposal: the user names the next component. The names in bracket
 ## 3. Large parts
 
 - [ ] `av-grid` is copied and becomes `@persephone-ui/av-grid`, which uses `core`. The old package `av-grid` is deprecated
-      then. With it `render-grid` gets its tests back and is changed here, and its two bugs are repaired:
-    - After the rows get fewer, its scrollbar jumps to the end and takes the view along, also when a scroll to another
-      row was asked for. `ListBase.fitScrollbar` avoids it and goes then.
-    - With `growToHeight` in a container that is lower, it is cut off and can't be scrolled. Two rules in `list.css`
-      (`.avg-viewport`) avoid it and go then.
+      then. With it `render-grid` gets its tests back and is changed here, and its two bugs are repaired. Its steps:
+      [`tasks/av-grid.md`](tasks/av-grid.md)
 - [ ] `markdown-viewer`, with the minimap (`Minimap`), which only Persephone's markdown view uses
 
 ## 4. Boards
