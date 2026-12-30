@@ -1,6 +1,6 @@
-# av-render-grid API reference
+# @persephone-ui/render-grid API reference
 
-The virtualization engine under [av-grid](https://github.com/andriy-viyatyk/av-grid): a framework-agnostic `RenderGrid`
+The virtualization engine under `@persephone-ui/av-grid`: a framework-agnostic `RenderGrid`
 that lays out a two-axis grid of absolutely positioned cells and draws only the ones in view, so a
 list or a grid of 100,000 rows costs what its viewport costs. No dependencies, no stylesheet.
 
@@ -30,34 +30,19 @@ This page is the complete public surface of the package.
 ## Install
 
 ```bash
-npm install av-render-grid
+npm install @persephone-ui/render-grid
 ```
 
 ```js
-import { RenderGrid } from "av-render-grid";
+import { RenderGrid } from "@persephone-ui/render-grid";
 ```
-
-Without a bundler, download one file and load it from a local path:
-
-```
-https://cdn.jsdelivr.net/npm/av-render-grid/dist/render-grid.js        (ESM)
-https://cdn.jsdelivr.net/npm/av-render-grid/dist/render-grid.umd.cjs   (UMD)
-```
-
-The UMD file puts the module on **`window.AVRenderGrid`**, and the class is
-`AVRenderGrid.RenderGrid`. The global is not `RenderGrid`, so that the namespace and the class do
-not share a name. Rename the `.cjs` to `.js` if a host decides how to load a file by its extension.
-
-**Versions.** `av-render-grid` and `av-grid` are released together and always carry the same
-version number; `av-grid` depends on exactly the engine of its own version. An app that installs
-both gets one copy of the engine, shared. `version` is exported.
 
 ---
 
 ## `RenderGrid`
 
 ```js
-import { RenderGrid, applyCellStyle } from "av-render-grid";
+import { RenderGrid, applyCellStyle } from "@persephone-ui/render-grid";
 
 const engine = new RenderGrid(document.getElementById("host"), {
     rowCount: () => 100_000,
@@ -269,7 +254,7 @@ new RenderGrid(host, {
 });
 ```
 
-A hidden cell has `data-avg-pooled` and no `data-row` / `data-col`. Cells are still removed when the pool is
+A hidden cell has `data-pk-render-pooled` and no `data-row` / `data-col`. Cells are still removed when the pool is
 full (2,000 elements), so their number is bounded.
 
 **This keeps the element alive; it does not route it back to the same row.** An unkeyed pool hands
@@ -319,7 +304,7 @@ unpredictable length, a chat bubble, a log entry with a stack trace in it, a com
 image in it. `MeasuredRowGrid` is an opt-in companion for that case.
 
 ```js
-import { MeasuredRowGrid, applyCellStyle } from "av-render-grid";
+import { MeasuredRowGrid, applyCellStyle } from "@persephone-ui/render-grid";
 
 const grid = new MeasuredRowGrid(host, {
     rowCount: () => entries.length,

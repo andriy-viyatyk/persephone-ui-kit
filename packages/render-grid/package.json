@@ -1,19 +1,19 @@
 {
-    "name": "av-render-grid",
-    "version": "2.16.1",
+    "name": "@persephone-ui/render-grid",
+    "version": "0.1.0",
     "private": true,
-    "description": "Framework-agnostic DOM virtualization engine: lists and grids of 100k+ rows, pooled cells, sticky edges. No dependencies, no CSS.",
+    "description": "The engine that draws only the rows and columns in view: lists and grids of 100,000 rows and more. No dependency, no stylesheet.",
     "license": "MIT",
     "type": "module",
     "sideEffects": false,
     "types": "./dist/index.d.ts",
     "exports": {
-        ".": { "types": "./dist/index.d.ts", "import": "./dist/render-grid.js" },
+        ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" },
         "./package.json": "./package.json"
     },
     "files": ["dist", "docs"],
     "scripts": {
-        "types": "tsc -p tsconfig.json",
+        "types": "tsc -p tsconfig.build.json",
         "build": "vite build && npm run types"
     }
 }

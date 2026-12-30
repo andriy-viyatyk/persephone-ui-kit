@@ -1,0 +1,1534 @@
+/**
+ * The public entry point.
+ *
+ * ```js
+ * // The minimum call. Columns, header labels, widths and row keys are all inferred.
+ * const grid = AVGrid.create("#host", { rows });
+ *
+ * // Or say exactly what you want.
+ * const grid = AVGrid.create(document.getElementById("host"), {
+ *     rows,
+ *     columns: [
+ *         { key: "id",     name: "ID",   width: 60, align: "right" },
+ *         { key: "name",   name: "Name", width: 220 },
+ *         { key: "active", name: "Active", dataType: "boolean" },
+ *         { key: "score",  name: "Score", render: (c) => `<b>${c.value}</b>` },
+ *     ],
+ *     getRowKey: (row) => String(row.id),
+ *     sort: { key: "name", direction: "asc" },
+ *     onSortChange: (sort) => console.log(sort),
+ * });
+ *
+ * grid.setRows(nextRows);
+ * grid.scrollToRow(50_000);
+ * grid.destroy();
+ * ```
+ *
+ * This class is a *façade*: it owns the wiring between the model layer (`src/model/`) and the
+ * virtualization engine (`@persephone-ui/render-grid`), and exposes the small set of methods a host needs.
+ * There is deliberately no required call order — every option can be given at `create()` or
+ * later through the matching setter, and both paths run the same code.
+ *
+ * Nothing here is module-level mutable state, so any number of grids coexist on a page. The
+ * one shared thing is the injected `<style>`, which is content-identical for every grid and
+ * added at most once per document.
+ */
+
+import { columnDisplayText, readsAsRendered } from "./cellValue.js";
+import { columnState, withColumnState } from "./columnState.js";
+import { isPinnedLeft, sortAsList } from "./gridUtils.js";
+import { GroupHeader } from "./view/GroupHeader.js";
+import { AVGridModel } from "./model/AVGridModel.js";
+import {
+    RenderGrid,
+    type LengthFunc,
+    type RenderCellFunc,
+    type RowAlign,
+} from "@persephone-ui/render-grid";
+import { isTextCut, renderDataCell, renderFooterCell } from "./view/DataCell.js";
+import { renderHeaderCell } from "./view/HeaderCell.js";
+import { GridInteractions } from "./view/GridInteractions.js";
+import { createDefaultEditor } from "./view/DefaultEditFormatter.js";
+import { SELECT_COLUMN_KEY } from "./view/SelectColumn.js";
+import {
+    showFilterPopover,
+    type ShowFilterPopoverOptions,
+} from "./view/FilterPopover.js";
+import { FilterBar, describeFilter } from "./view/FilterBar.js";
+import type { FilterChipText } from "./view/FilterBar.js";
+import type { AVGridOptions } from "./options.js";
+import { applyOptions, engineOptions, resolveOptions, type OptionTarget } from "./optionTable.js";
+import {
+    AVGridError,
+    columnKeys,
+    failUnknownColumn,
+    refuseNullRow,
+    resolveContainer,
+    validateColumns,
+    validateColumnState,
+    validateRows,
+    validateSort,
+} from "./validate.js";
+import type {
+    Alignment,
+    CellAt,
+    CellEdit,
+    CellFocus,
+    Column,
+    ColumnState,
+    DataType,
+    Filter,
+    SortState,
+} from "./types.js";
+import type { GridSelection } from "./model/FocusModel.js";
+import type { CopyMode } from "./model/CopyPasteModel.js";
+import type { AVGridDataChangeEvent } from "./model/AVGridData.js";
+
+/** Used when the container has no height of its own. Roughly 16 rows at the default height. */
+const FALLBACK_HEIGHT = "400px";
+
+/**
+ * One column, as the grid currently has it — not the `Column` the host wrote.
+ *
+ * The declared column carries functions (`render`, `validate`, `options`) and is the live
+ * array the grid sorts and resizes; neither belongs in something meant to be logged. This is
+ * the flattened, serializable answer, with the *current* width rather than the declared one.
+ * `getColumns()` returns the real thing.
+ */
+export interface ColumnStateSnapshot {
+    key: string;
+    name: string;
+    /** The width the grid is drawing it at, after any resize. */
+    width: number | `${number}%`;
+    dataType?: DataType;
+    align?: Alignment;
+    /** Set when this is the sort column. */
+    sorted?: "asc" | "desc";
+    filtered: boolean;
+    /** Would a double-click open an editor here? `editable` and `readonly` together. */
+    editable: boolean;
+    /** A non-data column — the checkbox column is the one the library adds. */
+    isStatusColumn?: boolean;
+    /** Which edge the column is pinned to, whichever spelling declared it. */
+    pinned?: "left" | "right";
+    /** A custom cell renderer is installed. Worth knowing when a cell shows the unexpected. */
+    hasRender: boolean;
+    /** The column has `options`, so it edits through the dropdown rather than a text box. */
+    hasOptions: boolean;
+    /** The column supplies its own editor, so neither built-in one opens here. */
+    hasEditor: boolean;
+    /**
+     * Which filter body the funnel opens: `"options"` for the checklist, the definition's `name`
+     * for a column with its own `filter`, `null` for a column that opted out.
+     */
+    filterType: string | null;
+}
+
+/**
+ * What the engine believes is on screen. The first question worth asking when a grid renders
+ * blank or shows a band of nothing, and there is nowhere else to read it.
+ *
+ * Row and column indices are inclusive and count *data* rows, so `firstRow` is 0 at the top
+ * — the header is not in here. Both are `-1` when nothing is rendered at all.
+ *
+ * `firstColumn` is the first *scrolling* column, so a grid with a checkbox column reports 1
+ * rather than 0: columns pinned to the left are always on screen and are not part of the
+ * window that scrolling moves.
+ */
+export interface ViewportSnapshot {
+    firstRow: number;
+    lastRow: number;
+    firstColumn: number;
+    lastColumn: number;
+    scrollTop: number;
+    scrollLeft: number;
+    /** The measured size of the grid root. `0` here is why a grid renders blank. */
+    width: number;
+    height: number;
+}
+
+/**
+ * Everything the grid thinks is going on, in one plain object.
+ *
+ * Every field survives `JSON.stringify` — no functions, no row objects, no DOM — because the
+ * point of this is `console.log(grid.getState())` mid-debug, and a snapshot that printed
+ * 100,000 rows would answer nothing. Payloads stay behind the accessor that returns them:
+ * `getSelected()`, `getVisibleRows()`, `getColumns()`.
+ */
+export interface AVGridStateSnapshot<R = any> {
+    /** The library version this grid was built by — the same string as `AVGrid.version`. */
+    version: string;
+    /** The `name` option, if one was given. Which grid this is, when a page has several. */
+    name?: string;
+    destroyed: boolean;
+    /** Rows currently displayed — after filtering and sorting. */
+    rowCount: number;
+    /** Rows given to the grid, before filtering. */
+    sourceRowCount: number;
+    /** Visible columns, including the checkbox column when there is one. */
+    columnCount: number;
+    columns: ColumnStateSnapshot[];
+    /** Arity follows the `multiSort` option — see `SortState`. */
+    sort?: SortState;
+    searchString?: string;
+    /** The applied column filters, normalized. Empty when nothing is filtered. */
+    filters: Filter[];
+    rowHeight: number;
+    /** The resolved height of one header band — `headerHeight`, or `rowHeight` when unset. */
+    headerHeight: number;
+    /** The focused cell and its range selection. Keys and indices, not rows. */
+    focus?: CellFocus<R>;
+    /**
+     * How many rows are checkbox-selected, and whether that is all of them.
+     *
+     * The count rather than the keys deliberately: this snapshot is meant to be logged, and
+     * 100,000 keys in a console answers nothing. `getSelected()` returns them.
+     */
+    selectedCount: number;
+    allSelected: boolean;
+    /** The cell being edited, if any. Present only while an editor is open. */
+    editing?: { rowKey: string; columnKey: string; changed: boolean };
+    viewport: ViewportSnapshot;
+}
+
+export class AVGrid<R = any> {
+    /** Bumped on release. Also exported from the package root. */
+    static readonly version = "0.1.0";
+
+    readonly model: AVGridModel<R>;
+    readonly render: RenderGrid;
+
+    private readonly host: HTMLElement;
+    /** What an option can reach — see `optionTable.ts`. */
+    private readonly optionTarget: OptionTarget<R>;
+    private readonly interactions: GridInteractions<R>;
+    private readonly groupHeader: GroupHeader<R>;
+    private readonly dataSubscription: { unsubscribe: () => void };
+    /** The cached per-row height function for the two-row header — see `engineRowHeight`. */
+    private rowHeightFn?: LengthFunc;
+    private rowHeightFnKey?: string;
+    private destroyed = false;
+    /** Warn once per grid, not once per stale call — a dead timer can fire a lot. */
+    private warnedAfterDestroy = false;
+    /** The deferred re-measure of a host that is not laid out yet — see `fillHostWhenShown`. */
+    private sizeCheckRaf?: number;
+    /** Watches a host that was still not displayed at that re-measure, until it gets a height. */
+    private sizeCheckObserver?: ResizeObserver;
+
+    /** The two add affordances, present only while the matching option is on. */
+    private addRowButton?: HTMLButtonElement;
+    private addColumnButton?: HTMLButtonElement;
+    /**
+     * The host element currently parented by `extraElement`.
+     *
+     * Held by identity rather than re-read from the options, because that identity is the only
+     * thing that says whether the parenting has to change: the same element passed again must
+     * not be detached and re-appended, and a *different* one must replace it.
+     */
+    private extraElement?: HTMLElement;
+
+    /** The flex column holding the bar and the grid — present only with `filterBar`. */
+    private readonly wrapper?: HTMLDivElement;
+    private filterBar?: FilterBar<R>;
+
+    /**
+     * Create a grid inside `container`.
+     *
+     * `container` may be an element or a CSS selector. `options.rows` is the only required
+     * option; everything else has a default or is inferred from the rows.
+     */
+    static create<R = any>(
+        container: HTMLElement | string,
+        options: AVGridOptions<R>,
+    ): AVGrid<R> {
+        return new AVGrid<R>(container, options);
+    }
+
+    /**
+     * Mount a filter bar for an existing grid, wherever you want it.
+     *
+     * ```js
+     * const grid = AVGrid.create("#grid", { rows });
+     * const bar = AVGrid.createFilterBar("#toolbar", { grid });
+     * bar.destroy();   // or leave it — grid.destroy() does not own this one
+     * ```
+     *
+     * The alternative to `filterBar: true`, which puts one directly above the grid. Both make
+     * the same object, and a grid can have any number of bars watching it — they all show the
+     * same filters and any of them can edit them.
+     */
+    static createFilterBar<R = any>(
+        container: HTMLElement | string,
+        options: {
+            grid: AVGrid<R>;
+            className?: string;
+            name?: string;
+            /** `false` drops the remove-all ✕ — for a toolbar with its own clear control. */
+            clearButton?: boolean;
+            pinned?: readonly string[];
+        },
+    ): FilterBar<R> {
+        const host = resolveContainer(container);
+        if (!options?.grid?.model) {
+            throw new AVGridError(
+                `AVGrid.createFilterBar(container, { grid }): \`grid\` must be the grid this ` +
+                    `bar filters — what AVGrid.create() returned.`,
+            );
+        }
+        const bar = new FilterBar<R>({
+            model: options.grid.model,
+            className: options.className,
+            name: options.name,
+            clearButton: options.clearButton,
+            pinned: options.pinned,
+        });
+        host.appendChild(bar.element);
+        return bar;
+    }
+
+    private constructor(container: HTMLElement | string, options: AVGridOptions<R>) {
+        const host = resolveContainer(container);
+        const resolved = resolveOptions<R>(options);
+
+        this.host = host;
+        this.model = new AVGridModel<R>(resolved);
+        this.optionTarget = {
+            model: this.model,
+            engineRowHeight: () => this.engineRowHeight(),
+            rootHeight: () => this.rootHeight(),
+            syncAffordances: () => this.syncAffordances(),
+            syncAria: () => this.syncAria(),
+            syncCellBorders: () => this.syncCellBorders(),
+            syncColumnGroups: () => this.groupHeader.markDirty(),
+            syncFilterBar: () => this.syncFilterBar(),
+            syncHighlight: () => {
+                // Turning highlighting on or off changes what is painted without changing which
+                // rows survive, so the row pipeline does not pick it up.
+                this.syncSearchHighlight();
+                this.model.syncSearchWords();
+            },
+        };
+
+        // With a bar, the grid renders into a flex column instead of straight into the host, so
+        // that the bar can take a strip off the top and the grid the rest. The wrapper carries
+        // the definite height the engine needs; the grid root then takes `auto` and lets the
+        // flex line size it, because `100%` would resolve against the wrapper and overflow by
+        // exactly the height of the bar.
+        if (resolved.filterBar) {
+            this.wrapper = host.ownerDocument.createElement("div");
+            this.wrapper.className = "pk-grid-wrap";
+            host.appendChild(this.wrapper);
+        }
+        const renderCell: RenderCellFunc = (p) =>
+            p.row === 0
+                ? renderHeaderCell(this.model, p)
+                : p.row > this.model.data.rows.length
+                  ? renderFooterCell(this.model, p)
+                  : renderDataCell(this.model, p);
+
+        this.render = new RenderGrid(this.wrapper ?? host, {
+            // Everything that follows from an option — the same answers `setOptions` gives.
+            ...engineOptions(this.optionTarget),
+            // Functions, not numbers: the counts change with every sort, filter and
+            // `setRows`, and reading them lazily means none of those has to re-set an option.
+            rowCount: () => this.model.models.rows.rowCount,
+            columnCount: () => this.model.models.columns.columnCount,
+            columnWidth: this.model.models.columns.getColumnWidth,
+            renderCell,
+            stickyTop: 1,
+            stickyLeft: this.model.data.lastIsStatusIndex + 1,
+            stickyRight: this.model.data.stickyRightCount,
+            onScrollChange: (scroll) => this.model.options.onScrollChange?.(scroll),
+            onCellAttached: this.model.models.editing.cellAttached,
+            onCellReleased: this.model.models.focus.releaseActiveCell,
+        });
+
+        this.syncCellBorders();
+
+        // Grid semantics on the root, cell roles in the renderers. There are deliberately no
+        // row elements — that absence is what keeps a one-row scroll to a handful of node
+        // touches — so this is grid semantics with sort state exposed, not a fully conformant
+        // ARIA grid. docs/capabilities.md states the claim; do not soften it here either.
+        this.render.root.setAttribute("role", "grid");
+        this.render.root.setAttribute("aria-multiselectable", "true");
+        this.syncAria();
+
+        this.syncSearchHighlight();
+
+        this.fillHostWhenShown();
+
+        this.syncFilterBar();
+
+        // The model layer opens editors without importing the view layer; this is the seam.
+        this.model.models.editing.createEditor = createDefaultEditor;
+        this.model.models.editing.revealCell = (row, col) => this.render.revealCell(row, col);
+
+        this.model.setRenderModel(this.render.model);
+        this.interactions = new GridInteractions<R>(this.model, this.render);
+        this.groupHeader = new GroupHeader<R>(this.model, this.render);
+
+        this.dataSubscription = this.model.data.onChange.subscribe(this.onDataChange);
+        this.syncAffordances();
+
+        // Late, and deliberately: a `focus` carrying keys only resolves its indices against the
+        // rows and columns, so it needs them built. `initFocus` rather than `setFocus` because
+        // nothing has changed yet — see FocusModel.
+        this.model.models.focus.initFocus(resolved.focus ?? undefined);
+
+        // Restore a saved viewport only after the first measured paint has written its extent.
+        if (resolved.initialScroll) {
+            this.render.model.scrollToOffsetAfterPaint(
+                resolved.initialScroll.top,
+                resolved.initialScroll.left,
+            );
+        }
+
+        // The models ran their first pass in the AVGridModel constructor, before the render
+        // model existed to be told about it. Paint what they produced.
+        this.model.update({ all: true });
+    }
+
+    // -----------------------------------------------------------------------
+    // Elements
+    // -----------------------------------------------------------------------
+
+    /** The grid's root element. Style it, or read `data-*` off its cells in a test. */
+    get element(): HTMLElement {
+        return this.render.root;
+    }
+
+    /**
+     * The bar `filterBar: true` created, if there is one.
+     *
+     * Bars from `AVGrid.createFilterBar()` are not here — the caller holds those, and owns
+     * destroying them.
+     */
+    getFilterBar(): FilterBar<R> | undefined {
+        return this.filterBar;
+    }
+
+    // -----------------------------------------------------------------------
+    // Data
+    // -----------------------------------------------------------------------
+
+    getRows(): readonly R[] {
+        return this.model.options.rows;
+    }
+
+    /** The rows actually on screen — after filtering and sorting. */
+    getVisibleRows(): readonly R[] {
+        return this.model.data.rows;
+    }
+
+    /**
+     * Replace the rows. Keeps the scroll position, an open editor and, while the user is editing, the
+     * order of the rows. The engine reuses every cell element that is still on screen.
+     */
+    setRows(rows: readonly R[]): void {
+        validateRows<R>(rows, "grid.setRows([])");
+        if (!this.alive("grid.setRows()")) return;
+        this.model.setRows(rows);
+    }
+
+    getColumns(): Column<R>[] {
+        return this.model.options.columns;
+    }
+
+    /**
+     * The layout of the columns, as plain JSON: every column in its order, with its width and whether
+     * it is hidden. What a user has changed, ready to be stored.
+     *
+     * ```js
+     * const save = () => (localStorage.layout = JSON.stringify(grid.getColumnState()));
+     * AVGrid.create(el, { rows, columns, onColumnResizeEnd: save, onColumnsReorder: save });
+     * // and on the next visit
+     * grid.applyColumnState(JSON.parse(localStorage.layout));
+     * ```
+     */
+    getColumnState(): ColumnState[] {
+        return columnState(this.model.options.columns);
+    }
+
+    /**
+     * Give the columns the order, the widths and the visibility of a stored state.
+     *
+     * It is made for a state that is older than the columns. A key that no column has is skipped. A
+     * column the state does not name stays as it is, behind the column it follows now. Pinned columns
+     * keep to their edge and their width in pixels. A `width` or a `hidden` that is left out changes
+     * nothing. A state that says what the grid shows already is not a change and reports none.
+     */
+    applyColumnState(state: readonly ColumnState[]): void {
+        const checked = validateColumnState(state);
+        if (!this.alive("grid.applyColumnState()")) return;
+        this.asApi(() =>
+            this.model.setColumns(withColumnState(this.model.options.columns, checked)),
+        );
+    }
+
+    setColumns(columns: Column<R>[]): void {
+        if (!this.alive("grid.setColumns()")) return;
+        const { rows, columns: current, externalFilter } = this.model.options;
+        const checked = validateColumns<R>(
+            columns,
+            rows,
+            columnKeys(current),
+            Boolean(externalFilter),
+        );
+        this.asApi(() => this.model.setColumns(checked));
+    }
+
+    // -----------------------------------------------------------------------
+    // Adding and deleting rows and columns
+    // -----------------------------------------------------------------------
+
+    /**
+     * Insert rows, at an index into the *displayed* rows. Omit the index to append.
+     *
+     * ```js
+     * grid.addRows([{ id: 9, name: "Ada" }]);      // at the end
+     * grid.addRows([{ id: 9, name: "Ada" }], 0);   // at the top
+     * ```
+     *
+     * Returns the rows that went in — empty when `onAddRows` refused them. On a sorted or
+     * filtered grid the row order is held still, so a new row appears where it was put instead
+     * of sorting away or failing the filter, until the sort, the search or a filter changes.
+     *
+     * Unlike the user-facing affordances, this does not need `canAddRows`.
+     */
+    addRows(rows: R[], index?: number): R[] {
+        if (!Array.isArray(rows)) {
+            throw new AVGridError(
+                `grid.addRows(rows, index?): rows must be an array of row objects.`,
+            );
+        }
+        refuseNullRow("rows", rows);
+        if (!this.alive("grid.addRows()")) return [];
+        return this.asApi(() => this.model.models.structure.addRows(rows, index, true));
+    }
+
+    /** Add one blank row, built by `options.newRow`, and focus it. */
+    addRow(index?: number): R | undefined {
+        if (!this.alive("grid.addRow()")) return undefined;
+        return this.asApi(() => this.model.models.structure.addBlankRows(1, index)[0]);
+    }
+
+    /** Delete rows by key — the value `getRowKey` returns. Returns whether anything went. */
+    deleteRows(rowKeys: readonly string[]): boolean {
+        if (!Array.isArray(rowKeys)) {
+            throw new AVGridError(
+                `grid.deleteRows(rowKeys): rowKeys must be an array of row keys — ` +
+                    `what getRowKey returns, not row objects or indices.`,
+            );
+        }
+        if (!this.alive("grid.deleteRows()")) return false;
+        return this.asApi(() => this.model.models.structure.deleteRows([...rowKeys], true));
+    }
+
+    /** Delete the rows the *cell* selection covers. What ctrl+Delete does. */
+    deleteSelectedRows(): boolean {
+        if (!this.alive("grid.deleteSelectedRows()")) return false;
+        return this.asApi(() => this.model.models.structure.deleteSelectedRows());
+    }
+
+    /** Insert columns, at an index into `getColumns()`. Omit the index to append. */
+    addColumns(columns: Column<R>[], index?: number): Column<R>[] {
+        if (!this.alive("grid.addColumns()")) return [];
+        const checked = validateColumns<R>(
+            columns,
+            this.model.options.rows,
+            new Set(columns.map((c) => String(c?.key))),
+            Boolean(this.model.options.externalFilter),
+        );
+        return this.asApi(() => this.model.models.structure.addColumns(checked, index));
+    }
+
+    /** Add one blank column, built by `options.newColumn`. */
+    addColumn(index?: number): Column<R> | undefined {
+        if (!this.alive("grid.addColumn()")) return undefined;
+        return this.asApi(() => this.model.models.structure.addBlankColumns(1, index)[0]);
+    }
+
+    deleteColumns(columnKeys: readonly string[]): boolean {
+        if (!this.alive("grid.deleteColumns()")) return false;
+        return this.asApi(() => this.model.models.structure.deleteColumns([...columnKeys]));
+    }
+
+    // -----------------------------------------------------------------------
+    // Sorting and filtering
+    // -----------------------------------------------------------------------
+
+    /**
+     * The sort. Arity follows the `multiSort` option: one `SortColumn | undefined` by default,
+     * a `readonly SortColumn[]` (`[]` when unsorted) with `multiSort: true`.
+     */
+    getSort(): SortState | undefined {
+        return this.model.models.sortColumn.reported;
+    }
+
+    /**
+     * Set or clear the sort. Pass `undefined` (or `[]` in `multiSort` mode) for unsorted.
+     *
+     * A sort outlives its column, and the one the grid has is always accepted back. Any other key
+     * that no column has throws.
+     */
+    setSort(sort: SortState | undefined): void {
+        if (!this.alive("grid.setSort()")) return;
+        // The full column set, `hidden` included — the same set `create()` validated against. A
+        // sort names a column; hiding that column must not turn it into an unknown one.
+        this.model.setSort(
+            validateSort(
+                sort ?? undefined,
+                this.model.options.columns,
+                this.model.options.multiSort,
+                this.model.options.sort,
+            ),
+        );
+    }
+
+    getSearchString(): string | undefined {
+        return this.model.options.searchString;
+    }
+
+    setSearchString(searchString: string | undefined): void {
+        if (!this.alive("grid.setSearchString()")) return;
+        this.model.setSearchString(searchString);
+    }
+
+    /**
+     * The applied column filters, normalized — `columnName` and `type` filled in from the
+     * column, and each value an `{ value, label }` option.
+     *
+     * Safe to store and hand back to `setFilters()` later; that is what `persistFilters` does
+     * for you when you would rather not.
+     */
+    getFilters(): Filter[] {
+        return this.model.models.filters.getFilters();
+    }
+
+    /**
+     * Replace every filter. `[]` or `undefined` clears them.
+     *
+     * ```js
+     * grid.setFilters([{ columnKey: "status", value: ["open", "pending"] }]);
+     * ```
+     *
+     * Setting the filters the grid already has does nothing at all, so echoing
+     * `onFiltersChange` straight back cannot loop.
+     */
+    setFilters(filters: readonly Filter[] | undefined): void {
+        if (!this.alive("grid.setFilters()")) return;
+        this.model.setFilters(filters);
+    }
+
+    /**
+     * Add or replace one column's filter — or remove it, when the value is empty.
+     *
+     * ```js
+     * grid.applyFilter({ columnKey: "status", value: ["open"] });   // filter to open rows
+     * grid.applyFilter({ columnKey: "status" });                    // and back again
+     * ```
+     *
+     * One call for both because that is what the filter popover needs: applying an empty
+     * selection means "no filter", not "no rows".
+     */
+    applyFilter(filter: Filter): void {
+        if (!this.alive("grid.applyFilter()")) return;
+        this.model.models.filters.applyFilter(filter);
+    }
+
+    removeFilter(columnKey: string): void {
+        if (!this.alive("grid.removeFilter()")) return;
+        this.model.models.filters.removeFilter(columnKey);
+    }
+
+    clearFilters(): void {
+        if (!this.alive("grid.clearFilters()")) return;
+        this.model.models.filters.clearFilters();
+    }
+
+    /**
+     * Open the filter popover for a column, and resolve when it closes.
+     *
+     * ```js
+     * const applied = await grid.showFilterPopover("status");   // undefined if dismissed
+     * ```
+     *
+     * The same call the header funnel makes. Anchors to that funnel by default; pass an
+     * `anchor` — an element or a `{ x, y }` point — to open it from a chip, a toolbar button or
+     * a context menu instead. The filter is already applied by the time this resolves.
+     */
+    showFilterPopover(
+        columnKey: string,
+        options?: ShowFilterPopoverOptions,
+    ): Promise<Filter | undefined> {
+        if (!this.alive("grid.showFilterPopover()")) return Promise.resolve(undefined);
+        return showFilterPopover(this.model, columnKey, options);
+    }
+
+    /** Is a filter applied to this column? What the header's funnel indicator asks. */
+    isFiltered(columnKey: string): boolean {
+        return this.model.models.filters.isFiltered(columnKey);
+    }
+
+    /**
+     * The strings the built-in filter-bar chip would show for this filter — for drawing your
+     * own chips. `name` is the column's name, `values` the truncated value list
+     * (`open,pending (+3)`, or a custom filter's `label`), `title` the full untruncated list
+     * for a tooltip.
+     *
+     * ```js
+     * grid.getFilters().map((f) => {
+     *     const { name, values, title } = grid.describeFilter(f);
+     *     // render a chip; reopen with grid.showFilterPopover(f.columnKey, { anchor: chip });
+     *     // remove with grid.removeFilter(f.columnKey)
+     * });
+     * ```
+     */
+    describeFilter(filter: Filter): FilterChipText {
+        return describeFilter(this.model, filter);
+    }
+
+    // -----------------------------------------------------------------------
+    // Row selection
+    // -----------------------------------------------------------------------
+
+    /**
+     * The selected rows, by row key.
+     *
+     * This is the checkbox selection, and it is a different thing from the *cell* range in
+     * `getSelection()` — one is a set of rows a host acts on, the other a rectangle that copy
+     * and paste act on. A grid can have both at once.
+     *
+     * ```js
+     * AVGrid.create(el, { rows, selectColumn: true, onSelectionChange: (keys) => … });
+     * grid.setSelected(["3", "7"]);
+     * grid.getSelectedRows().forEach(send);
+     * ```
+     */
+    getSelected(): string[] {
+        return this.model.models.selected.getSelectedKeys();
+    }
+
+    /** The selected row objects, in display order. O(rows) — call it when you need them. */
+    getSelectedRows(): R[] {
+        return this.model.models.selected.getSelectedRows();
+    }
+
+    /** Replace the selection. Accepts an array or a `Set`; `undefined` clears it. */
+    setSelected(selected: Iterable<string> | undefined): void {
+        if (!this.alive("grid.setSelected()")) return;
+        this.model.models.selected.setSelected(selected);
+    }
+
+    isSelected(rowKey: string): boolean {
+        return this.model.models.selected.isSelected(rowKey);
+    }
+
+    toggleSelected(rowKey: string): void {
+        if (!this.alive("grid.toggleSelected()")) return;
+        this.model.models.selected.toggleSelected(rowKey);
+    }
+
+    /** Select every *displayed* row — so on a filtered grid, what the user can see. */
+    selectAll(): void {
+        if (!this.alive("grid.selectAll()")) return;
+        this.model.models.selected.selectAll();
+    }
+
+    clearSelected(): void {
+        if (!this.alive("grid.clearSelected()")) return;
+        this.model.models.selected.clearSelected();
+    }
+
+    // -----------------------------------------------------------------------
+    // Editing
+    // -----------------------------------------------------------------------
+
+    /**
+     * Open the editor on a cell, by index into the *displayed* rows.
+     *
+     * ```js
+     * AVGrid.create(el, { rows, editable: true, onEdit: (e) => save(e.rowKey, e.columnKey, e.value) });
+     * grid.startEdit(0, 1);
+     * ```
+     *
+     * Does nothing when the grid is not `editable`, the column is `readonly`, or the column is
+     * a boolean — booleans toggle instead, through `Space`, `Enter` or a double-click.
+     */
+    startEdit(rowIndex: number, colIndex: number): void {
+        if (!this.alive("grid.startEdit()")) return;
+        this.model.models.editing.openEdit(rowIndex, colIndex);
+    }
+
+    /** Is an editor open? */
+    isEditing(): boolean {
+        return this.model.models.editing.isEditing;
+    }
+
+    /** The open edit — its cell, and the value the editor is holding. */
+    getEdit(): CellEdit<R> | undefined {
+        return this.model.models.editing.edit;
+    }
+
+    /** Write the editor's value and close it. */
+    commitEdit(): void {
+        if (!this.alive("grid.commitEdit()")) return;
+        this.model.models.editing.commitEdit();
+    }
+
+    /** Close the editor, discarding what was typed. */
+    cancelEdit(): void {
+        if (!this.alive("grid.cancelEdit()")) return;
+        this.model.models.editing.cancelEdit();
+    }
+
+    /**
+     * Set one cell's value as if the user had edited it — validation, `onEdit` and the repaint
+     * all happen. Returns whether anything was written.
+     */
+    setCellValue(rowIndex: number, colIndex: number, value: any): boolean {
+        if (!this.alive("grid.setCellValue()")) return false;
+        return this.asApi(() =>
+            this.model.models.editing.editCellAt(rowIndex, colIndex, value),
+        );
+    }
+
+    /**
+     * `setCellValue` for a cell named by its keys: the row key `getRowKey` returns, and a column key.
+     *
+     * ```js
+     * grid.setCellValueByKey("42", "status", "closed");
+     * ```
+     *
+     * The same rules, so the grid has to be `editable` and the column not `readonly`. It reaches a row
+     * that a search or a filter hides, and a hidden column. `false` when no row has that key; a column
+     * key that no column has is a mistake and throws.
+     *
+     * The rows are gone through to find the key. For thousands of cells, change your rows and call
+     * `setRows()`.
+     */
+    setCellValueByKey(rowKey: string, columnKey: string, value: any): boolean {
+        if (!this.alive("grid.setCellValueByKey()")) return false;
+        this.requireColumn(columnKey, "grid.setCellValueByKey()");
+        return this.asApi(() =>
+            this.model.models.editing.editCellByKey(rowKey, columnKey, value),
+        );
+    }
+
+    // -----------------------------------------------------------------------
+    // Clipboard
+    // -----------------------------------------------------------------------
+
+    /**
+     * Copy the selected range to the clipboard. Resolves to whether it got there.
+     *
+     * ```js
+     * await grid.copySelection();                   // tab-separated — pastes into Excel as cells
+     * await grid.copySelection("copyWithHeaders");  // with the column names on the first line
+     * await grid.copySelection("copyAsJson");       // an array of objects
+     * await grid.copySelection("copyAsHtmlTable");  // a formatted table, plus TSV as plain text
+     * ```
+     *
+     * The user pressing **ctrl+C** does not come through here — that goes through the browser's
+     * own copy event, which needs no permission. This is the programmatic path, and it can be
+     * refused: `navigator.clipboard` requires a secure context, and a page that is neither
+     * `https:` nor `localhost` falls back to `execCommand` and may still fail.
+     */
+    copySelection(mode: CopyMode = "copy"): Promise<boolean> {
+        if (!this.alive("grid.copySelection()")) return Promise.resolve(false);
+        return this.model.models.copyPaste.copySelection(mode);
+    }
+
+    /** The selected range as text, without going near the clipboard. */
+    getSelectionText(mode: CopyMode = "copy"): string {
+        return this.model.models.copyPaste.selectionText(mode);
+    }
+
+    /**
+     * Read the clipboard and paste it into the selection.
+     *
+     * Reading the clipboard is permission-gated — Chrome prompts, Firefox refuses — so this
+     * resolves `false` more often than you would like. **ctrl+V** has no such problem, and
+     * neither does `pasteText`.
+     *
+     * Pastes into the cells that are selected now, wherever the selection is when the browser
+     * answers.
+     */
+    paste(): Promise<boolean> {
+        if (!this.alive("grid.paste()")) return Promise.resolve(false);
+        return this.asApi(() => this.model.models.copyPaste.paste());
+    }
+
+    /**
+     * Paste tab-separated text into the selection, with no clipboard involved. Returns whether
+     * anything changed.
+     *
+     * ```js
+     * grid.focusCell(0, 1);
+     * grid.pasteText("Ada\t36\nGrace\t45");   // one selected cell expands to fit
+     * ```
+     *
+     * A single selected cell expands to fit the text, clamped to the rows and columns that
+     * exist; a larger selection is filled by repeating the text across it. Every cell goes
+     * through the same validation and `onEdit` call that typing does.
+     */
+    pasteText(text: string): boolean {
+        if (!this.alive("grid.pasteText()")) return false;
+        return this.asApi(() => this.model.models.copyPaste.pasteText(text));
+    }
+
+    /**
+     * Copy the selection, then clear it — ctrl+X. Clears nothing unless the grid is editable, and
+     * otherwise exactly the cells that were copied, wherever the selection is by then.
+     */
+    cut(): Promise<boolean> {
+        if (!this.alive("grid.cut()")) return Promise.resolve(false);
+        return this.asApi(() => this.model.models.copyPaste.cut());
+    }
+
+    // -----------------------------------------------------------------------
+    // Focus and range selection
+    // -----------------------------------------------------------------------
+
+    /**
+     * The focused cell and the range anchored on it, or `undefined` when nothing is focused.
+     *
+     * ```js
+     * grid.focusCell(10, 2);            // row index, column index
+     * grid.selectRange(10, 0, 20, 3);   // rowStart, colStart, rowEnd, colEnd
+     * grid.getSelection().rows;         // the selected row objects
+     * ```
+     */
+    getFocus(): CellFocus<R> | undefined {
+        return this.model.models.focus.focus;
+    }
+
+    /** Set the focus directly. Indices are optional — keys alone are enough. */
+    setFocus(focus: CellFocus<R> | undefined): void {
+        if (!this.alive("grid.setFocus()")) return;
+        this.model.models.focus.setFocus(focus);
+    }
+
+    clearFocus(): void {
+        if (!this.alive("grid.clearFocus()")) return;
+        this.model.models.focus.clearFocus();
+    }
+
+    /** Focus one cell by index into the *displayed* rows, discarding any selection. */
+    focusCell(rowIndex: number, colIndex: number, withScroll = false): void {
+        if (!this.alive("grid.focusCell()")) return;
+        this.model.models.focus.focusCell(rowIndex, colIndex, withScroll);
+    }
+
+    /**
+     * Focus the cell with these keys, discarding any selection. Returns whether it could: a row that a
+     * search or a filter hides, or a hidden column, has no cell to focus, and the focus stays where it
+     * is. A column key that no column has throws.
+     *
+     * ```js
+     * grid.focusCellByKey("42", "status", true);   // and scroll it into view
+     * ```
+     */
+    focusCellByKey(rowKey: string, columnKey: string, withScroll = false): boolean {
+        if (!this.alive("grid.focusCellByKey()")) return false;
+        this.requireColumn(columnKey, "grid.focusCellByKey()");
+        const { rows, columns, focus } = this.model.models;
+        const rowIndex = rows.refByKey(rowKey)?.index ?? -1;
+        const colIndex = columns.indexOfKey(columnKey);
+        if (rowIndex < 0 || colIndex < 0) return false;
+        focus.focusCell(rowIndex, colIndex, withScroll);
+        return true;
+    }
+
+    /** Select a rectangle of cells. The focus lands on the end corner, as after a drag. */
+    selectRange(
+        startRowIndex: number,
+        startColIndex: number,
+        endRowIndex: number,
+        endColIndex: number,
+    ): void {
+        if (!this.alive("grid.selectRange()")) return;
+        this.model.models.focus.selectRange(
+            startRowIndex,
+            startColIndex,
+            endRowIndex,
+            endColIndex,
+        );
+    }
+
+    /** The selected rows and columns, with their index ranges. `undefined` when unfocused. */
+    getSelection(): GridSelection<R> | undefined {
+        return this.model.models.focus.getGridSelection();
+    }
+
+    /** Give the grid keyboard focus, so arrow keys reach it without a click first. */
+    focus(): void {
+        if (!this.alive("grid.focus()")) return;
+        this.model.focusGrid();
+    }
+
+    // -----------------------------------------------------------------------
+    // Options
+    // -----------------------------------------------------------------------
+
+    /**
+     * Change any option after creation. Equivalent to having passed it to `create()`: the checks
+     * and the defaults are the same ones, and every option is checked before any is applied, so a
+     * call that throws has changed nothing.
+     *
+     * An option set to `undefined` goes back to its default. What each option does is written down
+     * in one place, `optionTable.ts`.
+     */
+    setOptions(options: Partial<AVGridOptions<R>>): void {
+        if (!this.alive("grid.setOptions()")) return;
+
+        const engine = this.asApi(() => applyOptions<R>(this.optionTarget, options));
+        if (this.destroyed) return;
+        if (Object.keys(engine).length) this.render.setOptions(engine);
+        if ("height" in engine) this.fillHostWhenShown();
+        this.refresh();
+    }
+
+    // -----------------------------------------------------------------------
+    // Introspection
+    // -----------------------------------------------------------------------
+
+    /** Has `destroy()` been called? */
+    isDestroyed(): boolean {
+        return this.destroyed;
+    }
+
+    /**
+     * A plain, serializable answer to "what does the grid think is going on".
+     *
+     * ```js
+     * console.log(grid.getState());       // the whole picture, in one line
+     * JSON.stringify(grid.getState());    // and it survives this
+     * ```
+     *
+     * Safe to call on a destroyed grid: it answers `destroyed: true` and reports the last
+     * state the grid held, which is usually what a post-mortem wants.
+     */
+    getState(): AVGridStateSnapshot<R> {
+        const edit = this.model.models.editing.edit;
+        const sortList = sortAsList(this.model.state.get().sort);
+        const { getColumnWidth } = this.model.models.columns;
+        const { canEdit } = this.model.models.write;
+
+        return {
+            version: AVGrid.version,
+            name: this.model.options.name,
+            destroyed: this.destroyed,
+            rowCount: this.model.data.rows.length,
+            sourceRowCount: this.model.options.rows.length,
+            columnCount: this.model.data.columns.length,
+            columns: this.model.data.columns.map((column, index) => {
+                const key = String(column.key);
+                return {
+                    key,
+                    name: column.name ?? key,
+                    width: getColumnWidth(index),
+                    dataType: column.dataType,
+                    align: column.align,
+                    sorted: sortList.find((s) => s.key === key)?.direction,
+                    filtered: this.model.models.filters.isFiltered(key),
+                    editable: canEdit(column),
+                    isStatusColumn: column.isStatusColumn,
+                    pinned: column.pinned ?? (isPinnedLeft(column) ? "left" : undefined),
+                    hasRender: Boolean(column.render),
+                    hasOptions: Boolean(column.options),
+                    hasEditor: Boolean(column.editor),
+                    filterType: column.filterType === null
+                        ? null
+                        : (column.filter?.name ?? column.filterType ?? "options"),
+                };
+            }),
+            sort: this.model.models.sortColumn.reported,
+            searchString: this.model.options.searchString,
+            filters: this.model.models.filters.getFilters(),
+            rowHeight: this.model.options.rowHeight,
+            headerHeight: this.model.headerBand(),
+            focus: this.model.models.focus.focus,
+            selectedCount: this.model.models.selected.count,
+            allSelected: this.model.models.selected.allSelected,
+            editing: edit
+                ? {
+                      rowKey: edit.rowKey,
+                      columnKey: String(edit.columnKey),
+                      changed: Boolean(edit.changed),
+                  }
+                : undefined,
+            viewport: this.viewportState(),
+        };
+    }
+
+    private viewportState(): ViewportSnapshot {
+        const { visible } = this.render.model.renderInfo.current;
+        const { offset, size } = this.render.model;
+        const rowCount = this.model.data.rows.length;
+        // `visible` is in grid rows, where 0 is the header, and is inclusive at both ends.
+        // An empty grid leaves it all-zero, which converts to a first row of -1 — right by
+        // accident, but say so rather than leave it to arithmetic.
+        const firstRow = rowCount ? Math.max(0, visible.top - 1) : -1;
+        return {
+            firstRow,
+            lastRow: rowCount ? Math.min(rowCount - 1, visible.bottom - 1) : -1,
+            firstColumn: visible.left,
+            lastColumn: visible.right,
+            scrollTop: offset.y,
+            scrollLeft: offset.x,
+            width: size.width ?? 0,
+            height: size.height ?? 0,
+        };
+    }
+
+    /**
+     * The data cell an element is in: what is under the pointer, for a tooltip or a menu of your own.
+     *
+     * ```js
+     * grid.element.addEventListener("pointermove", (e) => {
+     *     const cell = grid.getCellAt(e.target);
+     *     tooltip.show(cell?.truncated ? cell.text : undefined);
+     * });
+     * ```
+     *
+     * `undefined` for everything else in the grid: a header, a footer row, the checkbox column, the
+     * empty area. The answer is a snapshot. Cell elements are used again for other cells while the
+     * grid scrolls, so ask again and compare `rowKey` rather than `element`.
+     */
+    getCellAt(element: EventTarget | null | undefined): CellAt<R> | undefined {
+        const cell = this.interactions.dataCellAt(element ?? null);
+        const context = cell && this.model.cellContext(cell.row, cell.col);
+        if (!context || String(context.column.key) === SELECT_COLUMN_KEY) return undefined;
+
+        const { column, row } = context;
+        return {
+            ...context,
+            element: cell.el,
+            text: readsAsRendered(column)
+                ? (cell.el.textContent ?? "")
+                : columnDisplayText(column, row),
+            truncated: isTextCut(cell.el),
+        };
+    }
+
+    // -----------------------------------------------------------------------
+    // Painting and scrolling
+    // -----------------------------------------------------------------------
+
+    /** Repaint every visible cell. The escape hatch for data mutated in place. */
+    refresh(): void {
+        if (!this.alive("grid.refresh()")) return;
+        this.model.update({ all: true });
+    }
+
+    /**
+     * Re-check the scroll position after moving the grid in the DOM, and repair it if the
+     * browser discarded it.
+     *
+     * Detaching a subtree resets every scroller inside it, and re-attaching does not bring the
+     * position back — nor is a scroll event fired, so nothing notices and the grid sits blank
+     * at an offset it no longer has. The grid watches for this by itself; this is the manual
+     * form, for a host that turned that off or that moves the grid in a way no observer can
+     * attribute to it. Safe to call at any time, including mid-scroll.
+     */
+    revalidate(): void {
+        if (!this.alive("grid.revalidate()")) return;
+        this.render.revalidate();
+    }
+
+    scrollToRow(row: number, align: RowAlign = "nearest"): Promise<void> {
+        if (!this.alive("grid.scrollToRow()")) return Promise.resolve();
+        // Callers count data rows; the engine counts grid rows, where 0 is the header.
+        return this.render.model.scrollToRow(
+            this.model.dataRowToGridRow(row),
+            align,
+        );
+    }
+
+    /**
+     * Scroll a row into view **after the next paint** — the entry point to use when the row set
+     * has just changed.
+     *
+     * `scrollTop` is clamped to the scrollable extent, and the extent is written by the paint,
+     * so scrolling in the same turn as a filter, a sort or a data replacement clamps against
+     * the *old* content height and quietly lands somewhere else. Neither `setTimeout(0)` nor a
+     * single `requestAnimationFrame` avoids it; both run before the frame that applies the new
+     * geometry.
+     *
+     * ```js
+     * grid.setRows(filtered);
+     * grid.scrollToRowAfterPaint(matchIndex, "center");
+     * ```
+     *
+     * One request is held at a time and the newest replaces it, so calling this repeatedly
+     * while rows churn scrolls once, to the row asked for last.
+     */
+    scrollToRowAfterPaint(row: number, align: RowAlign = "nearest"): void {
+        if (!this.alive("grid.scrollToRowAfterPaint()")) return;
+        // Callers count data rows; the engine counts grid rows, where 0 is the header.
+        this.render.model.scrollToRowAfterPaint(this.model.dataRowToGridRow(row), align);
+    }
+
+    scrollToCell(row: number, col: number): Promise<void> {
+        if (!this.alive("grid.scrollToCell()")) return Promise.resolve();
+        return this.render.model.scrollTo(this.model.dataRowToGridRow(row), col);
+    }
+
+    // -----------------------------------------------------------------------
+    // Teardown
+    // -----------------------------------------------------------------------
+
+    /**
+     * Release everything: listeners, observers, pooled DOM, timers. Safe to call twice.
+     *
+     * ```js
+     * grid.destroy();          // the host element is empty again
+     * grid.isDestroyed();      // true
+     * ```
+     *
+     * Nothing outside the grid holds a reference to it afterwards — no module-level registry,
+     * no document listener, no pending frame — so the whole object graph is collectable as
+     * one. The one thing left behind is the injected `<style>`, which is shared by every grid
+     * in the document and content-identical, so removing it would break the others.
+     *
+     * Anything that would *change* the grid after this warns once and does nothing, rather
+     * than throwing: a stale callback firing during a framework's unmount should not take the
+     * unmount with it. Reads still answer — `getState()` and the getters report the last
+     * state the grid held, which is usually what a post-mortem wants.
+     */
+    destroy(): void {
+        if (this.destroyed) return;
+        // Before the flag: an open editor commits on blur, and tearing the DOM down under it
+        // would fire that blur with nothing left to write into.
+        this.model.models.editing.cancelEdit();
+        // A popover lives outside everything `render.destroy()` reaches — on `document.body`, or
+        // inside the open `<dialog>` the grid is in — so it would outlive the grid it filters.
+        this.model.flags.filterPopover?.close();
+        this.model.flags.contextMenu?.close();
+        this.destroyed = true;
+
+        this.stopWatchingHost();
+
+        this.dataSubscription.unsubscribe();
+        this.groupHeader.destroy();
+        this.interactions.destroy();
+        this.model.setRenderModel(null);
+        this.render.destroy();
+        this.filterBar?.destroy();
+        this.filterBar = undefined;
+        this.wrapper?.remove();
+        this.addRowButton?.remove();
+        this.addRowButton = undefined;
+        this.addColumnButton?.remove();
+        this.addColumnButton = undefined;
+        // Detached, not disposed: the host made it and may well mount it somewhere else.
+        this.extraElement?.remove();
+        this.extraElement = undefined;
+        this.model.dispose();
+    }
+
+    /**
+     * Guard for anything that changes the grid. `false` means "destroyed — do nothing".
+     *
+     * The model already ignores updates once disposed, so an unguarded call is harmless; what
+     * it is not is *visible*. This makes the no-op say so, once.
+     */
+    private alive(method: string): boolean {
+        if (!this.destroyed) return true;
+        if (!this.warnedAfterDestroy) {
+            this.warnedAfterDestroy = true;
+            console.warn(
+                `av-grid: ${method} was called on a grid that has been destroyed. ` +
+                    `It did nothing. Create a new grid with AVGrid.create() — a destroyed ` +
+                    `one cannot be revived.`,
+            );
+        }
+        return false;
+    }
+
+    // -----------------------------------------------------------------------
+    // Internals
+    // -----------------------------------------------------------------------
+
+    /** Every method that changes rows, cells or columns runs in this. It names the source. */
+    private asApi<T>(run: () => T): T {
+        return this.model.models.changes.fromApi(run);
+    }
+
+    private requireColumn(columnKey: string, method: string): void {
+        if (this.model.models.columns.columnByKey(columnKey)) return;
+        failUnknownColumn(columnKey, this.model.options.columns, method);
+    }
+
+    /**
+     * Give the grid a definite height, and return the engine's share of it. `undefined` lets the
+     * content decide, up to `growToHeight`.
+     *
+     * A virtualized grid has to measure its viewport to know what to draw, so its own height can
+     * never depend on its content — that is circular, and the grid renders nothing. Filling the
+     * container is right whenever the container has a height; when it does not (a bare `<div>` in
+     * normal flow, which is what the minimum call is usually given) percentages resolve to zero
+     * and the grid would be invisible. A pixel fallback is far better than a blank box, and the
+     * host overrides it by sizing the container or passing `growToHeight`.
+     *
+     * With a wrapper it is the wrapper that has the height, and the flex line sizes the grid in it.
+     */
+    private rootHeight(): string | undefined {
+        const height = this.model.options.growToHeight
+            ? undefined
+            : this.hostHasHeight()
+              ? "100%"
+              : FALLBACK_HEIGHT;
+        if (!this.wrapper) return height;
+        this.wrapper.style.height = height ?? "";
+        return height && "auto";
+    }
+
+    /** Is the container high by itself? A grid that is in it already must not answer for it. */
+    private hostHasHeight(): boolean {
+        const own = this.wrapper ?? this.render?.root;
+        const height = own?.style.height;
+        if (own) own.style.height = "0px";
+        const has = this.host.clientHeight > 0;
+        if (own) own.style.height = height ?? "";
+        return has;
+    }
+
+    /**
+     * The container may simply not have been laid out yet — a board or a framework mounts its DOM
+     * and constructs the grid in the same tick. In that case the fallback height was chosen
+     * against a measurement of zero; re-check once layout has happened and fill the container
+     * after all.
+     */
+    private fillHostWhenShown(): void {
+        this.stopWatchingHost();
+        const { host } = this;
+        if (this.model.options.growToHeight || host.clientHeight > 0) return;
+
+        const fill = (): boolean => {
+            if (host.clientHeight === 0) return false;
+            // The wrapper when there is one: it is what has the definite height, and the
+            // grid inside it is sized by the flex line rather than by its own style.
+            (this.wrapper ?? this.render.root).style.height = "100%";
+            this.render.model.checkSize();
+            return true;
+        };
+        this.sizeCheckRaf = requestAnimationFrame(() => {
+            this.sizeCheckRaf = undefined;
+            if (fill() || typeof ResizeObserver === "undefined") return;
+            // Still zero a frame later: the host is not displayed at all — an inactive tab,
+            // a collapsed panel, a `display: none` ancestor. One frame is not enough there;
+            // keep watching until it gets a height, or the grid would stay at the fallback
+            // for its whole life however tall the host later becomes.
+            this.sizeCheckObserver = new ResizeObserver(() => {
+                if (fill()) this.stopWatchingHost();
+            });
+            this.sizeCheckObserver.observe(host);
+        });
+    }
+
+    private stopWatchingHost(): void {
+        if (this.sizeCheckRaf !== undefined) cancelAnimationFrame(this.sizeCheckRaf);
+        this.sizeCheckRaf = undefined;
+        this.sizeCheckObserver?.disconnect();
+        this.sizeCheckObserver = undefined;
+    }
+
+    private syncCellBorders(): void {
+        if (this.model.options.cellBorders === false) {
+            this.render.root.setAttribute("data-cell-borders", "off");
+        } else {
+            this.render.root.removeAttribute("data-cell-borders");
+        }
+    }
+
+    /**
+     * Put the chosen highlight shape on the root, where the stylesheet reads it.
+     *
+     * The default — colour alone — is the bare rule, so it is the *absence* of the attribute.
+     * A shape is a presentation choice with no bearing on which cells match, so it belongs on
+     * one element rather than in the class name of every mark inside every cell.
+     */
+    private syncSearchHighlight(): void {
+        const mode = this.model.options.highlightSearch;
+        if (mode === "background" || mode === "both") {
+            this.render.root.setAttribute("data-search-highlight", mode);
+        } else {
+            this.render.root.removeAttribute("data-search-highlight");
+        }
+    }
+
+    /**
+     * Add or remove the built-in filter bar to match the option.
+     *
+     * Only inside the wrapper the constructor made: turning the bar *on* later would mean
+     * re-parenting a live grid — moving a scrolled, focused, possibly mid-edit element into a
+     * new box — to save a call to `AVGrid.createFilterBar()`, which does the same job without
+     * touching the grid at all.
+     */
+    private syncFilterBar(): void {
+        const wanted = Boolean(this.model.options.filterBar);
+        if (wanted === Boolean(this.filterBar)) return;
+
+        if (!wanted) {
+            this.filterBar?.destroy();
+            this.filterBar = undefined;
+            return;
+        }
+        if (!this.wrapper) {
+            console.warn(
+                `av-grid: setOptions({ filterBar: true }) — this grid was created without one, ` +
+                    `so there is nowhere above it to put a bar. Pass filterBar at create(), or ` +
+                    `mount one yourself with AVGrid.createFilterBar(el, { grid }).`,
+            );
+            this.model.options.filterBar = false;
+            return;
+        }
+        this.filterBar = new FilterBar<R>({ model: this.model });
+        this.wrapper.insertBefore(this.filterBar.element, this.render.root);
+    }
+
+    /**
+     * Parent the host's `extraElement`, or take the previous one back out.
+     *
+     * `addOverlay` rather than an insertion of our own: it is the existing hook for an element
+     * that is not a cell, and `syncRegion` only ever removes elements it appended itself, so an
+     * overlay is invisible to the reconciliation and never recycled out from under its
+     * listeners. That is what makes a host's click handler survive both a repaint and a scroll
+     * long enough to evict every cell around it.
+     *
+     * Nothing about the element is touched except the class and the slot attribute — the
+     * host made it, and a grid that cleared its children or rewrote its class would be a grid
+     * you could not hand a live component to.
+     */
+    private syncExtraElement(): void {
+        const next = this.model.options.extraElement ?? undefined;
+        if (next === this.extraElement) return;
+
+        this.extraElement?.remove();
+        this.extraElement = next;
+        if (next) {
+            next.classList.add("pk-render-extra");
+            next.setAttribute("data-pk-grid-slot", "content-end");
+            this.render.addOverlay(next, "content");
+        }
+    }
+
+    /**
+     * Create or remove the add-row and add-column buttons to match the options.
+     *
+     * They are overlays rather than cells — `RenderGrid.addOverlay` explains why that is safe —
+     * and they carry no listener of their own: the click is resolved from the root like every
+     * other, so there is one teardown and no element with a handler bound to it.
+     */
+    private syncAffordances(): void {
+        const doc = this.render.root.ownerDocument;
+        const { canAddRows, canAddColumns, addRowLabel, rowNoun } =
+            this.model.options;
+
+        if (canAddRows) {
+            if (!this.addRowButton) {
+                this.addRowButton = doc.createElement("button");
+                this.addRowButton.type = "button";
+                // Out of the tab order: Tab inside the grid moves the cell focus, so a button
+                // in the sequence would be reachable from outside and nowhere else.
+                this.addRowButton.tabIndex = -1;
+                this.addRowButton.className = "pk-grid-add-row";
+                this.addRowButton.setAttribute("data-pk-grid-action", "add-row");
+                this.render.addOverlay(this.addRowButton, "content");
+            }
+            // `addRowLabel` wins outright; `rowNoun` only supplies the default's noun, so a
+            // grid of links reads "+ add link" without the host writing the label twice.
+            const label = addRowLabel ?? `add ${rowNoun ?? "row"}`;
+            this.addRowButton.textContent = `+ ${label}`;
+            this.addRowButton.title = `${label} (Ctrl+Insert)`;
+        } else {
+            this.addRowButton?.remove();
+            this.addRowButton = undefined;
+        }
+
+        this.syncExtraElement();
+
+        if (canAddColumns) {
+            if (!this.addColumnButton) {
+                this.addColumnButton = doc.createElement("button");
+                this.addColumnButton.type = "button";
+                this.addColumnButton.tabIndex = -1;
+                this.addColumnButton.className = "pk-grid-add-column";
+                this.addColumnButton.setAttribute("data-pk-grid-action", "add-column");
+                this.addColumnButton.textContent = "+";
+                this.addColumnButton.title = "Add column (Ctrl+→)";
+                this.render.addOverlay(this.addColumnButton, "header");
+            }
+        } else {
+            this.addColumnButton?.remove();
+            this.addColumnButton = undefined;
+        }
+    }
+
+    /** The root's row and column counts — the header row and any footer rows included. */
+    private syncAria(): void {
+        const footer = this.model.options.footerRows?.length ?? 0;
+        this.render.root.setAttribute(
+            "aria-rowcount",
+            String(this.model.data.rows.length + 1 + footer),
+        );
+        this.render.root.setAttribute(
+            "aria-colcount",
+            String(this.model.data.columns.length),
+        );
+    }
+
+    /**
+     * What the engine gets as `rowHeight`: the plain number, or a per-row function whenever
+     * row 0 — the header — differs from the data rows: the host set `headerHeight`, or column
+     * groups are shown and row 0 doubles so the group band (`GroupHeader`) has its upper half.
+     * Footers are render rows past the data and keep `rowHeight`. Identity-cached: the engine
+     * detects a rowHeight change by identity, so the same (rowHeight, band, groups-on) triple
+     * must resolve to the same function across calls. A grid that sets neither gets the plain
+     * number, exactly as before `headerHeight` existed.
+     *
+     * The function closes over two numbers and never answers differently, so its `version` never
+     * moves: the engine lays 100,000 rows out once instead of on every frame.
+     */
+    private engineRowHeight(): number | LengthFunc {
+        const rowHeight = this.model.options.rowHeight;
+        const band = this.model.headerBand();
+        const hasGroups = this.model.data.hasGroups;
+        if (band === rowHeight && !hasGroups) return rowHeight;
+        const header = band * (hasGroups ? 2 : 1);
+        const key = `${rowHeight}:${header}`;
+        if (!this.rowHeightFn || this.rowHeightFnKey !== key) {
+            this.rowHeightFnKey = key;
+            this.rowHeightFn = Object.assign(
+                (row: number) => (row === 0 ? header : rowHeight),
+                { version: 0 },
+            );
+        }
+        return this.rowHeightFn;
+    }
+
+    private onDataChange = (e: AVGridDataChangeEvent): void => {
+        if (this.destroyed) return;
+        if (e.rows || e.columns) this.syncAria();
+        // How many columns are pinned follows from the column set. It is the one engine input the
+        // models cannot hand over as a lazily read function, because the engine compares it.
+        if (e.lastIsStatusIndex) {
+            this.render.setOptions({
+                stickyLeft: this.model.data.lastIsStatusIndex + 1,
+            });
+        }
+        if (e.stickyRightCount) {
+            this.render.setOptions({
+                stickyRight: this.model.data.stickyRightCount,
+            });
+        }
+        if (e.hasGroups) {
+            // Row 0 doubles (or halves back) with the group band; identity-cached, so a
+            // column change that does not toggle groups re-sets the same value and costs
+            // nothing.
+            this.render.setOptions({ rowHeight: this.engineRowHeight() });
+        }
+    };
+}

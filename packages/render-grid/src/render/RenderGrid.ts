@@ -27,26 +27,26 @@
  * geometry. Appearance belongs to the stylesheet introduced in task 9.
  */
 
-import { CellPool } from "./CellPool";
+import { CellPool } from "./CellPool.js";
 import {
     calcScrollOffsetX,
     calcScrollOffsetY,
     isColumnInView,
     isRowInView,
     whiteSpace,
-} from "./renderInfo";
+} from "./renderInfo.js";
 import {
     RenderGridModel,
     type RenderGridOptions,
     type RenderGridState,
-} from "./RenderGridModel";
+} from "./RenderGridModel.js";
 import type {
     CellReuseKey,
     RenderedCell,
     RenderInputPrepared,
     RerenderInfo,
-} from "./types";
-import type { Unsubscribe } from "../core/observable";
+} from "./types.js";
+import type { Unsubscribe } from "../core/observable.js";
 
 export interface RenderGridShellOptions extends RenderGridOptions {
     /** Extra class on the root element, for host styling. */
@@ -225,7 +225,7 @@ export interface RenderGridStats {
     lastPaintMs: number;
     /** Cumulative paint time, so a benchmark can average over a run. */
     totalPaintMs: number;
-    pool: Readonly<import("./CellPool").CellPoolStats>;
+    pool: Readonly<import("./CellPool.js").CellPoolStats>;
 }
 
 export class RenderGrid {
@@ -359,22 +359,22 @@ export class RenderGrid {
         this.applyName();
         if (options.className) this.root.className = options.className;
 
-        this.container = div("render-grid-scroll", "avg-viewport");
+        this.container = div("render-grid-scroll", "pk-render-viewport");
         // Focusable so keyboard navigation has somewhere to land, but not in the tab order.
         this.container.tabIndex = -1;
 
-        this.area = div("render-grid-area", "avg-cells-area");
+        this.area = div("render-grid-area", "pk-render-cells-area");
 
         this.regions = {
             cells: this.area,
-            stickyTop: div("render-grid-sticky-top", "avg-sticky-top"),
-            stickyBottom: div("render-grid-sticky-bottom", "avg-sticky-bottom"),
-            stickyLeft: div("render-grid-sticky-left", "avg-sticky-left"),
-            stickyRight: div("render-grid-sticky-right", "avg-sticky-right"),
-            stickyTopLeft: div("render-grid-sticky-top-left", "avg-sticky-top-left"),
-            stickyTopRight: div("render-grid-sticky-top-right", "avg-sticky-top-right"),
-            stickyBottomLeft: div("render-grid-sticky-bottom-left", "avg-sticky-bottom-left"),
-            stickyBottomRight: div("render-grid-sticky-bottom-right", "avg-sticky-bottom-right"),
+            stickyTop: div("render-grid-sticky-top", "pk-render-sticky-top"),
+            stickyBottom: div("render-grid-sticky-bottom", "pk-render-sticky-bottom"),
+            stickyLeft: div("render-grid-sticky-left", "pk-render-sticky-left"),
+            stickyRight: div("render-grid-sticky-right", "pk-render-sticky-right"),
+            stickyTopLeft: div("render-grid-sticky-top-left", "pk-render-sticky-top-left"),
+            stickyTopRight: div("render-grid-sticky-top-right", "pk-render-sticky-top-right"),
+            stickyBottomLeft: div("render-grid-sticky-bottom-left", "pk-render-sticky-bottom-left"),
+            stickyBottomRight: div("render-grid-sticky-bottom-right", "pk-render-sticky-bottom-right"),
         };
 
         this.attached = {
@@ -409,10 +409,10 @@ export class RenderGrid {
 
         this.barSize = measureScrollBar(host.ownerDocument);
         this.spacerY = div("render-grid-scrollbar-spacer");
-        this.stripY = div("render-grid-scrollbar-y", "avg-scrollbar-y");
+        this.stripY = div("render-grid-scrollbar-y", "pk-render-scrollbar-y");
         this.stripY.append(this.spacerY);
         this.spacerX = div("render-grid-scrollbar-spacer");
-        this.stripX = div("render-grid-scrollbar-x", "avg-scrollbar-x");
+        this.stripX = div("render-grid-scrollbar-x", "pk-render-scrollbar-x");
         this.stripX.append(this.spacerX);
         // A browser puts a scroller without focusable content into the tab order. These two only
         // repeat what the viewport does, and nothing can be done in them with a key. A press on
@@ -1064,7 +1064,7 @@ export class RenderGrid {
         // both back on re-admission, which is the only way a pooled cell ever returns.
         el.removeAttribute("data-row");
         el.removeAttribute("data-col");
-        el.setAttribute("data-avg-pooled", "");
+        el.setAttribute("data-pk-render-pooled", "");
 
         // The pool is bounded, and an unbounded collection of hidden nodes is exactly what a
         // bound is for. A cell the pool will not take has nothing left to preserve it for, so
@@ -1096,7 +1096,7 @@ export class RenderGrid {
         if (display === undefined) return;
         this.hiddenDisplay?.delete(el);
         if (hiddenByGrid(el)) el.style.display = display;
-        el.removeAttribute("data-avg-pooled");
+        el.removeAttribute("data-pk-render-pooled");
     }
 
     /** Admit a cell: attach it if it is not already there, and undo any hiding. */
@@ -1278,10 +1278,10 @@ export class RenderGrid {
         if (growToHeight) this.growTo("height", growToHeight, needX);
         else setStyle(this.container, "height", px(height - this.barH));
 
-        // Published for the bottom-anchored overlays (`avg-extra`, the add-row button): with a
+        // Published for the bottom-anchored overlays (`pk-render-extra`, the add-row button): with a
         // bottom band, "the bottom of the content" a host or the stylesheet anchors to is the
         // top of that band, not the area's edge the band overlays.
-        setStyle(this.area, "--avg-sticky-bottom", px(innerSize.stickyBottomHeight));
+        setStyle(this.area, "--pk-render-sticky-bottom", px(innerSize.stickyBottomHeight));
 
         // The right-hand bands sit at the viewport's right edge, inside the scrollbar.
         const rightLeft = px(width - innerSize.stickyRightWidth - scrollBarWidth);

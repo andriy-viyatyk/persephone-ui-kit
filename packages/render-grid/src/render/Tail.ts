@@ -12,7 +12,7 @@
  * Positions less than a pixel apart are the same: a browser rounds what is written to `scrollTop`.
  */
 
-import type { RenderInputPrepared } from "./types";
+import type { RenderInputPrepared } from "./types.js";
 
 /** The offset at which the end of the content is at the end of the viewport. */
 function endOf({ innerSize, input }: RenderInputPrepared): number {

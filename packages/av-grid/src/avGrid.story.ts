@@ -1,0 +1,148 @@
+import type { Story } from "@persephone-ui/core/stories";
+
+const people = `
+const names = ["Ada", "Alan", "Grace", "Linus", "Barbara", "Edsger", "Katherine", "Donald"];
+const teams = ["Compiler", "Editor", "Terminal", "Release"];
+const states = ["open", "waiting", "closed"];
+const makeRows = (count) => Array.from({ length: count }, (_, i) => ({
+    id: i + 1,
+    title: ["Tabs lose their order", "Save asks twice", "Slow start", "Wrong colour in the menu", "Copy leaves out a row"][i % 5] + " " + (i + 1),
+    owner: names[(i * 7) % names.length],
+    team: teams[(i * 5) % teams.length],
+    state: states[(i * 11) % states.length],
+    hours: (i * 13) % 40,
+    created: new Date(Date.UTC(2026, 0, 1 + (i * 17) % 360)).toISOString().slice(0, 10),
+    isUrgent: i % 4 === 0,
+}));`;
+
+export const avGrid: Story = {
+    id: "data-grid",
+    name: "AVGrid",
+    summary: "A table of any size, with sorting, filters, a search, editing, and copy and paste. For a list of single items take a List.",
+    rules: [
+        "Its container needs a height. The grid fills it.",
+        "Give it the rows; everything else has a default. Columns that you don't name are found in the rows.",
+        "The grid keeps its own state: what the user sorts, filters and selects. Read it from the grid, or listen to its callbacks.",
+        "After your data have changed call setRows. The rows are found again by their key, getRowKey or the column id.",
+    ],
+    apiTitle: "The most important options and members",
+    api: [
+        { name: "AVGrid.create(element, { rows, columns })", description: "Makes a grid in the element, and returns it." },
+        { name: "columns", description: "{ key, name, width, dataType, options, align, pinned, render, … }" },
+        { name: "editable, canAddRows, canDeleteRows", description: "What the user may change. Methods always work." },
+        { name: "onEdit, onDataChange", description: "Before a value is written, and once after each action. Save in the second." },
+        { name: "filterBar", description: "Shows the filters that are set above the grid." },
+        { name: "searchString", description: "Shows only rows with these words." },
+        { name: "setRows(rows), setColumns(columns), setOptions(options)", description: "Change it later." },
+        { name: "destroy()", description: "Ends it." },
+        { name: "Everything else", description: "In packages/av-grid/docs/api.md." },
+    ],
+    examples: [
+        {
+            title: "100,000 rows",
+            note: "Sort, filter, search, select, copy",
+            layout: "page",
+            html: `
+<section class="pk-panel" style="height: 420px">
+    <header class="pk-panel-header">
+        <h3 class="pk-panel-title">Tickets</h3>
+        <input class="pk-input pk-push" type="search" placeholder="Search" aria-label="Search" style="width: 220px">
+    </header>
+    <div style="flex: 1; min-height: 0"></div>
+</section>`,
+            script: `${people.trim()}
+
+const grid = AVGrid.create(root.querySelector("section > div"), {
+    name: "tickets",
+    rows: makeRows(100_000),
+    selectColumn: true,
+    filterBar: true,
+    columns: [
+        { key: "id", name: "#", width: 80, align: "right", dataType: "number", pinned: "left" },
+        { key: "title", name: "Title", width: 260 },
+        { key: "owner", name: "Owner", width: 120 },
+        { key: "team", name: "Team", width: 120 },
+        { key: "state", name: "State", width: 110 },
+        { key: "hours", name: "Hours", width: 90, align: "right", dataType: "number" },
+        { key: "created", name: "Created", width: 120, displayFormat: "date" },
+        { key: "isUrgent", name: "Urgent", width: 90, dataType: "boolean" },
+    ],
+    footerRows: [{ title: "100,000 tickets" }],
+});
+root.querySelector("input").oninput = (event) => grid.setOptions({ searchString: event.target.value });`,
+        },
+        {
+            title: "Editing",
+            note: "Type over a cell, press F2, paste from a spreadsheet, or use the menu",
+            layout: "page",
+            html: `<section class="pk-panel" style="height: 320px"></section>`,
+            script: `${people.trim()}
+
+AVGrid.create(root.firstElementChild, {
+    rows: makeRows(30),
+    editable: true,
+    canAddRows: true,
+    canDeleteRows: true,
+    newRow: (index) => ({ id: 1000 + index, title: "", owner: "Ada", state: "open", hours: 0, isUrgent: false }),
+    columns: [
+        { key: "id", name: "#", width: 60, align: "right", dataType: "number", readonly: true },
+        { key: "title", name: "Title", width: 260 },
+        { key: "owner", name: "Owner", width: 130, options: names, freeText: true },
+        { key: "state", name: "State", width: 120, options: states },
+        { key: "hours", name: "Hours", width: 90, align: "right", dataType: "number" },
+        { key: "isUrgent", name: "Urgent", width: 90, dataType: "boolean" },
+    ],
+});`,
+        },
+        {
+            title: "Groups of columns, and a tree",
+            layout: "page",
+            html: `
+<div style="display: flex; gap: 8px; height: 260px">
+    <section class="pk-panel" style="flex: 1; min-width: 0"></section>
+    <section class="pk-panel" style="flex: 1; min-width: 0"></section>
+</div>`,
+            script: `${people.trim()}
+
+const [left, right] = root.querySelectorAll("section");
+AVGrid.create(left, {
+    rows: makeRows(50),
+    columns: [
+        { key: "title", name: "Title", width: 200, group: "Ticket" },
+        { key: "state", name: "State", width: 90, group: "Ticket" },
+        { key: "owner", name: "Owner", width: 90, group: "Who" },
+        { key: "team", name: "Team", width: 100, group: "Who" },
+    ],
+});
+
+const folders = [
+    { id: "src", name: "src", size: "", depth: 0 },
+    { id: "main", name: "main.ts", size: "4 KB", depth: 1, parent: "src" },
+    { id: "ui", name: "ui", size: "", depth: 1, parent: "src" },
+    { id: "tabs", name: "tabs.ts", size: "12 KB", depth: 2, parent: "ui" },
+    { id: "docs", name: "docs", size: "", depth: 0 },
+    { id: "readme", name: "readme.md", size: "2 KB", depth: 1, parent: "docs" },
+];
+const closed = new Set();
+const isHidden = (row) => row && (closed.has(row.parent) || isHidden(folders.find((f) => f.id === row.parent)));
+const visible = () => folders.filter((row) => !isHidden(row));
+const tree = AVGrid.create(right, {
+    rows: visible(),
+    treeColumn: {
+        key: "name",
+        depth: (row) => row.depth,
+        hasChildren: (row) => folders.some((f) => f.parent === row.id),
+        expanded: (row) => !closed.has(row.id),
+    },
+    onTreeToggle: (row, isOpen) => {
+        isOpen ? closed.delete(row.id) : closed.add(row.id);
+        tree.setRows(visible());
+    },
+    columns: [
+        { key: "name", name: "Name", width: 260 },
+        { key: "size", name: "Size", width: 90, align: "right" },
+    ],
+});`,
+        },
+    ],
+};

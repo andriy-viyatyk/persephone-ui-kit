@@ -1,4 +1,4 @@
-import type { CellStyle } from "./types";
+import type { CellStyle } from "./types.js";
 
 /**
  * Put a cell where the engine wants it: the first thing a `renderCell` does with its element.

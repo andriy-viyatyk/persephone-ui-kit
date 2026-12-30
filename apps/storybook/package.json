@@ -4,7 +4,8 @@
     "private": true,
     "type": "module",
     "dependencies": {
+        "@persephone-ui/av-grid": "*",
         "@persephone-ui/core": "*",
-        "av-render-grid": "*"
+        "@persephone-ui/render-grid": "*"
     }
 }

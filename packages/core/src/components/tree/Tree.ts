@@ -148,6 +148,8 @@ export class Tree<Item extends TreeItem = TreeItem> extends List<Item, TreeProps
         const places = new Map<Item["value"], Place<Item>>();
         const read = (items: Item[], parent: Item | undefined, level: number) => {
             items.forEach((item, position) => {
+                // Below itself it would have no end.
+                if (places.has(item.value)) throw new Error(`Tree: more than one item has the value "${item.value}".`);
                 places.set(item.value, { item, parent, level, position, count: items.length });
                 read(this.itemsOf(item) ?? [], item, item.section ? level : level + 1);
             });

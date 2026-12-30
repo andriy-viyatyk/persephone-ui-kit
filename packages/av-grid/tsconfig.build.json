@@ -1,0 +1,21 @@
+{
+    "extends": "../../tsconfig.json",
+    "compilerOptions": {
+        "rootDir": "src",
+        "outDir": "dist",
+        "incremental": true,
+        "tsBuildInfoFile": "dist/.tsbuildinfo",
+        "declaration": true,
+        "noEmit": false,
+        "emitDeclarationOnly": true,
+        "types": [],
+        "paths": {
+            "@persephone-ui/render-grid": ["../render-grid/dist/index.d.ts"],
+            "@persephone-ui/core": ["../core/dist/index.d.ts"]
+        },
+        // Its code comes from the old av-grid, which didn't have this check.
+        "noUncheckedIndexedAccess": false
+    },
+    "include": ["src"],
+    "exclude": ["src/**/*.test.ts", "src/**/*.story.ts", "src/stories.ts"]
+}

@@ -14,12 +14,15 @@
     ],
     "scripts": {
         "dev": "vite apps/storybook",
-        "build": "npm run build -w av-render-grid && npm run build -w @persephone-ui/core && vite build apps/storybook",
-        "typecheck": "npm run types -w av-render-grid && tsc --noEmit"
+        "build": "npm run build -w @persephone-ui/render-grid && npm run build -w @persephone-ui/core && npm run build -w @persephone-ui/av-grid && vite build apps/storybook",
+        "typecheck": "node scripts/typecheck.mjs",
+        "test": "vitest run"
     },
     "devDependencies": {
         "@types/node": "^24.19.5",
+        "happy-dom": "^21.0.4",
         "typescript": "^6.0.3",
-        "vite": "^8.4.5"
+        "vite": "^8.4.5",
+        "vitest": "^5.1.2"
     }
 }

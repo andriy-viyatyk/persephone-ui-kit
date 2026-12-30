@@ -25,7 +25,7 @@ import type {
     RenderLength,
     RerenderInfo,
     RerenderInfoPrepared,
-} from "./types";
+} from "./types.js";
 
 /**
  * Ascending inclusive range. Deliberately *not* the `range` in `core/utils.ts`: that one

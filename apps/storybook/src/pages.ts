@@ -1,5 +1,7 @@
-import * as renderGrid from "av-render-grid";
+import * as avGrid from "@persephone-ui/av-grid";
+import { gridStories } from "@persephone-ui/av-grid/stories";
 import { storyGroups } from "@persephone-ui/core/stories";
+import * as renderGrid from "@persephone-ui/render-grid";
 import { el, panel } from "./dom.js";
 import { iconsPage } from "./iconsPage.js";
 import { renderGridStories } from "./renderGrid.story.js";
@@ -38,9 +40,15 @@ export const roots: Page[] = [
         ),
     ),
     branch(
+        "av-grid",
+        "av-grid",
+        "The data grid: @persephone-ui/av-grid.",
+        gridStories.map((story) => ({ id: story.id, name: story.name, summary: story.summary, render: () => storyPage(story, avGrid) })),
+    ),
+    branch(
         "render-grid",
         "render-grid",
-        "The engine that draws only the rows and columns in view: av-render-grid. The lists of core are made with it.",
+        "The engine that draws only the rows and columns in view: @persephone-ui/render-grid. The lists of core are made with it.",
         renderGridStories.map((story) => ({
             id: `render-grid/${story.id}`,
             name: story.name,

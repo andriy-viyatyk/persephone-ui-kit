@@ -7,7 +7,7 @@
  * log entry with a stack trace in it, a comment with an image in it. This is that case.
  *
  * ```js
- * import { MeasuredRowGrid, applyCellStyle } from "av-render-grid";
+ * import { MeasuredRowGrid, applyCellStyle } from "@persephone-ui/render-grid";
  *
  * const grid = new MeasuredRowGrid(host, {
  *     rowCount: () => entries.length,
@@ -50,15 +50,15 @@
  * left unsized and a no-op for one it sized.
  */
 
-import { RenderGrid, type RenderGridShellOptions } from "../render/RenderGrid";
-import type { RenderGridModel } from "../render/RenderGridModel";
-import type { RenderGridStats } from "../render/RenderGrid";
-import { getStarts } from "../render/renderInfo";
-import type { RenderCellParams, RenderCellFunc, RenderedCell } from "../render/types";
+import { RenderGrid, type RenderGridShellOptions } from "../render/RenderGrid.js";
+import type { RenderGridModel } from "../render/RenderGridModel.js";
+import type { RenderGridStats } from "../render/RenderGrid.js";
+import { getStarts } from "../render/renderInfo.js";
+import type { RenderCellParams, RenderCellFunc, RenderedCell } from "../render/types.js";
 import {
     MeasuredRowHeights,
     type MeasuredRowHeightOptions,
-} from "./MeasuredRowHeights";
+} from "./MeasuredRowHeights.js";
 
 /** `RenderCellParams` plus the one call this layer adds. */
 export interface MeasuredRowCellParams extends RenderCellParams {

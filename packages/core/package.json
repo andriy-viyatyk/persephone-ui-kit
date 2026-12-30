@@ -14,9 +14,10 @@
     },
     "files": ["dist"],
     "dependencies": {
-        "av-render-grid": "2.16.1"
+        "@persephone-ui/render-grid": "0.1.0"
     },
     "scripts": {
-        "build": "vite build && tsc -p tsconfig.build.json"
+        "types": "tsc -p tsconfig.build.json",
+        "build": "vite build && npm run types"
     }
 }

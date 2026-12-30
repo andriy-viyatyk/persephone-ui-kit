@@ -3,12 +3,16 @@
     "compilerOptions": {
         "rootDir": "src",
         "outDir": "dist",
+        "incremental": true,
+        "tsBuildInfoFile": "dist/.tsbuildinfo",
         "declaration": true,
+        "noEmit": false,
         "emitDeclarationOnly": true,
         "types": [],
         "paths": {},
-        // The code is the same as in the repository av-grid, which doesn't have this check.
+        // Its code comes from av-grid, which didn't have this check.
         "noUncheckedIndexedAccess": false
     },
-    "include": ["src"]
+    "include": ["src"],
+    "exclude": ["src/**/*.test.ts"]
 }

@@ -25,9 +25,9 @@
  *    any of them draws. See `RerenderInfo.fromRow`.
  */
 
-import { debounce } from "../core/debounce";
-import { defaultRowHeight } from "../render/RenderGridModel";
-import type { ElementLength, LengthFunc, RerenderInfo } from "../render/types";
+import { debounce } from "../core/debounce.js";
+import { defaultRowHeight } from "../render/RenderGridModel.js";
+import type { ElementLength, LengthFunc, RerenderInfo } from "../render/types.js";
 
 /** Milliseconds a row's measurements are coalesced for before the geometry is told. */
 export const MEASURED_ROW_DEBOUNCE_MS = 50;

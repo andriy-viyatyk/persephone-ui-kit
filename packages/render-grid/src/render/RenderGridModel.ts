@@ -22,16 +22,16 @@
  * cell. See the comment there.
  */
 
-import { Model } from "../core/observable";
-import { AsyncRef } from "../core/AsyncRef";
+import { Model } from "../core/observable.js";
+import { AsyncRef } from "../core/AsyncRef.js";
 import {
     calcRenderInfo,
     calcScrollOffset,
     calcScrollOffsetX,
     calcScrollOffsetY,
     renderInfoInitialState,
-} from "./renderInfo";
-import { Tail } from "./Tail";
+} from "./renderInfo.js";
+import { Tail } from "./Tail.js";
 import type {
     AdjustRenderRangeFunc,
     ElementLength,
@@ -44,7 +44,7 @@ import type {
     SetReuseKeyFunc,
     RerenderInfo,
     RowAlign,
-} from "./types";
+} from "./types.js";
 
 export const defaultRowHeight = 24;
 export const defaultColumnWidth = 120;

@@ -67,7 +67,7 @@
  * keys existed, down to the hit/miss counts.
  */
 
-import type { CellReuseKey } from "./types";
+import type { CellReuseKey } from "./types.js";
 
 export interface CellPoolStats {
     /** Acquisitions served from the pool. */

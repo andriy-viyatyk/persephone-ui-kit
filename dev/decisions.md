@@ -117,3 +117,10 @@ What was decided and why, so that it isn't discussed or undone again. How things
 | 2026-12-30 | A strip of the picture always stays in view, and a picture that fits has 8 px around it, for the round corners of a panel. | agent, approved |
 | 2026-12-30 | With `keepView` a new version of a drawing keeps zoom and place. In Persephone a diagram jumps back with every letter that is typed. | agent, approved |
 | 2026-12-30 | Ctrl+C calls `onCopy`, and `toPng()` makes the picture; the page writes the clipboard, because a board and Persephone do that differently. | agent, approved |
+| 2026-12-30 | The grid in six steps, each shown to the user: copy, look and parts, filters, engine, reference. See `dev/tasks/av-grid.md`. | agent, in review |
+| 2026-12-30 | The class stays `AVGrid` with its options and methods. Classes are `pk-grid-…`, those of the engine `pk-render-…`; the engine is `@persephone-ui/render-grid`. | agent, in review |
+| 2026-12-30 | The grid no longer puts its stylesheet into the page; `injectStyles` is gone. | agent, in review |
+| 2026-12-30 | The engine and the grid keep their tests, run by `vitest` with `happy-dom`. | agent, in review |
+| 2026-12-30 | A tree with the same value twice throws an error. Below itself, it froze the page. | agent, in review |
+| 2026-12-30 | The grid gets no React wrapper. | user |
+| 2026-12-30 | The filters of the grid are extended: several conditions for each kind of column. A button to choose and order the columns is a step of its own. | user |

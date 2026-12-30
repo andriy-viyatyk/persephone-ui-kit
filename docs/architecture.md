@@ -6,9 +6,9 @@ Each package may use only the ones above it.
 
 | Package | Holds | State |
 |---|---|---|
-| `packages/render-grid` | the engine that draws only the rows in view, `av-render-grid` | copied, see below |
+| `packages/render-grid` | the engine that draws only the rows in view, `@persephone-ui/render-grid` | copied, with its tests |
 | `packages/core` | theme, icons, all general components; long lists use `render-grid` | started |
-| `packages/av-grid` | the data grid; its popovers, menus, inputs and lists come from `core` | planned |
+| `packages/av-grid` | the data grid; its popovers, menus, inputs and lists come from `core` | copied; it still has its own parts |
 | `packages/markdown-viewer`, others | one large part each, so that a page without it doesn't load it | planned |
 | `apps/storybook` | shows everything; never published | started |
 
@@ -16,9 +16,11 @@ Each package may use only the ones above it.
   bring nothing to anybody.
 - A part gets a package of its own when it is large, or brings a third-party library with it.
 - In development the names point to the source (`vite.aliases.ts`, and `paths` in `tsconfig.json`).
-- **`render-grid` is an unchanged copy** of `packages/render-grid` in the repository `av-grid`, version 2.16.1, without its
-  tests. It stays unchanged until `av-grid` is copied too and becomes `@persephone-ui/av-grid`; what it gets wrong, a
-  component avoids until then. It is compiled with its own settings, so `npm run typecheck` makes its types first.
+- **`render-grid` and `av-grid` come from the repository `av-grid`**, version 2.16.1. How they move in is planned in
+  [`dev/tasks/av-grid.md`](../dev/tasks/av-grid.md). They are compiled without `noUncheckedIndexedAccess`, so
+  `npm run typecheck` makes their types first, and the rest reads those.
+- They have tests, beside what they test: `npm test`, or `npx vitest run packages/av-grid` for one package. The tests run
+  without a layout, so a change of what is drawn is looked at in a browser too.
 
 ## Theme
 

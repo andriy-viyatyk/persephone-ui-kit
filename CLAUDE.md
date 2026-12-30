@@ -26,7 +26,7 @@ Start with [`dev/status.md`](dev/status.md): what is in progress, what waits for
   accent that is almost grey and finds most mistakes with colours.
 - **Persephone is the source of requirements.** Before you build a component, read its counterpart in
   `C:\projects\persephone\src\renderer\uikit` and where it is used. Carry over what it can do, not its look.
-- Persephone and av-grid are read-only from here until their step in the plan.
+- Persephone and the repository `av-grid` are read-only from here.
 - **Only own code.** Code comes from Persephone, av-grid or this repository. Never copy from a UI kit made for a
   customer, and never name a customer here.
 - Invented data only in examples.

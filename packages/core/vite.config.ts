@@ -10,6 +10,6 @@ export default defineConfig({
         minify: false,
         cssCodeSplit: true, // otherwise a stylesheet can't be an entry
         lib: { entry: { index: at("./src/index.ts"), core: at("./src/index.css") }, formats: ["es"] },
-        rolldownOptions: { external: ["av-render-grid"], output: { assetFileNames: "[name][extname]" } },
+        rolldownOptions: { external: ["@persephone-ui/render-grid"], output: { assetFileNames: "[name][extname]" } },
     },
 });

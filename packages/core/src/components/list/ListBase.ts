@@ -1,4 +1,4 @@
-import { applyCellStyle, RenderGrid, type RenderCellParams, type RerenderInfo, type RowAlign } from "av-render-grid";
+import { applyCellStyle, RenderGrid, type RenderCellParams, type RerenderInfo, type RowAlign } from "@persephone-ui/render-grid";
 import { icon, type IconName } from "../../icons/icon.js";
 import { setAttribute, showLabel } from "../../label.js";
 import { hasWords, searchWords, showMatches } from "../../search.js";
@@ -362,7 +362,7 @@ export abstract class ListBase<Item extends ListItem, Props extends ListBaseProp
      * takes that for a drag by the user, and what should be in view then isn't.
      */
     private fitScrollbar(): void {
-        const bar = this.engine.root.querySelector<HTMLElement>(".avg-scrollbar-y")!;
+        const bar = this.engine.root.querySelector<HTMLElement>(".pk-render-scrollbar-y")!;
         const end = Math.max(0, this.shown.length * this.rowHeight + ROOM - this.box.clientHeight);
         if (bar.scrollTop > end) bar.scrollTop = end;
     }

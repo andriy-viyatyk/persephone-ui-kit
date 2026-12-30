@@ -1,4 +1,4 @@
-/* As high as its container, or, with data-grows, as high as its rows. The engine (av-render-grid) is a box in it. */
+/* As high as its container, or, with data-grows, as high as its rows. The engine (@persephone-ui/render-grid) is a box in it. */
 .pk-list {
     display: flex;
     flex: 1 1 auto;
@@ -26,7 +26,7 @@
     flex-direction: column;
 }
 
-.pk-list[data-grows] > .pk-list-rows > .avg-viewport {
+.pk-list[data-grows] > .pk-list-rows > .pk-render-viewport {
     flex: 0 1 auto;
     min-height: 0;
 }
@@ -100,7 +100,7 @@
     cursor: default;
 }
 
-.pk-list-rows .avg-scrollbar-y {
+.pk-list-rows .pk-render-scrollbar-y {
     scrollbar-color: var(--pk-scrollbar) transparent;
     scrollbar-width: thin;
     transition: scrollbar-color 0.3s ease;
@@ -109,20 +109,20 @@
 /* A page with several lists is calmer without the scrollbars that nobody uses at the moment. Its place stays free, so
    nothing moves. It is there too while it is dragged, or a row is, and where there is no mouse. */
 @media (hover: hover) {
-    .pk-list:not([data-scrollbar="always"], [data-drop], :hover) .avg-scrollbar-y:not(:active) {
+    .pk-list:not([data-scrollbar="always"], [data-drop], :hover) .pk-render-scrollbar-y:not(:active) {
         scrollbar-color: transparent transparent;
     }
 }
 
 /* Rows that stay at the top (fixedRows): the others scroll below them. The ground ends where the items end, because on a
    display that is scaled to 150% its edge would be seen as a line. */
-.pk-list-rows .avg-sticky-top {
+.pk-list-rows .pk-render-sticky-top {
     --ground: var(--pk-surface);
 
     background: linear-gradient(var(--ground), var(--ground)) 4px 0 / calc(100% - 8px) 100% no-repeat;
 }
 
-:is(.pk-floating, .pk-dialog) .pk-list-rows .avg-sticky-top {
+:is(.pk-floating, .pk-dialog) .pk-list-rows .pk-render-sticky-top {
     --ground: var(--pk-surface-raised);
 }
 

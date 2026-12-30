@@ -27,7 +27,7 @@
  * hot object.
  */
 
-import { prepareRerender } from "./rerender-check";
+import { prepareRerender } from "./rerender-check.js";
 import type {
     AdjustRenderRangeFunc,
     CalcRenderInfoInput,
@@ -45,7 +45,7 @@ import type {
     RenderSize,
     RerenderInfoPrepared,
     RowAlign,
-} from "./types";
+} from "./types.js";
 
 export const renderInfoInitialState: RenderInputPrepared = {
     visible: { top: 0, right: 0, bottom: 0, left: 0 },

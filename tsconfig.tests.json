@@ -1,0 +1,17 @@
+{
+    // The engine and the grid with their tests. Their code comes from av-grid, which didn't have the last check.
+    "extends": "./tsconfig.json",
+    "compilerOptions": {
+        "incremental": true,
+        "tsBuildInfoFile": "node_modules/.cache/tsc/tests.tsbuildinfo",
+        "noEmit": true,
+        "paths": {
+            "@persephone-ui/render-grid": ["./packages/render-grid/src/index.ts"],
+            "@persephone-ui/av-grid": ["./packages/av-grid/src/index.ts"],
+            "@persephone-ui/core": ["./packages/core/dist/index.d.ts"]
+        },
+        "noUncheckedIndexedAccess": false
+    },
+    "include": ["packages/render-grid/src", "packages/av-grid/src"],
+    "exclude": ["packages/*/src/**/*.story.ts", "packages/*/src/stories.ts"]
+}
