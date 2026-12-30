@@ -69,3 +69,8 @@ What was decided and why, so that it isn't discussed or undone again. How things
 | 2026-12-30 | A splitter always leaves room for the panel on the other side, also when the window gets smaller. In Persephone every page calculates that. New: double click for the first size, keyboard, percent. | agent, approved |
 | 2026-12-30 | In a stack one panel is always open, and a click on its header opens the one before it, as in Persephone. The content of a closed panel stays. | agent, approved |
 | 2026-12-30 | A collapsible panel is the native `<details>`, so a single one needs no script. | agent, approved |
+| 2026-12-30 | A component that is compact on the page and expands above it under the mouse, in any of four directions, without moving the page. | user |
+| 2026-12-30 | Of narrow tabs, each one expands by itself, not the whole column. | user |
+| 2026-12-30 | A pin isn't part of the flyout: the page has the button, and shows the content in full while it is pinned. The flyout only has `disabled` for that. | user |
+| 2026-12-30 | A flyout lifts its content above the page as it is, not a copy, so what is typed or scrolled in it stays. In Persephone a second part is drawn beside the tab. | agent, approved |
+| 2026-12-30 | It waits 200 ms, but the next tab in a row expands at once. A click before that only does its job. | agent, approved |

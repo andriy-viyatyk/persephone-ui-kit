@@ -1,0 +1,146 @@
+/*
+ * What stands on the page has the size of the compact part, --compact, from Flyout.ts. The body holds the content; expanded,
+ * it lies above the page, at the same place.
+ */
+.pk-flyout {
+    position: relative;
+    flex: none;
+    box-sizing: content-box;
+    min-width: 0;
+    font-family: var(--pk-font);
+    font-size: var(--pk-font-size);
+}
+
+.pk-flyout[hidden] {
+    display: none;
+}
+
+.pk-flyout:is([data-direction="bottom"], [data-direction="top"]):not([data-disabled]) {
+    height: var(--compact, var(--pk-height-bar));
+}
+
+.pk-flyout:is([data-direction="right"], [data-direction="left"]):not([data-disabled]) {
+    width: var(--compact, auto);
+}
+
+.pk-flyout-body {
+    display: flex;
+    flex-direction: column;
+    overflow: clip; /* unlike hidden, it isn't scrolled when something in it gets the focus */
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+}
+
+.pk-flyout-body > * {
+    flex: none;
+    box-sizing: border-box;
+    min-width: 0;
+}
+
+/* As wide as it is expanded, also while it is cut off. So nothing in it moves, and what is at the end is out of sight. */
+.pk-flyout:is([data-direction="right"], [data-direction="left"]) > .pk-flyout-body > * {
+    flex: 1 0 auto;
+}
+
+.pk-flyout:is([data-direction="right"], [data-direction="left"]):not([data-disabled]) > .pk-flyout-body > * {
+    width: max-content;
+    min-width: 100%;
+}
+
+.pk-flyout[data-direction="left"]:not([data-disabled]) > .pk-flyout-body {
+    align-items: flex-end;
+}
+
+.pk-flyout:is([data-direction="right"], [data-direction="left"]) > .pk-flyout-body {
+    border-radius: var(--pk-radius-control); /* where it is cut off, it looks as if it ended there */
+}
+
+/* The first line is the one at the bottom, and the others come above it. */
+.pk-flyout[data-direction="top"] > .pk-flyout-body:not([popover]) {
+    justify-content: flex-end;
+}
+
+.pk-flyout[data-direction="top"] > .pk-flyout-body > .pk-toolbar {
+    flex-wrap: wrap-reverse;
+}
+
+/* The edge is a shadow and takes no room, so nothing in it moves when it expands. */
+.pk-flyout-body[popover] {
+    position: fixed;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    overflow: auto;
+    border: 0;
+    border-radius: var(--pk-radius-control);
+    background: var(--pk-surface-raised);
+    box-shadow:
+        0 0 0 1px var(--pk-border),
+        var(--pk-shadow);
+    color: var(--pk-text);
+    scrollbar-width: thin;
+    -webkit-app-region: no-drag; /* above the title bar of a desktop program */
+}
+
+.pk-flyout-body[popover]:has(> .pk-toolbar, > * > .pk-panel-header) {
+    border-radius: var(--pk-radius-panel);
+}
+
+/* How many things are out of sight */
+.pk-flyout-count {
+    display: none;
+    position: absolute;
+    right: var(--pk-gap);
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-width: 30px;
+    height: var(--pk-tag);
+    padding: 0 6px;
+    border-radius: var(--pk-radius-small);
+    background: var(--pk-control);
+    color: var(--pk-text-muted);
+    font-size: var(--pk-font-size-small);
+    line-height: 1;
+    cursor: default;
+    user-select: none;
+}
+
+.pk-flyout[data-count] > .pk-flyout-body {
+    padding-right: 34px;
+}
+
+.pk-flyout[data-count] > .pk-flyout-count {
+    display: flex;
+    top: calc((100% - var(--pk-tag)) / 2);
+}
+
+.pk-flyout-count:hover {
+    background: var(--pk-control-hover);
+    color: var(--pk-text-strong);
+}
+
+/* Lines of a toolbar are a bit farther apart, so that nothing of the second one is seen below the first. */
+.pk-flyout > .pk-flyout-body > .pk-toolbar {
+    row-gap: calc(var(--pk-gap) + 2px);
+    padding-block: 6px;
+}
+
+.pk-flyout > .pk-flyout-body > .pk-toolbar[data-size="small"] {
+    padding-block: 4px;
+}
+
+/* A narrow panel reacts to the mouse in all of its height. */
+.pk-panel > .pk-flyout:is([data-direction="right"], [data-direction="left"]) {
+    flex: 1 0 auto;
+}
+
+/* In a panel, the line that a toolbar has there */
+.pk-panel > .pk-flyout:has(> .pk-flyout-body > .pk-toolbar):not(:last-child) {
+    border-bottom: 1px solid var(--pk-divider);
+}
+
+.pk-panel > .pk-flyout:has(> .pk-flyout-body > .pk-toolbar):last-child:not(:first-child) {
+    border-top: 1px solid var(--pk-divider);
+}

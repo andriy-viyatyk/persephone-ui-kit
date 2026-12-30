@@ -6,7 +6,7 @@ Read this first. It says where the work stands today; keep it to one screen.
 
 ## In progress
 
-Nothing. The splitter and the collapsible panels were the last step; the user has approved them.
+Nothing. The flyout was the last step; the user has approved it.
 
 ## Waiting for the user
 

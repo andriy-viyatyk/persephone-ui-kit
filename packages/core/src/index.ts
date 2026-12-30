@@ -4,6 +4,7 @@ export { CategoryList, isInCategory, type CategoryItem, type CategoryListProps }
 export { ask, askText, type AskOptions, type AskTextOptions } from "./components/dialog/ask.js";
 export { Dialog, type DialogButton, type DialogProps } from "./components/dialog/Dialog.js";
 export { startClearButtons } from "./components/input/clearButtons.js";
+export { Flyout, type FlyoutProps } from "./components/flyout/Flyout.js";
 export { List, type ListProps } from "./components/list/List.js";
 export type { ListItem } from "./components/list/ListBase.js";
 export { moveItem } from "./components/list/moveItem.js";

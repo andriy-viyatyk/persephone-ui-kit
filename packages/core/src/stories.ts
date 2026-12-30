@@ -8,6 +8,7 @@ import { progressOverlay } from "./components/progress-overlay/progressOverlay.s
 import { checkbox } from "./components/choice/checkbox.story.js";
 import { radio } from "./components/choice/radio.story.js";
 import { switchStory } from "./components/choice/switch.story.js";
+import { flyout } from "./components/flyout/flyout.story.js";
 import { input } from "./components/input/input.story.js";
 import { list } from "./components/list/list.story.js";
 import { multiList } from "./components/list/multiList.story.js";
@@ -38,6 +39,7 @@ export const stories: Story[] = [
     panelStack,
     splitter,
     toolbar,
+    flyout,
     breadcrumb,
     button,
     iconButton,

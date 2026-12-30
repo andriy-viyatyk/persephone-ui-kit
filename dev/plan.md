@@ -27,6 +27,10 @@ The order is a proposal: the user names the next component. The names in bracket
 - [ ] What Persephone's Explorer needs of the tree besides: several selected items (Ctrl, Shift, Ctrl+A), dragging them
       together, a root that can't be closed, a second, paler label
 - [x] Splitter, collapsible panels (`Splitter`, `CollapsiblePanelStack`)
+- [x] Flyout: expands above the page under the mouse. For the narrow tabs of Persephone's browser page and Terminal board,
+      and for toolbars with many controls
+- [ ] Tab list, narrow or wide: highlight, close button, sound icon, groups, moving tabs (`BrowserTabsPanel.ts` in
+      Persephone). Narrow, each tab is a flyout; check it there above a `<webview>`
 - [ ] Date, path, tags, slider (`DateInput`, `PathInput`, `TagsInput`, `Slider`); choosing a colour by clicking on dots
       (`BrowserProfilesSection.ts` in Persephone)
 - [ ] Image viewport, minimap (`ImageViewport`, `Minimap`): decide whether they belong here

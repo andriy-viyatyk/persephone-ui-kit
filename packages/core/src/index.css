@@ -11,6 +11,7 @@
 @import "./components/segmented-control/segmented-control.css";
 @import "./components/split-button/split-button.css";
 @import "./components/toolbar/toolbar.css";
+@import "./components/flyout/flyout.css";
 @import "./components/breadcrumb/breadcrumb.css";
 @import "./components/tag/tag.css";
 @import "./components/dot/dot.css";

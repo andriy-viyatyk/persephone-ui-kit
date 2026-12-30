@@ -5,6 +5,13 @@ with the same title (`git log --grep "<title>"`).
 
 ## 2026-12-30
 
+### Flyout
+- `Flyout` shows a small part of its content on the page, and lifts all of it above the page under the mouse, in one of four
+  directions. A toolbar shows its first line and how many controls are out of sight.
+- It stays open for a menu or select in it (`hasLayerAbove` in `floating/layers.ts`), and expands for keyboard, touch and
+  dragging too.
+- Not tested above a `<webview>`, which exists only in Persephone.
+
 ### Splitter and collapsible panels
 - `Splitter` lies in the gap between two panels, resizes one of them, and leaves room for the other.
 - `<details class="pk-panel">` is a collapsible panel; `PanelStack` has several, of which one is always open.

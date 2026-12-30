@@ -76,6 +76,8 @@ parts.
 - A dialog and the progress overlay of the page are a native modal `<dialog>`, and layers too, with `isModal`. Whatever
   opens while one is in front is put into it; the notifications move into it, and back when it closes.
 - Closed, it isn't in the page and listens to nothing but its button.
+- A flyout is different: its content is always in the page, and is lifted into the top layer where it stands. It is a layer
+  too, so a menu opened from it keeps it open.
 
 ## Add a component
 

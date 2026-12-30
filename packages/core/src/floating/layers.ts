@@ -45,6 +45,11 @@ export function isBehindLayers(element: Element): boolean {
     return layers.length > 0 && !layers.some((layer) => layer.root.contains(element));
 }
 
+/** Something was opened from it, or at least after it, and is still open. */
+export function hasLayerAbove(layer: Layer): boolean {
+    return layers.includes(layer) && layers.at(-1) !== layer;
+}
+
 /** The dialog in front, the only thing that can be used while it is open. */
 export function topModal(): HTMLElement | undefined {
     return layers.findLast((layer) => layer.isModal)?.root;
