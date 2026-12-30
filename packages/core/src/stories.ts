@@ -35,6 +35,7 @@ import { tabList } from "./components/tab-list/tabList.story.js";
 import { tagsInput } from "./components/tags-input/tagsInput.story.js";
 import { textarea } from "./components/textarea/textarea.story.js";
 import { tooltip } from "./components/tooltip/tooltip.story.js";
+import { timeInput } from "./components/time-input/timeInput.story.js";
 import { toolbar } from "./components/toolbar/toolbar.story.js";
 import { tree } from "./components/tree/tree.story.js";
 import type { StoryGroup } from "./story.js";
@@ -65,7 +66,7 @@ export const storyGroups: StoryGroup[] = [
         id: "inputs",
         name: "Inputs",
         summary: "What the user types, chooses or switches on.",
-        stories: [input, textarea, select, multiSelect, tagsInput, dateInput, dateRangeInput, calendar, dualCalendar, checkbox, radio, switchStory, segmentedControl, slider, colorDots],
+        stories: [input, textarea, select, multiSelect, tagsInput, dateInput, dateRangeInput, timeInput, calendar, dualCalendar, checkbox, radio, switchStory, segmentedControl, slider, colorDots],
     },
     {
         id: "lists",

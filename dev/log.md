@@ -5,6 +5,14 @@ with the same title (`git log --grep "<title>"`).
 
 ## 2026-12-30
 
+### Time input
+- `TimeInput`: hour and minute, typed part by part, with a block of each below the field; AM and PM as an option.
+  `dateDefaults.hours24`, `formatTime`, `parseTime`, `toTimeString`, `isTime`; icon `clock`.
+- `MaskedField` is the general part of the date field; date, date range and time input extend it.
+- Repaired in the date inputs: a typed 31 came back after another day had been chosen, when the month was changed; Enter
+  keeps the selected part.
+- Tested in Edge in the three themes, not in Persephone's own browser.
+
 ### Calendars and date inputs
 - `Calendar` for a day or a range, also with weeks that scroll without an end; `DualCalendar` with two months for one range;
   `DateInput` and `DateRangeInput`, which are typed part by part and open them. With `openEnded` a range may have one end.

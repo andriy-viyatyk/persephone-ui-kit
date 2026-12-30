@@ -1,0 +1,89 @@
+/* As wide as a time needs, with the x and the button */
+.pk-toolbar > .pk-time-input,
+.pk-panel-header > .pk-time-input {
+    flex: 0 0 124px;
+}
+
+.pk-toolbar > .pk-time-input[data-hours="24"],
+.pk-panel-header > .pk-time-input[data-hours="24"] {
+    flex-basis: 100px;
+}
+
+/* AM or PM, the hours, the minutes. The cells are like the days of a calendar. */
+.pk-time-panel {
+    --cell-width: 34px;
+    --cell-height: 28px;
+
+    display: flex;
+    flex-direction: column;
+    box-sizing: content-box;
+    width: calc(6 * var(--cell-width));
+    padding: 8px;
+    color: var(--pk-text);
+    font-family: var(--pk-font);
+    font-size: var(--pk-font-size);
+    line-height: 1;
+    outline: 0;
+    user-select: none;
+}
+
+.pk-time-panel > .pk-segments {
+    align-self: center;
+    margin-bottom: 2px;
+}
+
+.pk-time-title {
+    padding: 4px 0 5px;
+    color: var(--pk-text-muted);
+    font-size: var(--pk-font-size-small);
+    text-align: center;
+}
+
+.pk-time-cells {
+    display: grid;
+    grid-template-columns: repeat(var(--columns), 1fr);
+    row-gap: 1px;
+}
+
+.pk-time-cells + .pk-time-title {
+    margin-top: 8px;
+    padding-top: 9px;
+    border-top: 1px solid var(--pk-divider);
+}
+
+.pk-time-cell {
+    box-sizing: border-box;
+    min-width: 0;
+    height: var(--cell-height);
+    margin: 0;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: var(--pk-radius-small);
+    outline: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+}
+
+.pk-time-cell:hover {
+    background: var(--pk-control-hover);
+}
+
+.pk-time-cell[aria-selected="true"] {
+    border-color: var(--pk-accent-edge);
+    background: var(--pk-selected);
+    color: var(--pk-selected-text);
+}
+
+.pk-time-cell:disabled {
+    background: none;
+    cursor: default;
+    opacity: 0.35;
+}
+
+.pk-time-cell:focus-visible {
+    outline: 2px solid var(--pk-focus);
+    outline-offset: -1px;
+}

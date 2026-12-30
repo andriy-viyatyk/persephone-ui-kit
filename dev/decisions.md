@@ -102,3 +102,7 @@ What was decided and why, so that it isn't discussed or undone again. How things
 | 2026-12-30 | A preset in a date input closes the calendar, as a click on a day does. | agent, approved |
 | 2026-12-30 | With `openEnded` a range may have only one end, in the dual calendar and in the date range input. A switch From, To, Range says what a click chooses. | user |
 | 2026-12-30 | The days on the open side are shaded, and without the focus the field says "From 2026-03-05". | agent, approved |
+| 2026-12-30 | The time input has two blocks below it, hours and minutes, and is typed in the way the date input is. | user |
+| 2026-12-30 | A time is a text with 24 hours, "14:30". The field shows it so too, as the date looks like its value; AM and PM are an option, for one field or the whole page. | user |
+| 2026-12-30 | What is chosen below a time input is taken when it closes, with one `onChange`, and not with Escape: an hour alone is only half of a choice. A date is taken at once. | agent, approved |
+| 2026-12-30 | Hours and minutes stand one below the other, six in a row, so that every step from 1 to 60 minutes fits. | agent, approved |

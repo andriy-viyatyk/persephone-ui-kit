@@ -30,7 +30,9 @@
 @import "./components/select/select.css";
 @import "./components/tags-input/tags-input.css";
 @import "./components/calendar/calendar.css";
+@import "./components/masked-input/masked-input.css";
 @import "./components/date-input/date-input.css";
+@import "./components/time-input/time-input.css";
 @import "./components/dialog/dialog.css";
 @import "./components/notification/notification.css";
 @import "./components/progress-overlay/progress-overlay.css";

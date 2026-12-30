@@ -10,6 +10,10 @@ export interface MaskPart {
     start(): number;
     /** The complete number for one that is typed only half: "26" is 2026. */
     complete?(text: string): string;
+    /** `false` for a word, such as AM. `MaskProps.key` and `step` change it. */
+    takesDigits?: false;
+    /** Whether the user may empty it alone. Without it, always. */
+    canEmpty?(texts: readonly string[]): boolean;
 }
 
 export interface MaskProps {
@@ -18,6 +22,19 @@ export interface MaskProps {
     between: string[];
     /** One part has changed: puts right what doesn't fit to it any more, such as day 31 in April. */
     settle(texts: string[], changed: number): void;
+    /**
+     * The user leaves a part: makes it complete, in place of `MaskPart.complete`, and with it other parts. `isFull`: the
+     * digits went on to the next part by themselves.
+     */
+    finish?(texts: string[], index: number, isFull: boolean): void;
+    /** The user has finished with all parts: fills or empties what is missing. */
+    finishAll?(texts: string[]): void;
+    /** Something else stands there now, so what was typed before doesn't count any more. */
+    reset?(): void;
+    /** The arrow keys. Returns `false` when the part shall simply go on by one. */
+    step?(texts: string[], index: number, by: 1 | -1): boolean;
+    /** A character that is no digit. Returns the part where the user goes on, or `undefined`, when it has no meaning. */
+    key?(texts: string[], index: number, character: string): number | undefined;
     /** What stands there without the focus instead of the form. `undefined`: the form. */
     asText?(texts: readonly string[]): string | undefined;
     /** The parts of a pasted text, or `undefined`, when they aren't in it. */
@@ -79,6 +96,7 @@ export class MaskedInput {
 
     /** From the page, so `onInput` isn't called. */
     write(texts: string[] | undefined): void {
+        this.props.reset?.();
         this.texts = texts ? [...texts] : this.props.parts.map(() => "");
         const at = this.active;
         this.show();
@@ -87,8 +105,15 @@ export class MaskedInput {
 
     /** The user goes on, so what is typed only half is made complete, as far as that is possible. */
     complete(): void {
-        this.texts = this.texts.map((text, index) => this.completed(index, text));
+        const { finish, finishAll } = this.props;
+        const at = this.active;
+        this.texts.forEach((text, index) => {
+            if (finish) finish(this.texts, index, false);
+            else this.texts[index] = this.completed(index, text);
+        });
+        finishAll?.(this.texts);
         this.show();
+        if (this.hasFocus && this.canType) this.select(at);
     }
 
     private get hasFocus(): boolean {
@@ -154,10 +179,17 @@ export class MaskedInput {
         }
     }
 
-    private goTo(index: number): void {
-        const { active } = this;
-        this.change(active, this.completed(active, this.texts[active]!), false);
+    private goTo(index: number, isFull = false): void {
+        this.finish(isFull);
         this.select(Math.min(this.props.parts.length - 1, Math.max(0, index)));
+    }
+
+    /** The active part becomes complete. */
+    private finish(isFull = false): void {
+        const { active } = this;
+        const { finish } = this.props;
+        if (finish) this.changeWith((texts) => finish(texts, active, isFull));
+        else this.change(active, this.completed(active, this.texts[active]!), false);
     }
 
     private completed(index: number, text: string): string {
@@ -207,8 +239,24 @@ export class MaskedInput {
         this.isFresh = !isTyped;
     }
 
+    /** The mask itself changes the texts. The same part stays active. */
+    private changeWith(change: (texts: string[]) => void): void {
+        const { active } = this;
+        const before = this.texts.join();
+        change(this.texts);
+        if (this.texts.join() !== before) {
+            this.show();
+            this.onInput();
+        }
+        this.select(active);
+    }
+
     private step(by: 1 | -1): void {
         const { active } = this;
+        const { step } = this.props;
+        let isDone = false;
+        if (step) this.changeWith((texts) => (isDone = step(texts, active, by)));
+        if (isDone) return;
         const part = this.props.parts[active]!;
         const [min, max] = part.range();
         const text = this.completed(active, this.texts[active]!);
@@ -221,14 +269,15 @@ export class MaskedInput {
     private type(digit: string): void {
         this.emptySelected();
         const { active } = this;
-        const { hint, range } = this.props.parts[active]!;
+        const { hint, range, takesDigits } = this.props.parts[active]!;
+        if (takesDigits === false) return;
         const [min, max] = range();
         let text = this.isFresh ? digit : this.texts[active] + digit;
         if (text.length > hint.length || Number(text) > max) text = digit;
         if (text.length === hint.length && Number(text) < min) return; // 00
         this.change(active, text);
         const isFull = text.length === hint.length || Number(text) * 10 > max;
-        if (isFull && active < this.props.parts.length - 1) this.goTo(active + 1);
+        if (isFull && active < this.props.parts.length - 1) this.goTo(active + 1, true);
     }
 
     /** With several parts selected, all of them. Returns whether that was so. */
@@ -238,11 +287,29 @@ export class MaskedInput {
         // The end lies behind the last character, so one before it is still in the part.
         const last = this.partAt(Math.max(selectionStart ?? 0, (selectionEnd ?? 0) - 1));
         if (first === last) return false;
-        this.texts = this.texts.map((text, index) => (index >= first && index <= last ? "" : text));
+        const { parts, settle } = this.props;
+        for (let index = first; index <= last; index++) if (this.canEmpty(index)) this.texts[index] = "";
+        // What can't be emptied alone may go with the others.
+        for (let index = first; index <= last; index++) if (parts[index]!.canEmpty?.(this.texts)) this.texts[index] = "";
+        settle(this.texts, first);
         this.show();
         this.select(first);
         this.onInput();
         return true;
+    }
+
+    private canEmpty(index: number): boolean {
+        return this.props.parts[index]!.canEmpty?.(this.texts) ?? true;
+    }
+
+    /** A character that is no digit */
+    private typeOther(character: string): void {
+        const { key } = this.props;
+        const { active } = this;
+        let next: number | undefined;
+        if (key) this.changeWith((texts) => (next = key(texts, active, character)));
+        if (next !== undefined) this.select(next);
+        else if (SEPARATOR.test(character) && this.texts[active] !== "") this.goTo(active + 1);
     }
 
     private onBeforeInput(event: InputEvent): void {
@@ -252,11 +319,12 @@ export class MaskedInput {
         if (inputType === "insertText") {
             for (const character of data ?? "") {
                 if (/\d/.test(character)) this.type(character);
-                else if (SEPARATOR.test(character) && this.texts[this.active] !== "") this.goTo(this.active + 1);
+                else this.typeOther(character);
             }
         } else if (inputType.startsWith("delete") && !this.emptySelected()) {
             const { active } = this;
-            if (this.texts[active] !== "") this.change(active, "", false);
+            const isThere = this.texts[active] !== "" && this.canEmpty(active);
+            if (isThere) this.change(active, "", false);
             else if (inputType.endsWith("Backward") && active > 0) {
                 this.select(active - 1);
                 this.change(active - 1, "", false);

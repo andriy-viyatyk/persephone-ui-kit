@@ -32,6 +32,15 @@ export const texts = {
     month: "Month",
     year: "Year",
     chooseDate: "Choose a date",
+    chooseTime: "Choose a time",
+    hour: "Hour",
+    minute: "Minute",
+    /** The switch above the hours. For a screen reader. */
+    halfOfDay: "AM or PM",
+    /** Why a typed time is refused. */
+    noTime: "This isn't a complete time",
+    timeTooEarly: "Not before {time}",
+    timeTooLate: "Not after {time}",
     /** Why a typed date is refused. */
     noDate: "This isn't a complete date",
     dateTooEarly: "Not before {date}",

@@ -6,7 +6,7 @@ Read this first. It says where the work stands today; keep it to one screen.
 
 ## In progress
 
-Nothing. Calendars and date inputs were the last step; the user has approved them.
+Nothing. The time input was the last step; the user has approved it.
 
 ## Waiting for the user
 
@@ -16,7 +16,6 @@ Nothing. Calendars and date inputs were the last step; the user has approved the
 
 ## Next
 
-1. `TimeInput`, for boards. `MaskedInput` and `DateFieldBase` are made so that it can use them.
-2. `PathInput`, with what it has in common with the tags input.
+1. `PathInput`, with what it has in common with the tags input.
 
 See the [plan](plan.md), section 2.

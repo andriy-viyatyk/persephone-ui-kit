@@ -1,0 +1,8 @@
+/* A pk-input with an <input> that is typed part by part, and a button that opens what is below it. */
+.pk-masked-input > input {
+    font-variant-numeric: tabular-nums;
+}
+
+.pk-masked-input > input[data-empty] {
+    color: var(--pk-text-muted);
+}

@@ -4,9 +4,10 @@ import { formatDate, readFormat } from "../../dates/format.js";
 import { texts } from "../../texts.js";
 import { Calendar, type CalendarProps } from "../calendar/Calendar.js";
 import type { CommonCalendarProps } from "../calendar/CalendarBase.js";
-import { DateFieldBase, type DateFieldProps, type FieldCalendar, type OnChoose, type Typed } from "./DateFieldBase.js";
+import { DateFieldBase, type DateFieldProps, type FieldCalendar, type OnChoose } from "./DateFieldBase.js";
 import { dateIn, dateMask, textsOf } from "./dateMask.js";
-import type { MaskProps } from "./MaskedInput.js";
+import type { Typed } from "../masked-input/MaskedField.js";
+import type { MaskProps } from "../masked-input/MaskedInput.js";
 
 /** `value` is "2026-03-11", or `null`. */
 export interface DateInputProps extends Omit<DateFieldProps<string>, "minDays" | "maxDays" | "spanDisabled"> {
@@ -42,7 +43,7 @@ export class DateInput extends DateFieldBase<string, DateProblem, DateInputProps
         return textsOf(value, this.format);
     }
 
-    protected override read(parts: readonly string[]): Typed<string> {
+    protected override read(parts: readonly string[]): Typed<string, DateProblem> {
         const value = dateIn(parts, this.format, this.props);
         return value === undefined ? { value } : { value, problem: problemOf(value, this.props) };
     }

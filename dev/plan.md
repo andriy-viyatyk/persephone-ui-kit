@@ -36,7 +36,7 @@ The order is a proposal: the user names the next component. The names in bracket
 - [x] Calendar for a day or a range, weeks that scroll without an end, date input (`DateInput`)
 - [x] Dual calendar, date range input. Persephone has none of them; they are for boards
 - [ ] If it is wanted: whole months to choose from
-- [ ] Time input, for boards too
+- [x] Time input, for boards too
 - [ ] Path input (`PathInput`). It has suggestions below it as the tags input has: take out what both need
 - [ ] Image viewport, minimap (`ImageViewport`, `Minimap`): decide whether they belong here
 

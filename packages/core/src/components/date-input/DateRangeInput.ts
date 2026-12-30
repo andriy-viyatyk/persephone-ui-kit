@@ -3,9 +3,10 @@ import { checkRange, checkRangeRules, daysIn, isSameRange, isWhole, rangeProblem
 import { texts } from "../../texts.js";
 import type { CommonCalendarProps } from "../calendar/CalendarBase.js";
 import { DualCalendar, type DualCalendarProps, type RangeValue } from "../calendar/DualCalendar.js";
-import { DateFieldBase, type DateFieldProps, type FieldCalendar, type OnChoose, type Typed } from "./DateFieldBase.js";
+import { DateFieldBase, type DateFieldProps, type FieldCalendar, type OnChoose } from "./DateFieldBase.js";
 import { dateIn, rangeMask, textsOf } from "./dateMask.js";
-import type { MaskProps } from "./MaskedInput.js";
+import type { Typed } from "../masked-input/MaskedField.js";
+import type { MaskProps } from "../masked-input/MaskedInput.js";
 
 /** `value` is { from: "2026-03-11", to: "2026-03-20" }, with both days, or `null`. */
 export interface DateRangeInputProps<OpenEnded extends boolean = false> extends DateFieldProps<RangeValue<OpenEnded>> {
@@ -48,7 +49,7 @@ export class DateRangeInput<OpenEnded extends boolean = false> extends DateField
         return value ? [value.from, value.to].flatMap((date) => textsOf(date, this.format) ?? ["", "", ""]) : undefined;
     }
 
-    protected override read(parts: readonly string[]): Typed<RangeValue<OpenEnded>> {
+    protected override read(parts: readonly string[]): Typed<RangeValue<OpenEnded>, RangeProblem> {
         const [from, to] = [parts.slice(0, 3), parts.slice(3)].map((own) =>
             this.props.openEnded && own.every((part) => part === "") ? null : dateIn(own, this.format, this.props),
         );

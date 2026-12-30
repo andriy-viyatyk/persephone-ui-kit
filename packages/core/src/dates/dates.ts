@@ -3,10 +3,12 @@
  * A month is "2026-03". For sums a date is the number of its day, so no time zone and no summer time can move it.
  */
 
-/** What dates look like on the whole page. Change it once at the start: `dateDefaults.format = "dd.MM.yyyy"`. */
+/** What dates and times look like on the whole page. Change it once at the start: `dateDefaults.format = "dd.MM.yyyy"`. */
 export const dateDefaults = {
     /** How dates are written and typed: yyyy, MM and dd, in any order, with something between them. */
     format: "yyyy-MM-dd",
+    /** Times are written "14:30". `false`: "02:30 PM". */
+    hours24: true,
     /** The first day of a week: 0 is Sunday, 1 Monday. */
     weekStart: 1,
     /** For the names of months and weekdays. */

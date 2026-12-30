@@ -2,7 +2,7 @@ import { daysOfMonth, FIRST_DATE, isDate, LAST_DATE, today } from "../../dates/d
 import type { DayRules } from "../../dates/dayRules.js";
 import { formatDate, formatRange, parseDate, parseRange, RANGE_SIGN, readFormat, type DatePart } from "../../dates/format.js";
 import { FIRST_YEAR, LAST_YEAR } from "../calendar/MonthHeader.js";
-import type { MaskPart, MaskProps } from "./MaskedInput.js";
+import type { MaskPart, MaskProps } from "../masked-input/MaskedInput.js";
 
 const HINTS: Record<DatePart, string> = { year: "yyyy", month: "mm", day: "dd" };
 const PLACE: Record<DatePart, [number, number]> = { year: [0, 4], month: [5, 7], day: [8, 10] };
@@ -55,6 +55,9 @@ export function dateMask(format: string): MaskProps {
                 texts[day] = String(Math.min(Math.max(wantedDay, Number(texts[day])), last)).padStart(2, "0");
             }
         },
+        reset() {
+            wantedDay = 0;
+        },
         read(text) {
             const date = parseDate(text, format);
             wantedDay = 0;
@@ -78,6 +81,9 @@ export function rangeMask(format: string, isOpenEnded: () => boolean): MaskProps
             const own = texts.slice(start, start + count);
             dates[start === 0 ? 0 : 1].settle(own, changed - start);
             texts.splice(start, count, ...own);
+        },
+        reset() {
+            for (const date of dates) date.reset!();
         },
         read(text) {
             const range = parseRange(text, format);
