@@ -53,6 +53,16 @@ export function samplePage(): HTMLElement {
                     <input class="pk-input" placeholder="None">
                     <span class="pk-field-hint">Sent as a Bearer token.</span>
                 </label>
+                <fieldset class="pk-choices" data-layout="row">
+                    <legend class="pk-field-label">Answer</legend>
+                    <label class="pk-choice"><input type="radio" class="pk-radio" name="sample-answer" checked>JSON</label>
+                    <label class="pk-choice"><input type="radio" class="pk-radio" name="sample-answer">Text</label>
+                </fieldset>
+                <fieldset class="pk-choices" data-layout="row">
+                    <legend class="pk-field-label">Options</legend>
+                    <label class="pk-choice"><input type="checkbox" class="pk-checkbox" checked>Follow redirects</label>
+                    <label class="pk-choice"><input type="checkbox" class="pk-checkbox">Send cookies</label>
+                </fieldset>
                 <div class="sb-sample-actions sb-sample-wide">
                     <button class="pk-button" data-variant="primary"><svg data-icon="run"></svg>Send</button>
                     <button class="pk-button">Copy as cURL</button>

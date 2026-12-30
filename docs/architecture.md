@@ -31,7 +31,10 @@ So a theme that knows nothing of the kit works, also a custom one. That is why a
 `color-scheme` or `light-dark()`.
 
 The prefix is `pk-` because `board-base.css` of Persephone already uses `p-` (`.p-btn`, `.p-toolbar`), and a board may
-have both.
+have both. The kit's stylesheet comes after it. `board-base.css` also has rules for native elements (every checkbox, the
+focus ring, scrollbars), so a component on one of these needs selectors at least as strong: see
+[`choice.css`](../packages/core/src/components/choice/choice.css), where the states only change variables and one strong
+rule draws them.
 
 ## Two kinds of component
 

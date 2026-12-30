@@ -1,5 +1,8 @@
 import { button } from "./components/button/button.story.js";
 import { iconButton } from "./components/button/iconButton.story.js";
+import { checkbox } from "./components/choice/checkbox.story.js";
+import { radio } from "./components/choice/radio.story.js";
+import { switchStory } from "./components/choice/switch.story.js";
 import { input } from "./components/input/input.story.js";
 import { panel } from "./components/panel/panel.story.js";
 import type { Story } from "./story.js";
@@ -7,4 +10,4 @@ import type { Story } from "./story.js";
 export type { ApiRow, Example, Story } from "./story.js";
 
 /** In the order in which the storybook lists them. */
-export const stories: Story[] = [panel, button, iconButton, input];
+export const stories: Story[] = [panel, button, iconButton, input, checkbox, radio, switchStory];

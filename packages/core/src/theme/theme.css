@@ -61,6 +61,7 @@
     --pk-field: oklab(from var(--p-bg) calc(l - 0.04 * clamp(0, (0.6 - l) * 100, 1)) a b); /* inside of an input */
     --pk-field-border-hover: color-mix(in srgb, var(--p-border), var(--p-text) 25%); /* edge of an input under the mouse */
 
+    --pk-mark-border: color-mix(in srgb, var(--p-text-muted) 75%, transparent); /* edge of a checkbox, radio button and switch */
     --pk-scrollbar: var(--p-scrollbar-thumb); /* scrollbar, on whatever lies behind it */
 
     /* Meaning */
@@ -68,6 +69,7 @@
     --pk-accent-hover: color-mix(in srgb, var(--p-accent), var(--p-accent-text) 12%); /* the main action under the mouse */
     --pk-accent-active: color-mix(in srgb, var(--p-accent), black 14%); /* the main action while pressed */
     --pk-accent-text: var(--p-accent-text); /* text on the accent */
+    --pk-accent-edge: color-mix(in srgb, var(--p-accent), var(--p-accent-text) 30%); /* edge of a small thing in the accent, so that it is seen on a selected row */
     --pk-focus: var(--p-accent-hover); /* ring around what has the keyboard */
     --pk-danger: var(--p-error); /* errors, actions that delete */
     --pk-danger-tint: color-mix(in srgb, var(--p-error) 16%, transparent); /* ground of a danger button under the mouse */
@@ -84,11 +86,13 @@
     --pk-height-large: 32px; /* the one main action of a page or a dialog */
     --pk-height-bar: 38px; /* header of a panel, toolbar */
     --pk-icon: 16px; /* icons in controls */
+    --pk-mark: 16px; /* checkbox and radio button */
 
     /* Corners. The smaller the thing, the smaller its corner. */
     --pk-radius-panel: 10px; /* panels, dialogs */
     --pk-radius-control: 7px; /* controls, menus */
     --pk-radius-small: 6px; /* small controls, items of a list */
+    --pk-radius-mark: 4px; /* checkbox */
 
     /* Distances */
     --pk-gap-panels: 6px; /* between panels, and around them */

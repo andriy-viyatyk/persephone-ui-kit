@@ -2,17 +2,17 @@
 
 The order is a proposal: the user names the next component. The names in brackets are the counterparts in Persephone.
 
-## 1. First components — in review
+## 1. First components — done
 
-- [ ] Look: colours, sizes, corners, distances (page *Sample page*)
-- [ ] Panel (`Panel`)
-- [ ] Button, icon button (`Button`, `IconButton`)
-- [ ] Input, textarea, field (`Input`, `Textarea`, `Label`)
-- [ ] Icons (`theme/icons.ts`)
+- [x] Look: colours, sizes, corners, distances (page *Sample page*)
+- [x] Panel (`Panel`)
+- [x] Button, icon button (`Button`, `IconButton`)
+- [x] Input, textarea, field (`Input`, `Textarea`, `Label`)
+- [x] Icons (`theme/icons.ts`)
 
 ## 2. Components, one by one
 
-- [ ] Checkbox, radio button, switch (`Checkbox`, `RadioGroup`, `Switch`)
+- [ ] Checkbox, radio button, switch (`Checkbox`, `RadioGroup`, `Switch`): **in review**
 - [ ] Segmented control, split button, toolbar (`SegmentedControl`, `SplitButton`, `Toolbar`)
 - [ ] Tag, dot, spinner, progress (`Tag`, `Dot`, `Spinner`, `ProgressBar`)
 - [ ] Popover, tooltip, menu (`Popover`, `Tooltip`, `Menu`); with them the base class for behaviour
