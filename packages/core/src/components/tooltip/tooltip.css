@@ -1,0 +1,16 @@
+/* Around it is .pk-floating. */
+.pk-tooltip {
+    display: block;
+    max-width: min(360px, calc(100vw - 12px));
+    padding: 6px 9px;
+    border-radius: var(--pk-radius-control);
+    font-size: var(--pk-font-size-small);
+    overflow-wrap: anywhere; /* a long path has no space to break at */
+    white-space: pre-line; /* a line break in the title is one here */
+    cursor: default;
+    user-select: text;
+}
+
+.pk-tooltip:popover-open {
+    display: block;
+}

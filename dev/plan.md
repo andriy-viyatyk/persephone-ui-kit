@@ -18,7 +18,7 @@ The order is a proposal: the user names the next component. The names in bracket
 - [x] Textarea (`Textarea`), instead of the native `<textarea>`; with it the base class for behaviour
 - [x] Segmented control, split button, toolbar (`SegmentedControl`, `SplitButton`, `Toolbar`)
 - [x] Tag, dot, spinner, progress (`Tag`, `Dot`, `Spinner`, `ProgressBar`)
-- [ ] Popover, tooltip, menu (`Popover`, `Tooltip`, `Menu`); the split button gets its menu
+- [x] Popover, tooltip, menu (`Popover`, `Tooltip`, `Menu`); the split button gets its menu
 - [ ] Dialog, notification, progress overlay (`Dialog`, `Notification`, `Progress`)
 - [ ] `render-grid` moves in; list, select, multi-select (`ListBox`, `Select`, `MultiSelect`, `MultiListBox`)
 - [ ] Tree, breadcrumb, category list (`Tree`, `Breadcrumb`, `CategoryList`)

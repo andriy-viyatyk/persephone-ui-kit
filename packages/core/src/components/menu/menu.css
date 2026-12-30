@@ -1,0 +1,113 @@
+/* Around it is .pk-floating. */
+.pk-menu {
+    --max-height: 500px;
+
+    min-width: 140px;
+    max-width: min(480px, calc(100vw - 12px));
+}
+
+.pk-menu:has(> .pk-menu-search) {
+    min-width: 200px;
+}
+
+.pk-menu-list {
+    flex: 0 1 auto;
+    min-height: 0;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    padding: 4px;
+    outline: 0; /* the highlighted item shows where the keyboard is */
+    scrollbar-color: var(--pk-scrollbar) transparent;
+    scrollbar-width: thin;
+}
+
+.pk-menu > .pk-menu-search {
+    flex: none;
+    width: auto;
+    margin: 6px 6px 2px;
+}
+
+.pk-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-sizing: border-box;
+    height: var(--pk-height);
+    padding: 0 8px;
+    border-radius: var(--pk-radius-small);
+    cursor: pointer;
+    user-select: none;
+}
+
+.pk-menu-item[data-active],
+.pk-menu-item[aria-expanded="true"] {
+    background: var(--pk-control-hover);
+}
+
+.pk-menu-item[data-active]:active {
+    background: var(--pk-control-active);
+}
+
+.pk-menu-item[aria-disabled] {
+    cursor: default;
+    opacity: 0.45;
+}
+
+.pk-menu-item[data-variant="danger"] {
+    color: var(--pk-danger);
+}
+
+.pk-menu-item[data-variant="danger"][data-active] {
+    background: var(--pk-danger-tint);
+}
+
+.pk-menu-icon {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--pk-icon);
+    height: var(--pk-icon);
+    color: var(--pk-text-muted);
+}
+
+.pk-menu-item[data-variant="danger"] > .pk-menu-icon {
+    color: inherit;
+}
+
+/* The label is as high as the item, so its text is in the middle; the key, in smaller letters, stands on the same line. */
+.pk-menu-label,
+.pk-menu-key {
+    align-self: baseline;
+}
+
+.pk-menu-label {
+    flex: 1 1 auto;
+    overflow: hidden;
+    line-height: var(--pk-height);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.pk-menu-key {
+    flex: none;
+    margin-left: 16px;
+    color: var(--pk-text-muted);
+    font-size: var(--pk-font-size-small);
+}
+
+/* Check mark, and the arrow of an item with a menu */
+.pk-menu-item > svg {
+    color: var(--pk-text-muted);
+}
+
+.pk-menu-item[aria-haspopup] > svg:last-child {
+    width: 12px;
+    height: 12px;
+}
+
+.pk-menu-separator {
+    height: 1px;
+    margin: 4px 8px;
+    background: var(--pk-border);
+}

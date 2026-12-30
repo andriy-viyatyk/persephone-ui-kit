@@ -52,6 +52,7 @@ function swatch(name: string): HTMLElement {
     const element = el("span", "sb-swatch");
     if (/radius/.test(name)) element.style.cssText = `border-radius: var(${name}); background: var(--pk-control-active)`;
     else if (/height|icon|gap|padding/.test(name)) element.style.cssText = `width: 4px; height: var(${name}); background: var(--pk-accent)`;
+    else if (/shadow/.test(name)) element.style.cssText = `background: var(--pk-surface-raised); box-shadow: var(${name})`;
     else if (/font|transition/.test(name)) element.style.cssText = "box-shadow: none";
     else element.style.background = `var(${name})`;
     return element;

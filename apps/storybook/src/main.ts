@@ -1,6 +1,6 @@
 import "@persephone-ui/core/core.css";
 import "./storybook.css";
-import { fillIcons, icon } from "@persephone-ui/core";
+import { fillIcons, icon, startTooltips } from "@persephone-ui/core";
 import { stories } from "@persephone-ui/core/stories";
 import { el } from "./dom.js";
 import { iconsPage } from "./iconsPage.js";
@@ -93,6 +93,7 @@ function showPage(): void {
     document.title = `${page.name} – Persephone UI kit`;
 }
 
+startTooltips();
 window.addEventListener("hashchange", showPage);
 chooseTheme(savedTheme());
 if (currentPage().id !== "theme") showPage();

@@ -1,0 +1,28 @@
+/* What lies above the page: popover, menu, tooltip. The browser has a look of its own for [popover]; this replaces it. */
+.pk-floating {
+    position: fixed;
+    inset: auto;
+    box-sizing: border-box;
+    width: max-content;
+    height: auto;
+    max-width: calc(100vw - 12px);
+    max-height: min(var(--max-height, 100vh), var(--room, 100vh)); /* --room is set by follow.ts */
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--pk-border);
+    border-radius: var(--pk-radius-panel);
+    outline: 0;
+    background: var(--pk-surface-raised);
+    box-shadow: var(--pk-shadow);
+    color: var(--pk-text);
+    font-family: var(--pk-font);
+    font-size: var(--pk-font-size);
+    line-height: 1.45;
+    -webkit-app-region: no-drag; /* above the title bar of a desktop program */
+}
+
+.pk-floating:popover-open {
+    display: flex;
+    flex-direction: column;
+}

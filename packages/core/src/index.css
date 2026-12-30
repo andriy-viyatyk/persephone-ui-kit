@@ -13,3 +13,7 @@
 @import "./components/dot/dot.css";
 @import "./components/spinner/spinner.css";
 @import "./components/progress/progress.css";
+@import "./floating/floating.css";
+@import "./components/popover/popover.css";
+@import "./components/menu/menu.css";
+@import "./components/tooltip/tooltip.css";

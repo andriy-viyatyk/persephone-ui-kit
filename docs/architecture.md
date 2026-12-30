@@ -39,10 +39,12 @@ rule draws them.
 ## Two kinds of component
 
 1. **No behaviour: a class on a native element.** Button, input, panel. No script, works in any HTML.
-2. **Behaviour: a TypeScript class.** Textarea, later popover, list, dialog. They extend
+2. **Behaviour: a TypeScript class.** Textarea, popover, menu, later list and dialog. They extend
    [`View`](../packages/core/src/view.ts), a small version of Persephone's `VanillaView`: an element (`root`), `mount`,
    `update`, `dispose`. `update` takes only the options that change. What the user enters is kept by the component, so
    `value` is always the current one. `View` gets more, for example child components, when a component needs it.
+
+The tooltip is neither: `startTooltips()` listens on the document and shows every `title`, so elements come and go freely.
 
 For both:
 
@@ -51,6 +53,18 @@ For both:
 - The same words everywhere: variants `primary`, `quiet`, `danger`; sizes `small`, `large`.
 - Styles aren't in a layer. Persephone imports the stylesheet into its own layer when it needs to.
 - No text that a user sees is fixed in a component: Persephone is translated.
+
+## What opens above the page
+
+In [`packages/core/src/floating`](../packages/core/src/floating); popover and menu extend `Floating`, the tooltip uses the
+parts.
+
+- **It is in the top layer of the browser** (`popover="manual"`): no `z-index`, and no container cuts it off. It is put at
+  the end of the page, or into the open `<dialog>`, because everything outside of a modal dialog can't be used.
+- `place.ts` calculates the place, without the DOM. `follow.ts` keeps it, and closes when the anchor is gone.
+- `layers.ts` has one stack of all that is open: Escape closes the top one, a press closes all that don't hold it. A
+  submenu, or a menu in a popover, needs nothing special.
+- Closed, it isn't in the page and listens to nothing but its button.
 
 ## Add a component
 

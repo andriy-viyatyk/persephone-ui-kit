@@ -42,9 +42,11 @@
     /* Surfaces */
     --pk-page: var(--p-bg-dark); /* the ground that panels lie on */
     --pk-surface: var(--p-bg); /* panels */
-    --pk-surface-raised: var(--p-panel); /* what lies above a panel: menus, popovers, dialogs */
+    /* Lighter than a panel in a dark theme, equal to it in a light one; how that is found out: --pk-field below. */
+    --pk-surface-raised: oklab(from var(--p-bg) calc(l + 0.035 * clamp(0, (0.6 - l) * 100, 1)) a b); /* what lies above a panel: menus, popovers, dialogs */
     --pk-border: var(--p-border); /* edge of a panel and of a field */
     --pk-divider: var(--p-border-light); /* line inside a panel */
+    --pk-shadow: 0 4px 16px var(--p-shadow); /* below what lies above a panel */
 
     /* Text */
     --pk-text: var(--p-text); /* normal text */
@@ -93,9 +95,9 @@
     --pk-tag: 20px; /* height of a tag */
 
     /* Corners. The smaller the thing, the smaller its corner. */
-    --pk-radius-panel: 10px; /* panels, dialogs */
-    --pk-radius-control: 7px; /* controls, menus */
-    --pk-radius-small: 6px; /* small controls, items of a list */
+    --pk-radius-panel: 10px; /* panels, and what lies above them */
+    --pk-radius-control: 7px; /* controls, tooltips */
+    --pk-radius-small: 6px; /* small controls, items of a list or a menu */
     --pk-radius-mark: 4px; /* checkbox */
 
     /* Distances */

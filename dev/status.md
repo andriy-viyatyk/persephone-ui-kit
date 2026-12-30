@@ -6,7 +6,7 @@ Read this first. It says where the work stands today; keep it to one screen.
 
 ## In progress
 
-Nothing. Tag, dot, spinner and progress bar were the last step; the user has approved them.
+Nothing. Popover, tooltip and menu were the last step; the user has approved them.
 
 ## Waiting for the user
 
@@ -15,4 +15,4 @@ Nothing. Tag, dot, spinner and progress bar were the last step; the user has app
 
 ## Next
 
-Popover, tooltip, menu: [plan](plan.md), section 2.
+Dialog, notification, progress overlay: [plan](plan.md), section 2.

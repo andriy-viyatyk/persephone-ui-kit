@@ -4,14 +4,17 @@ import { checkbox } from "./components/choice/checkbox.story.js";
 import { radio } from "./components/choice/radio.story.js";
 import { switchStory } from "./components/choice/switch.story.js";
 import { input } from "./components/input/input.story.js";
+import { menu } from "./components/menu/menu.story.js";
 import { panel } from "./components/panel/panel.story.js";
 import { dot } from "./components/dot/dot.story.js";
+import { popover } from "./components/popover/popover.story.js";
 import { progress } from "./components/progress/progress.story.js";
 import { spinner } from "./components/spinner/spinner.story.js";
 import { tag } from "./components/tag/tag.story.js";
 import { segmentedControl } from "./components/segmented-control/segmentedControl.story.js";
 import { splitButton } from "./components/split-button/splitButton.story.js";
 import { textarea } from "./components/textarea/textarea.story.js";
+import { tooltip } from "./components/tooltip/tooltip.story.js";
 import { toolbar } from "./components/toolbar/toolbar.story.js";
 import type { Story } from "./story.js";
 
@@ -24,6 +27,9 @@ export const stories: Story[] = [
     button,
     iconButton,
     splitButton,
+    menu,
+    popover,
+    tooltip,
     input,
     textarea,
     checkbox,

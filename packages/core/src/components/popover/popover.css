@@ -1,0 +1,50 @@
+/* Around it is .pk-floating. The content is like that of a panel: .pk-panel-header and .pk-panel-body. */
+.pk-popover > .pk-panel-body {
+    overscroll-behavior: contain; /* at its end the page doesn't go on scrolling */
+}
+
+.pk-popover:has(> .pk-popover-handle) {
+    min-width: 140px;
+    min-height: 80px;
+}
+
+.pk-popover-handle {
+    position: absolute;
+    right: 1px;
+    bottom: 1px;
+    display: flex;
+    padding: 3px;
+    color: var(--pk-text-muted);
+    cursor: nwse-resize;
+    opacity: 0.6;
+    touch-action: none;
+}
+
+.pk-popover-handle:hover,
+.pk-popover-handle:active {
+    opacity: 1;
+}
+
+.pk-popover-handle > svg {
+    width: 12px;
+    height: 12px;
+}
+
+.pk-popover-handle[data-corner$="left"] {
+    right: auto;
+    left: 1px;
+    rotate: 90deg;
+    cursor: nesw-resize;
+}
+
+.pk-popover-handle[data-corner^="top"] {
+    top: 1px;
+    bottom: auto;
+    rotate: -90deg;
+    cursor: nesw-resize;
+}
+
+.pk-popover-handle[data-corner="top-left"] {
+    rotate: 180deg;
+    cursor: nwse-resize;
+}

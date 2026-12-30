@@ -19,3 +19,10 @@ What was decided and why, so that it isn't discussed or undone again. How things
 | 2026-12-30 | The spinner is the turning icon of Persephone, not a ring. | user |
 | 2026-12-30 | A tag has one look and one size; Persephone has "filled" and "outlined" in two sizes. | agent, approved |
 | 2026-12-30 | The progress bar has the accent; Persephone's is blue. | agent, approved |
+| 2026-12-30 | A tooltip is written as a normal `title`; one call, `startTooltips()`, shows all of them in the kit's look. Persephone attaches a tooltip to each element. | agent, approved |
+| 2026-12-30 | No positioning library; Persephone has `@floating-ui/dom`. What we need of it is about 100 lines. | agent, approved |
+| 2026-12-30 | An item of a menu has the same fields as `MenuItem` in Persephone, so that its menus can be passed on as they are. New is `danger`; `minor` is left out, because only a story used it. | agent, approved |
+| 2026-12-30 | The highlighted item of a menu has the tint of a button under the mouse. Persephone fills it with the accent; then a red "Delete" can't be read. | agent, approved |
+| 2026-12-30 | A menu closes before its action runs, so that a dialog opened by the action keeps the focus. In Persephone it is the other way round. | agent, approved |
+| 2026-12-30 | The mouse may cross other items on its way into a submenu; Persephone closes the submenu at once. | agent, approved |
+| 2026-12-30 | Menus and popovers have the colour of a panel in a light theme and are a little lighter in a dark one. In Persephone they always have the colour of a panel. | agent, approved |

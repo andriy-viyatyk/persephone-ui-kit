@@ -5,6 +5,14 @@ with the same title (`git log --grep "<title>"`).
 
 ## 2026-12-30
 
+### Popover, tooltip and menu
+- `Popover` and `Menu` extend `Floating` (`packages/core/src/floating`): place, stack of what is open, closing, focus.
+  The arrow of the split button has its menu now.
+- `startTooltips()` shows every `title` as a tooltip; `setTooltip()` is for more than a text.
+- The hotkey in a menu stands on the baseline of the label. Centred, its smaller letters were a pixel too high.
+- Known: when the items of an open menu change, its open submenu closes.
+- `pk-panel-body` counts its padding into its width, with and without `board-base.css`.
+
 ### Tag, dot, spinner and progress bar
 - Styles only, no script. The progress bar is the native `<progress>`; in a panel it is a thin line below the header.
 - The attribute `data-tone` (success, warning, danger, info) is shared by tag, dot and progress bar: `theme/tone.css`.

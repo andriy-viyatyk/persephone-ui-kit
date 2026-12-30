@@ -1,4 +1,4 @@
-import { Textarea } from "@persephone-ui/core";
+import { Menu, Textarea } from "@persephone-ui/core";
 import { el } from "./dom.js";
 
 /** All components together, to judge the look of a whole page. Not a template: the list has no component yet. */
@@ -100,5 +100,27 @@ export function samplePage(): HTMLElement {
     const body = page.querySelector("#sample-body")!;
     const label = body.querySelector<HTMLElement>(".pk-field-label")!;
     body.append(new Textarea({ label, minRows: 2, maxRows: 6, value: '{ "days": 7,\n  "units": "metric" }' }).mount());
+    new Menu({
+        button: page.querySelector<HTMLElement>(".pk-split-button [aria-haspopup]")!,
+        items: [
+            { label: "Send", icon: "run", hotKey: "Ctrl+Enter" },
+            { label: "Send and save the answer", icon: "download" },
+            { label: "Send 10 times", icon: "run-all" },
+        ],
+    });
+    // Only to see how it looks here: a real list has its items in a component.
+    const requestMenu = new Menu({
+        items: [
+            { label: "Open in a new tab", icon: "open-link" },
+            { label: "Rename", icon: "rename", hotKey: "F2" },
+            { label: "Duplicate", icon: "duplicate" },
+            { label: "Copy as", icon: "copy", items: [{ label: "cURL" }, { label: "fetch" }, { label: "Markdown" }] },
+            { label: "Delete", icon: "delete", hotKey: "Del", danger: true, startGroup: true },
+        ],
+    });
+    page.querySelector<HTMLElement>(".sb-sample-list .pk-panel-body")!.oncontextmenu = (event) => {
+        event.preventDefault();
+        requestMenu.open(event);
+    };
     return page;
 }
