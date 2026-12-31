@@ -5,11 +5,11 @@ import { AddRow, TabView, type TabItem } from "./TabView.js";
 export interface TabListProps {
     items?: TabItem[] | undefined;
     /** The value of the selected tab. */
-    value?: TabItem["value"] | undefined;
+    value?: TabItem["value"] | null | undefined;
     /** Another tab is selected: by the user, or because the selected one isn't there any more. */
     onChange?: ((value: TabItem["value"], item: TabItem) => void) | undefined;
     /** The user wants to close a tab. The page takes it out of its items, and gives the new ones. */
-    onClose?: ((item: TabItem) => void) | undefined;
+    onCloseItem?: ((item: TabItem) => void) | undefined;
     /** The user has moved a tab. `items` are all of them in the new order. Without it they can't be moved. */
     onMove?: ((items: TabItem[], moved: TabItem) => void) | undefined;
     /** Below the tabs is a button for a new one. */
@@ -61,9 +61,9 @@ export class TabList extends View<TabListProps> {
         super(document.createElement("div"), props);
     }
 
-    /** The value of the selected tab. */
-    get value(): TabItem["value"] | undefined {
-        return this.props.value;
+    /** The value of the selected tab, or `null`. */
+    get value(): TabItem["value"] | null {
+        return this.props.value ?? null;
     }
 
     /** In the order that the user has given them. */
@@ -74,6 +74,11 @@ export class TabList extends View<TabListProps> {
     /** The tab that an event in the list is about; `undefined` for the empty place and the button for a new tab. */
     itemOf(event: Event): TabItem | undefined {
         return this.viewAt(event.target)?.item;
+    }
+
+    /** Goes to the selected tab, or to the first one. */
+    focus(): void {
+        (this.viewOf(this.value) ?? this.views[0])?.name.focus({ preventScroll: true });
     }
 
     override dispose(): void {
@@ -131,7 +136,7 @@ export class TabList extends View<TabListProps> {
     }
 
     /** The nearest one that was below `value` and is still there, or else the nearest one above it. */
-    private nextTo(before: TabItem["value"][], value: TabItem["value"] | undefined): TabItem | undefined {
+    private nextTo(before: TabItem["value"][], value: TabItem["value"] | null): TabItem | undefined {
         const index = before.indexOf(value!);
         if (index < 0) return undefined;
         for (const other of [...before.slice(index + 1), ...before.slice(0, index).reverse()]) {
@@ -170,7 +175,7 @@ export class TabList extends View<TabListProps> {
             this.views[index]!.show(item, {
                 isSelected: item.value === value,
                 isReachable: item.value === reachable,
-                isClosable: this.props.onClose !== undefined && item.closable !== false,
+                isClosable: this.props.onCloseItem !== undefined && item.closable !== false,
                 groupTone,
                 isJoinedAbove: isInGroup && items[index - 1]?.group === group,
                 isJoinedBelow: isInGroup && items[index + 1]?.group === group,
@@ -212,7 +217,7 @@ export class TabList extends View<TabListProps> {
 
     private showName(): void {
         this.releaseLabel?.();
-        this.releaseLabel = showLabel(this.box, this.props.label, () => this.viewOf(this.value)?.name.focus());
+        this.releaseLabel = showLabel(this.box, this.props.label, () => this.focus());
     }
 
     private get direction(): "left" | "right" {
@@ -231,7 +236,7 @@ export class TabList extends View<TabListProps> {
         const isNarrow = width < NARROW;
         root.toggleAttribute("data-narrow", isNarrow);
         root.toggleAttribute("data-tight", width < TIGHT);
-        root.style.setProperty("--width", `${width}px`);
+        root.style.setProperty("--_pk-width", `${width}px`);
         if (isNarrow !== this.isNarrow) {
             this.isNarrow = isNarrow;
             for (const { flyout } of [...this.views, addRow]) flyout.update({ disabled: !isNarrow });
@@ -258,7 +263,7 @@ export class TabList extends View<TabListProps> {
         return this.views.find((view) => target instanceof Node && view.root.contains(target));
     }
 
-    private viewOf(value: TabItem["value"] | undefined): TabView | undefined {
+    private viewOf(value: TabItem["value"] | null | undefined): TabView | undefined {
         return this.views.find((view) => view.item.value === value);
     }
 
@@ -271,7 +276,7 @@ export class TabList extends View<TabListProps> {
     }
 
     private close(item: TabItem): void {
-        if (item.closable !== false) this.props.onClose?.(item);
+        if (item.closable !== false) this.props.onCloseItem?.(item);
     }
 
     private move(drop: Pick<Drop<TabItem>, "item" | "target" | "place">): void {

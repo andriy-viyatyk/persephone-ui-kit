@@ -43,7 +43,7 @@ const parts: Record<string, () => Part> = {
     FindBar: () => new FindBar({ target: document.createElement("div") }),
     ImageViewport: () => new ImageViewport(),
     NumberRange: () => new NumberRange(),
-    TabList: () => new TabList({ items: [{ value: 1, label: "1" }], onAdd: () => {}, onClose: () => {} }),
+    TabList: () => new TabList({ items: [{ value: 1, label: "1" }], onAdd: () => {}, onCloseItem: () => {} }),
     TagsInput: () => new TagsInput({ value: ["1"] }),
 };
 /** What stands in it, or is read or shown for it. */

@@ -221,3 +221,18 @@ it("a drag has no text of its own, and has what the page gives", () => {
     expect(start()).toBe("");
     expect(start((item, event) => event.dataTransfer!.setData("text/plain", item.label))).toBe("a");
 });
+
+it("a row has the name of its item, and loses it with another item", () => {
+    const { list, row } = show({ items: [{ value: "a", label: "a", name: "first" }, { value: "b", label: "b" }] });
+    expect(row("a")!.dataset.name).toBe("first");
+    list.update({ items: [{ value: "a", label: "a" }] });
+    expect(row("a")!.dataset.name).toBeUndefined();
+});
+
+it("with maxRows: Infinity it is as high as its rows", () => {
+    const { list } = show({ items: named("a", "b"), maxRows: Infinity });
+    expect(list.root.querySelector<HTMLElement>(".pk-list-rows")!.style.maxHeight).toBe("none");
+    expect(list.root.hasAttribute("data-grows")).toBe(true);
+    list.update({ maxRows: 2 });
+    expect(list.root.querySelector<HTMLElement>(".pk-list-rows")!.style.maxHeight).toBe("56px");
+});

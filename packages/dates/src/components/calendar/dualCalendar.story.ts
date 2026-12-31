@@ -18,7 +18,7 @@ export const dualCalendar: Story = {
         { name: "value", description: "{ from: “2026-03-11”, to: “2026-04-02” }, with both days, or null. calendar.value is always the current one." },
         { name: "openEnded: true", description: "A range may have only one end; the other one is null: { from: “2026-03-05”, to: null }. A switch above the months, From, To or Range, says what a click chooses. Dragging, or Shift and a click, always chooses both." },
         { name: "onChange(value)", description: "The user has selected another range. While the user drags, not yet." },
-        { name: "onOpen(value)", description: "A double click on a day, or Enter." },
+        { name: "onOpenDay(value)", description: "A double click on a day, or Enter." },
         { name: "months, onMonthsChange(months)", description: "The two months that are shown, [“2026-03”, “2026-04”], and the user has gone to others. Without it, those of the value. calendar.months are the current ones." },
         { name: 'spareMonth: "previous"', description: "Beside a range that lies in one month stands the month before it. Without it, the next one." },
         { name: 'orientation: "vertical"', description: "One month below the other. Without it they are side by side, and the days of a week go down." },

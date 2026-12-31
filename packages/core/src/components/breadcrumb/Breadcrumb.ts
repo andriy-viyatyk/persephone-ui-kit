@@ -47,6 +47,11 @@ export class Breadcrumb extends View<BreadcrumbProps> {
         return this.props.value ?? "";
     }
 
+    /** Goes to the place where the user is, the last part. Shift+Tab leads from there to the parts above it. */
+    focus(): void {
+        this.root.querySelector<HTMLElement>("[aria-current]")?.focus({ preventScroll: true });
+    }
+
     protected override onMount(): void {
         this.root.className = "pk-breadcrumb";
         const button = partButton(icon("more-horiz"));
@@ -136,7 +141,7 @@ export class Breadcrumb extends View<BreadcrumbProps> {
         root.removeAttribute("data-measuring");
 
         let needed = widths.reduce((sum, width) => sum + width, 0);
-        root.style.setProperty("--full", `${Math.ceil(needed)}px`);
+        root.style.setProperty("--_pk-full", `${Math.ceil(needed)}px`);
         const room = widthOf(root);
         let hidden = 0;
         if (needed > room + 0.5) {

@@ -6,21 +6,23 @@ import { texts } from "../../texts.js";
 import { TypeAhead } from "../../typeAhead.js";
 import { View } from "../../view.js";
 import { Menu, type MenuItem } from "../menu/Menu.js";
-import { setTooltip, type TooltipContent } from "../tooltip/tooltip.js";
+import { setTooltip, tooltipOf, type ItemTooltip } from "../tooltip/tooltip.js";
 import { RowDrag, type Drop, type DropSpot, type RowDragProps } from "./rowDrag.js";
 
 export interface ListItem {
     /** What tells it from the others. */
     value: string | number;
     label: string;
+    /** Written as `data-name`, for tests and agents. */
+    name?: string | undefined;
     /** The name of an icon, or an element. */
     icon?: IconName | Element | undefined;
     /** Stands at the right end: a text, an element, or, in a long list, a function that makes it when the row is drawn. */
     trailing?: string | Element | (() => string | Element) | undefined;
     /** "hover": only while the mouse is on the row. For buttons. */
     trailingVisibility?: "always" | "hover" | undefined;
-    /** More than the label says, or, as for `setTooltip`, a function that makes it when it is shown. A label that is cut off is shown as a tooltip anyway. */
-    tooltip?: string | (() => TooltipContent | Promise<TooltipContent>) | undefined;
+    /** More than the label says, or a function that makes it when it is shown. A label that is cut off is shown as a tooltip anyway. */
+    tooltip?: ItemTooltip | undefined;
     disabled?: boolean | undefined;
     /** A heading above the items that follow. It can't be chosen. */
     section?: boolean | undefined;
@@ -37,7 +39,7 @@ export interface ListBaseProps<Item extends ListItem> extends RowDragProps<Item>
      * `true`: the list has an input of its own, above the rows.
      */
     search?: HTMLInputElement | boolean | undefined;
-    /** As high as its rows, up to this number. Without it the list is as high as its container. */
+    /** As high as its rows, up to this number, or, with `Infinity`, whatever there are. Without it the list is as high as its container. */
     maxRows?: number | undefined;
     size?: "small" | undefined;
     /** Lower rows with the same text, to see more of them. */
@@ -404,7 +406,7 @@ export abstract class ListBase<Item extends ListItem, Props extends ListBaseProp
         const { maxRows } = this.props;
         const stickyTop = this.fixedRows;
         if (maxRows === undefined) return { height: "100%", growToHeight: undefined, stickyTop };
-        return { height: undefined, growToHeight: `${maxRows * this.rowHeight + ROOM}px`, stickyTop };
+        return { height: undefined, growToHeight: maxRows === Infinity ? "none" : `${maxRows * this.rowHeight + ROOM}px`, stickyTop };
     }
 
     private readRowHeight(): void {
@@ -445,6 +447,7 @@ export abstract class ListBase<Item extends ListItem, Props extends ListBaseProp
         row.item = item;
         content.className = isSection ? "pk-list-section" : "pk-list-item";
         content.id = `${this.id}-${index}`;
+        setAttribute(content, "data-name", item.name);
         setAttribute(content, "role", isSection ? "presentation" : this.roles.row);
         setAttribute(content, "aria-posinset", isSection ? undefined : String(index + 1));
         setAttribute(content, "aria-setsize", isSection ? undefined : String(this.shown.length));
@@ -496,8 +499,7 @@ export abstract class ListBase<Item extends ListItem, Props extends ListBaseProp
         this.rows.set(element, row);
         setTooltip(row.content, () => {
             const isCutOff = row.label.scrollWidth > row.label.clientWidth;
-            const { tooltip } = row.item ?? {};
-            return (typeof tooltip === "function" ? tooltip() : tooltip) ?? (isCutOff ? row.item?.label : undefined);
+            return tooltipOf(row.item?.tooltip) ?? (isCutOff ? row.item?.label : undefined);
         });
         return element;
     }

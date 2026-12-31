@@ -12,7 +12,7 @@ summary: "Tabs below each other, for pages that the user opens, closes and moves
 - For things that the user opens, such as web pages, terminals or documents. For two to five views that are always there, take a segmented control.
 - Put it into a panel beside the page. The list is as wide as the panel; below 70px only the icons are seen. So a splitter with min: 36 is all that it needs to be made narrow.
 - Give every tab an icon: in a narrow list it is all that one sees.
-- The list keeps the selected tab and the order. The items belong to the page: in onClose take the item out, in onAdd put one in, and give the new array with update({ items }).
+- The list keeps the selected tab and the order. The items belong to the page: in onCloseItem take the item out, in onAdd put one in, and give the new array with update({ items }).
 - When the selected tab is taken out, the one below it is selected, and onChange tells it. Give value together with items to select another one.
 - What matters in a narrow list too, such as an error, is a dot. A button is seen there only while the mouse is on the tab.
 - For a list at the right edge of the window set direction: “left”.
@@ -20,16 +20,17 @@ summary: "Tabs below each other, for pages that the user opens, closes and moves
 ## Options and members
 
 - `items`: { value, label, icon }, and what follows. value tells a tab from the others: when the label changes, the tab stays the same.
+- `item.name`: Written as data-name on the element with role="tab", for tests and agents.
 - `item.image`: The address of a picture, such as the icon of a web page. Until it is there, or when it fails, icon is shown.
 - `item.loading`: A spinner instead of the icon.
 - `item.dot, item.dotLabel`: “success”, “warning”, “danger” or “info”: a dot at the corner of the icon; and what it means, for a screen reader.
-- `item.buttons`: [{ icon, label, onClick(item) }], for example the one that turns off the sound of a tab.
+- `item.buttons`: [{ icon, label, onClick(item), name }], for example the one that turns off the sound of a tab. name is written as data-name.
 - `item.group`: Tabs with the same group are joined by a line. A group of one tab has none.
 - `item.closable`: false: this tab has no x.
-- `item.tooltip`: More than the label. A label that is cut off is shown as a tooltip anyway.
-- `value`: The value of the selected tab. tabs.value is always the current one.
+- `item.tooltip`: More than the label: a text, or a function that returns a text or an element, or a promise of one, when it is shown. A label that is cut off is shown as a tooltip anyway.
+- `value`: The value of the selected tab, or null. tabs.value is always the current one.
 - `onChange(value, item)`: Another tab is selected: by the user, or because the selected one was taken out.
-- `onClose(item)`: The user wants to close a tab: with the x, the middle mouse button, or Delete. Without it the tabs have no x.
+- `onCloseItem(item)`: The user wants to close a tab: with the x, the middle mouse button, or Delete. Without it the tabs have no x.
 - `onMove(items, moved)`: The user has moved a tab; items is the new order. Without it tabs can't be moved.
 - `onAdd, addLabel`: Below the tabs is a button for a new one, “New tab” or the text of addLabel.
 - `addItems`: The items of a menu beside this button, for other kinds of tabs. An array, or a function that is asked each time.
@@ -37,6 +38,8 @@ summary: "Tabs below each other, for pages that the user opens, closes and moves
 - `direction`: “right”, or “left”: where a narrow tab grows.
 - `label`: The name for a screen reader, or the element with it.
 - `itemOf(event)`: The tab that an event in the list is about, for what the list doesn't do itself; undefined below the tabs.
+- `focus()`: Goes to the selected tab, or to the first one.
+- `.pk-tab-close, .pk-tab-add`: The x of a tab, and the line with the button for a new one, for CSS and tests.
 - `update({ … }), dispose()`: Changes the options that are given; ends it.
 - `Keys`: Up, Down, Home and End select, Delete closes, Ctrl+Up and Ctrl+Down move the tab. Tab goes to the buttons of the selected tab.
 
@@ -45,16 +48,17 @@ summary: "Tabs below each other, for pages that the user opens, closes and moves
 ```ts
 class TabList {
     constructor(props?: TabListProps);
-    readonly value: TabItem["value"] | undefined;
+    readonly value: TabItem["value"] | null;
     readonly items: TabItem[];
     itemOf(event: Event): TabItem | undefined;
+    focus(): void;
 }
 
 interface TabListProps {
     items?: TabItem[];
-    value?: TabItem["value"];
+    value?: TabItem["value"] | null;
     onChange?: (value: TabItem["value"], item: TabItem) => void;
-    onClose?: (item: TabItem) => void;
+    onCloseItem?: (item: TabItem) => void;
     onMove?: (items: TabItem[], moved: TabItem) => void;
     onAdd?: () => void;
     addItems?: MenuItem[] | (() => MenuItem[]);
@@ -67,6 +71,7 @@ interface TabListProps {
 interface TabItem {
     value: string | number;
     label: string;
+    name?: string;
     icon?: IconName | Element;
     image?: string;
     loading?: boolean;
@@ -75,17 +80,18 @@ interface TabItem {
     buttons?: TabButton[];
     group?: string | number;
     closable?: boolean;
-    tooltip?: string;
+    tooltip?: ItemTooltip;
 }
 
 interface TabButton {
-    icon: IconName;
+    icon: IconName | Element;
     label: string;
+    name?: string;
     onClick: (item: TabItem) => void;
 }
 ```
 
-Elsewhere: `MenuItem` in [Menu](../../../core/docs/components/menu.md), `Tone` in [Notification](../../../core/docs/components/notification.md), `Side` in [Popover](../../../core/docs/components/popover.md).
+Elsewhere: `MenuItem` in [Menu](../../../core/docs/components/menu.md), `Tone` in [Notification](../../../core/docs/components/notification.md), `ItemTooltip` in [Tooltip](../../../core/docs/components/tooltip.md), `Side` in [Popover](../../../core/docs/components/popover.md).
 
 ## Examples
 
@@ -128,7 +134,7 @@ const tabs = new TabList({
     items,
     value: "tides",
     onChange: (value, item) => (page.textContent = item.label),
-    onClose: (closed) => tabs.update({ items: (items = items.filter((item) => item.value !== closed.value)) }),
+    onCloseItem: (closed) => tabs.update({ items: (items = items.filter((item) => item.value !== closed.value)) }),
     onMove: (moved) => (items = moved),
     onAdd: () => {
         const value = "new" + ++count;
@@ -179,7 +185,7 @@ const tabs = new TabList({
     items,
     value: 1,
     onChange: (value, item) => (page.textContent = item.label),
-    onClose: (closed) => tabs.update({ items: (items = items.filter((item) => item !== closed)) }),
+    onCloseItem: (closed) => tabs.update({ items: (items = items.filter((item) => item !== closed)) }),
     onMove: (moved) => (items = moved),
     addLabel: "New terminal",
     onAdd: () => open("Shell"),
@@ -191,7 +197,7 @@ root.querySelector(".tabs").append(tabs.mount());
 
 ### At the right edge
 
-Without onClose and onMove: these tabs stay as they are
+Without onCloseItem and onMove: these tabs stay as they are
 
 ```html
 <div style="display: flex; gap: 6px; height: 130px">

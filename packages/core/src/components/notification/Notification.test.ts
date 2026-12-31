@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { notify, type Notification } from "./Notification.js";
+import { notify, type ShownNotification } from "./Notification.js";
 
-const shown: Notification[] = [];
+const shown: ShownNotification[] = [];
 
 beforeEach(() => {
     vi.useFakeTimers();
@@ -14,7 +14,7 @@ afterEach(() => {
     vi.useRealTimers();
 });
 
-function show(text: string): Notification {
+function show(text: string): ShownNotification {
     const one = notify(text, { tone: "success" });
     shown.push(one);
     return one;

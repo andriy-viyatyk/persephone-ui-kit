@@ -40,7 +40,7 @@ export class DualCalendar<OpenEnded extends boolean = false> extends CalendarBas
         label: dateTexts.whichEnds,
         size: "small",
         items: (["from", "to", "range"] as const).map((value) => ({ value, label: texts[value] })),
-        onChange: (ends, event) => this.onSwitch(ends, event),
+        onChange: (ends) => this.onSwitch(ends),
     });
     /** What a click chooses. */
     private ends: Ends = "range";
@@ -182,7 +182,7 @@ export class DualCalendar<OpenEnded extends boolean = false> extends CalendarBas
 
     // One end or both
 
-    private onSwitch(ends: Ends, event: Event): void {
+    private onSwitch(ends: Ends): void {
         const { range } = this;
         this.ends = ends;
         if (range === null) return;
@@ -192,7 +192,7 @@ export class DualCalendar<OpenEnded extends boolean = false> extends CalendarBas
         // When one day isn't enough for a range, the end stays, and with Shift the range grows from it.
         if (!next) return;
         this.anchorAt(next);
-        this.choose(next as RangeValue<OpenEnded>, event);
+        this.choose(next as RangeValue<OpenEnded>, new Event("change"));
     }
 
     protected override rangeOfDay(date: string): OpenDateRange {

@@ -1,0 +1,7 @@
+/*
+ * A frame below the mouse would take over what the user is dragging: it gets the moves, and the end of it. `data-dragging` is on everything of
+ * the kit while the user drags it: a splitter, the handle of a popover, a minimap, the edge of a grid column.
+ */
+:root:has(:is([class^="pk-"], [class*=" pk-"])[data-dragging]) iframe {
+    pointer-events: none;
+}

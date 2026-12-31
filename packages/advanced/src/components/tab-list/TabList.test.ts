@@ -49,3 +49,30 @@ test("the page can put back a tab that it refuses", () => {
     list.update({ value: "a" });
     expect(list.value).toBe("a");
 });
+
+test("without a selected tab the value is null, and focus goes to the first one", () => {
+    const { list } = show({ items: tabs("a", "b") });
+    expect(list.value).toBeNull();
+    list.focus();
+    expect(document.activeElement?.textContent).toBe("a");
+    list.update({ value: "b" });
+    list.focus();
+    expect(document.activeElement?.textContent).toBe("b");
+    list.update({ value: null });
+    expect(list.value).toBeNull();
+});
+
+test("tabs and their buttons have names, and an icon of the page", () => {
+    const own = document.createElement("i");
+    const onClick = vi.fn();
+    const onCloseItem = vi.fn();
+    const item = { value: "a", label: "A", name: "first", buttons: [{ icon: own, label: "Mute", name: "mute", onClick }] };
+    const { list } = show({ items: [item], onCloseItem });
+    expect(list.root.querySelector('[role=tab][data-name="first"]')?.textContent).toBe("A");
+    const button = list.root.querySelector<HTMLElement>('[data-name="mute"]')!;
+    expect(button.firstChild).toBe(own);
+    button.click();
+    expect(onClick).toHaveBeenCalledWith(item);
+    list.root.querySelector<HTMLElement>(".pk-tab-close")!.click();
+    expect(onCloseItem).toHaveBeenCalledWith(item);
+});

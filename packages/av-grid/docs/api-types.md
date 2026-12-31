@@ -486,7 +486,6 @@ function gridBoolean(v: any): boolean;
 function falseString(v: any): boolean; // `"false"`, `"no"` and `"0"` read as false, so a CSV-ish string column can drive a boolean cell
 function filterRows<R>(rows: readonly R[], columns: Column<R>[], searchString?: string, filters?: Filter[], filterColumns?: readonly Column<R>[]): readonly R[]; // Narrow `rows` to those matching every word of `searchString` and every applied `filter`
 function rowsToCsvText<R>(rows?: readonly R[], columns?: Column<R>[], withHeaders?: boolean, tabDelimiter?: boolean | string): string | undefined;
-function searchWords(searchString: string | undefined): string[]; // The words of a search string, lowercased — the one definition of what a word is
 function highlightText(text: unknown, searchString: string | undefined): string; // `markSearchWords`, taking the search string itself rather than pre-split words
 function detectColumnWidth(rows: readonly Record<string, unknown>[], key: string, headerName: string, options?: ColumnWidthOptions): number; // Compute a width for one column by scanning row values
 function detectColumnWidths(rows: readonly Record<string, unknown>[], keys: readonly string[], options?: ColumnWidthOptions): Record<string, number>; // `detectColumnWidth` for a set of keys, sharing one pass of the options defaults

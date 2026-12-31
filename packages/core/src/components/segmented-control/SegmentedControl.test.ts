@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
+import { startTooltips } from "../tooltip/tooltip.js";
 import { SegmentedControl } from "./SegmentedControl.js";
 
 const items = () => [{ value: "a", label: "A" }, { value: "b", label: "B" }, { value: "c", label: "C" }];
@@ -55,3 +56,36 @@ test("a click between two updates isn't lost, and a refused choice is put back",
     expect(control.value).toBe("a");
     expect(control.root.querySelector<HTMLInputElement>("input:checked")!.value).toBe("a");
 });
+
+test("onChange gets the segment, also one that came with an update", () => {
+    const onChange = vi.fn();
+    const control = new SegmentedControl({ items: items(), value: "a", onChange });
+    document.body.replaceChildren(control.mount());
+    const other = { value: "b", label: "Other" };
+    control.update({ items: [items()[0]!, other] });
+    control.root.querySelectorAll("input")[1]!.click();
+    expect(onChange).toHaveBeenCalledWith("b", other);
+});
+
+test("a segment has a name, and its tooltip may be a function", async () => {
+    const control = new SegmentedControl({ items: [{ value: "a", icon: "sun", name: "light", tooltip: "Light" }, { value: "b", label: "B", tooltip: () => "made" }] });
+    document.body.replaceChildren(control.mount());
+    const [a, b] = control.root.children as unknown as HTMLElement[];
+    expect([a!.dataset.name, a!.title, a!.querySelector("input")!.getAttribute("aria-label")]).toEqual(["light", "Light", "Light"]);
+    expect([b!.dataset.name, b!.title, b!.querySelector("input")!.getAttribute("aria-label")]).toEqual([undefined, "", null]);
+    expect(await tooltipAt(b!)).toBe("made");
+    control.update({ items: [{ value: "a", icon: "sun" }, { value: "b", label: "B" }] });
+    expect(a!.dataset.name).toBeUndefined();
+    expect(await tooltipAt(b!)).toBeUndefined();
+});
+
+async function tooltipAt(element: HTMLElement): Promise<string | undefined> {
+    vi.useFakeTimers();
+    const stop = startTooltips();
+    element.dispatchEvent(new PointerEvent("pointerover", { bubbles: true }));
+    await vi.advanceTimersByTimeAsync(1000);
+    const text = document.querySelector(".pk-tooltip")?.textContent;
+    stop();
+    vi.useRealTimers();
+    return text;
+}

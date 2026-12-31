@@ -7,7 +7,8 @@ summary: "The base class View, how to change a component by extending it, and th
 
 Take the first of these that is enough: the options of a component; your own CSS for it; a class that extends it; a component of your own, made from others.
 
-Use only `--pk-*` variables in your CSS, and classes with a prefix of your own, not `pk-`.
+Use only `--pk-*` variables of the kit in your CSS, never `--_pk-*`. Classes and variables of your own get a prefix of your own, not `pk-`: a variable is inherited by everything in the
+element, so a short name such as `--width` reaches also what doesn't know of it.
 
 ## A component of your own
 
@@ -40,6 +41,9 @@ element.append(new Counter({ count: 3 }).mount());
 - `isGiven("value")` says in `onUpdate` whether the page has given an option at all, also the same one, for something that you do “unless the page says it”.
 - `isMounted` and `isDisposed` are for methods that the page calls at any time, and for what comes after an `await`. After the end `own` runs its function at once.
 
+- Who makes a component puts the element that `mount()` returns into the page. What opens above the page does that by itself: `Popover`, `Menu`, `Dialog` and `Suggestions` need no
+  `mount()`, and `notify` neither. A class of yours that opens above the page calls `this.mount()` in its constructor for that.
+
 ## Extend a list
 
 `showItem(row, item)` is called whenever a row is drawn, also in a [Tree](components/tree.md). Here a list of files shows which ones are changed:
@@ -60,7 +64,7 @@ Other methods to override, each with `super` for the usual case:
 | | |
 |---|---|
 | `pick(index, event)` | A click or Space on the item `this.shown[index]`. `event.ctrlKey` and `event.shiftKey` say what was held |
-| `open(item)` | A double click or Enter |
+| `openItem(item)` | A double click or Enter |
 | `handleKey(event)` | A key in the list. Returns whether it means something. `this.active` is where the keyboard is: when it is another one after `super`, an arrow or a letter has moved it |
 | `iconOf(item)` | The icon, asked for when the row is drawn. For a long list with icons that are elements; return the same element for the same item |
 | `draggedWith(item)` | What is dragged together with the item, itself included |
@@ -69,9 +73,76 @@ Other methods to override, each with `super` for the usual case:
 | `isMatch(index)` | When `find` also shows rows that don't match themselves, as a tree does with the folders around what it has found: whether this one matches. The keyboard goes to such a row, and Enter takes it |
 | `wordsOf(text)`, `find(words)` | What to mark in the labels, and the items that a search shows. When they depend on something of your own, call `refresh()` after a change of it |
 
+`List`, `MultiList` and `Tree` are for choosing. When a click means something else, extend `ListBase`, which has the rows, the keyboard, the search, the context menu and dragging, and
+leaves two methods to you: `showItem(row, item)`, what is seen of the choice, and `pick(index, event)`, a click, Space or Enter. Here every item is wanted, not wanted, or neither:
+
+```js
+class WishList extends ListBase {
+    wishes = new Map();
+
+    pick(index) {
+        const { value } = this.shown[index];
+        this.wishes.set(value, { "": "yes", yes: "no", no: "" }[this.wishes.get(value) ?? ""]);
+        this.redraw({ rows: [index] });
+        this.props.onChange?.(value, this.wishes.get(value));
+    }
+
+    showItem(row, item) {
+        row.dataset.wish = this.wishes.get(item.value) ?? ""; // .my-wishes [data-wish="no"] .pk-list-label { text-decoration: line-through; }
+    }
+}
+const wishes = new WishList({ label: "Topics", items: [{ value: "wind", label: "Wind" }, { value: "waves", label: "Waves" }], onChange: (topic, wish) => console.log(topic, wish) });
+element.append(wishes.mount());
+```
+
 - **Write every state each time, also that it isn't there.** Rows are used again for other items while the list scrolls.
 - The keyboard has a place by itself: when its item is gone, it is at the next one.
 - In a row, `.pk-list-label` is the text, `.pk-list-icon` the icon, `.pk-list-trailing` what is at its right end.
+
+## Something of your own that opens above the page
+
+Mostly a [Popover](components/popover.md) is enough, whose `content` may be a function or a component. When it should look or close in another way, extend `Popover`, `Menu`, or what both are made from,
+`Floating`: it opens beside a button, an element or a point, stays there, closes with Escape or a press somewhere else, and gives the focus back. Without a method of yours it never takes the focus.
+
+```js
+class Legend extends Floating {
+    kind = "dialog"; // or "menu": what its button says to a screen reader
+
+    constructor(props) {
+        super(document.createElement("div"), props);
+        this.mount();
+    }
+
+    onMount() {
+        super.onMount();
+        this.root.className = "pk-floating my-legend"; // .my-legend { padding: var(--pk-padding); }
+    }
+
+    beforeOpen() {
+        this.root.textContent = this.props.text();
+    }
+}
+const button = document.createElement("button");
+button.className = "pk-button";
+button.textContent = "Legend";
+element.append(button);
+const legend = new Legend({ button, placement: "bottom-end", text: () => "● measured  ○ calculated" });
+```
+
+It has the options `button`, `placement`, `onOpen`, `onClose(reason)` and `within`, and `open(at?)`, `close()`, `cancel()`, `toggle(at?)` and `isOpen`, as a popover. To override, each with `super` for
+the usual case where there is one:
+
+| | |
+|---|---|
+| `beforeOpen()` | It is in the page, but not shown yet: the moment to fill it |
+| `onShown()` | It is shown, but doesn't have its place yet: for what has to be measured in the page |
+| `afterOpen(byKeyboard)` | It has its place: the moment to take the focus, with `this.root.focus()`. `byKeyboard` when a key has opened it |
+| `onPlace(placement)` | Where it stands now, perhaps on the other side because of the room |
+| `onClosed()` | It is closed, and out of the page |
+| `cancel()`, `closeByPress()` | The user wants to close it, with Escape or its button, or with a press somewhere else. Without `super` it stays; `closeByPress` returns whether it is closed |
+| `gap`, `shift` | Pixels between it and what it stands at, and along its edge |
+
+`this.anchor` is what it is open at, `this.end(reason)` closes it with a reason, and `this.closeForTab()` closes it so that Tab goes on from the button.
 
 ## What the components are made with
 
@@ -81,6 +152,7 @@ Exports of `@persephone-ui/core`, for a component that should behave like those 
 |---|---|
 | `showLabel(element, label, onClick)` | The option `label`, an element or a text, as the name for a screen reader. Returns a function that ends it |
 | `setAttribute(element, name, value)` | `undefined` takes the attribute away |
+| `tooltipOf(tooltip)` | What to show for the option `tooltip` of an item, a text or a function (`ItemTooltip`): `setTooltip(row, () => tooltipOf(item.tooltip))` |
 | `searchWords(text)`, `hasWords(text, words)` | A search as in all lists: all words, in any order, small or capital letters |
 | `focusToGiveBack(button?)` | What has to get the focus back from something that opens now: what has it, or the text in which the user was writing before they pressed the button |
 | `restoreFocus(element)` | Gives the focus back without opening a tooltip |

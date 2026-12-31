@@ -4,3 +4,10 @@ svg[data-icon] {
     width: var(--pk-icon);
     height: var(--pk-icon);
 }
+
+/* An icon of another set, where the kit has icons, is as large as these. `:where`, so that every rule of the page or of a component wins. */
+:where(.pk-button, .pk-icon-button, .pk-segments > label, .pk-input, .pk-tag, .pk-panel-header, .pk-panel-stack-icon, .pk-menu-icon, .pk-list-icon, .pk-select-icon) > svg {
+    flex: none;
+    width: var(--pk-icon);
+    height: var(--pk-icon);
+}

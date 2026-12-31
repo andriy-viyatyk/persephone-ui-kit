@@ -23,7 +23,7 @@ No script: classes on native elements.
 - `data-size="small"`: 24 px high, with a smaller thumb, for a dense toolbar.
 - `data-orientation="vertical"`: The least value is at the bottom. 166 px high; style="height: …" changes it.
 - `pk-slider-marks`: On a `<div>` as wide as the slider, or as high as a vertical one: values that stand where the thumb would be. It has data-orientation too.
-- `--at`: On every element in it: its place, from 0 to 1.
+- `--pk-at`: On every element in it: its place, from 0 to 1.
 
 ## Examples
 
@@ -51,9 +51,9 @@ slider.addEventListener("input", () => (root.querySelector("output").textContent
     <span class="pk-field-label" id="days-label">Days of the forecast</span>
     <input type="range" class="pk-slider" min="1" max="14" value="7" aria-labelledby="days-label">
     <div class="pk-slider-marks">
-        <span style="--at: 0">1</span>
-        <span style="--at: 0.4615">7</span>
-        <span style="--at: 1">14</span>
+        <span style="--pk-at: 0">1</span>
+        <span style="--pk-at: 0.4615">7</span>
+        <span style="--pk-at: 1">14</span>
     </div>
 </div>
 ```
@@ -94,7 +94,7 @@ for (const value of [200, 150, 100, 75, 50]) {
     button.dataset.variant = "quiet";
     button.dataset.size = "small";
     button.textContent = value + "%";
-    button.style.setProperty("--at", (value - 25) / (200 - 25));
+    button.style.setProperty("--pk-at", (value - 25) / (200 - 25));
     button.addEventListener("click", () => set(value));
     root.querySelector(".pk-slider-marks").append(button);
 }

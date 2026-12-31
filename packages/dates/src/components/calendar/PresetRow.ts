@@ -2,6 +2,7 @@ import { icon, Menu, setAttribute, texts } from "@persephone-ui/core";
 
 export interface PresetButton {
     label: string;
+    name: string | undefined;
     disabled: boolean;
     /** Switched on or off. Without it, it is a plain button. */
     selected: boolean | undefined;
@@ -48,9 +49,10 @@ export class PresetRow {
             buttons.push(button);
             more.before(button);
         }
-        presets.forEach(({ label, disabled, selected }, index) => {
+        presets.forEach(({ label, name, disabled, selected }, index) => {
             const button = buttons[index]!;
             button.textContent = label;
+            setAttribute(button, "data-name", name);
             button.disabled = disabled;
             setAttribute(button, "aria-pressed", selected === undefined ? undefined : String(selected));
         });
@@ -67,8 +69,9 @@ export class PresetRow {
     }
 
     private menuItems() {
-        return this.presets.slice(this.shownCount).map(({ label, disabled, selected }, index) => ({
+        return this.presets.slice(this.shownCount).map(({ label, name, disabled, selected }, index) => ({
             label,
+            name,
             disabled,
             selected,
             onClick: () => this.onChoose(this.shownCount + index, undefined),

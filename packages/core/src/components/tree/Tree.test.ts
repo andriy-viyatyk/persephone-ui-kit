@@ -266,13 +266,13 @@ describe("where the keyboard is in a tree", () => {
     };
 
     it("a search goes to what it has found, and not to the selected folder around it", () => {
-        const onOpen = vi.fn();
-        const { tree, rows } = show({ items: folders(), value: "a", search: true, onOpen });
+        const onOpenItem = vi.fn();
+        const { tree, rows } = show({ items: folders(), value: "a", search: true, onOpenItem });
         const input = search(tree, "a2");
         expect(rows()).toEqual(["a", "a2"]);
         expect(tree.at).toBe("a2");
         input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
-        expect(onOpen).toHaveBeenCalledWith(expect.objectContaining({ value: "a2" }));
+        expect(onOpenItem).toHaveBeenCalledWith(expect.objectContaining({ value: "a2" }));
         // It is found itself.
         tree.update({ value: "a" });
         search(tree, "a");

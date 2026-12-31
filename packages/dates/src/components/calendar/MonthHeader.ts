@@ -101,7 +101,7 @@ export class MonthHeader {
             scrollbar: "always",
             maxRows: MAX_ROWS,
             label: button === this.month ? dateTexts.month : dateTexts.year,
-            onOpen: (item) => this.choose(button, Number(item.value)),
+            onOpenItem: (item) => this.choose(button, Number(item.value)),
         });
         this.popover.update({ content: () => list });
         this.popover.open(button);

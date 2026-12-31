@@ -71,7 +71,7 @@ export abstract class DateFieldBase<
     }
 
     protected override createChooser(): FieldCalendar<Value> {
-        const props: CommonCalendarProps<Value> = { ...this.calendarProps(), value: this.typed ?? this.value, onOpen: () => this.close() };
+        const props: CommonCalendarProps<Value> = { ...this.calendarProps(), value: this.typed ?? this.value, onOpenDay: () => this.close() };
         return this.createCalendar(props, (value, event) => this.choose(value, event));
     }
 

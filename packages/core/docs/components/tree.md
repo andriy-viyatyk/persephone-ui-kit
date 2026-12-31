@@ -34,7 +34,7 @@ summary: "Items in branches that open and close: folders and files, groups of re
 - `loadItems(branch)`: Called when an open branch with hasItems has no items, also when it was opened in a search, and to try again. It returns a promise with the items, which the tree keeps. Or nothing, when the page loads and keeps them: the spinner stays until the next update({ items }). When the branch has neither items nor loading nor error then, for example because its loading was given up, the page is asked again.
 - `expanded`: An array with the values of the open branches, or “all”. tree.expanded is always the current array. Give it once, or keep what onExpandedChange says: an old one in update closes and opens what the user has changed.
 - `onExpandedChange(expanded)`: Branches were opened or closed. Not called for what a search opens, nor after update.
-- `openBranches`: true: a double click or Enter on a branch calls onOpen too, instead of opening and closing it.
+- `branchesOpenAsItems`: true: a double click or Enter on a branch calls onOpenItem too, instead of opening and closing it.
 - `compact`: true: lower rows with the same text, 22 pixels instead of 26. For a list too.
 - `scrollbar`: “always”: it is always seen. Without it only while the mouse is on the tree. For a list too.
 - `rowHeight`: The height of a row in pixels, when none of these fits. For a list too.
@@ -71,16 +71,16 @@ interface TreeProps<Item extends TreeItem> {
     expanded?: Item["value"][] | "all";
     onExpandedChange?: (expanded: Item["value"][]) => void;
     loadItems?: (branch: Item) => Promise<Item[]> | void;
-    openBranches?: boolean;
+    branchesOpenAsItems?: boolean;
     value?: Item["value"] | null;
     onChange?: (value: Item["value"], item: Item) => void; // The user has selected another item.
-    onOpen?: (item: Item) => void;
+    onOpenItem?: (item: Item) => void;
     selectable?: boolean; // `false`: the user can't select, and one click opens.
     items?: Item[];
     menu?: (item: Item | undefined) => MenuItem[]; // Its context menu. `undefined` stands for the empty place below the rows.
     label?: HTMLElement | string;
     search?: HTMLInputElement | boolean;
-    maxRows?: number; // As high as its rows, up to this number. Without it the list is as high as its container.
+    maxRows?: number; // As high as its rows, up to this number, or, with `Infinity`, whatever there are. Without it the list is as high as its container.
     size?: "small";
     compact?: boolean;
     scrollbar?: "hover" | "always";
@@ -101,10 +101,11 @@ interface TreeItem {
     error?: string;
     value: string | number;
     label: string;
+    name?: string; // Written as `data-name`, for tests and agents.
     icon?: IconName | Element;
     trailing?: string | Element | (() => string | Element); // Stands at the right end: a text, an element, or, in a long list, a function that makes it when the row is drawn.
     trailingVisibility?: "always" | "hover"; // "hover": only while the mouse is on the row. For buttons.
-    tooltip?: string | (() => TooltipContent | Promise<TooltipContent>);
+    tooltip?: ItemTooltip;
     disabled?: boolean;
     section?: boolean;
 }
@@ -126,7 +127,7 @@ interface Movable {
 }
 ```
 
-Elsewhere: `ListItem` in [List](list.md), `MenuItem` in [Menu](menu.md), `TooltipContent` in [Tooltip](tooltip.md), `RowAlign` in [List](list.md).
+Elsewhere: `ListItem` in [List](list.md), `MenuItem` in [Menu](menu.md), `ItemTooltip` in [Tooltip](tooltip.md), `RowAlign` in [List](list.md).
 
 ## Examples
 
@@ -170,7 +171,7 @@ const requests = new Tree({
     expanded: ["Stations"],
     value: "One station",
     onChange: (value) => (result.textContent = "Selected: " + value),
-    onOpen: (item) => (result.textContent = "Opened: " + item.label),
+    onOpenItem: (item) => (result.textContent = "Opened: " + item.label),
 });
 root.querySelector(".pk-panel-body").append(requests.mount());
 
@@ -374,7 +375,7 @@ const contents = new Tree({
         { ...topic("First steps", "Install", "The first station"), section: true },
         { value: "More", label: "More", section: true, items: [topic("Stations", "Add", "Rename"), topic("Reports", "By day", "By month")] },
     ],
-    onOpen: (item) => (root.querySelector(".result").textContent = "Opened: " + item.label),
+    onOpenItem: (item) => (root.querySelector(".result").textContent = "Opened: " + item.label),
 });
 root.querySelector(".pk-panel").append(contents.mount());
 ```

@@ -1,15 +1,19 @@
 import { icon, type IconName } from "../../icons/icon.js";
 import { setAttribute, showLabel } from "../../label.js";
 import { View } from "../../view.js";
+import { setTooltip, type ItemTooltip } from "../tooltip/tooltip.js";
 
 export interface Segment<Value extends string = string> {
     /** What tells it from the others. */
     value: Value;
     /** Without it only the icon is shown, and `tooltip` says what it means. */
     label?: string | undefined;
+    /** Written as `data-name`, for tests and agents. */
+    name?: string | undefined;
     /** The name of an icon, or an element. */
     icon?: IconName | Element | undefined;
-    tooltip?: string | undefined;
+    /** With only an icon it should be a text, which a screen reader reads too, and not a function. */
+    tooltip?: ItemTooltip | undefined;
     disabled?: boolean | undefined;
 }
 
@@ -17,7 +21,7 @@ export interface SegmentedControlProps<Value extends string = string> {
     items?: Segment<Value>[] | undefined;
     value?: Value | null | undefined;
     /** The user has chosen another one. */
-    onChange?: ((value: Value, event: Event) => void) | undefined;
+    onChange?: ((value: Value, item: Segment<Value>) => void) | undefined;
     /** The element with the label, or the name, when none is shown. */
     label?: HTMLElement | string | undefined;
     size?: "small" | undefined;
@@ -87,6 +91,8 @@ export class SegmentedControl<Value extends string = string> extends View<Segmen
             const drawn = known ?? this.newSegment(item);
             if (!known || !looksSame(known.item, item)) showSegment(drawn, item);
             drawn.item = item;
+            setAttribute(drawn.element, "data-name", item.name);
+            setTooltip(drawn.element, typeof item.tooltip === "function" ? item.tooltip : undefined);
             return drawn;
         });
         for (const { element } of old) element.remove();
@@ -100,15 +106,16 @@ export class SegmentedControl<Value extends string = string> extends View<Segmen
     private newSegment(item: Segment<Value>): Drawn<Value> {
         const element = document.createElement("label");
         const radio = document.createElement("input");
+        const drawn: Drawn<Value> = { element, radio, item };
         radio.type = "radio";
         radio.name = this.name;
         radio.value = item.value;
-        radio.addEventListener("change", (event) => {
-            this.props.value = item.value;
-            this.props.onChange?.(item.value, event);
+        radio.addEventListener("change", () => {
+            this.props.value = drawn.item.value;
+            this.props.onChange?.(drawn.item.value, drawn.item);
         });
         element.append(radio);
-        return { element, radio, item };
+        return drawn;
     }
 
     private showState(): void {
@@ -121,13 +128,18 @@ export class SegmentedControl<Value extends string = string> extends View<Segmen
 }
 
 function looksSame(a: Segment, b: Segment): boolean {
-    return a.label === b.label && a.icon === b.icon && a.tooltip === b.tooltip;
+    return a.label === b.label && a.icon === b.icon && titleOf(a) === titleOf(b);
 }
 
-function showSegment({ element, radio }: Drawn<string>, { label, icon: own, tooltip }: Segment): void {
+function titleOf({ tooltip }: Segment): string | undefined {
+    return typeof tooltip === "string" && tooltip !== "" ? tooltip : undefined;
+}
+
+function showSegment({ element, radio }: Drawn<string>, item: Segment): void {
+    const { label, icon: own } = item;
     while (radio.nextSibling) radio.nextSibling.remove();
     if (own) element.append(typeof own === "string" ? icon(own) : own);
     if (label) element.append(label);
-    setAttribute(radio, "aria-label", label ? undefined : tooltip);
-    setAttribute(element, "title", tooltip || undefined);
+    setAttribute(radio, "aria-label", label ? undefined : titleOf(item));
+    setAttribute(element, "title", titleOf(item));
 }

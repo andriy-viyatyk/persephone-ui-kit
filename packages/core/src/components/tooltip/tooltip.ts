@@ -3,6 +3,14 @@ import { isBehindLayers, isRestoringFocus, layerHost, NO_LAYER } from "../../flo
 
 export type TooltipContent = string | Node | undefined;
 
+/** The tooltip of an item, of a list for example: a text, or, as for `setTooltip`, a function that makes it when it is shown. */
+export type ItemTooltip = string | (() => TooltipContent | Promise<TooltipContent>);
+
+/** What to show for an option `tooltip`. */
+export function tooltipOf(tooltip: ItemTooltip | undefined): TooltipContent | Promise<TooltipContent> {
+    return typeof tooltip === "function" ? tooltip() : tooltip;
+}
+
 /** How long the mouse rests on something until its tooltip comes, in ms. */
 const SHOW_DELAY = 800;
 /** Time to move the mouse into the tooltip, to select its text. */

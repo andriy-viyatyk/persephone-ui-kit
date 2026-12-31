@@ -123,7 +123,7 @@ export class Splitter extends View<SplitterProps> {
         const gap = parseFloat(isColumn ? rowGap : columnGap) || 0;
         const { root } = this;
         root.dataset.direction = isColumn ? "column" : "row";
-        root.style.setProperty("--gap", `${gap}px`);
+        root.style.setProperty("--_pk-gap", `${gap}px`);
         root.toggleAttribute("data-flat", gap === 0);
         root.setAttribute("aria-orientation", isColumn ? "horizontal" : "vertical");
 

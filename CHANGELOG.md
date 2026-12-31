@@ -5,6 +5,37 @@ What changes for who uses the kit: a board, a page, Persephone. Newest first, by
 
 ## 2026-12-31
 
+- **Breaking**: names, made equal before boards get a copy. Nothing else has changed with them. Old → new:
+
+  | Where | Old | New |
+  |---|---|---|
+  | CSS variables | `--tone` of a dot, a colour dot, a tag and others | `--pk-tone` |
+  | | `--at` in the scale of a slider | `--pk-at` |
+  | | all others without `--pk-`, such as `--gap`, `--ground`, `--width`; also `--pk-zoom-x`, `--pk-zoom-y`, `--pk-render-sticky-bottom` | `--_pk-…`: they belong to the kit alone, don't use them |
+  | `List`, `Tree`, `MultiTree`, `CategoryList` | `onOpen(item)` | `onOpenItem(item)` |
+  | | the method `open(item)`, in a class that extends one | `openItem(item)` |
+  | `Tree`, `MultiTree` | `openBranches` | `branchesOpenAsItems` |
+  | `Calendar`, `DualCalendar` | `onOpen(value)` | `onOpenDay(value)` |
+  | `TabList` | `onClose(item)` | `onCloseItem(item)` |
+  | `PanelStack` | `panels` | `items` |
+  | `SegmentedControl` | `onChange(value, event)` | `onChange(value, item)` |
+  | A button of `blockButtons` in the Markdown viewer | `title` | `label` |
+  | What `notify` returns, as a type | `Notification` | `ShownNotification` |
+  | `@persephone-ui/av-grid` | `searchWords` | the one of `@persephone-ui/core` |
+
+- **Breaking**: `value` of a `TabList` and a `PanelStack` is `null`, no longer `undefined`, when nothing is selected, as everywhere. Both take `null` too.
+- `name` for the items of lists, trees, selects, segmented controls, tab lists, panel stacks and presets, for the buttons of a tab and for the action of a notification, written as `data-name`, as menu items and
+  the buttons of a dialog have it.
+- `tooltip` may be a function that makes it when it is shown in a segmented control, a tab list and a panel stack too, as in a list. For a component of your own: `tooltipOf`, and the type `ItemTooltip`.
+- `onChange` of a `PanelStack` gets the panel as its second argument.
+- `focus()` for `TabList`, `PanelStack`, `Breadcrumb`, `FindBar` and `ImageViewport`.
+- [`Suggestions`](packages/advanced/docs/components/suggestions.md) in `advanced`: a list below an input of the page, with what the user may mean, such as earlier searches. The path input and the tags input are made with it.
+- Path input, tags input: arrow up on the first suggestion goes back to what is typed, and Enter is for that again.
+- `ListBase` and `Floating`, for a list and for something above the page that work in another way than those of the kit: [`extending.md`](packages/core/docs/extending.md).
+- An `<svg>` of another set of icons has the right size by itself where the kit has icons: in a button, an input, a header, the `icon` of an item. The icon of a tab may be one of another set for its buttons too.
+- A frame from another site below the mouse no longer takes over what the user is dragging: a splitter, the handle of a popover, a minimap, an image, days, the edge of a grid column, a range of cells.
+- List and tree: `maxRows: Infinity`, as high as all rows.
+
 - **Breaking**: `update` does nothing for an option that is the same (`===`) as the present one. A page may give its whole state each time now: lists, trees, an open select and tab lists no longer
   go back to the selected item, and a branch that the user has closed stays closed. What to change:
   - An array or object that the page changes in place and gives again isn't noticed: give a new one, `update({ items: [...items] })`, or call the new `refresh()` of a list or tree.

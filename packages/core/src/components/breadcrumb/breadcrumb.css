@@ -1,10 +1,10 @@
-/* As wide as all its parts (--full, from Breadcrumb.ts), or as its container. Then the first parts go into a menu. */
+/* As wide as all its parts (--_pk-full, from Breadcrumb.ts), or as its container. Then the first parts go into a menu. */
 .pk-breadcrumb {
     display: flex;
     flex: 0 1 auto;
     align-items: center;
     box-sizing: border-box;
-    width: var(--full, auto);
+    width: var(--_pk-full, auto);
     min-width: 0;
     max-width: 100%;
     overflow: hidden;
@@ -23,8 +23,8 @@
 /* In a row it takes the room that the others leave, and doesn't push them into a second row. */
 :is(.pk-toolbar, .pk-panel-header) > .pk-breadcrumb {
     flex: 1 1 0;
-    min-width: min(var(--full, 0px), 160px);
-    max-width: var(--full, none);
+    min-width: min(var(--_pk-full, 0px), 160px);
+    max-width: var(--_pk-full, none);
 }
 
 /* Its text is where a title would be. */

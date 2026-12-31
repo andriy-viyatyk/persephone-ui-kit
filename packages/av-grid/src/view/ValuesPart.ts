@@ -172,7 +172,7 @@ export class ValuesPart<R> {
 
         this.list.update({ items, value: this.ticked, loading: false });
         this.rows = Math.max(this.rows, Math.min(MAX_ROWS, items.length));
-        this.box.style.setProperty("--rows", String(this.rows));
+        this.box.style.setProperty("--_pk-rows", String(this.rows));
         this.box.querySelector(".pk-select-widest")?.remove();
         this.box.prepend(widestRow(items, true));
         this.showAdd();

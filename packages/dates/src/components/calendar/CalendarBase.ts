@@ -10,6 +10,8 @@ import { PresetRow } from "./PresetRow.js";
 /** A button below the days that chooses a date or a range. */
 export interface DatePreset<Value extends string | OpenDateRange = string> {
     label: string;
+    /** Written as `data-name`, for tests and agents. */
+    name?: string | undefined;
     /** `null` for none. A function is called when the button is shown and when it is clicked, so "today" stays right. */
     value: Value | null | (() => Value | null);
     /** Drawn as switched on. The page says which one it is. */
@@ -22,7 +24,7 @@ export interface CommonCalendarProps<Value extends string | OpenDateRange> exten
     /** The user has selected something else. While the user drags, not yet. */
     onChange?: ((value: Value | null) => void) | undefined;
     /** A double click on a day, or Enter. */
-    onOpen?: ((value: Value) => void) | undefined;
+    onOpenDay?: ((value: Value) => void) | undefined;
     /** What a day shows besides its number. It is called for every day that is shown. */
     extras?: ((date: string) => DayExtras | undefined) | undefined;
     presets?: DatePreset<Value>[] | undefined;
@@ -295,7 +297,7 @@ export abstract class CalendarBase<Value extends string | OpenDateRange, Props e
 
     private open(): void {
         const { value } = this;
-        if (value !== null) this.props.onOpen?.(value);
+        if (value !== null) this.props.onOpenDay?.(value);
     }
 
     private onClick(event: MouseEvent): void {
@@ -368,7 +370,7 @@ export abstract class CalendarBase<Value extends string | OpenDateRange, Props e
         this.presets.show(
             presets.map((preset) => {
                 const range = this.toRange(this.presetValue(preset));
-                return { label: preset.label, disabled: range !== null && !this.allowsRange(range), selected: preset.selected };
+                return { label: preset.label, name: preset.name, disabled: range !== null && !this.allowsRange(range), selected: preset.selected };
             }),
         );
         if (presets.length === 0) this.presets.root.remove();

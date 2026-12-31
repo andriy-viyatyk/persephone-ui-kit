@@ -25,7 +25,7 @@ export const flyout: Story = {
         { name: "showCount", description: "false: without the mark that says how many things are out of sight. It is only there for bottom and top." },
         { name: "disabled", description: "All of the content is on the page, always." },
         { name: "onToggle(isExpanded)", description: "After it has expanded or got compact." },
-        { name: "expand(), collapse(), isExpanded", description: "expand() keeps it open until the mouse was on it and has left, or until a press somewhere else." },
+        { name: "expand(), collapse(), isExpanded", description: "expand() keeps it open until the mouse was on it and has left, or until a press somewhere else. The words are others than open() and isOpen of a popover, because a flyout is always on the page and only gets larger." },
         { name: "[data-expanded]", description: "Is on its element (pk-flyout) while it is expanded, for styles of the content." },
         { name: "update({ … }), dispose()", description: "Changes the options that are given; ends it." },
         { name: "Without a mouse", description: "It expands when the keyboard gets to something out of sight, when something is dragged over it, and with a touch on the mark. Escape closes it." },

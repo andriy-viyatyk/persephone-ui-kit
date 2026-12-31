@@ -90,6 +90,7 @@ type RangeProblem = DateProblem | "order" | "length";
 
 interface DatePreset<Value extends string | OpenDateRange = string> {
     label: string;
+    name?: string; // Written as `data-name`, for tests and agents.
     value: Value | null | (() => Value | null);
     selected?: boolean; // Drawn as switched on. The page says which one it is.
 }

@@ -49,7 +49,7 @@ interface MultiListProps<Item extends MultiListItem> {
     menu?: (item: Item | undefined) => MenuItem[]; // Its context menu. `undefined` stands for the empty place below the rows.
     label?: HTMLElement | string; // The element with the label, or the name, when none is shown.
     search?: HTMLInputElement | boolean;
-    maxRows?: number; // As high as its rows, up to this number. Without it the list is as high as its container.
+    maxRows?: number; // As high as its rows, up to this number, or, with `Infinity`, whatever there are. Without it the list is as high as its container.
     size?: "small";
     compact?: boolean; // Lower rows with the same text, to see more of them.
     scrollbar?: "hover" | "always"; // "hover", the default: it is seen only while the mouse is on the list.
@@ -66,16 +66,17 @@ interface MultiListItem {
     locked?: boolean;
     value: string | number;
     label: string;
+    name?: string; // Written as `data-name`, for tests and agents.
     icon?: IconName | Element; // The name of an icon, or an element.
     trailing?: string | Element | (() => string | Element); // Stands at the right end: a text, an element, or, in a long list, a function that makes it when the row is drawn.
     trailingVisibility?: "always" | "hover"; // "hover": only while the mouse is on the row. For buttons.
-    tooltip?: string | (() => TooltipContent | Promise<TooltipContent>); // More than the label says, or, as for `setTooltip`, a function that makes it when it is shown. A label that is cut off is shown as a tooltip anyway.
+    tooltip?: ItemTooltip; // More than the label says, or a function that makes it when it is shown. A label that is cut off is shown as a tooltip anyway.
     disabled?: boolean;
     section?: boolean; // A heading above the items that follow. It can't be chosen.
 }
 ```
 
-Elsewhere: `moveItem` in [List](list.md), `Drop` in [List](list.md), `MenuItem` in [Menu](menu.md), `setTooltip` in [Tooltip](tooltip.md), `TooltipContent` in [Tooltip](tooltip.md), `RowAlign` in [List](list.md).
+Elsewhere: `moveItem` in [List](list.md), `Drop` in [List](list.md), `MenuItem` in [Menu](menu.md), `ItemTooltip` in [Tooltip](tooltip.md), `RowAlign` in [List](list.md).
 
 ## Examples
 

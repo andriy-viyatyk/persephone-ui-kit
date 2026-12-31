@@ -23,7 +23,7 @@
     border-radius: 50%;
     outline: 2px solid transparent;
     outline-offset: 2px;
-    background: var(--tone, var(--pk-text-muted));
+    background: var(--pk-tone, var(--pk-text-muted));
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pk-text) 30%, transparent);
     content: "";
     transition: outline-color var(--pk-transition);

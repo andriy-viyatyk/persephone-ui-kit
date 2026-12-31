@@ -28,7 +28,7 @@ summary: "Shows a small part of its content, and all of it while the mouse is on
 - `showCount`: false: without the mark that says how many things are out of sight. It is only there for bottom and top.
 - `disabled`: All of the content is on the page, always.
 - `onToggle(isExpanded)`: After it has expanded or got compact.
-- `expand(), collapse(), isExpanded`: expand() keeps it open until the mouse was on it and has left, or until a press somewhere else.
+- `expand(), collapse(), isExpanded`: expand() keeps it open until the mouse was on it and has left, or until a press somewhere else. The words are others than open() and isOpen of a popover, because a flyout is always on the page and only gets larger.
 - `[data-expanded]`: Is on its element (pk-flyout) while it is expanded, for styles of the content.
 - `update({ … }), dispose()`: Changes the options that are given; ends it.
 - `Without a mouse`: It expands when the keyboard gets to something out of sight, when something is dragged over it, and with a touch on the mark. Escape closes it.

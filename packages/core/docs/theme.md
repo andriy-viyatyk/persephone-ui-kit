@@ -9,6 +9,7 @@ Colours come from the theme of Persephone and change with it, while the page is 
 
 - Use `--pk-*` in your CSS, by what it means and not by what it looks like today. `--p-*` are the colours of Persephone, from which these are made.
 - For another tint mix it: `color-mix(in srgb, var(--pk-warning) 15%, transparent)`.
+- Variables of your own get a prefix of your own, not `pk-`. What begins with `--_pk-` belongs to the kit alone: don't set or read it.
 - Nothing may depend on whether the theme is dark. Look at your page in a dark and in a light one.
 - Text on `--pk-accent` is `--pk-accent-text`, on `--pk-selected` `--pk-selected-text`.
 

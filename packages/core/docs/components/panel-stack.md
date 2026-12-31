@@ -21,12 +21,14 @@ summary: "Panels that open and close with their header: one alone, or a stack of
 
 - `<details class="pk-panel">`: One collapsible panel. With the attribute open it is open at the beginning.
 - `<summary class="pk-panel-header">`: Its header, the first element in it. It has the arrow by itself; the rest is as in every header: pk-panel-title, and pk-push for what goes to the right end.
-- `PanelStack: panels`: The panels from top to bottom. To add or remove one, give a new array with update({ panels }); the content of the others stays.
-- `PanelStack: value`: The value of the open panel. Without it the first one is open. stack.value is always the current one.
-- `PanelStack: onChange(value)`: The user has opened another panel. Not called after update.
+- `PanelStack: items`: The panels from top to bottom. To add or remove one, give a new array with update({ items }); the content of the others stays.
+- `PanelStack: value`: The value of the open panel. Without it, or with null, the first one is open. stack.value is always the current one, null without panels.
+- `PanelStack: onChange(value, panel)`: The user has opened another panel. Not called after update.
+- `PanelStack: focus()`: Goes to the header of the open panel. For what is in it, call focus() of that.
 - `Panel: value, label`: What tells it from the others, and its title.
 - `Panel: content`: An element, or a function that makes it when it is needed.
-- `Panel: icon, tooltip`: The name of an icon, or an element; and more than the title says.
+- `Panel: icon, tooltip`: The name of an icon, or an element; and more than the title says, a text or a function that makes it when it is shown.
+- `Panel: name`: Written as data-name on the panel, for tests and agents.
 - `Panel: actions`: One or several elements at the right end of the header, such as icon buttons or a tag. A click on a button there doesn't open or close the panel.
 - `Panel: padding`: true: the content keeps a distance to the edges, for a text or a form. A list reaches them.
 - `Keys`: Tab goes from header to header, Enter or Space opens.
@@ -36,25 +38,29 @@ summary: "Panels that open and close with their header: one alone, or a stack of
 ```ts
 class PanelStack {
     constructor(props?: PanelStackProps);
-    readonly value: string | undefined;
+    readonly value: string | null;
+    focus(): void;
 }
 
 interface PanelStackProps {
-    panels?: StackPanel[];
-    value?: string;
-    onChange?: (value: string) => void;
+    items?: StackPanel[];
+    value?: string | null;
+    onChange?: (value: string, panel: StackPanel) => void;
 }
 
 interface StackPanel {
     value: string;
     label: string;
+    name?: string;
     icon?: IconName | Element;
-    tooltip?: string;
+    tooltip?: ItemTooltip;
     actions?: Element | Element[];
     content: Element | (() => Element);
     padding?: boolean;
 }
 ```
+
+Elsewhere: `ItemTooltip` in [Tooltip](tooltip.md).
 
 ## Examples
 
@@ -85,7 +91,7 @@ about.textContent = "12 stations by the sea and in the mountains. They answer ev
 
 const sidebar = new PanelStack({
     value: "stations",
-    panels: [
+    items: [
         { value: "stations", label: "Stations", icon: "home", actions: [button("refresh", "Refresh"), button("plus", "Add a station")],
             content: list("Stations", "home", "Airport", "Castle hill", "Harbour", "Lighthouse", "University") },
         { value: "bookmarks", label: "Bookmarks", icon: "bookmark", actions: count, content: list("Bookmarks", "bookmark", "Radar", "Tides", "Warnings") },

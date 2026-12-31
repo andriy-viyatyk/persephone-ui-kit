@@ -75,6 +75,11 @@ export class FindBar extends View<FindBarProps> {
         this.search(true);
     }
 
+    /** Goes back into its field while it is open, for example with a shortcut of the page. */
+    focus(): void {
+        this.input.focus({ preventScroll: true });
+    }
+
     close(): void {
         if (!this.isOpen) return;
         const hadFocus = this.root.contains(document.activeElement);

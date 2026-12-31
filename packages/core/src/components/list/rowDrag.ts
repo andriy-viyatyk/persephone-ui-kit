@@ -113,7 +113,7 @@ export class RowDrag<Item extends ListItem> {
         const mark = this.mark?.index === index ? this.mark : undefined;
         if (mark) row.dataset.drop = mark.place;
         else delete row.dataset.drop;
-        row.style.setProperty("--drop-level", mark ? String(mark.level) : null);
+        row.style.setProperty("--_pk-drop-level", mark ? String(mark.level) : null);
     }
 
     private onStart(event: DragEvent): void {

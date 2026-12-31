@@ -22,6 +22,7 @@ summary: "Finds a text in a part of the page, says how often it is there, and go
 - `shortcuts`: document: Ctrl+F anywhere on the page opens it, and F3 goes on. Or an element, which then needs tabindex=“-1” and gets the keys only while the focus is in it.
 - `open(text?)`: Shows it. Without a text it takes what is selected in the content, or its last text.
 - `close(), isOpen`: Hides it and all marks; the focus goes back to where it was.
+- `focus()`: Goes back into its field while it is open. open() does that too, and searches anew.
 - `next(), previous()`: Goes to the next place or the one before it. After the last one comes the first.
 - `find(text)`: Looks for another text, as if the user had typed it. While the bar is closed, it only remembers the text.
 - `text, count, place`: What the user looks for, how often it was found, and at which of the places the user is, from 0; -1 when there is none.
@@ -42,6 +43,7 @@ class FindBar {
     readonly place: number;
     find(text: string): void;
     open(text?: string): void;
+    focus(): void;
     close(): void;
     next(): void;
     previous(): void;

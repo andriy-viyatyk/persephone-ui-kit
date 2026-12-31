@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import * as advanced from "@persephone-ui/advanced";
 import * as grid from "@persephone-ui/av-grid";
@@ -43,7 +43,17 @@ describe("nothing is left out", () => {
         const all = text(root);
         return names.filter((name) => !new RegExp(`(?<![\\w-])${name}(?![\\w-])`).test(all));
     };
-    const variablesOf = (css: string) => [...new Set([...css.matchAll(/^\s*(--pk-[\w-]+):/gm)].map(([, name]) => name!))];
+    /** The CSS variables that a package writes or reads, and the files where each one is. */
+    const variablesIn = (folder: string) => {
+        const found = new Map<string, string>();
+        const files = readdirSync(folder, { recursive: true, encoding: "utf8" }).filter((path) => /\.(css|ts)$/.test(path) && !path.endsWith(".test.ts"));
+        for (const file of files) {
+            const source = read(`${folder}/${file}`);
+            const names = file.endsWith(".css") ? /(?<![\w-])--[a-z_](?:[\w-]*\w)?(?![\w-])/gi : /(?<=["'`]|var\()--[a-z_](?:[\w-]*\w)?(?![\w-])/gi;
+            for (const [name] of source.matchAll(names)) found.set(name, file);
+        }
+        return found;
+    };
 
     test("exports", () => {
         expect(missingIn(CORE, Object.keys(core))).toEqual([]);
@@ -52,14 +62,16 @@ describe("nothing is left out", () => {
         expect(missingIn(GRID, Object.keys(grid))).toEqual([]);
         expect(missingIn(VIEWER, Object.keys(viewer))).toEqual([]);
     });
-    test("variables", () => {
-        expect(missingIn(CORE, variablesOf(read("packages/core/src/theme/theme.css")))).toEqual([]);
-        expect(missingIn(ADVANCED, variablesOf(read("packages/advanced/src/components/minimap/minimap.css")))).toEqual([]);
-        expect(missingIn(GRID, variablesOf(read("packages/av-grid/src/grid.css")).filter((name) => name.startsWith("--pk-grid-")))).toEqual([]);
-        const styles = read("packages/markdown-viewer/src/markdown.css") + read("packages/markdown-viewer/src/code.css");
-        const used = [...new Set([...styles.matchAll(/--pk-(?:markdown|code)-[a-z]+/g)].map(([name]) => name))];
-        expect(used.length).toBeGreaterThan(7);
-        expect(missingIn(VIEWER, used)).toEqual([]);
+    // A page may have a variable of the same name, and variables are inherited: `--width` around a checkbox would change its size.
+    describe("variables: --pk-… is for pages and described, --_pk-… belongs to the kit alone", () => {
+        test.for([CORE, DATES, ADVANCED, GRID, VIEWER, "packages/render-grid/docs"])("%s", (root) => {
+            const names = [...variablesIn(root.replace(/docs$/, "src"))];
+            expect(names.filter(([name]) => !/^--(p|pk|_pk)-\w/.test(name))).toEqual([]);
+            const described = text(CORE) + text(root);
+            const isIn = (name: string) => new RegExp(`(?<![\\w-])${name}(?![\\w-])`).test(described);
+            expect(names.filter(([name]) => name.startsWith("--pk-") && !isIn(name))).toEqual([]);
+            expect(names.filter(([name]) => name.startsWith("--_pk-") && isIn(name))).toEqual([]);
+        });
     });
     test("options and columns of the grid are in a page with an example, not only in api.md", () => {
         const written = pages.filter((page) => page.startsWith(GRID) && !/\/api/.test(page)).map(read).join("\n");

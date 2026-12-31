@@ -23,14 +23,14 @@ summary: "One month that is always in view, of which the user selects a day or a
 - `selection: "range"`: The value is { from, to }, with both days, or null. The user drags over the days, or clicks on one and with Shift on another one.
 - `scrollable: true`: The weeks go on without an end, and the mouse wheel moves them, one week with each step. Day 1 has the name of its month.
 - `onChange(value)`: The user has selected something else. While the user drags, not yet.
-- `onOpen(value)`: A double click on a day, or Enter.
+- `onOpenDay(value)`: A double click on a day, or Enter.
 - `month, onMonthChange(month)`: The month that is shown, “2026-03”, and the user has gone to another one. calendar.month is the current one. Give it once, or keep what onMonthChange says.
 - `min, max`: The first and the last day that can be chosen. The user can't go to a month outside.
 - `disabledDays`: Days that can't be chosen: “past”, “future”, { weekdays: [0, 6] }, { from, to }, a date, a function (date) => boolean, or an array of these.
 - `minDays, maxDays, spanDisabled: true`: For a range: how many days it must and may have; it may go over days that can't be chosen.
 - `extras(date)`: What a day shows besides its number: { text, dot, tooltip, className }. The text stands in the corner; dot is true or “success”, “warning”, “danger”, “info”.
 - `refresh()`: Asks extras again, when its data have changed.
-- `presets`: Buttons below the days, in one line: { label, value }. Those that have no room are in the menu of the last button, so put the most important ones first. The value is a date, null, or a function that returns one of these. With selected: true or false it is a button that is switched on or off.
+- `presets`: Buttons below the days, in one line: { label, value, name }. name is written as data-name. Those that have no room are in the menu of the last button, so put the most important ones first. The value is a date, null, or a function that returns one of these. With selected: true or false it is a button that is switched on or off.
 - `onPreset(preset)`: The user has pressed a preset, also when its days are selected already.
 - `weeks: "month"`: Only the weeks of the month, so the height changes. Without it there are always six.
 - `size: "large"`: Larger days, for a text in the corner or for touch.
@@ -59,7 +59,7 @@ interface CalendarProps<Selection extends CalendarSelection = "day"> {
     weeks?: "month";
     value?: CalendarValue<Selection> | null;
     onChange?: (value: CalendarValue<Selection> | null) => void;
-    onOpen?: (value: CalendarValue<Selection>) => void;
+    onOpenDay?: (value: CalendarValue<Selection>) => void;
     extras?: (date: string) => DayExtras | undefined;
     presets?: DatePreset<CalendarValue<Selection>>[];
     onPreset?: (preset: DatePreset<CalendarValue<Selection>>) => void;
@@ -86,6 +86,7 @@ interface DateRange {
 
 interface DatePreset<Value extends string | OpenDateRange = string> {
     label: string;
+    name?: string;
     value: Value | null | (() => Value | null);
     selected?: boolean;
 }

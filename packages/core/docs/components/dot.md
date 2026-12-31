@@ -18,7 +18,7 @@ No script: classes on native elements.
 - `pk-dot`: On an empty `<span>`. In a pk-icon-button it goes to the corner; alone in it, it stands in the middle, for a button that changes a colour.
 - `data-tone`: success, warning, danger or info. In a tag it has the tone of the tag.
 - `data-size="large"`: 12 px instead of 8, for a colour that the user has chosen.
-- `--tone`: Another colour, only for one that the user has chosen: style="--tone: #b48ead".
+- `--pk-tone`: Another colour, only for one that the user has chosen: style="--pk-tone: #b48ead".
 
 ## Examples
 
@@ -42,6 +42,6 @@ No script: classes on native elements.
 ### Colours of the user
 
 ```html
-<span><span class="pk-dot" data-size="large" style="--tone: #b48ead"></span> Home</span>
-<span><span class="pk-dot" data-size="large" style="--tone: #d08770"></span> Garden</span>
+<span><span class="pk-dot" data-size="large" style="--pk-tone: #b48ead"></span> Home</span>
+<span><span class="pk-dot" data-size="large" style="--pk-tone: #d08770"></span> Garden</span>
 ```

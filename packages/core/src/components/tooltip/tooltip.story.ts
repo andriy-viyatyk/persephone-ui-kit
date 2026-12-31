@@ -13,13 +13,14 @@ export const tooltip: Story = {
         "Nothing to click on belongs in it. Take a popover for that.",
         "While the mouse is on an element its title is empty, so that the browser doesn't show it too. A new title that is written then is shown at once, and one that is taken away stays away.",
     ],
-    exports: ["startTooltips", "setTooltip", "TooltipContent"],
+    exports: ["startTooltips", "setTooltip", "TooltipContent", "ItemTooltip"],
     apiTitle: "Functions",
     api: [
         { name: "startTooltips()", description: "Shows all titles as tooltips. Returns a function that ends it." },
         { name: "title", description: "The text, on any element. A line break in it is a line break in the tooltip." },
         { name: "setTooltip(element, content)", description: "For more than a text: an element, or a function that is asked when the tooltip opens. The function may return a promise; until then the title is shown." },
         { name: "setTooltip(element, undefined)", description: "Takes it away." },
+        { name: "Item: tooltip", description: "The items of a list, a tree, a select, a segmented control, a tab list and a panel stack have this option: a text, or a function as for setTooltip." },
     ],
     examples: [
         {

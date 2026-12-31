@@ -5,6 +5,7 @@ export { Minimap, type MinimapProps } from "./components/minimap/Minimap.js";
 export { MultiTree, type MultiTreeProps } from "./components/multi-tree/MultiTree.js";
 export { NumberRange, type NumberRangeProblem, type NumberRangeProps, type OpenNumberRange } from "./components/number-range/NumberRange.js";
 export { PathInput, type PathInputProps } from "./components/path-input/PathInput.js";
+export { Suggestions, type SuggestionsProps } from "./components/suggestions/Suggestions.js";
 export { TabList, type TabListProps } from "./components/tab-list/TabList.js";
 export type { TabButton, TabItem } from "./components/tab-list/TabView.js";
 export { TagsInput, type TagsInputProps } from "./components/tags-input/TagsInput.js";

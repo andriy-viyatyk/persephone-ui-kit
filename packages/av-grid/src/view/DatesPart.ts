@@ -65,7 +65,7 @@ export class DatesPart {
             presets: this.presets(),
             onChange: (days) => this.take(days, undefined),
             onPreset: (preset) => this.take(this.calendar.value, (preset as PeriodPreset).id),
-            onOpen: onApply,
+            onOpenDay: onApply,
         });
         const field = this.field.mount();
         field.addEventListener("keydown", (event) => {

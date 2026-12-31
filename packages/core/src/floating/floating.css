@@ -6,7 +6,7 @@
     width: max-content;
     height: auto;
     max-width: calc(100vw - 12px);
-    max-height: min(var(--max-height, 100vh), var(--room, 100vh)); /* --room is set by follow.ts */
+    max-height: min(var(--_pk-max-height, 100vh), var(--_pk-room, 100vh)); /* --_pk-room is set by follow.ts */
     margin: 0;
     padding: 0;
     overflow: hidden;

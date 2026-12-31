@@ -121,7 +121,7 @@ export class Popover extends Floating<PopoverProps> {
 
     private showMaxHeight(): void {
         const { maxHeight } = this.props;
-        this.root.style.setProperty("--max-height", maxHeight === undefined ? null : `${maxHeight}px`);
+        this.root.style.setProperty("--_pk-max-height", maxHeight === undefined ? null : `${maxHeight}px`);
     }
 
     private showContent(): void {
@@ -214,14 +214,15 @@ export class Popover extends Floating<PopoverProps> {
         if (!handle || start.button !== 0) return;
         start.preventDefault(); // no selection of text
         handle.setPointerCapture(start.pointerId);
+        handle.setAttribute("data-dragging", "");
         const { atTop, atLeft, isCentred, isBeside } = this.freeCorner();
         const { offsetWidth, offsetHeight } = root;
         // Centred, it grows to both sides, and only half of it at the mouse.
         const perPixelX = (atLeft ? -1 : 1) * (isCentred && !isBeside ? 2 : 1);
         const perPixelY = (atTop ? -1 : 1) * (isCentred && isBeside ? 2 : 1);
         const isLimit = this.props.resizable === "limit";
-        if (isLimit) root.style.setProperty("--max-height", `${offsetHeight}px`);
-        else root.style.removeProperty("--max-height"); // it is for a size that the user hasn't chosen
+        if (isLimit) root.style.setProperty("--_pk-max-height", `${offsetHeight}px`);
+        else root.style.removeProperty("--_pk-max-height"); // it is for a size that the user hasn't chosen
         this.props.onResize?.();
         const ended = new AbortController();
         const { signal } = ended;
@@ -230,11 +231,15 @@ export class Popover extends Floating<PopoverProps> {
             (event) => {
                 root.style.width = `${offsetWidth + (event.clientX - start.clientX) * perPixelX}px`;
                 const height = `${Math.max(MIN_HEIGHT, offsetHeight + (event.clientY - start.clientY) * perPixelY)}px`;
-                if (isLimit) root.style.setProperty("--max-height", height);
+                if (isLimit) root.style.setProperty("--_pk-max-height", height);
                 else root.style.height = height;
             },
             { signal },
         );
-        handle.addEventListener("lostpointercapture", () => ended.abort(), { signal });
+        const stop = () => {
+            handle.removeAttribute("data-dragging");
+            ended.abort();
+        };
+        handle.addEventListener("lostpointercapture", stop, { signal });
     }
 }

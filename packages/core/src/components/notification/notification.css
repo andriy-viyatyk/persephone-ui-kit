@@ -27,7 +27,7 @@
 
 /* A little of the tone in the ground, so that it is noticed; the text keeps its colour and can be read in every theme. */
 .pk-notification {
-    --edge: var(--tone, var(--pk-text-muted));
+    --_pk-edge: var(--pk-tone, var(--pk-text-muted));
 
     display: flex;
     align-items: start;
@@ -36,9 +36,9 @@
     max-width: 100%;
     max-height: 50vh;
     padding: 6px 6px 6px 10px;
-    border: 1px solid color-mix(in srgb, var(--edge) 50%, var(--pk-border));
+    border: 1px solid color-mix(in srgb, var(--_pk-edge) 50%, var(--pk-border));
     border-radius: var(--pk-radius-panel);
-    background: color-mix(in srgb, var(--tone, var(--pk-surface-raised)) 14%, var(--pk-surface-raised));
+    background: color-mix(in srgb, var(--pk-tone, var(--pk-surface-raised)) 14%, var(--pk-surface-raised));
     box-shadow: var(--pk-shadow);
     pointer-events: auto;
     -webkit-app-region: no-drag;
@@ -47,7 +47,7 @@
 /* Icon and buttons are in line with the first line of the text, which is 24 px high with its padding. */
 .pk-notification > svg {
     margin-top: 4px;
-    color: var(--tone);
+    color: var(--pk-tone);
 }
 
 .pk-notification-text {

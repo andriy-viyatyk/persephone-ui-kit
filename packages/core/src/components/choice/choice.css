@@ -11,16 +11,16 @@ input[type="checkbox"].pk-switch:not([hidden]) {
     appearance: none;
     display: inline-grid;
     flex: none;
-    place-content: center var(--place, center);
+    place-content: center var(--_pk-place, center);
     box-sizing: border-box;
-    width: var(--width, var(--pk-mark));
-    height: var(--height, var(--pk-mark));
-    margin: var(--top, 0) 0 0;
-    padding: 0 var(--inside, 0);
-    border: 1px solid var(--edge, var(--pk-mark-border));
-    border-radius: var(--corner);
+    width: var(--_pk-width, var(--pk-mark));
+    height: var(--_pk-height, var(--pk-mark));
+    margin: var(--_pk-top, 0) 0 0;
+    padding: 0 var(--_pk-inside, 0);
+    border: 1px solid var(--_pk-edge, var(--pk-mark-border));
+    border-radius: var(--_pk-corner);
     outline: 0 solid transparent;
-    background: var(--ground, var(--pk-field));
+    background: var(--_pk-ground, var(--pk-field));
     cursor: pointer;
     mask: none;
     transition:
@@ -29,34 +29,34 @@ input[type="checkbox"].pk-switch:not([hidden]) {
 }
 
 .pk-checkbox {
-    --corner: var(--pk-radius-mark);
+    --_pk-corner: var(--pk-radius-mark);
 }
 
 .pk-radio {
-    --corner: 50%;
+    --_pk-corner: 50%;
 }
 
 .pk-switch {
-    --width: 30px;
-    --height: 18px;
-    --corner: 9px;
-    --place: start;
-    --inside: 2px;
-    --ground: var(--pk-control-hover);
+    --_pk-width: 30px;
+    --_pk-height: 18px;
+    --_pk-corner: 9px;
+    --_pk-place: start;
+    --_pk-inside: 2px;
+    --_pk-ground: var(--pk-control-hover);
 }
 
 input:is(.pk-checkbox, .pk-radio, .pk-switch):is(:hover, .pk-choice:hover > *):not(:disabled, :checked, :indeterminate, [aria-invalid="true"]) {
-    --edge: var(--pk-text);
+    --_pk-edge: var(--pk-text);
 }
 
 .pk-checkbox[aria-invalid="true"]:not(:checked) {
-    --edge: var(--pk-danger);
+    --_pk-edge: var(--pk-danger);
 }
 
 /* On. The lighter edge keeps the mark visible on a selected row, which has the same accent. */
 input:is(.pk-checkbox, .pk-radio, .pk-switch):is(:checked, .pk-checkbox:indeterminate) {
-    --edge: var(--pk-accent-edge);
-    --ground: var(--pk-accent);
+    --_pk-edge: var(--pk-accent-edge);
+    --_pk-ground: var(--pk-accent);
 }
 
 .pk-checkbox::before {
@@ -146,11 +146,11 @@ input[type]:is(.pk-checkbox, .pk-radio, .pk-switch):not([hidden]):disabled {
 /* In the middle of the first line, also when the text has several. */
 .pk-choice > .pk-checkbox,
 .pk-choice > .pk-radio {
-    --top: 2px;
+    --_pk-top: 2px;
 }
 
 .pk-choice > .pk-switch {
-    --top: 1px;
+    --_pk-top: 1px;
 }
 
 .pk-choice > span {

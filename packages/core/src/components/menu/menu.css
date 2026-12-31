@@ -1,6 +1,6 @@
 /* Around it is .pk-floating. */
 .pk-menu {
-    --max-height: 500px;
+    --_pk-max-height: 500px;
 
     min-width: 140px;
     max-width: min(480px, calc(100vw - 12px));

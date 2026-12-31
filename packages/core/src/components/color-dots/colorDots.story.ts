@@ -13,7 +13,7 @@ export const colorDots: Story = {
     ],
     api: [
         { name: "pk-color-dot", description: "On the <input type=\"radio\">." },
-        { name: "--tone", description: "Its colour: style=\"--tone: tomato\". A pk-dot has the same, to show the colour later." },
+        { name: "--pk-tone", description: "Its colour: style=\"--pk-tone: tomato\". A pk-dot has the same, to show the colour later." },
         { name: "pk-color-dots", description: "On the <fieldset> around them. The label is its <legend class=\"pk-field-label\">." },
         { name: "checked, disabled", description: "As in HTML. On the <fieldset>, disabled counts for all." },
     ],
@@ -23,14 +23,14 @@ export const colorDots: Story = {
             html: `
 <fieldset class="pk-color-dots">
     <legend class="pk-field-label">Colour</legend>
-    <input type="radio" class="pk-color-dot" name="color" value="dodgerblue" style="--tone: dodgerblue" aria-label="Blue" title="Blue" checked>
-    <input type="radio" class="pk-color-dot" name="color" value="mediumpurple" style="--tone: mediumpurple" aria-label="Purple" title="Purple">
-    <input type="radio" class="pk-color-dot" name="color" value="hotpink" style="--tone: hotpink" aria-label="Pink" title="Pink">
-    <input type="radio" class="pk-color-dot" name="color" value="tomato" style="--tone: tomato" aria-label="Red" title="Red">
-    <input type="radio" class="pk-color-dot" name="color" value="orange" style="--tone: orange" aria-label="Orange" title="Orange">
-    <input type="radio" class="pk-color-dot" name="color" value="darkkhaki" style="--tone: darkkhaki" aria-label="Sand" title="Sand">
-    <input type="radio" class="pk-color-dot" name="color" value="limegreen" style="--tone: limegreen" aria-label="Green" title="Green">
-    <input type="radio" class="pk-color-dot" name="color" value="sienna" style="--tone: sienna" aria-label="Brown" title="Brown">
+    <input type="radio" class="pk-color-dot" name="color" value="dodgerblue" style="--pk-tone: dodgerblue" aria-label="Blue" title="Blue" checked>
+    <input type="radio" class="pk-color-dot" name="color" value="mediumpurple" style="--pk-tone: mediumpurple" aria-label="Purple" title="Purple">
+    <input type="radio" class="pk-color-dot" name="color" value="hotpink" style="--pk-tone: hotpink" aria-label="Pink" title="Pink">
+    <input type="radio" class="pk-color-dot" name="color" value="tomato" style="--pk-tone: tomato" aria-label="Red" title="Red">
+    <input type="radio" class="pk-color-dot" name="color" value="orange" style="--pk-tone: orange" aria-label="Orange" title="Orange">
+    <input type="radio" class="pk-color-dot" name="color" value="darkkhaki" style="--pk-tone: darkkhaki" aria-label="Sand" title="Sand">
+    <input type="radio" class="pk-color-dot" name="color" value="limegreen" style="--pk-tone: limegreen" aria-label="Green" title="Green">
+    <input type="radio" class="pk-color-dot" name="color" value="sienna" style="--pk-tone: sienna" aria-label="Brown" title="Brown">
 </fieldset>`,
         },
         {
@@ -38,7 +38,7 @@ export const colorDots: Story = {
             note: "The dot in front opens the colours",
             html: `
 <div class="row" style="display: flex; align-items: center; gap: 6px">
-    <button class="pk-icon-button" aria-label="Change the colour" title="Change the colour"><span class="pk-dot" data-size="large" style="--tone: orange"></span></button>
+    <button class="pk-icon-button" aria-label="Change the colour" title="Change the colour"><span class="pk-dot" data-size="large" style="--pk-tone: orange"></span></button>
     <span>Garden</span>
 </div>
 <template>
@@ -56,7 +56,7 @@ for (const [name, color] of Object.entries(colors)) {
     const dot = document.createElement("input");
     Object.assign(dot, { type: "radio", className: "pk-color-dot", name: "garden", value: color, title: name, checked: color === "orange" });
     dot.setAttribute("aria-label", name);
-    dot.style.setProperty("--tone", color);
+    dot.style.setProperty("--pk-tone", color);
     dots.append(dot);
 }
 const popover = new Popover({ button, content, label: "Colour of Garden" });
@@ -64,7 +64,7 @@ const popover = new Popover({ button, content, label: "Colour of Garden" });
 // The arrow keys send a click too, but they count none: then it stays open, so that one can go on.
 dots.addEventListener("click", (event) => {
     if (!event.target.matches("input")) return;
-    button.firstElementChild.style.setProperty("--tone", event.target.value);
+    button.firstElementChild.style.setProperty("--pk-tone", event.target.value);
     if (event.detail > 0) popover.close();
 });`,
         },
@@ -73,9 +73,9 @@ dots.addEventListener("click", (event) => {
             html: `
 <fieldset class="pk-color-dots" disabled>
     <legend class="pk-field-label">Colour</legend>
-    <input type="radio" class="pk-color-dot" name="color-off" style="--tone: dodgerblue" aria-label="Blue" title="Blue" checked>
-    <input type="radio" class="pk-color-dot" name="color-off" style="--tone: tomato" aria-label="Red" title="Red">
-    <input type="radio" class="pk-color-dot" name="color-off" style="--tone: limegreen" aria-label="Green" title="Green">
+    <input type="radio" class="pk-color-dot" name="color-off" style="--pk-tone: dodgerblue" aria-label="Blue" title="Blue" checked>
+    <input type="radio" class="pk-color-dot" name="color-off" style="--pk-tone: tomato" aria-label="Red" title="Red">
+    <input type="radio" class="pk-color-dot" name="color-off" style="--pk-tone: limegreen" aria-label="Green" title="Green">
 </fieldset>`,
         },
     ],

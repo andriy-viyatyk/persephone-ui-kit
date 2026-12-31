@@ -257,6 +257,7 @@ export class GridInteractions<R> {
         };
 
         this.root.setPointerCapture(e.pointerId);
+        this.root.setAttribute("data-dragging", "");
         this.root.addEventListener("pointermove", this.onResizeMove);
         this.root.addEventListener("pointerup", this.endResize);
         this.root.addEventListener("lostpointercapture", this.endResize);
@@ -292,6 +293,7 @@ export class GridInteractions<R> {
         this.resizeState = undefined;
         this.resizing = false;
 
+        this.root.removeAttribute("data-dragging");
         this.root.removeEventListener("pointermove", this.onResizeMove);
         this.root.removeEventListener("pointerup", this.endResize);
         this.root.removeEventListener("lostpointercapture", this.endResize);
@@ -410,6 +412,7 @@ export class GridInteractions<R> {
         this.lastSelectCol = cell.col;
         this.pointerX = e.clientX;
         this.pointerY = e.clientY;
+        this.root.setAttribute("data-dragging", "");
 
         // On `window`, not on the root: a drag that leaves the grid must keep being heard,
         // both to extend the selection and to end it wherever the button is released. Pointer
@@ -461,6 +464,7 @@ export class GridInteractions<R> {
         this.lastSelectCol = -1;
         this.stopAutoScroll();
 
+        this.root.removeAttribute("data-dragging");
         window.removeEventListener("pointermove", this.onSelectMove);
         window.removeEventListener("pointerup", this.endSelect);
         window.removeEventListener("pointercancel", this.endSelect);

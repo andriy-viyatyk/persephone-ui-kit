@@ -95,7 +95,7 @@
 .pk-grid-filter-list {
     position: relative;
     display: flex;
-    flex: 1 1 calc((var(--rows, 4) + 1) * var(--pk-height) + 14px);
+    flex: 1 1 calc((var(--_pk-rows, 4) + 1) * var(--pk-height) + 14px);
     flex-direction: column;
     min-height: calc(3 * var(--pk-height));
     margin-top: 2px;
@@ -250,7 +250,7 @@
 }
 
 .pk-grid-filter-chip:has(> .pk-grid-filter-edit:is(:hover, [aria-expanded="true"])) {
-    --ground: 22%;
+    --_pk-ground: 22%;
 }
 
 .pk-grid-filter-edit:focus-visible {

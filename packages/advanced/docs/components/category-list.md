@@ -49,12 +49,12 @@ interface CategoryListProps {
     rootLabel?: string;
     countOf?: (value: string) => number | undefined;
     onChange?: (value: string, item: CategoryItem) => void;
-    onOpen?: (item: CategoryItem) => void; // A double click, or Enter.
+    onOpenItem?: (item: CategoryItem) => void; // A double click, or Enter.
     selectable?: boolean; // `false`: the user can't select, and one click opens.
     menu?: (item: CategoryItem | undefined) => MenuItem[]; // Its context menu. `undefined` stands for the empty place below the rows.
     label?: HTMLElement | string; // The element with the label, or the name, when none is shown.
     search?: HTMLInputElement | boolean; // An input of the page. What is typed there filters the list, and its arrow keys and Enter work in the list. `true`: the list has an input of its own, above the rows.
-    maxRows?: number; // As high as its rows, up to this number. Without it the list is as high as its container.
+    maxRows?: number; // As high as its rows, up to this number, or, with `Infinity`, whatever there are. Without it the list is as high as its container.
     size?: "small";
     compact?: boolean; // Lower rows with the same text, to see more of them.
     scrollbar?: "hover" | "always"; // "hover", the default: it is seen only while the mouse is on the list.
@@ -70,10 +70,11 @@ interface CategoryListProps {
 interface CategoryItem {
     value: string;
     label: string;
+    name?: string;
     icon?: IconName | Element; // The name of an icon, or an element.
     trailing?: string | Element | (() => string | Element); // Stands at the right end: a text, an element, or, in a long list, a function that makes it when the row is drawn.
     trailingVisibility?: "always" | "hover"; // "hover": only while the mouse is on the row. For buttons.
-    tooltip?: string | (() => TooltipContent | Promise<TooltipContent>); // More than the label says, or, as for `setTooltip`, a function that makes it when it is shown. A label that is cut off is shown as a tooltip anyway.
+    tooltip?: ItemTooltip; // More than the label says, or a function that makes it when it is shown. A label that is cut off is shown as a tooltip anyway.
     disabled?: boolean;
     section?: boolean; // A heading above the items that follow. It can't be chosen.
 }
@@ -81,7 +82,7 @@ interface CategoryItem {
 function isInCategory(name: string, value: string, separator?: string | null): boolean;
 ```
 
-Elsewhere: `moveItem` in [List](../../../core/docs/components/list.md), `Drop` in [List](../../../core/docs/components/list.md), `MenuItem` in [Menu](../../../core/docs/components/menu.md), `setTooltip` in [Tooltip](../../../core/docs/components/tooltip.md), `TooltipContent` in [Tooltip](../../../core/docs/components/tooltip.md), `RowAlign` in [List](../../../core/docs/components/list.md).
+Elsewhere: `moveItem` in [List](../../../core/docs/components/list.md), `Drop` in [List](../../../core/docs/components/list.md), `MenuItem` in [Menu](../../../core/docs/components/menu.md), `ItemTooltip` in [Tooltip](../../../core/docs/components/tooltip.md), `RowAlign` in [List](../../../core/docs/components/list.md).
 
 ## Examples
 

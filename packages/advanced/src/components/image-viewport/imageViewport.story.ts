@@ -32,6 +32,7 @@ export const imageViewport: Story = {
         { name: "pointAt(event)", description: "The place of the picture under the mouse." },
         { name: "toPng(scale)", description: "A Promise of a Blob. Fails when the picture comes from another server that doesn't allow it." },
         { name: "zoom, isFitted, imageSize", description: "How it is shown at the moment." },
+        { name: "focus()", description: "Gives it the keyboard, so that its keys work without a click." },
         { name: "update({ … }), dispose()", description: "Changes the options that are given; ends it." },
         { name: "Mouse", description: "The wheel zooms where the mouse is, every button drags the picture, a double click changes between all of it and its own size." },
         { name: "Keys", description: "+ and − zoom, 0 shows all of it, 1 its own size, arrows move it when it is larger than the viewport." },

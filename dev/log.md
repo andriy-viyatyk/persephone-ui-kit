@@ -5,6 +5,14 @@ with the same title (`git log --grep "<title>"`).
 
 ## 2026-12-31
 
+### Equal names and conventions, before boards get copies
+- Found in the review of Persephone's move to the kit. The variables of the kit have a prefix now, `--pk-` for pages and `--_pk-` for the kit alone, and a test finds any other.
+- What has two meanings has two names: `onOpen` of a list was a wish of the user, `onOpen` of a popover something that has happened. All old and new names are in the changelog.
+- `name`, `tooltip` as a function, `focus()`, `null` and the item in `onChange` everywhere where one expects them. Persephone went into the elements of the kit for names.
+- `Suggestions` is public, with a header and options as all other components have them, and the path and tags input work with it. `ListBase` and `Floating` are exported and described.
+- Frames of another site did take over a drag, also with a pointer capture: seen in Chrome with a splitter between two frames, but not with a frame of the same site.
+- 19 new unit tests, and the one for the names of variables. 51 pages of the storybook were compared with those before, element by element, and 17 things that open; Suggestions were tried with mouse and keyboard in three themes.
+
 ### Trees whose page loads the items, and types for the texts
 - Found in the review of Persephone's move to the kit. Its Explorer loads the folders itself, and the tree had a second state for the same, kept in step by a promise that never ended. A folder that was opened in
   a search could show its spinner until the search ended. Now `loading` and `error` stand in the item, and `loadItems` may return nothing.

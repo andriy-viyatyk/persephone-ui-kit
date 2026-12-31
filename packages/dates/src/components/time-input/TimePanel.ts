@@ -105,7 +105,7 @@ export class TimePanel extends View<TimePanelProps> {
         this.hours = Array.from({ length: hours24 ? 24 : 12 }, (_, hour) => cell(hour, hours24 ? undefined : String(hourInHalf(hour))));
         this.minutes = Array.from({ length: 60 / step }, (_, index) => cell(index * step));
         for (const [grid, cells] of [[this.hourGrid, this.hours], [this.minuteGrid, this.minutes]] as const) {
-            grid.style.setProperty("--columns", String(Math.min(COLUMNS, cells.length)));
+            grid.style.setProperty("--_pk-columns", String(Math.min(COLUMNS, cells.length)));
             grid.replaceChildren(...cells.map(({ root }) => root));
         }
         this.active = undefined;

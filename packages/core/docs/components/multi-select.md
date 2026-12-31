@@ -58,16 +58,17 @@ interface MultiSelectProps<Item extends ListItem> {
 interface ListItem {
     value: string | number;
     label: string;
+    name?: string; // Written as `data-name`, for tests and agents.
     icon?: IconName | Element; // The name of an icon, or an element.
     trailing?: string | Element | (() => string | Element); // Stands at the right end: a text, an element, or, in a long list, a function that makes it when the row is drawn.
     trailingVisibility?: "always" | "hover"; // "hover": only while the mouse is on the row. For buttons.
-    tooltip?: string | (() => TooltipContent | Promise<TooltipContent>); // More than the label says, or, as for `setTooltip`, a function that makes it when it is shown. A label that is cut off is shown as a tooltip anyway.
+    tooltip?: ItemTooltip; // More than the label says, or a function that makes it when it is shown. A label that is cut off is shown as a tooltip anyway.
     disabled?: boolean;
     section?: boolean; // A heading above the items that follow. It can't be chosen.
 }
 ```
 
-Elsewhere: `setTooltip` in [Tooltip](tooltip.md), `TooltipContent` in [Tooltip](tooltip.md).
+Elsewhere: `ItemTooltip` in [Tooltip](tooltip.md).
 
 ## Examples
 

@@ -13,7 +13,7 @@ export const dot: Story = {
         { name: "pk-dot", description: "On an empty <span>. In a pk-icon-button it goes to the corner; alone in it, it stands in the middle, for a button that changes a colour." },
         { name: "data-tone", description: "success, warning, danger or info. In a tag it has the tone of the tag." },
         { name: 'data-size="large"', description: "12 px instead of 8, for a colour that the user has chosen." },
-        { name: "--tone", description: "Another colour, only for one that the user has chosen: style=\"--tone: #b48ead\"." },
+        { name: "--pk-tone", description: "Another colour, only for one that the user has chosen: style=\"--pk-tone: #b48ead\"." },
     ],
     examples: [
         {
@@ -36,8 +36,8 @@ export const dot: Story = {
             title: "Colours of the user",
             layout: "row",
             html: `
-<span><span class="pk-dot" data-size="large" style="--tone: #b48ead"></span> Home</span>
-<span><span class="pk-dot" data-size="large" style="--tone: #d08770"></span> Garden</span>`,
+<span><span class="pk-dot" data-size="large" style="--pk-tone: #b48ead"></span> Home</span>
+<span><span class="pk-dot" data-size="large" style="--pk-tone: #d08770"></span> Garden</span>`,
         },
     ],
 };

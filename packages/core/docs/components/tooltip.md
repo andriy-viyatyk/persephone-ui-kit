@@ -23,6 +23,7 @@ summary: "A short explanation, when the mouse rests on something. Write a title 
 - `title`: The text, on any element. A line break in it is a line break in the tooltip.
 - `setTooltip(element, content)`: For more than a text: an element, or a function that is asked when the tooltip opens. The function may return a promise; until then the title is shown.
 - `setTooltip(element, undefined)`: Takes it away.
+- `Item: tooltip`: The items of a list, a tree, a select, a segmented control, a tab list and a panel stack have this option: a text, or a function as for setTooltip.
 
 ## Types
 
@@ -32,6 +33,8 @@ function startTooltips(): () => void;
 function setTooltip(element: Element, content: TooltipContent | (() => TooltipContent | Promise<TooltipContent>)): void;
 
 type TooltipContent = string | Node | undefined;
+
+type ItemTooltip = string | (() => TooltipContent | Promise<TooltipContent>);
 ```
 
 ## Examples

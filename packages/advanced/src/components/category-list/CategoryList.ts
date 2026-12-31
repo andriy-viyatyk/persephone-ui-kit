@@ -221,9 +221,9 @@ export class CategoryList extends List<CategoryItem, CategoryListProps> {
         else super.enter(index);
     }
 
-    protected override open(item: CategoryItem): void {
+    protected override openItem(item: CategoryItem): void {
         if (this.isTop(item)) this.back();
-        else if (!this.isCategory(item)) super.open(item);
+        else if (!this.isCategory(item)) super.openItem(item);
         else if (this.words.length === 0) this.enterCategory(item.value);
     }
 

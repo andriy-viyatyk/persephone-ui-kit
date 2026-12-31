@@ -1,9 +1,11 @@
-import { Flyout, icon, type IconName, setAttribute, setTooltip, texts, type Tone } from "@persephone-ui/core";
+import { Flyout, icon, type IconName, type ItemTooltip, setAttribute, setTooltip, texts, type Tone, tooltipOf } from "@persephone-ui/core";
 
 export interface TabItem {
     /** What tells it from the others. */
     value: string | number;
     label: string;
+    /** Written as `data-name`, for tests and agents. */
+    name?: string | undefined;
     /** The name of an icon, or an element. */
     icon?: IconName | Element | undefined;
     /** The address of a picture, such as the icon of a web page. Until it is there, or when it fails, `icon` is shown. */
@@ -20,14 +22,17 @@ export interface TabItem {
     group?: string | number | undefined;
     /** `false`: has no x. */
     closable?: boolean | undefined;
-    /** More than the label says. A label that is cut off is shown as a tooltip anyway. */
-    tooltip?: string | undefined;
+    /** More than the label says, or a function that makes it when it is shown. A label that is cut off is shown as a tooltip anyway. */
+    tooltip?: ItemTooltip | undefined;
 }
 
 export interface TabButton {
-    icon: IconName;
+    /** The name of an icon, or an element. */
+    icon: IconName | Element;
     /** What a click does. */
     label: string;
+    /** Written as `data-name`, for tests and agents. */
+    name?: string | undefined;
     onClick: (item: TabItem) => void;
 }
 
@@ -87,7 +92,7 @@ export class TabView extends TabRow {
     private readonly image = document.createElement("img");
     private readonly spinner = document.createElement("span");
     private readonly dot = document.createElement("span");
-    private readonly buttons: { element: HTMLButtonElement; icon?: IconName }[] = [];
+    private readonly buttons: { element: HTMLButtonElement; icon?: TabButton["icon"] }[] = [];
     private readonly close = iconButton();
     private shownIcon: Element | undefined;
     private iconName: TabItem["icon"];
@@ -110,7 +115,7 @@ export class TabView extends TabRow {
         close.classList.add("pk-tab-close");
         close.append(icon("close"));
         close.onclick = () => onClose(this.item);
-        setTooltip(name, () => this.item.tooltip ?? (this.isLabelCutOff ? this.item.label : undefined));
+        setTooltip(name, () => tooltipOf(this.item.tooltip) ?? (this.isLabelCutOff ? this.item.label : undefined));
     }
 
     show(item: TabItem, state: TabState): void {
@@ -118,6 +123,7 @@ export class TabView extends TabRow {
         const { root, tab, name, label, close } = this;
         if (label.textContent !== item.label) label.textContent = item.label;
         name.setAttribute("aria-selected", String(state.isSelected));
+        setAttribute(name, "data-name", item.name);
         name.tabIndex = state.isReachable ? 0 : -1;
         tab.toggleAttribute("data-selected", state.isSelected);
 
@@ -176,9 +182,13 @@ export class TabView extends TabRow {
                 tab.insertBefore(shown.element, this.close.isConnected ? this.close : null);
             }
             const { element } = shown;
-            if (shown.icon !== button.icon) element.replaceChildren(icon((shown.icon = button.icon)));
+            if (shown.icon !== button.icon) {
+                shown.icon = button.icon;
+                element.replaceChildren(typeof button.icon === "string" ? icon(button.icon) : button.icon);
+            }
             element.title = button.label;
             element.setAttribute("aria-label", button.label);
+            setAttribute(element, "data-name", button.name);
         });
     }
 }

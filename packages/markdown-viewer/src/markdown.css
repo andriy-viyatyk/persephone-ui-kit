@@ -5,10 +5,10 @@
  * --pk-markdown-font and --pk-markdown-size can be set on the element or anywhere around it.
  */
 .pk-markdown {
-    --below: 16px; /* below a paragraph, a list, a table */
-    --heading-above: 24px;
-    --heading-below: 12px;
-    --inset: 16px; /* in a block of code */
+    --_pk-below: 16px; /* below a paragraph, a list, a table */
+    --_pk-heading-above: 24px;
+    --_pk-heading-below: 12px;
+    --_pk-inset: 16px; /* in a block of code */
 
     min-width: 0;
     color: var(--pk-text);
@@ -19,10 +19,10 @@
 }
 
 .pk-markdown[data-compact] {
-    --below: 12px;
-    --heading-above: 16px;
-    --heading-below: 8px;
-    --inset: 12px;
+    --_pk-below: 12px;
+    --_pk-heading-above: 16px;
+    --_pk-heading-below: 8px;
+    --_pk-inset: 12px;
 
     font-size: var(--pk-markdown-size, 14px);
 }
@@ -37,7 +37,7 @@
 
 /* Headings */
 .pk-markdown :is(h1, h2, h3, h4, h5, h6) {
-    margin: var(--heading-above) 0 var(--heading-below);
+    margin: var(--_pk-heading-above) 0 var(--_pk-heading-below);
     color: var(--pk-text-strong);
     font-weight: 600;
     line-height: 1.25;
@@ -75,7 +75,7 @@
 
 /* Text */
 .pk-markdown :is(p, ul, ol, dl, figure, details) {
-    margin: 0 0 var(--below);
+    margin: 0 0 var(--_pk-below);
 }
 
 .pk-markdown :is(strong, b) {
@@ -125,13 +125,13 @@
 
 .pk-markdown hr {
     height: 1px;
-    margin: var(--heading-above) 0;
+    margin: var(--_pk-heading-above) 0;
     border: 0;
     background: var(--pk-border);
 }
 
 .pk-markdown blockquote {
-    margin: 0 0 var(--below);
+    margin: 0 0 var(--_pk-below);
     padding: 0 12px;
     border-left: 3px solid var(--pk-accent);
     color: var(--pk-text-muted);
@@ -189,8 +189,8 @@
 
 .pk-markdown pre {
     overflow: auto;
-    margin: 0 0 var(--below);
-    padding: var(--inset);
+    margin: 0 0 var(--_pk-below);
+    padding: var(--_pk-inset);
     border: 1px solid var(--pk-border);
     border-radius: var(--pk-radius-control);
     background: color-mix(in srgb, var(--pk-text) 4%, transparent);
@@ -211,7 +211,7 @@
 /* A block with buttons. The box has the distance, so that the buttons stay where they are while the block scrolls. */
 .pk-markdown-block {
     position: relative;
-    margin: 0 0 var(--below);
+    margin: 0 0 var(--_pk-below);
 }
 
 .pk-markdown .pk-markdown-block > * {
@@ -299,7 +299,7 @@
     box-sizing: border-box;
     width: fit-content;
     max-width: 100%;
-    margin: 0 0 var(--below);
+    margin: 0 0 var(--_pk-below);
     border: 1px solid var(--pk-border);
     border-radius: var(--pk-radius-control);
     scrollbar-color: var(--pk-scrollbar) transparent;
@@ -358,8 +358,8 @@
 
 /* Footnotes */
 .pk-markdown section {
-    margin-top: var(--heading-above);
-    padding-top: var(--heading-below);
+    margin-top: var(--_pk-heading-above);
+    padding-top: var(--_pk-heading-below);
     border-top: 1px solid var(--pk-border);
     color: var(--pk-text-muted);
     font-size: max(12px, 0.9em);

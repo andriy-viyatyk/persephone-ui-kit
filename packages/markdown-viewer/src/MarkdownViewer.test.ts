@@ -350,7 +350,7 @@ describe("buttons", () => {
         const picture = document.createElement("b");
         const root = show("```ts\na\n```\n\n```js\nb\n```", {
             blockButtons: ({ language, text }) =>
-                language === "ts" ? [{ icon: "new-window", title: "Open", onClick: ({ currentTarget }) => void opened.push(text, currentTarget) }, { icon: picture, title: "More", onClick: () => {} }] : [],
+                language === "ts" ? [{ icon: "new-window", label: "Open", onClick: ({ currentTarget }) => void opened.push(text, currentTarget) }, { icon: picture, label: "More", onClick: () => {} }] : [],
         });
         expect(buttons(root).map((button) => button.getAttribute("aria-label"))).toEqual(["Copy", "Open", "More", "Copy"]);
         buttons(root)[1]!.click();
@@ -375,7 +375,7 @@ describe("buttons", () => {
         const report = vi.fn();
         vi.stubGlobal("reportError", report);
         const fail = async () => Promise.reject(new Error("no"));
-        const [copy, other] = buttons(show("```\na\n```", { onCopy: fail, blockButtons: () => [{ icon: "edit", title: "Edit", onClick: fail }] }));
+        const [copy, other] = buttons(show("```\na\n```", { onCopy: fail, blockButtons: () => [{ icon: "edit", label: "Edit", onClick: fail }] }));
         copy!.click();
         other!.click();
         await settle();
@@ -384,7 +384,7 @@ describe("buttons", () => {
         vi.unstubAllGlobals();
     });
     test("a button has the name that the page gives it", () => {
-        const [copy, other] = buttons(show("```\na\n```", { blockButtons: () => [{ icon: "edit", title: "Edit", name: "edit-code", onClick: () => {} }] }));
+        const [copy, other] = buttons(show("```\na\n```", { blockButtons: () => [{ icon: "edit", label: "Edit", name: "edit-code", onClick: () => {} }] }));
         expect([copy!.dataset.name, other!.dataset.name]).toEqual(["copy", "edit-code"]);
     });
     test("onCopy can change without a new drawing, the buttons can't", () => {
@@ -395,7 +395,7 @@ describe("buttons", () => {
         expect(viewer.root.querySelector("pre")).toBe(pre);
         buttons(viewer.root)[0]!.click();
         expect(onCopy).toHaveBeenCalledOnce();
-        viewer.update({ blockButtons: () => [{ icon: "edit", title: "Edit", onClick: () => {} }] });
+        viewer.update({ blockButtons: () => [{ icon: "edit", label: "Edit", onClick: () => {} }] });
         expect(buttons(viewer.root)).toHaveLength(2);
     });
     test("the box of an image takes over its place and its part of the width", () => {

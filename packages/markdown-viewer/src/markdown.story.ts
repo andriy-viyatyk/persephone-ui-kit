@@ -168,7 +168,7 @@ export const markdown: Story = {
         { name: "onLink(url, event)", description: "The user has clicked on a link, also with the middle button. Links to a heading (#first-steps) scroll by themselves, and only come here when there is no such heading." },
         { name: "resolveUrl(url, kind)", description: "Returns the address to use for a “link” or an “image”, or undefined to leave it out." },
         { name: "highlight(code, language)", description: "Another highlighter: returns an element, or undefined to use the kit’s own. That knows about 40 languages, among them ts, js, json, css, html, bash, powershell, python, csharp, sql, yaml and diff; knowsLanguage(name) says whether it knows one." },
-        { name: "blockButtons(block)", description: "Returns more buttons for a block: icon, title, onClick(event), and name, written as data-name. While a block is arriving, it is asked again with each piece. block has kind (“code”, “table”, “image”, “own”), language, element, and text: the code, the table with tabs between its cells, or the address of the image. A table has csv, html and markdown too, an image toPng()." },
+        { name: "blockButtons(block)", description: "Returns more buttons for a block: icon, label, onClick(event), and name, written as data-name. While a block is arriving, it is asked again with each piece. block has kind (“code”, “table”, “image”, “own”), language, element, and text: the code, the table with tabs between its cells, or the address of the image. A table has csv, html and markdown too, an image toPng()." },
         { name: "blocks", description: "Functions by language, in small letters: { mermaid: (code) => element }. Instead of an element it may be a View, which is mounted and disposed by the viewer. With undefined the block stays code. An element that needs time is returned at once and filled later. Its box is as wide as the text; for a narrow diagram: [data-block=“mermaid”] { width: fit-content; }" },
         { name: "onCopy(block)", description: "Copies a block instead of the viewer. When it throws an error, the button says that it didn’t work." },
         { name: "scrollToAnchor(name)", description: "Scrolls to the heading with this name, such as “first-steps”. Returns whether it exists." },
@@ -258,9 +258,9 @@ const viewer = new MarkdownViewer({
     text: root.querySelector("script").textContent,
     blocks: { tide: drawTide },
     blockButtons: (block) => {
-        if (block.kind === "table") return [{ icon: "open-link", title: "Open in the grid", onClick: () => open("grid", block.csv) }];
-        if (block.kind === "image") return [{ icon: "open-link", title: "Open the picture", onClick: () => open("viewer", block.text) }];
-        return [{ icon: "open-link", title: "Open in the editor", onClick: () => open("editor", block.text) }];
+        if (block.kind === "table") return [{ icon: "open-link", label: "Open in the grid", onClick: () => open("grid", block.csv) }];
+        if (block.kind === "image") return [{ icon: "open-link", label: "Open the picture", onClick: () => open("viewer", block.text) }];
+        return [{ icon: "open-link", label: "Open in the editor", onClick: () => open("editor", block.text) }];
     },
 });
 root.querySelector(".viewer").append(viewer.mount());`,

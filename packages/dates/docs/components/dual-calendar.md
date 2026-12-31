@@ -21,7 +21,7 @@ summary: "Two months for one range, which can go from one to the other: a period
 - `value`: { from: “2026-03-11”, to: “2026-04-02” }, with both days, or null. calendar.value is always the current one.
 - `openEnded: true`: A range may have only one end; the other one is null: { from: “2026-03-05”, to: null }. A switch above the months, From, To or Range, says what a click chooses. Dragging, or Shift and a click, always chooses both.
 - `onChange(value)`: The user has selected another range. While the user drags, not yet.
-- `onOpen(value)`: A double click on a day, or Enter.
+- `onOpenDay(value)`: A double click on a day, or Enter.
 - `months, onMonthsChange(months)`: The two months that are shown, [“2026-03”, “2026-04”], and the user has gone to others. Without it, those of the value. calendar.months are the current ones.
 - `spareMonth: "previous"`: Beside a range that lies in one month stands the month before it. Without it, the next one.
 - `orientation: "vertical"`: One month below the other. Without it they are side by side, and the days of a week go down.
@@ -50,7 +50,7 @@ interface DualCalendarProps<OpenEnded extends boolean = false> {
     orientation?: "vertical";
     value?: RangeValue<OpenEnded> | null;
     onChange?: (value: RangeValue<OpenEnded> | null) => void;
-    onOpen?: (value: RangeValue<OpenEnded>) => void;
+    onOpenDay?: (value: RangeValue<OpenEnded>) => void;
     extras?: (date: string) => DayExtras | undefined;
     presets?: DatePreset<RangeValue<OpenEnded>>[];
     onPreset?: (preset: DatePreset<RangeValue<OpenEnded>>) => void; // The user has pressed a preset, also when its days are selected already. After `onChange`.
@@ -82,6 +82,7 @@ interface OpenDateRange {
 
 interface DatePreset<Value extends string | OpenDateRange = string> {
     label: string;
+    name?: string; // Written as `data-name`, for tests and agents.
     value: Value | null | (() => Value | null);
     selected?: boolean;
 }

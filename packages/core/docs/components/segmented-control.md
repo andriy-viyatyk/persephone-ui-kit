@@ -21,9 +21,10 @@ summary: "One of two to five short choices, all of them in view: a view, a mode,
 - `pk-segments`: On the element around the choices, with role="radiogroup" and an aria-label. In it one `<label>` with a radio `<input>` for each choice.
 - `data-size="small"`: 24 px high instead of 26.
 - `checked, disabled`: On the `<input>`, as in HTML. The event change says that another one was chosen.
-- `items`: Of the class: the choices, each with value, label, icon, tooltip and disabled. Without a label the tooltip is its name.
+- `items`: Of the class: the choices, each with value, label, icon, tooltip and disabled. Without a label the tooltip is what a screen reader says, so it is a text then; else it may be a function too. name is written as data-name on the `<label>`, for tests and agents.
 - `value`: Of the class: the chosen one, or null. control.value is always the current one.
-- `onChange(value, event)`: Of the class: the user has chosen another one. Not called after update.
+- `focus()`: Of the class: goes to the chosen one, or to the first.
+- `onChange(value, item)`: Of the class: the user has chosen another one. Not called after update.
 
 ## Types
 
@@ -31,13 +32,13 @@ summary: "One of two to five short choices, all of them in view: a view, a mode,
 class SegmentedControl<Value extends string = string> {
     constructor(props?: SegmentedControlProps<Value>);
     readonly value: Value | null;
-    focus(): void; // Goes to the chosen one, or to the first.
+    focus(): void;
 }
 
 interface SegmentedControlProps<Value extends string = string> {
     items?: Segment<Value>[];
     value?: Value | null;
-    onChange?: (value: Value, event: Event) => void;
+    onChange?: (value: Value, item: Segment<Value>) => void;
     label?: HTMLElement | string;
     size?: "small";
     disabled?: boolean;
@@ -46,11 +47,14 @@ interface SegmentedControlProps<Value extends string = string> {
 interface Segment<Value extends string = string> {
     value: Value;
     label?: string;
+    name?: string;
     icon?: IconName | Element;
-    tooltip?: string;
+    tooltip?: ItemTooltip;
     disabled?: boolean;
 }
 ```
+
+Elsewhere: `ItemTooltip` in [Tooltip](tooltip.md).
 
 ## Examples
 

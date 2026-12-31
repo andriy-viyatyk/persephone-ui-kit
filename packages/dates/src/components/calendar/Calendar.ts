@@ -192,7 +192,7 @@ export class Calendar<Selection extends CalendarSelection = "day"> extends Calen
         while (this.rows.length < WEEKS) this.addRow();
         this.rows.forEach((row, index) => {
             row.root.hidden = props.weeks === "month" && first + index > last;
-            row.root.style.removeProperty("--at");
+            row.root.style.removeProperty("--pk-at");
             this.showRow(row, first + index);
         });
         strip.append(...(this.isInOrder() ? [] : this.rows.map((row) => row.root)));
@@ -239,7 +239,7 @@ export class Calendar<Selection extends CalendarSelection = "day"> extends Calen
         for (const row of free) this.removeRow(row);
         for (const row of this.rows) {
             row.root.hidden = false;
-            row.root.style.setProperty("--at", String(weekOfRow.get(row)! - motion.top));
+            row.root.style.setProperty("--pk-at", String(weekOfRow.get(row)! - motion.top));
         }
     }
 

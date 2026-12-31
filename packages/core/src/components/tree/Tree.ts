@@ -34,8 +34,8 @@ export interface TreeProps<Item extends TreeItem> extends ListProps<Item> {
      * nothing, when the page loads and keeps them itself: then `loading`, `items` and `error` of the branch say how it goes.
      */
     loadItems?: ((branch: Item) => Promise<Item[]> | void) | undefined;
-    /** A double click or Enter on a branch calls `onOpen` too, instead of opening and closing it. */
-    openBranches?: boolean | undefined;
+    /** A double click or Enter on a branch calls `onOpenItem` too, instead of opening and closing it. */
+    branchesOpenAsItems?: boolean | undefined;
 }
 
 /** The distance from one level to the next; `tree.css` has the same. */
@@ -476,9 +476,9 @@ export class Tree<Item extends TreeItem = TreeItem, Props extends TreeProps<Item
         if (this.words.length > 0 && this.value === item.value) this.openFor(item.value);
     }
 
-    protected override open(item: Item): void {
-        if (this.isBranch(item) && !this.props.openBranches) this.toggle(item);
-        else super.open(item);
+    protected override openItem(item: Item): void {
+        if (this.isBranch(item) && !this.props.branchesOpenAsItems) this.toggle(item);
+        else super.openItem(item);
     }
 
     private isOnArrow(event: Event): boolean {
@@ -519,7 +519,7 @@ export class Tree<Item extends TreeItem = TreeItem, Props extends TreeProps<Item
         const isBranch = this.isBranch(item);
         const isOpen = isBranch && this.isOpen(item);
         const isLoading = this.isLoading(item);
-        row.style.setProperty("--level", String(level));
+        row.style.setProperty("--_pk-level", String(level));
         row.toggleAttribute("data-note", isNote);
         setAttribute(row, "aria-level", item.section ? undefined : String(level + 1));
         setAttribute(row, "aria-posinset", item.section ? undefined : String(place!.position + 1));

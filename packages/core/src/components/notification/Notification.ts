@@ -1,5 +1,6 @@
 import { keepOnTop } from "../../floating/layers.js";
 import { icon, type IconName } from "../../icons/icon.js";
+import { setAttribute } from "../../label.js";
 import { texts } from "../../texts.js";
 import { View } from "../../view.js";
 
@@ -9,7 +10,7 @@ export interface NotificationProps {
     text: string;
     tone?: Tone | undefined;
     /** One thing the user can do about it: Undo, Show details. It closes the notification. */
-    action?: { label: string; onClick: () => void } | undefined;
+    action?: { label: string; onClick: () => void; name?: string | undefined } | undefined;
     /** Stays until it is closed. One with the tone danger always does. */
     stays?: boolean | undefined;
     /** However it was closed, also by itself. */
@@ -29,11 +30,11 @@ const icons: Record<Tone, IconName> = { success: "success", warning: "warning", 
  * Tells the user something without waiting for an answer: `notify("Saved", { tone: "success" })`. Returns the
  * notification, so that it can be changed with `update` or closed.
  */
-export function notify(text: string, options: Omit<NotificationProps, "text"> = {}): Notification {
-    return new Notification({ ...options, text });
+export function notify(text: string, options: Omit<NotificationProps, "text"> = {}): ShownNotification {
+    return new ShownNotification({ ...options, text });
 }
 
-export class Notification extends View<NotificationProps> {
+export class ShownNotification extends View<NotificationProps> {
     private readonly textElement = document.createElement("span");
     private timer: number | undefined;
     private endsAt = 0;
@@ -115,6 +116,7 @@ export class Notification extends View<NotificationProps> {
             button.className = "pk-button";
             button.dataset.size = "small";
             button.textContent = action.label;
+            setAttribute(button, "data-name", action.name);
             button.onclick = () => {
                 this.close();
                 action.onClick();
@@ -144,7 +146,7 @@ export class Notification extends View<NotificationProps> {
 class Corner {
     private readonly root = document.createElement("div");
     private readonly more = document.createElement("div");
-    private readonly items: Notification[] = [];
+    private readonly items: ShownNotification[] = [];
     private takeAway: (() => void) | undefined;
     /** The user is reading. One that comes now, or changes, waits like the others. */
     isHovered = false;
@@ -168,11 +170,11 @@ class Corner {
         });
     }
 
-    has(item: Notification): boolean {
+    has(item: ShownNotification): boolean {
         return this.items.includes(item);
     }
 
-    add(item: Notification): void {
+    add(item: ShownNotification): void {
         this.items.push(item);
         this.more.before(item.root);
         this.takeAway ??= keepOnTop(this.root);
@@ -182,7 +184,7 @@ class Corner {
         }
     }
 
-    remove(item: Notification): void {
+    remove(item: ShownNotification): void {
         this.items.splice(this.items.indexOf(item), 1);
         item.root.remove();
         this.arrange();

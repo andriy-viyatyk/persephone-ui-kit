@@ -40,7 +40,6 @@ export class PathInput extends View<PathInputProps> {
         super(input, props);
         this.input = input;
         this.suggestions = new Suggestions<PathItem>({
-            field: input,
             input,
             words: () => (this.hasTyped ? searchWords(this.typed.name) : []),
             onPick: (item) => this.pick(item),
@@ -102,7 +101,6 @@ export class PathInput extends View<PathInputProps> {
         }
         if ("label" in changes) this.showName();
         this.showState();
-        if (this.suggestions.isOpen) this.showList();
     }
 
     private showState(): void {
@@ -113,7 +111,9 @@ export class PathInput extends View<PathInputProps> {
         input.readOnly = readOnly ?? false;
         setAttribute(input, "data-size", size);
         setAttribute(input, "aria-invalid", invalid ? "true" : undefined);
-        this.suggestions.offer(paths !== undefined && !readOnly);
+        if (paths === undefined || readOnly) this.suggestions.update({ items: undefined });
+        else if (this.suggestions.isOpen) this.showList();
+        else this.suggestions.update({ items: [] }); // they are worked out when it opens
     }
 
     private showName(): void {
@@ -145,13 +145,10 @@ export class PathInput extends View<PathInputProps> {
         const items = this.hasTyped ? findItems(all, name) : all;
         const only = items.length === 1 ? items[0]! : undefined;
         const isComplete = only !== undefined && !only.isFolder && only.label === name;
-        if (items.length === 0 || isComplete) {
-            this.suggestions.close();
-            return;
-        }
         for (const item of items) if (item.isFolder) item.trailing = goesOn;
-        const current = this.hasTyped ? undefined : all.find((item) => item.label === name)?.value;
-        this.suggestions.show(items, { label, size, maxRows, current });
+        const value = this.hasTyped ? null : (all.find((item) => item.label === name)?.value ?? null);
+        this.suggestions.update({ items: isComplete ? [] : items, value, label, size, maxRows });
+        this.suggestions.open();
     }
 
     private pick(item: PathItem): void {
@@ -204,9 +201,9 @@ export class PathInput extends View<PathInputProps> {
                 if (hasModifier) return;
                 if (!suggestions.isOpen) {
                     this.openList();
-                    suggestions.goToCurrent();
+                    suggestions.goToValue();
                     event.preventDefault();
-                } else if (suggestions.goToCurrent()) event.preventDefault();
+                } else if (suggestions.goToValue()) event.preventDefault();
         }
     }
 }

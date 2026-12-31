@@ -12,7 +12,7 @@ What to do with them is in the pages of the [index](index.md).
 - `onLink(url, event)`: The user has clicked on a link, also with the middle button. Links to a heading (#first-steps) scroll by themselves, and only come here when there is no such heading.
 - `resolveUrl(url, kind)`: Returns the address to use for a “link” or an “image”, or undefined to leave it out.
 - `highlight(code, language)`: Another highlighter: returns an element, or undefined to use the kit’s own. That knows about 40 languages, among them ts, js, json, css, html, bash, powershell, python, csharp, sql, yaml and diff; knowsLanguage(name) says whether it knows one.
-- `blockButtons(block)`: Returns more buttons for a block: icon, title, onClick(event), and name, written as data-name. While a block is arriving, it is asked again with each piece. block has kind (“code”, “table”, “image”, “own”), language, element, and text: the code, the table with tabs between its cells, or the address of the image. A table has csv, html and markdown too, an image toPng().
+- `blockButtons(block)`: Returns more buttons for a block: icon, label, onClick(event), and name, written as data-name. While a block is arriving, it is asked again with each piece. block has kind (“code”, “table”, “image”, “own”), language, element, and text: the code, the table with tabs between its cells, or the address of the image. A table has csv, html and markdown too, an image toPng().
 - `blocks`: Functions by language, in small letters: { mermaid: (code) => element }. Instead of an element it may be a View, which is mounted and disposed by the viewer. With undefined the block stays code. An element that needs time is returned at once and filled later. Its box is as wide as the text; for a narrow diagram: [data-block=“mermaid”] { width: fit-content; }
 - `onCopy(block)`: Copies a block instead of the viewer. When it throws an error, the button says that it didn’t work.
 - `scrollToAnchor(name)`: Scrolls to the heading with this name, such as “first-steps”. Returns whether it exists.
@@ -61,7 +61,7 @@ interface MarkdownBlock {
 
 interface BlockButton {
     icon: IconName | Element;
-    title: string; // What it does, as its tooltip: "Open in the editor"
+    label: string; // What it does, as its tooltip: "Open in the editor"
     name?: string; // Written as `data-name`, for CSS and tests
     onClick: (event: MouseEvent) => void | Promise<void>; // `event.currentTarget` is the button, for example to open a menu there
 }

@@ -1,21 +1,21 @@
-/* What something means, for the components that show it: the attribute only sets --tone. */
+/* What something means, for the components that show it: the attribute only sets --pk-tone. */
 :is(.pk-tag, .pk-dot, .pk-progress, .pk-notification, .pk-icon-button)[data-tone="success"] {
-    --tone: var(--pk-success);
+    --pk-tone: var(--pk-success);
 }
 
 :is(.pk-tag, .pk-dot, .pk-progress, .pk-notification, .pk-icon-button)[data-tone="warning"] {
-    --tone: var(--pk-warning);
+    --pk-tone: var(--pk-warning);
 }
 
 :is(.pk-tag, .pk-dot, .pk-progress, .pk-notification, .pk-icon-button)[data-tone="danger"] {
-    --tone: var(--pk-danger);
+    --pk-tone: var(--pk-danger);
 }
 
 :is(.pk-tag, .pk-dot, .pk-progress, .pk-notification, .pk-icon-button)[data-tone="info"] {
-    --tone: var(--pk-info);
+    --pk-tone: var(--pk-info);
 }
 
 /* Something is there that the user has made, or that is going on: a bookmark, a sound. Only for an icon button. */
 .pk-icon-button[data-tone="accent"] {
-    --tone: var(--pk-focus);
+    --pk-tone: var(--pk-focus);
 }

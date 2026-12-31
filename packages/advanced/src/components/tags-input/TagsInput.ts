@@ -1,4 +1,4 @@
-import { hasWords, icon, type ListItem, searchWords, setAttribute, setTooltip, showLabel, View } from "@persephone-ui/core";
+import { icon, type ListItem, setAttribute, setTooltip, showLabel, View } from "@persephone-ui/core";
 import { advancedTexts } from "../../texts.js";
 import { Suggestions } from "../suggestions/Suggestions.js";
 
@@ -39,8 +39,6 @@ export class TagsInput extends View<TagsInputProps> {
         this.suggestions = new Suggestions({
             field: root,
             input,
-            words: () => searchWords(input.value),
-            takesFirst: () => this.props.allowNew === false,
             onPick: (item) => {
                 input.value = "";
                 this.add([item.label]);
@@ -90,23 +88,21 @@ export class TagsInput extends View<TagsInputProps> {
 
     protected override onUpdate(changes: Partial<TagsInputProps>): void {
         if ("label" in changes) this.showName();
-        if (this.props.disabled || this.props.readOnly) this.suggestions.close();
         this.showTags();
         this.showState();
-        this.showSuggestions();
     }
 
     // What is shown
 
     private showState(): void {
         const { root, input } = this;
-        const { size, disabled, readOnly, invalid, suggestions } = this.props;
+        const { size, disabled, readOnly, invalid } = this.props;
         setAttribute(root, "data-size", size);
         root.toggleAttribute("data-readonly", readOnly ?? false);
         input.disabled = disabled ?? false;
         input.readOnly = readOnly ?? false;
         setAttribute(input, "aria-invalid", invalid ? "true" : undefined);
-        this.suggestions.offer(suggestions !== undefined && !readOnly);
+        this.showSuggestions();
     }
 
     private showName(): void {
@@ -204,36 +200,17 @@ export class TagsInput extends View<TagsInputProps> {
 
     // The suggestions
 
-    private get free(): string[] {
+    /** Those that aren't in the field yet. */
+    private showSuggestions(): void {
+        const { suggestions, allowNew, label, size, maxRows, disabled, readOnly } = this.props;
+        if (disabled) this.suggestions.close();
         const value = new Set(this.value);
-        return (this.props.suggestions ?? []).filter((tag) => !value.has(tag));
+        const items = readOnly ? undefined : suggestions?.filter((tag) => !value.has(tag)).map(toItem);
+        this.suggestions.update({ items, takesFirst: allowNew === false, label, size, maxRows });
     }
 
     private openList(): void {
-        if (this.suggestions.isOpen || this.props.disabled || this.props.readOnly) return;
-        if (this.hasSuggestions(this.free)) this.showList();
-    }
-
-    private showList(): void {
-        this.suggestions.show(this.free.map(toItem), {
-            label: this.props.label,
-            size: this.props.size,
-            maxRows: this.props.maxRows,
-        });
-    }
-
-    /** After a change of the tags, or of what there is to choose from. */
-    private showSuggestions(): void {
-        if (!this.suggestions.isOpen) return;
-        if (this.hasSuggestions(this.free)) this.showList();
-        else this.suggestions.close();
-    }
-
-    /** "Nothing found" is only worth a list when nothing else can be added. */
-    private hasSuggestions(free: string[]): boolean {
-        if (this.props.allowNew === false) return free.length > 0;
-        const words = searchWords(this.input.value);
-        return free.some((tag) => hasWords(tag, words));
+        if (!this.props.disabled) this.suggestions.open();
     }
 
     // Mouse
@@ -343,8 +320,7 @@ export class TagsInput extends View<TagsInputProps> {
         if (event instanceof InputEvent && event.isComposing) return;
         if (SEPARATOR.test(input.value)) this.addSeveral(input.value);
         if (input.value === "" && !this.suggestions.isOpen) return;
-        if (this.hasSuggestions(this.free)) this.openList();
-        else this.suggestions.close();
+        this.openList();
     }
 
     /** An `<input>` would join several lines to one. */

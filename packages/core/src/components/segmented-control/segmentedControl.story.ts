@@ -18,9 +18,10 @@ export const segmentedControl: Story = {
         { name: "pk-segments", description: "On the element around the choices, with role=\"radiogroup\" and an aria-label. In it one <label> with a radio <input> for each choice." },
         { name: 'data-size="small"', description: "24 px high instead of 26." },
         { name: "checked, disabled", description: "On the <input>, as in HTML. The event change says that another one was chosen." },
-        { name: "items", description: "Of the class: the choices, each with value, label, icon, tooltip and disabled. Without a label the tooltip is its name." },
+        { name: "items", description: "Of the class: the choices, each with value, label, icon, tooltip and disabled. Without a label the tooltip is what a screen reader says, so it is a text then; else it may be a function too. name is written as data-name on the <label>, for tests and agents." },
         { name: "value", description: "Of the class: the chosen one, or null. control.value is always the current one." },
-        { name: "onChange(value, event)", description: "Of the class: the user has chosen another one. Not called after update." },
+        { name: "focus()", description: "Of the class: goes to the chosen one, or to the first." },
+        { name: "onChange(value, item)", description: "Of the class: the user has chosen another one. Not called after update." },
     ],
     examples: [
         {

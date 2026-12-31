@@ -78,6 +78,7 @@ type DateProblem = "text" | "year" | "min" | "max" | "disabled";
 
 interface DatePreset<Value extends string | OpenDateRange = string> {
     label: string;
+    name?: string;
     value: Value | null | (() => Value | null);
     selected?: boolean;
 }

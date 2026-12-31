@@ -7,7 +7,7 @@ export interface ListProps<Item extends ListItem> extends ListBaseProps<Item> {
     /** The user has selected another item. */
     onChange?: ((value: Item["value"], item: Item) => void) | undefined;
     /** A double click, or Enter. */
-    onOpen?: ((item: Item) => void) | undefined;
+    onOpenItem?: ((item: Item) => void) | undefined;
     /** `false`: the user can't select, and one click opens. */
     selectable?: boolean | undefined;
 }
@@ -33,7 +33,7 @@ export class List<Item extends ListItem = ListItem, Props extends ListProps<Item
         super.onMount();
         this.listen(this.root, "dblclick", (event) => {
             const item = this.itemAt(event);
-            if (item && this.props.selectable !== false) this.open(item);
+            if (item && this.props.selectable !== false) this.openItem(item);
         });
         // Who scrolls or presses something is somewhere else by now, and isn't taken away from there.
         const stay = () => (this.isAwaited = false);
@@ -80,18 +80,18 @@ export class List<Item extends ListItem = ListItem, Props extends ListProps<Item
     }
 
     protected override pick(index: number, _event?: MouseEvent | KeyboardEvent): void {
-        if (this.props.selectable === false) this.open(this.shown[index]!);
+        if (this.props.selectable === false) this.openItem(this.shown[index]!);
         else this.select(index);
     }
 
     protected override enter(index: number, _event?: MouseEvent | KeyboardEvent): void {
         const item = this.shown[index]!;
         this.select(index);
-        this.open(item);
+        this.openItem(item);
     }
 
-    protected open(item: Item): void {
-        this.props.onOpen?.(item);
+    protected openItem(item: Item): void {
+        this.props.onOpenItem?.(item);
     }
 
     protected select(index: number): void {

@@ -917,8 +917,8 @@ describe("footerRows", () => {
         const grid = footerGrid();
         await settle();
         const area = grid.element.querySelector('[data-type="render-grid-area"]') as HTMLElement;
-        expect(area.style.getPropertyValue("--pk-render-sticky-bottom")).not.toBe("");
-        expect(area.style.getPropertyValue("--pk-render-sticky-bottom")).not.toBe("0px");
+        expect(area.style.getPropertyValue("--_pk-render-sticky-bottom")).not.toBe("");
+        expect(area.style.getPropertyValue("--_pk-render-sticky-bottom")).not.toBe("0px");
     });
 });
 

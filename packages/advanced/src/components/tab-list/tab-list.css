@@ -1,9 +1,9 @@
 /*
  * Tabs below each other. Every line is a flyout, which only works when the list is narrow (data-narrow, from TabList.ts);
- * otherwise the tab lies in the page. --width is that of the list.
+ * otherwise the tab lies in the page. --_pk-width is that of the list.
  */
 .pk-tabs {
-    --edge-distance: 4px;
+    --_pk-edge-distance: 4px;
 
     display: flex;
     flex: 1 1 auto;
@@ -13,7 +13,7 @@
     min-width: 0;
     min-height: 0;
     overflow: hidden auto;
-    padding: 3px var(--edge-distance);
+    padding: 3px var(--_pk-edge-distance);
     color: var(--pk-text);
     font-family: var(--pk-font);
     font-size: var(--pk-font-size);
@@ -58,9 +58,9 @@
 
 /* All of the tab is the ground, also below the x. */
 .pk-tab > .pk-tab-name {
-    --ground: transparent;
-    --ground-hover: transparent;
-    --ground-active: transparent;
+    --_pk-ground: transparent;
+    --_pk-ground-hover: transparent;
+    --_pk-ground-active: transparent;
 
     flex: 1 1 auto;
     justify-content: start;
@@ -92,6 +92,12 @@
     width: var(--pk-icon);
     height: var(--pk-icon);
     color: var(--pk-text-muted);
+}
+
+/* Also of another set of icons */
+:where(.pk-tab-icon) > svg {
+    width: var(--pk-icon);
+    height: var(--pk-icon);
 }
 
 .pk-tab-icon:empty {
@@ -173,7 +179,7 @@
 
 /* Narrow: the icon stands in the middle, and stays there when the tab grows. */
 .pk-tabs[data-narrow] {
-    --inset: calc((var(--width) - 2 * var(--edge-distance) - var(--pk-icon)) / 2);
+    --_pk-inset: calc((var(--_pk-width) - 2 * var(--_pk-edge-distance) - var(--pk-icon)) / 2);
 }
 
 .pk-tabs[data-narrow] .pk-tab {
@@ -181,7 +187,7 @@
 }
 
 .pk-tabs[data-narrow] .pk-tab-name {
-    padding-left: var(--inset);
+    padding-left: var(--_pk-inset);
 }
 
 .pk-tabs[data-narrow][data-direction="left"] :is(.pk-tab, .pk-tab-name) {
@@ -189,7 +195,7 @@
 }
 
 .pk-tabs[data-narrow][data-direction="left"] .pk-tab-name {
-    padding-right: var(--inset);
+    padding-right: var(--_pk-inset);
     padding-left: 6px;
 }
 

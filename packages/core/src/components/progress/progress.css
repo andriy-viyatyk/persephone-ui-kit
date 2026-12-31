@@ -1,7 +1,7 @@
 /* On the native <progress>. Without a value it isn't known how much is left, and a part of the bar moves. */
 .pk-progress {
-    --bar: var(--tone, color-mix(in srgb, var(--pk-accent), var(--pk-text) 20%));
-    --track: var(--pk-control-hover);
+    --_pk-bar: var(--pk-tone, color-mix(in srgb, var(--pk-accent), var(--pk-text) 20%));
+    --_pk-track: var(--pk-control-hover);
 
     display: block;
     flex: none;
@@ -11,7 +11,7 @@
     height: 6px;
     border: 0;
     border-radius: 3px;
-    background: var(--track);
+    background: var(--_pk-track);
 }
 
 .pk-progress::-webkit-progress-bar {
@@ -20,17 +20,17 @@
 
 .pk-progress::-webkit-progress-value {
     border-radius: 3px;
-    background: var(--bar);
+    background: var(--_pk-bar);
     transition: width 0.2s ease-out;
 }
 
 .pk-progress::-moz-progress-bar {
     border-radius: 3px;
-    background: var(--bar);
+    background: var(--_pk-bar);
 }
 
 .pk-progress:indeterminate {
-    background: linear-gradient(90deg, transparent, var(--bar) 30% 70%, transparent) no-repeat 0 0 / 40% 100% var(--track);
+    background: linear-gradient(90deg, transparent, var(--_pk-bar) 30% 70%, transparent) no-repeat 0 0 / 40% 100% var(--_pk-track);
     animation: pk-progress 1.4s linear infinite;
 }
 
@@ -51,7 +51,7 @@
 
 /* Directly in a panel it is a thin line below the header, and the content doesn't move when it comes and goes. */
 .pk-panel > .pk-progress {
-    --track: transparent;
+    --_pk-track: transparent;
 
     position: relative;
     z-index: 1;

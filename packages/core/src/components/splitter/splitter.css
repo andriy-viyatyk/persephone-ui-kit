@@ -1,9 +1,9 @@
 /*
- * It lies in the gap between two panels (--gap, from Splitter.ts) and adds nothing to it. Where there is no gap, inside of
+ * It lies in the gap between two panels (--_pk-gap, from Splitter.ts) and adds nothing to it. Where there is no gap, inside of
  * a panel, it is the line between the two parts.
  */
 .pk-splitter {
-    --thickness: max(var(--gap, 0px), 1px);
+    --_pk-thickness: max(var(--_pk-gap, 0px), 1px);
 
     position: relative;
     z-index: 1;
@@ -15,14 +15,14 @@
 }
 
 .pk-splitter[data-direction="row"] {
-    width: var(--thickness);
-    margin: 0 calc(-1 * var(--gap, 0px));
+    width: var(--_pk-thickness);
+    margin: 0 calc(-1 * var(--_pk-gap, 0px));
     cursor: ew-resize;
 }
 
 .pk-splitter[data-direction="column"] {
-    height: var(--thickness);
-    margin: calc(-1 * var(--gap, 0px)) 0;
+    height: var(--_pk-thickness);
+    margin: calc(-1 * var(--_pk-gap, 0px)) 0;
     cursor: ns-resize;
 }
 
@@ -39,11 +39,11 @@
 }
 
 .pk-splitter[data-direction="row"]::before {
-    inset-inline: calc((var(--thickness) - 8px) / 2);
+    inset-inline: calc((var(--_pk-thickness) - 8px) / 2);
 }
 
 .pk-splitter[data-direction="column"]::before {
-    inset-block: calc((var(--thickness) - 8px) / 2);
+    inset-block: calc((var(--_pk-thickness) - 8px) / 2);
 }
 
 /* The mark: seen under the mouse, while dragging, and with the keyboard */
@@ -58,11 +58,11 @@
 
 /* It ends where the round corners of the panels begin. */
 .pk-splitter[data-direction="row"]::after {
-    inset: var(--pk-radius-panel) calc((var(--thickness) - 2px) / 2);
+    inset: var(--pk-radius-panel) calc((var(--_pk-thickness) - 2px) / 2);
 }
 
 .pk-splitter[data-direction="column"]::after {
-    inset: calc((var(--thickness) - 2px) / 2) var(--pk-radius-panel);
+    inset: calc((var(--_pk-thickness) - 2px) / 2) var(--pk-radius-panel);
 }
 
 .pk-splitter[data-flat][data-direction="row"]::after {

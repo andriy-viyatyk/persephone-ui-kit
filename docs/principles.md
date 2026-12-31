@@ -35,6 +35,8 @@ A package uses only what `core` exports, as any application would. If that isn't
 
 - Every part that one could want to style has a class, `pk-list-label`, and every state is an attribute, on the part or above it: the one that HTML or ARIA has
   (`disabled`, `aria-selected`, `aria-expanded`), else `data-…`.
+- An item has a `name`, written as `data-name`, so that the page, tests and agents find one of many without knowing the elements of the component.
+- While the user drags something, its element has `data-dragging`: frames below the mouse leave it alone then (`dragging.css`).
 - Parts and states are named after what they are, not after how they look or who needs them.
 - They are a promise, like an option: they are listed on the page of the component, and renaming one is **Breaking** in the changelog. What isn't listed isn't promised.
 - Selectors stay as weak as they can be, so that a rule of the page wins without tricks.

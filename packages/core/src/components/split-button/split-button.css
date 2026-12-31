@@ -25,7 +25,7 @@
 
 /* Without a ground of their own the two show under the mouse that they belong together. */
 .pk-split-button:hover > :is(.pk-icon-button, .pk-button[data-variant="quiet"]) {
-    --ground: var(--pk-control);
+    --_pk-ground: var(--pk-control);
 }
 
 /* The ring lies above the other button. */

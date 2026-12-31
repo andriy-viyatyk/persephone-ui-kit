@@ -95,7 +95,7 @@ export {
     falseString,
 } from "./cellValue.js";
 export { filterRows } from "./filterRows.js";
-export { rowsToCsvText, searchWords } from "./gridUtils.js";
+export { rowsToCsvText } from "./gridUtils.js";
 export { highlightText } from "./highlight.js";
 export { detectColumnWidth, detectColumnWidths } from "./column-width.js";
 export type { ColumnWidthOptions } from "./column-width.js";

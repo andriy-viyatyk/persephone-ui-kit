@@ -59,16 +59,16 @@ interface MultiTreeProps<Item extends TreeItem> {
     expanded?: "all" | Item["value"][]; // The values of the open branches, or "all" for every one that has its items.
     onExpandedChange?: (expanded: Item["value"][]) => void; // Branches were opened or closed. To remember them for the next time.
     loadItems?: (branch: Item) => void | Promise<Item[]>; // An open branch with `hasItems` has no `items`, or the user wants to try again. It returns a promise with the items, which the tree keeps. Or nothing, when the page loads and keeps them itself: then `loading`, `items` and `error` of the branch say how it goes.
-    openBranches?: boolean; // A double click or Enter on a branch calls `onOpen` too, instead of opening and closing it.
+    branchesOpenAsItems?: boolean; // A double click or Enter on a branch calls `onOpenItem` too, instead of opening and closing it.
     value?: Item["value"] | null;
     onChange?: (value: Item["value"], item: Item) => void; // The user has selected another item.
-    onOpen?: (item: Item) => void; // A double click, or Enter.
+    onOpenItem?: (item: Item) => void; // A double click, or Enter.
     selectable?: boolean; // `false`: the user can't select, and one click opens.
     items?: Item[];
     menu?: (item: Item | undefined) => MenuItem[]; // Its context menu. `undefined` stands for the empty place below the rows.
     label?: HTMLElement | string; // The element with the label, or the name, when none is shown.
     search?: HTMLInputElement | boolean; // An input of the page. What is typed there filters the list, and its arrow keys and Enter work in the list. `true`: the list has an input of its own, above the rows.
-    maxRows?: number; // As high as its rows, up to this number. Without it the list is as high as its container.
+    maxRows?: number; // As high as its rows, up to this number, or, with `Infinity`, whatever there are. Without it the list is as high as its container.
     size?: "small";
     compact?: boolean; // Lower rows with the same text, to see more of them.
     scrollbar?: "hover" | "always"; // "hover", the default: it is seen only while the mouse is on the list.

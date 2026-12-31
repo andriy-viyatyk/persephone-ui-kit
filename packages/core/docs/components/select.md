@@ -19,7 +19,7 @@ summary: "A field with a list below it, of which one item is selected. Typing in
 
 ## Options and members
 
-- `items`: As for a list: value, label, icon, trailing, tooltip, disabled, section. Or a function that returns them, or a promise of them. It is called once: when the list opens, or at once, when there is a value whose label isn't known. Another function in update loads anew, so give the same one, not one that is written there.
+- `items`: As for a list: value, label, name, icon, trailing, tooltip, disabled, section. Or a function that returns them, or a promise of them. It is called once: when the list opens, or at once, when there is a value whose label isn't known. Another function in update loads anew, so give the same one, not one that is written there.
 - `value`: The value of the selected item, or null. select.value is always the current one.
 - `onChange(value, item)`: The user has selected another item, or emptied the field: null and undefined. Not called after update.
 - `clearable`: The user can empty the field: with an x while the mouse is on it, or with the Delete key.
@@ -63,16 +63,17 @@ interface SelectProps<Item extends ListItem> {
 interface ListItem {
     value: string | number;
     label: string;
+    name?: string;
     icon?: IconName | Element;
     trailing?: string | Element | (() => string | Element);
     trailingVisibility?: "always" | "hover"; // "hover": only while the mouse is on the row. For buttons.
-    tooltip?: string | (() => TooltipContent | Promise<TooltipContent>);
+    tooltip?: ItemTooltip;
     disabled?: boolean;
     section?: boolean;
 }
 ```
 
-Elsewhere: `TooltipContent` in [Tooltip](tooltip.md).
+Elsewhere: `ItemTooltip` in [Tooltip](tooltip.md).
 
 ## Examples
 

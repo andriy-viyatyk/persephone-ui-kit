@@ -102,7 +102,7 @@ export function createCellSelect<R>(ctx: EditorContext<R>): MountedCellEditor {
         maxRows: MAX_ROWS,
         scrollbar: "always",
         selectable: false, // one click takes it
-        onOpen: (option) => finish(commitOf(values[option.value])),
+        onOpenItem: (option) => finish(commitOf(values[option.value])),
     });
     const content = document.createDocumentFragment();
     content.append(list.mount());

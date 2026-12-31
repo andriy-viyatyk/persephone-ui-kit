@@ -1,17 +1,19 @@
 import { icon, type IconName } from "../../icons/icon.js";
 import { setAttribute } from "../../label.js";
 import { View } from "../../view.js";
-import { setTooltip } from "../tooltip/tooltip.js";
+import { setTooltip, tooltipOf, type ItemTooltip } from "../tooltip/tooltip.js";
 
 export interface StackPanel {
     /** What tells it from the others. */
     value: string;
     /** Its title. */
     label: string;
+    /** Written as `data-name`, for tests and agents. */
+    name?: string | undefined;
     /** The name of an icon, or an element. */
     icon?: IconName | Element | undefined;
-    /** More than the title says. */
-    tooltip?: string | undefined;
+    /** More than the title says, or a function that makes it when it is shown. */
+    tooltip?: ItemTooltip | undefined;
     /** Buttons, a tag and the like, at the right end of the header. */
     actions?: Element | Element[] | undefined;
     /** An element, or a function that makes it when the panel is opened for the first time. */
@@ -21,15 +23,17 @@ export interface StackPanel {
 }
 
 export interface PanelStackProps {
-    panels?: StackPanel[] | undefined;
+    /** The panels, from top to bottom. */
+    items?: StackPanel[] | undefined;
     /** The value of the open panel. Without it the first one is open. */
-    value?: string | undefined;
+    value?: string | null | undefined;
     /** The user has opened another panel. */
-    onChange?: ((value: string) => void) | undefined;
+    onChange?: ((value: string, panel: StackPanel) => void) | undefined;
 }
 
 interface Drawn {
     element: HTMLDetailsElement;
+    header: HTMLElement;
     iconPlace: HTMLElement;
     title: HTMLElement;
     actions: HTMLElement;
@@ -40,16 +44,21 @@ interface Drawn {
 /** Panels below each other. One is always open and has all the room; the others are only their headers. */
 export class PanelStack extends View<PanelStackProps> {
     private readonly drawn = new Map<string, Drawn>();
-    private current: string | undefined;
-    private previous: string | undefined;
+    private current: string | null = null;
+    private previous: string | null = null;
 
     constructor(props: PanelStackProps = {}) {
         super(document.createElement("div"), props);
     }
 
-    /** The value of the open panel. */
-    get value(): string | undefined {
-        return this.current ?? this.props.value;
+    /** The value of the open panel, or `null` when there are no panels. */
+    get value(): string | null {
+        return this.current ?? this.props.value ?? null;
+    }
+
+    /** Goes to the header of the open panel. */
+    focus(): void {
+        this.drawnOf(this.value)?.header.focus({ preventScroll: true });
     }
 
     protected override onMount(): void {
@@ -63,7 +72,7 @@ export class PanelStack extends View<PanelStackProps> {
     }
 
     private show(): void {
-        const { panels = [], value } = this.props;
+        const { items: panels = [], value } = this.props;
         for (const [key, { element }] of this.drawn) {
             if (panels.some((panel) => panel.value === key)) continue;
             element.remove();
@@ -77,11 +86,15 @@ export class PanelStack extends View<PanelStackProps> {
             if (drawn.element === next) next = next.nextElementSibling;
             else this.root.insertBefore(drawn.element, next);
         }
-        const wanted = [value, this.current, this.previous].find((key) => key !== undefined && this.drawn.has(key));
-        this.open(wanted ?? panels[0]?.value);
+        const wanted = [value, this.current, this.previous].find((key) => this.drawnOf(key));
+        this.open(wanted ?? panels[0]?.value ?? null);
     }
 
-    private open(value: string | undefined): void {
+    private drawnOf(value: string | null | undefined): Drawn | undefined {
+        return value == null ? undefined : this.drawn.get(value);
+    }
+
+    private open(value: string | null): void {
         if (value !== this.current) {
             this.previous = this.current;
             this.current = value;
@@ -96,7 +109,7 @@ export class PanelStack extends View<PanelStackProps> {
 
     private choose(value: string): void {
         this.open(value);
-        this.props.onChange?.(value);
+        this.props.onChange?.(value, this.drawn.get(value)!.panel);
     }
 
     /** On the open one: it closes, and the one that was open before it opens. */
@@ -130,20 +143,21 @@ export class PanelStack extends View<PanelStackProps> {
         body.className = "pk-panel-body";
         header.append(iconPlace, title, push, actions);
         element.append(header, body);
-        const drawn: Drawn = { element, iconPlace, title, actions, body, panel };
+        const drawn: Drawn = { element, header, iconPlace, title, actions, body, panel };
         this.drawn.set(panel.value, drawn);
         // The browser opens one by itself, when a search in the page has found something in it.
         element.addEventListener("toggle", () => {
             const isOpened = element.open && panel.value !== this.current && this.drawn.get(panel.value) === drawn;
             if (isOpened) this.choose(panel.value);
         });
-        setTooltip(title, () => drawn.panel.tooltip ?? (title.scrollWidth > title.clientWidth ? drawn.panel.label : undefined));
+        setTooltip(title, () => tooltipOf(drawn.panel.tooltip) ?? (title.scrollWidth > title.clientWidth ? drawn.panel.label : undefined));
         return drawn;
     }
 
     private showPanel(drawn: Drawn, panel: StackPanel): void {
-        const { iconPlace, title, actions, body, panel: before } = drawn;
+        const { element, iconPlace, title, actions, body, panel: before } = drawn;
         drawn.panel = panel;
+        setAttribute(element, "data-name", panel.name);
         title.textContent = panel.label;
         if (!iconPlace.firstChild || before.icon !== panel.icon) {
             iconPlace.replaceChildren(...(panel.icon ? [typeof panel.icon === "string" ? icon(panel.icon) : panel.icon] : []));

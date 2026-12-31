@@ -5,7 +5,7 @@ import { markdownTexts } from "./texts.js";
 export interface BlockButton {
     icon: IconName | Element;
     /** What it does, as its tooltip: "Open in the editor". */
-    title: string;
+    label: string;
     /** Written as `data-name`, for CSS and tests. That of "Copy" is `copy`. */
     name?: string | undefined;
     /** `event.currentTarget` is the button, for example to open a menu there. */
@@ -37,18 +37,18 @@ export class BlockButtons {
 
     private draw(others: BlockButton[]): void {
         this.others = others;
-        const { copy: title, copied, notCopied, failed } = markdownTexts;
+        const { copy: label, copied, notCopied, failed } = markdownTexts;
         this.root.replaceChildren(
-            makeButton({ icon: "copy", title, name: "copy", onClick: this.copy }, notCopied, copied),
+            makeButton({ icon: "copy", label, name: "copy", onClick: this.copy }, notCopied, copied),
             ...others.map((button, index) => makeButton({ ...button, onClick: (event) => this.others[index]!.onClick(event) }, failed)),
         );
     }
 }
 
 /** What one sees of them. An icon that is an element may be a new one each time, so it doesn't count. */
-const nameOf = (buttons: BlockButton[]) => JSON.stringify(buttons.map(({ icon, title }) => [title, typeof icon === "string" && icon]));
+const nameOf = (buttons: BlockButton[]) => JSON.stringify(buttons.map(({ icon, label }) => [label, typeof icon === "string" && icon]));
 
-function makeButton({ icon: picture, title, name, onClick }: BlockButton, failure: string, success?: string): HTMLButtonElement {
+function makeButton({ icon: picture, label, name, onClick }: BlockButton, failure: string, success?: string): HTMLButtonElement {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "pk-icon-button";
@@ -58,13 +58,13 @@ function makeButton({ icon: picture, title, name, onClick }: BlockButton, failur
         button.title = text;
         button.setAttribute("aria-label", text);
     };
-    show(picture, title);
+    show(picture, label);
 
     let timer: number | undefined;
     const answer = (name: IconName, text: string, time: number) => {
         clearTimeout(timer);
         show(name, text);
-        timer = window.setTimeout(() => show(picture, title), time);
+        timer = window.setTimeout(() => show(picture, label), time);
     };
     button.addEventListener("click", async (event) => {
         try {

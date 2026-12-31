@@ -1,6 +1,6 @@
 ---
 title: "Advanced components"
-summary: "Components made from the basic ones, which do more: tab list, find bar, path and tags input, number range, category list, image viewport, minimap."
+summary: "Components made from the basic ones, which do more: tab list, find bar, path and tags input, suggestions below an input, number range, category list, image viewport, minimap."
 ---
 
 # Advanced components: `@persephone-ui/advanced`
@@ -27,6 +27,7 @@ They work like all components of the kit; read [its index](../../core/docs/index
 - [Find bar](components/find-bar.md): Finds a text in a part of the page, says how often it is there, and goes from one place to the next: in a report, a document, a chat.
 - [Path input](components/path-input.md): A field for a path, such as a category or a folder. Below it one finds what is there already, level by level.
 - [Tags input](components/tags-input.md): A field with several words that the user types or picks: tags of a note, file patterns, addresses.
+- [Suggestions](components/suggestions.md): A list below an input of the page, with what the user may mean, while anything else can be typed too: earlier searches, addresses, names.
 - [Number range](components/number-range.md): From a number, up to a number, or both, for a filter. It can be typed, or entered with the mouse alone on a small calculator.
 - [Category list](components/category-list.md): Names by which something beside it is filtered, with the number of what each one holds: tags, senders, kinds.
 - [Tree with multi-selection](components/multi-tree.md): A tree as in a file manager: several items are selected with Ctrl and Shift, to delete, copy or drag them together.

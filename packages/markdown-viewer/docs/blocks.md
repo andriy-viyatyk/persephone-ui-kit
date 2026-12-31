@@ -15,8 +15,8 @@ Every code, table and image has a button “Copy”, seen while the mouse or the
 const viewer = new MarkdownViewer({
     text: "| Station | Level |\n|---|--:|\n| North pier | 4.2 |\n\n```json\n{ \"level\": 4.2 }\n```",
     blockButtons: (block) => {
-        if (block.kind === "table") return [{ icon: "open-link", title: "Open in the grid", onClick: () => open(block.csv, "csv") }];
-        if (block.kind === "code") return [{ icon: "open-link", title: "Open in the editor", onClick: () => open(block.text, block.language ?? "txt") }];
+        if (block.kind === "table") return [{ icon: "open-link", label: "Open in the grid", onClick: () => open(block.csv, "csv") }];
+        if (block.kind === "code") return [{ icon: "open-link", label: "Open in the editor", onClick: () => open(block.text, block.language ?? "txt") }];
         return []; // an image, or a block of your own
     },
 });
@@ -32,7 +32,7 @@ element.append(viewer.mount());
 
 - `block.element` is the element that is shown.
 - Read the texts of a table in `onClick`, not before: they are made when somebody asks for them.
-- `title` is the tooltip, so say what happens: “Open in the grid”. `onClick` may be `async`; when it throws, the button says that it didn't work.
+- `label` is the tooltip, so say what happens: “Open in the grid”. `onClick` may be `async`; when it throws, the button says that it didn't work.
 - `name` is written as `data-name`, for CSS and tests. “Copy” has `copy`.
 - For several ways to open something use one button with a [menu](../../core/docs/components/menu.md), opened at `event.currentTarget`.
 - The rows for a grid: `parseCsv(block.csv)` of [core](../../core/docs/helpers.md#csv); the first row has the names of the columns.

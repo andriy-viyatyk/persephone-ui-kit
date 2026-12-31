@@ -27,12 +27,12 @@ summary: "Items below each other, of which one can be selected: pages, files, re
 - `items`: All items. To change one, give a new array with update({ items }); the selected item and the place stay.
 - `value`: The value of the selected item, or null. list.value is always the current one. The list goes to another value, and to one whose item comes later, unless the user is somewhere else by then.
 - `onChange(value, item)`: The user has selected another item. Not called after update.
-- `onOpen(item)`: A double click, or Enter, which selects the item first.
-- `selectable`: false: no item stays selected, and one click calls onOpen.
+- `onOpenItem(item)`: A double click, or Enter, which selects the item first.
+- `selectable`: false: no item stays selected, and one click calls onOpenItem.
 - `menu(item)`: Returns the items of the context menu, as for Menu. item is undefined for the empty place below the rows; an empty array shows none.
 - `label`: The element with the label, or a text when none is shown.
-- `search`: An input of the page, or true for one that the list has itself, above the rows. The list shows the items that have all its words. Arrow keys and Enter in the input work in the list.
-- `maxRows`: As high as its rows, up to this number of them; more scroll.
+- `search`: An input of the page, or true for one that the list has itself, above the rows. The list shows the items that have all its words. Arrow keys and Enter in the input work in the list. Its own one has the class pk-list-search around it, and focus() goes there.
+- `maxRows`: As high as its rows, up to this number of them; more scroll. Infinity: as high as all its rows, for a few items with something right below them.
 - `compact`: true: lower rows with the same text, to see more of them, as in a file tree.
 - `scrollbar`: “always”: it is always seen. Without it only while the mouse is on the list.
 - `size`: “small” for smaller text.
@@ -42,10 +42,11 @@ summary: "Items below each other, of which one can be selected: pages, files, re
 - `empty`: A text or an element for a list without items. When a search finds nothing, the list says so itself.
 - `itemOf(event)`: The item that an event in the list is about, for what the list doesn't do itself, such as a middle click; undefined below the rows.
 - `keyItem`: The item with the outline, where the arrow keys or a letter have gone; undefined after a click. For a key of the page, such as Delete: it is for this item, or else for the selected one.
-- `focus(), scrollTo(value)`: Gives it the keyboard; brings an item into view, with a second argument “top”, “center” or “bottom”.
+- `focus(), scrollTo(value)`: Gives it the keyboard, in its own search if it has one; brings an item into view, with a second argument “top”, “center” or “bottom”.
 - `refresh()`: Reads the items again, for a change that list.update doesn't tell: items that were changed in place.
 - `update({ … }), dispose()`: Changes the options that are given; ends it.
 - `Item: value, label`: What tells it from the others, a text or a number; and what is shown.
+- `Item: name`: Written as data-name on the row, for tests and agents: only rows in view are in the page.
 - `Item: icon`: The name of an icon, or an element.
 - `Item: trailing`: At the right end: a text, an element, or a function that returns one when the row is drawn.
 - `Item: trailingVisibility`: “hover”: only under the mouse.
@@ -69,7 +70,7 @@ class List<Item extends ListItem = ListItem, Props extends ListProps<Item> = Lis
 interface ListProps<Item extends ListItem> {
     value?: Item["value"] | null;
     onChange?: (value: Item["value"], item: Item) => void;
-    onOpen?: (item: Item) => void;
+    onOpenItem?: (item: Item) => void;
     selectable?: boolean;
     items?: Item[];
     menu?: (item: Item | undefined) => MenuItem[];
@@ -91,10 +92,11 @@ interface ListProps<Item extends ListItem> {
 interface ListItem {
     value: string | number;
     label: string;
+    name?: string;
     icon?: IconName | Element;
     trailing?: string | Element | (() => string | Element);
     trailingVisibility?: "always" | "hover";
-    tooltip?: string | (() => TooltipContent | Promise<TooltipContent>);
+    tooltip?: ItemTooltip;
     disabled?: boolean;
     section?: boolean;
 }
@@ -118,7 +120,7 @@ interface Movable {
 }
 ```
 
-Elsewhere: `MenuItem` in [Menu](menu.md), `TooltipContent` in [Tooltip](tooltip.md).
+Elsewhere: `MenuItem` in [Menu](menu.md), `ItemTooltip` in [Tooltip](tooltip.md).
 
 ## Examples
 
@@ -157,7 +159,7 @@ const stations = new List({
     })),
     value: 1,
     onChange: (value, item) => (result.textContent = "Selected: " + item.label),
-    onOpen: (item) => (result.textContent = "Opened: " + item.label),
+    onOpenItem: (item) => (result.textContent = "Opened: " + item.label),
 });
 root.querySelector(".pk-panel-body").append(stations.mount());
 ```
@@ -271,7 +273,7 @@ const recent = new List({
         icon: "log",
         tooltip: "D:\\weather\\" + name,
     })),
-    onOpen: (item) => (root.querySelector(".result").textContent = "Opened: " + item.label),
+    onOpenItem: (item) => (root.querySelector(".result").textContent = "Opened: " + item.label),
 });
 root.querySelector(".pk-panel").append(recent.mount());
 ```

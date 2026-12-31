@@ -6,7 +6,7 @@ export interface MenuItem {
     label: string;
     /** Written as `data-name`, for tests and agents. */
     name?: string | undefined;
-    onClick?: () => void;
+    onClick?: (() => void) | undefined;
     /** The name of an icon, or an element. */
     icon?: IconName | Element | undefined;
     /** The key that does the same. The menu only shows it. */

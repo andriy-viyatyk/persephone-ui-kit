@@ -316,7 +316,7 @@
 }
 
 .pk-grid .pk-grid-box:hover > .pk-checkbox:not(:checked, :indeterminate) {
-    --edge: var(--pk-text);
+    --_pk-edge: var(--pk-text);
 }
 
 /* The checkboxes of the rows. All of the cell can be pressed. */
@@ -475,7 +475,7 @@
 .pk-grid .pk-grid-add-row {
     display: inline-flex;
     position: absolute;
-    bottom: var(--pk-render-sticky-bottom, 0);
+    bottom: var(--_pk-render-sticky-bottom, 0);
     left: 0;
     align-items: center;
     gap: 5px;
@@ -520,7 +520,7 @@
 .pk-grid .pk-render-extra {
     position: absolute;
     right: 0;
-    bottom: var(--pk-render-sticky-bottom, 0); /* above the footer rows */
+    bottom: var(--_pk-render-sticky-bottom, 0); /* above the footer rows */
     left: 0;
 }
 

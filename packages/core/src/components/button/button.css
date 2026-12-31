@@ -1,8 +1,8 @@
 .pk-button,
 .pk-icon-button {
-    --ground: var(--pk-control);
-    --ground-hover: var(--pk-control-hover);
-    --ground-active: var(--pk-control-active);
+    --_pk-ground: var(--pk-control);
+    --_pk-ground-hover: var(--pk-control-hover);
+    --_pk-ground-active: var(--pk-control-active);
 
     display: inline-flex;
     flex: none;
@@ -16,7 +16,7 @@
     border: 0;
     border-radius: var(--pk-radius-control);
     outline: 0 solid transparent;
-    background: var(--ground);
+    background: var(--_pk-ground);
     color: var(--pk-text);
     font-family: var(--pk-font);
     font-size: var(--pk-font-size);
@@ -32,12 +32,12 @@
 
 .pk-button:hover,
 .pk-icon-button:hover {
-    background: var(--ground-hover);
+    background: var(--_pk-ground-hover);
 }
 
 .pk-button:active,
 .pk-icon-button:active {
-    background: var(--ground-active);
+    background: var(--_pk-ground-active);
 }
 
 /* Outside of the button with a gap, so that it is seen on the accent too. */
@@ -64,8 +64,8 @@
 
 /* Icon button: quiet until the mouse is over it. */
 .pk-icon-button {
-    --ground: transparent;
-    --ground-hover: var(--pk-control-hover);
+    --_pk-ground: transparent;
+    --_pk-ground-hover: var(--pk-control-hover);
 
     width: var(--pk-height);
     padding: 0;
@@ -79,26 +79,26 @@
 /* A state, not switched on or off: only the icon has a colour. */
 .pk-icon-button[data-tone],
 .pk-icon-button[data-tone]:hover {
-    color: var(--tone);
+    color: var(--pk-tone);
 }
 
 /* Variants */
 .pk-button[data-variant="primary"] {
-    --ground: var(--pk-accent);
-    --ground-hover: var(--pk-accent-hover);
-    --ground-active: var(--pk-accent-active);
+    --_pk-ground: var(--pk-accent);
+    --_pk-ground-hover: var(--pk-accent-hover);
+    --_pk-ground-active: var(--pk-accent-active);
 
     color: var(--pk-accent-text);
 }
 
 .pk-button[data-variant="quiet"] {
-    --ground: transparent;
+    --_pk-ground: transparent;
 }
 
 .pk-button[data-variant="danger"],
 .pk-icon-button[data-variant="danger"]:hover {
-    --ground-hover: var(--pk-danger-tint);
-    --ground-active: var(--pk-danger-tint);
+    --_pk-ground-hover: var(--pk-danger-tint);
+    --_pk-ground-active: var(--pk-danger-tint);
 
     color: var(--pk-danger);
 }
@@ -111,9 +111,9 @@
 /* Switched on */
 .pk-button[aria-pressed="true"],
 .pk-icon-button[aria-pressed="true"] {
-    --ground: var(--pk-accent);
-    --ground-hover: var(--pk-accent-hover);
-    --ground-active: var(--pk-accent-active);
+    --_pk-ground: var(--pk-accent);
+    --_pk-ground-hover: var(--pk-accent-hover);
+    --_pk-ground-active: var(--pk-accent-active);
 
     color: var(--pk-accent-text);
 }
@@ -125,7 +125,7 @@
 /* Its menu is open. */
 .pk-button[aria-expanded="true"],
 .pk-icon-button[aria-expanded="true"] {
-    background: var(--ground-active);
+    background: var(--_pk-ground-active);
 }
 
 /* Sizes */

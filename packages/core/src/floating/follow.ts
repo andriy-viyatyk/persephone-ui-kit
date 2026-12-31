@@ -57,7 +57,7 @@ export function follow(root: HTMLElement, options: FollowOptions): () => void {
         ({ placement, maxHeight } = found);
         root.style.left = `${found.left}px`;
         root.style.top = `${found.top}px`;
-        root.style.setProperty("--room", `${maxHeight}px`);
+        root.style.setProperty("--_pk-room", `${maxHeight}px`);
         around = nowAround;
         ownSize = `${root.offsetWidth},${root.offsetHeight}`;
         options.onPlace?.(placement);
@@ -72,7 +72,7 @@ export function follow(root: HTMLElement, options: FollowOptions): () => void {
         frame = requestAnimationFrame(step);
     }
 
-    root.style.removeProperty("--room");
+    root.style.removeProperty("--_pk-room");
     look();
     frame = requestAnimationFrame(step);
     return () => cancelAnimationFrame(frame);

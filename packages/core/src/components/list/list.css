@@ -83,7 +83,7 @@
 }
 
 :is(.pk-list-all:hover > .pk-checkbox:enabled, .pk-list:not([data-readonly]) .pk-list-item:not([aria-disabled]):hover > .pk-checkbox):not(:checked, :indeterminate) {
-    --edge: var(--pk-text);
+    --_pk-edge: var(--pk-text);
 }
 
 .pk-list[data-readonly] .pk-list-item {
@@ -108,13 +108,13 @@
 /* Rows that stay at the top (fixedRows): the others scroll below them. The ground ends where the items end, because on a
    display that is scaled to 150% its edge would be seen as a line. */
 .pk-list-rows .pk-render-sticky-top {
-    --ground: var(--pk-surface);
+    --_pk-ground: var(--pk-surface);
 
-    background: linear-gradient(var(--ground), var(--ground)) 4px 0 / calc(100% - 8px) 100% no-repeat;
+    background: linear-gradient(var(--_pk-ground), var(--_pk-ground)) 4px 0 / calc(100% - 8px) 100% no-repeat;
 }
 
 :is(.pk-floating, .pk-dialog) .pk-list-rows .pk-render-sticky-top {
-    --ground: var(--pk-surface-raised);
+    --_pk-ground: var(--pk-surface-raised);
 }
 
 /* The engine places this one; the item in it keeps a distance to the edges. */
@@ -179,7 +179,7 @@
 :is(.pk-list-item, .pk-list-section):is([data-drop="before"], [data-drop="after"])::after {
     position: absolute;
     right: 4px;
-    left: calc(4px + var(--drop-level, 0) * 16px);
+    left: calc(4px + var(--_pk-drop-level, 0) * 16px);
     height: 2px;
     border-radius: 1px;
     background: var(--pk-focus);

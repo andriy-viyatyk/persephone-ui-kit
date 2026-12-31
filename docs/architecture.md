@@ -29,12 +29,14 @@ Each package may use only the ones above it.
 
 ## Theme
 
-Two families of variables, both in [`theme.css`](../packages/core/src/theme/theme.css):
+Two families of variables, both in [`theme.css`](../packages/core/src/theme/theme.css), and one that isn't for pages:
 
 - **`--p-*` are Persephone's colours.** Persephone already sets them in its own window and in every board. The kit has
   Persephone's default theme as a fallback, in the layer `pk-default-theme`, so a value from the host always wins.
 - **`--pk-*` are the kit's**: roles such as `--pk-surface` or `--pk-control-hover`, sizes and corners. They are made from
-  `--p-*`. Components use only these.
+  `--p-*`. Components use only these. One that a page may set on an element, such as `--pk-tone` of a dot, is in this family too, and described on the page of the component.
+- **`--_pk-*` belong to one component**, which sets and reads them itself. Variables are inherited, so without a prefix a `--width` of the page would change the size of the checkboxes in it.
+  `scripts/docs/pages.test.ts` fails for any other name, and for a `--pk-*` that is described nowhere.
 
 So a theme that knows nothing of the kit works, also a custom one. That is why a new colour role is calculated from
 `--p-*` and not added to the themes. Boards aren't told whether the theme is dark, so nothing may depend on
@@ -59,8 +61,8 @@ What a component should be able to do, and what is left to the page, is in [`pri
 What two components have in common is in an abstract class: `Floating` (popover, menu), `ListBase` (list, list with
 checkboxes), `SelectBase` (select, multi-select). A select makes a list each time it opens, in a popover. A tree and a category list are
 lists that work out themselves which rows they have; dragging rows, `rowDrag.ts`, belongs to all lists.
-An input with suggestions below it (tags input, path input) has a `Suggestions`: the list, its popover, and what a screen
-reader needs. The field says what there is to choose from, and keeps the focus and the keys that aren't for the list.
+An input with suggestions below it (tags input, path input, or one of a page) has a `Suggestions`: the list, its popover, and what a screen
+reader needs. The field says what there is to choose from and when it opens, and keeps the focus and the keys that aren't for the list.
 A tab list isn't one of them, because every tab is a flyout; it only uses `RowDrag` too.
 
 An image viewport moves and zooms its picture with a transform; the overlay is inside of it, so it needs no calculation. The

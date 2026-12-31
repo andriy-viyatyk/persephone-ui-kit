@@ -49,7 +49,7 @@
 
 /* Digits are what one looks for first, the others are paler. */
 .pk-calculator > .pk-button[data-variant="quiet"] {
-    --ground: color-mix(in srgb, var(--pk-control) 45%, transparent);
+    --_pk-ground: color-mix(in srgb, var(--pk-control) 45%, transparent);
 }
 
 .pk-calculator > [data-key="0"] {

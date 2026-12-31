@@ -25,6 +25,7 @@ summary: "Where the user is, in folders or groups in each other, and the way bac
 - `size`: “small” for smaller text. In a small toolbar it is small by itself.
 - `disabled`: true: it only shows the place.
 - `label`: A name for a screen reader.
+- `focus()`: Goes to the last part, the place where the user is. Shift and Tab lead from there to the parts above it.
 - `update({ … }), dispose()`: Changes the options that are given; ends it.
 
 ## Types
@@ -33,6 +34,7 @@ summary: "Where the user is, in folders or groups in each other, and the way bac
 class Breadcrumb {
     constructor(props?: BreadcrumbProps);
     readonly value: string;
+    focus(): void;
 }
 
 interface BreadcrumbProps {
@@ -85,7 +87,7 @@ const place = new Breadcrumb({
 const files = new List({
     label: "Files",
     items: itemsOf(place.value),
-    onOpen: ({ value }) => {
+    onOpenItem: ({ value }) => {
         if (!folders[value]) return;
         place.update({ value });
         files.update({ items: itemsOf(value) });

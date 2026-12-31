@@ -1,13 +1,13 @@
 /* On top of .pk-input, which has the colours and the edge. With one line it is as high as an input. */
 .pk-input.pk-textarea {
-    --above: calc((var(--pk-height) - 1lh) / 2 - 1px);
-    --around: calc(2 * var(--above) + 2px);
+    --_pk-above: calc((var(--pk-height) - 1lh) / 2 - 1px);
+    --_pk-around: calc(2 * var(--_pk-above) + 2px);
 
     flex: 0 1 auto;
     height: auto;
-    min-height: calc(var(--min-rows, 1) * 1lh + var(--around));
-    max-height: calc(var(--max-rows) * 1lh + var(--around)); /* none without --max-rows */
-    padding-block: var(--above);
+    min-height: calc(var(--_pk-min-rows, 1) * 1lh + var(--_pk-around));
+    max-height: calc(var(--_pk-max-rows) * 1lh + var(--_pk-around)); /* none without --_pk-max-rows */
+    padding-block: var(--_pk-above);
     overflow: hidden auto;
     overflow-wrap: anywhere;
     white-space: pre-wrap;
@@ -17,7 +17,7 @@
 }
 
 .pk-input.pk-textarea[data-size="small"] {
-    --above: calc((var(--pk-height-small) - 1lh) / 2 - 1px);
+    --_pk-above: calc((var(--pk-height-small) - 1lh) / 2 - 1px);
 }
 
 /* Takes no width, so the caret stands at the start; a long one makes the textarea higher. */

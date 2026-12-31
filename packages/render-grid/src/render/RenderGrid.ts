@@ -1326,7 +1326,7 @@ export class RenderGrid {
         // Published for the bottom-anchored overlays (`pk-render-extra`, the add-row button): with a
         // bottom band, "the bottom of the content" a host or the stylesheet anchors to is the
         // top of that band, not the area's edge the band overlays.
-        setStyle(this.area, "--pk-render-sticky-bottom", px(innerSize.stickyBottomHeight));
+        setStyle(this.area, "--_pk-render-sticky-bottom", px(innerSize.stickyBottomHeight));
 
         // The right-hand bands sit at the viewport's right edge, inside the scrollbar.
         const rightLeft = px(width - innerSize.stickyRightWidth - scrollBarWidth);

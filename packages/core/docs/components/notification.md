@@ -5,7 +5,7 @@ summary: "Tells the user at the top right that something has happened, without s
 
 # Notification
 
-`import { notify, Notification } from "@persephone-ui/core";`
+`import { notify, ShownNotification } from "@persephone-ui/core";`
 
 ## Rules
 
@@ -20,7 +20,7 @@ summary: "Tells the user at the top right that something has happened, without s
 
 - `notify(text, { … })`: Shows it, and returns it with the members below.
 - `tone`: “success”, “warning”, “danger” or “info”. With an icon and a colour. Without it: a plain message.
-- `action`: { label, onClick }: a button, for example Undo. It closes the notification.
+- `action`: { label, onClick }: a button, for example Undo. It closes the notification. name is written as data-name on the button.
 - `stays`: Stays until it is closed. One with the tone danger does so by itself.
 - `onClose`: Called after it closed for any reason.
 - `update({ text, … })`: Changes it, and starts its time again.
@@ -31,9 +31,9 @@ summary: "Tells the user at the top right that something has happened, without s
 ## Types
 
 ```ts
-function notify(text: string, options?: Omit<NotificationProps, "text">): Notification;
+function notify(text: string, options?: Omit<NotificationProps, "text">): ShownNotification;
 
-class Notification {
+class ShownNotification {
     constructor(props: NotificationProps);
     close(): void;
 }
@@ -41,7 +41,7 @@ class Notification {
 interface NotificationProps {
     text: string;
     tone?: Tone;
-    action?: { label: string; onClick: () => void; };
+    action?: { label: string; onClick: () => void; name?: string | undefined; };
     stays?: boolean;
     onClose?: () => void;
 }

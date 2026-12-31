@@ -112,8 +112,8 @@ export class Textarea extends View<TextareaProps> {
         setAttribute(root, "aria-placeholder", placeholder);
         setAttribute(root, "data-size", size);
         root.toggleAttribute("data-fill", fill ?? false);
-        setRows(root, "--min-rows", minRows);
-        setRows(root, "--max-rows", maxRows);
+        setRows(root, "--_pk-min-rows", minRows);
+        setRows(root, "--_pk-max-rows", maxRows);
     }
 
     private showLabel(): void {

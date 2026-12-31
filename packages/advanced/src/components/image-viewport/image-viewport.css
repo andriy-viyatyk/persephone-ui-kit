@@ -5,13 +5,13 @@
     initial-value: 1;
 }
 
-@property --pk-zoom-x {
+@property --_pk-zoom-x {
     syntax: "<length>";
     inherits: false;
     initial-value: 0;
 }
 
-@property --pk-zoom-y {
+@property --_pk-zoom-y {
     syntax: "<length>";
     inherits: false;
     initial-value: 0;
@@ -58,15 +58,15 @@
     position: absolute;
     top: 0;
     left: 0;
-    transform: translate(var(--pk-zoom-x), var(--pk-zoom-y)) scale(var(--pk-zoom));
+    transform: translate(var(--_pk-zoom-x), var(--_pk-zoom-y)) scale(var(--pk-zoom));
     transform-origin: 0 0;
 }
 
 .pk-image-viewport[data-animated] > .pk-image-viewport-content {
     transition:
         --pk-zoom 0.1s ease-out,
-        --pk-zoom-x 0.1s ease-out,
-        --pk-zoom-y 0.1s ease-out;
+        --_pk-zoom-x 0.1s ease-out,
+        --_pk-zoom-y 0.1s ease-out;
 }
 
 @media (prefers-reduced-motion: reduce) {

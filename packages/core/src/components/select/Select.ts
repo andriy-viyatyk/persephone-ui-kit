@@ -2,7 +2,7 @@ import { icon } from "../../icons/icon.js";
 import { setAttribute, showLabel } from "../../label.js";
 import { List } from "../list/List.js";
 import type { ListBase, ListBaseProps, ListItem } from "../list/ListBase.js";
-import { setTooltip } from "../tooltip/tooltip.js";
+import { setTooltip, tooltipOf } from "../tooltip/tooltip.js";
 import { SelectBase, type SelectBaseProps } from "./SelectBase.js";
 
 export interface SelectProps<Item extends ListItem> extends SelectBaseProps<Item> {
@@ -56,8 +56,7 @@ export class Select<Item extends ListItem = ListItem> extends SelectBase<Item, S
         this.own(() => this.releaseLabel?.());
         setTooltip(root, () => {
             const item = this.value === null ? undefined : this.itemOf(this.value);
-            const tooltip = typeof item?.tooltip === "function" ? item.tooltip() : item?.tooltip;
-            return tooltip ?? (input.scrollWidth > input.clientWidth ? input.value : undefined);
+            return tooltipOf(item?.tooltip) ?? (input.scrollWidth > input.clientWidth ? input.value : undefined);
         });
         super.onMount();
         this.showName();
@@ -78,7 +77,7 @@ export class Select<Item extends ListItem = ListItem> extends SelectBase<Item, S
             ...this.listProps(),
             search: this.control,
             selectable: false,
-            onOpen: (item) => this.choose(item),
+            onOpenItem: (item) => this.choose(item),
         });
     }
 

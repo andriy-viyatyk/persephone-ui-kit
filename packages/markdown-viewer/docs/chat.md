@@ -26,7 +26,7 @@ const options = {
     onLink: (url) => open(decodeURIComponent(url)),
     // An image tells its server that the text was read, and an address can carry data away.
     resolveUrl: (url, kind) => (kind === "image" ? undefined : url),
-    blockButtons: (block) => (block.kind === "code" ? [{ icon: "open-link", title: "Open in the editor", onClick: () => open(block.text) }] : []),
+    blockButtons: (block) => (block.kind === "code" ? [{ icon: "open-link", label: "Open in the editor", onClick: () => open(block.text) }] : []),
 };
 const viewers = [];
 

@@ -22,6 +22,7 @@ export const breadcrumb: Story = {
         { name: "size", description: "“small” for smaller text. In a small toolbar it is small by itself." },
         { name: "disabled", description: "true: it only shows the place." },
         { name: "label", description: "A name for a screen reader." },
+        { name: "focus()", description: "Goes to the last part, the place where the user is. Shift and Tab lead from there to the parts above it." },
         { name: "update({ … }), dispose()", description: "Changes the options that are given; ends it." },
     ],
     examples: [
@@ -58,7 +59,7 @@ const place = new Breadcrumb({
 const files = new List({
     label: "Files",
     items: itemsOf(place.value),
-    onOpen: ({ value }) => {
+    onOpenItem: ({ value }) => {
         if (!folders[value]) return;
         place.update({ value });
         files.update({ items: itemsOf(value) });

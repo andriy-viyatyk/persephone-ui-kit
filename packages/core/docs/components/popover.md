@@ -181,7 +181,7 @@ const popover = new Popover({
             value: station,
             maxRows: 8,
             selectable: false, // one click takes it
-            onOpen: (item) => {
+            onOpenItem: (item) => {
                 station = item.value;
                 popover.close();
                 button.lastChild.textContent = item.label;

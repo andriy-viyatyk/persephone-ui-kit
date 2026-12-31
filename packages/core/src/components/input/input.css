@@ -90,7 +90,7 @@
 
 /* Has the x of clearButtons.ts at its end now. */
 input[data-clear] {
-    anchor-name: --pk-clear;
+    anchor-name: --_pk-clear;
 }
 
 input.pk-input[data-clear],
@@ -101,7 +101,7 @@ input.pk-input[data-clear],
 /* It lies above the input. Without one, or with one that is scrolled away, it isn't seen. */
 .pk-clear {
     position: fixed;
-    position-anchor: --pk-clear;
+    position-anchor: --_pk-clear;
     inset: anchor(top, -100px) calc(anchor(right, 200vw) + 2px) auto auto;
     width: 20px;
     height: 20px;

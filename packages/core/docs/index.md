@@ -56,6 +56,10 @@ method.dispose(); // when the page takes it away
 - **An array or object is the same as long as it is the same object.** Give a new one, `update({ items: [...items] })`. After a change in place a list, a tree and a grid have `refresh()`.
 - `onChange` is a finished change, `onInput` each key where there is one.
 - `label`: the element with the text of the label, or a text when none is shown. One of them is always needed.
+- Something with items has them as `items`, each with a `value`, which tells it from the others, and a `label`; also `icon`, `tooltip` (a text, or a function that makes it when it is shown), and
+  `name`, which is written as `data-name`, for tests and agents. For a whole component write `root.dataset.name` yourself.
+- `null` is “nothing selected”, in `value` and in what you give. The second argument of `onChange` is the item.
+- `onOpen` and `onClose` say that a popover, a menu or a dialog has opened or closed. What the user wants to do with an item has it in its name: `onOpenItem`, `onCloseItem`.
 - `size: "small"`, `disabled`, `readOnly`, `invalid`, `focus()`, and `open()`, `close()`, `isOpen` mean the same everywhere.
 - A menu, a popover and a dialog have no `mount()`: they have a `button`, or you call `open()`.
 - `hidden = true` hides every component, whatever `display` its class has.
@@ -145,6 +149,7 @@ All packages but the grid and the Markdown viewer. The first line of a page has 
 - [Find bar](../../advanced/docs/components/find-bar.md): Finds a text in a part of the page, says how often it is there, and goes from one place to the next: in a report, a document, a chat.
 - [Path input](../../advanced/docs/components/path-input.md): A field for a path, such as a category or a folder. Below it one finds what is there already, level by level.
 - [Tags input](../../advanced/docs/components/tags-input.md): A field with several words that the user types or picks: tags of a note, file patterns, addresses.
+- [Suggestions](../../advanced/docs/components/suggestions.md): A list below an input of the page, with what the user may mean, while anything else can be typed too: earlier searches, addresses, names.
 - [Number range](../../advanced/docs/components/number-range.md): From a number, up to a number, or both, for a filter. It can be typed, or entered with the mouse alone on a small calculator.
 - [Category list](../../advanced/docs/components/category-list.md): Names by which something beside it is filtered, with the number of what each one holds: tags, senders, kinds.
 - [Tree with multi-selection](../../advanced/docs/components/multi-tree.md): A tree as in a file manager: several items are selected with Ctrl and Shift, to delete, copy or drag them together.

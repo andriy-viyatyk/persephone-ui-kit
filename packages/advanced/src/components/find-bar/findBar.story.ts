@@ -19,6 +19,7 @@ export const findBar: Story = {
         { name: "shortcuts", description: "document: Ctrl+F anywhere on the page opens it, and F3 goes on. Or an element, which then needs tabindex=“-1” and gets the keys only while the focus is in it." },
         { name: "open(text?)", description: "Shows it. Without a text it takes what is selected in the content, or its last text." },
         { name: "close(), isOpen", description: "Hides it and all marks; the focus goes back to where it was." },
+        { name: "focus()", description: "Goes back into its field while it is open. open() does that too, and searches anew." },
         { name: "next(), previous()", description: "Goes to the next place or the one before it. After the last one comes the first." },
         { name: "find(text)", description: "Looks for another text, as if the user had typed it. While the bar is closed, it only remembers the text." },
         { name: "text, count, place", description: "What the user looks for, how often it was found, and at which of the places the user is, from 0; -1 when there is none." },

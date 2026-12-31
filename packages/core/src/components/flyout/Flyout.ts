@@ -181,8 +181,8 @@ export class Flyout extends View<FlyoutProps> implements Layer {
         const { compactSize, disabled = false } = this.props;
         root.dataset.direction = this.direction;
         root.toggleAttribute("data-disabled", disabled);
-        if (compactSize === undefined) root.style.removeProperty("--compact");
-        else root.style.setProperty("--compact", `${compactSize}px`);
+        if (compactSize === undefined) root.style.removeProperty("--_pk-compact");
+        else root.style.setProperty("--_pk-compact", `${compactSize}px`);
         this.measureSoon();
     }
 
@@ -226,7 +226,7 @@ export class Flyout extends View<FlyoutProps> implements Layer {
         // The same distance on both sides, also when there is no second line and it is higher than it has to be.
         const distance = this.direction === "bottom" ? top - whole.top : whole.bottom - bottom;
         const compact = line.length === rects.length ? whole.height : bottom - top + 2 * distance;
-        this.root.style.setProperty("--compact", `${compact}px`);
+        this.root.style.setProperty("--_pk-compact", `${compact}px`);
     }
 
     /** What stands in the content, without lines and empty places between. */
@@ -243,7 +243,7 @@ export class Flyout extends View<FlyoutProps> implements Layer {
     /** It is seen without expanding. */
     private isSeenCompact(element: Element): boolean {
         const whole = this.props.content.getBoundingClientRect();
-        const compact = parseFloat(this.root.style.getPropertyValue("--compact")) || 0;
+        const compact = parseFloat(this.root.style.getPropertyValue("--_pk-compact")) || 0;
         const { top, bottom } = element.getBoundingClientRect();
         return this.direction === "bottom" ? bottom <= whole.top + compact + 1 : top >= whole.bottom - compact - 1;
     }

@@ -131,6 +131,11 @@ export class ImageViewport extends View<ImageViewportProps> {
         return blob;
     }
 
+    /** So that its keys work. */
+    focus(): void {
+        this.root.focus({ preventScroll: true });
+    }
+
     protected override onMount(): void {
         const { root, image, content, message } = this;
         root.className = "pk-image-viewport";
@@ -366,8 +371,8 @@ export class ImageViewport extends View<ImageViewportProps> {
         const round = (value: number) => Math.round(value * devicePixelRatio) / devicePixelRatio;
         root.toggleAttribute("data-animated", isAnimated);
         content.style.setProperty("--pk-zoom", String(zoom));
-        content.style.setProperty("--pk-zoom-x", `${round(box.width / 2 + this.x - (picture.width * zoom) / 2)}px`);
-        content.style.setProperty("--pk-zoom-y", `${round(box.height / 2 + this.y - (picture.height * zoom) / 2)}px`);
+        content.style.setProperty("--_pk-zoom-x", `${round(box.width / 2 + this.x - (picture.width * zoom) / 2)}px`);
+        content.style.setProperty("--_pk-zoom-y", `${round(box.height / 2 + this.y - (picture.height * zoom) / 2)}px`);
 
         percent.textContent = `${Math.round(zoom * 100)}%`;
         percent.title = fitted && !isSame(zoom, 1) ? advancedTexts.actualSize : advancedTexts.fit;

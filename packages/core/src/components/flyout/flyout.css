@@ -1,5 +1,5 @@
 /*
- * What stands on the page has the size of the compact part, --compact, from Flyout.ts. The body holds the content; expanded,
+ * What stands on the page has the size of the compact part, --_pk-compact, from Flyout.ts. The body holds the content; expanded,
  * it lies above the page, at the same place.
  */
 .pk-flyout {
@@ -12,11 +12,11 @@
 }
 
 .pk-flyout:is([data-direction="bottom"], [data-direction="top"]):not([data-disabled]) {
-    height: var(--compact, var(--pk-height-bar));
+    height: var(--_pk-compact, var(--pk-height-bar));
 }
 
 .pk-flyout:is([data-direction="right"], [data-direction="left"]):not([data-disabled]) {
-    width: var(--compact, auto);
+    width: var(--_pk-compact, auto);
 }
 
 .pk-flyout-body {

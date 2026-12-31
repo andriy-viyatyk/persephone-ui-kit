@@ -35,6 +35,7 @@ summary: "Shows a picture or a drawing that the user can zoom and move: a photo,
 - `pointAt(event)`: The place of the picture under the mouse.
 - `toPng(scale)`: A Promise of a Blob. Fails when the picture comes from another server that doesn't allow it.
 - `zoom, isFitted, imageSize`: How it is shown at the moment.
+- `focus()`: Gives it the keyboard, so that its keys work without a click.
 - `update({ … }), dispose()`: Changes the options that are given; ends it.
 - `Mouse`: The wheel zooms where the mouse is, every button drags the picture, a double click changes between all of it and its own size.
 - `Keys`: + and − zoom, 0 shows all of it, 1 its own size, arrows move it when it is larger than the viewport.
@@ -54,6 +55,7 @@ class ImageViewport {
     showPoint(point: { x: number; y: number; }, zoom?: number): void;
     pointAt(event: { clientX: number; clientY: number; }): { x: number; y: number; };
     toPng(scale?: number): Promise<Blob>;
+    focus(): void;
 }
 
 interface ImageViewportProps {

@@ -31,7 +31,7 @@ export const tree: Story = {
         { name: "loadItems(branch)", description: "Called when an open branch with hasItems has no items, also when it was opened in a search, and to try again. It returns a promise with the items, which the tree keeps. Or nothing, when the page loads and keeps them: the spinner stays until the next update({ items }). When the branch has neither items nor loading nor error then, for example because its loading was given up, the page is asked again." },
         { name: "expanded", description: "An array with the values of the open branches, or “all”. tree.expanded is always the current array. Give it once, or keep what onExpandedChange says: an old one in update closes and opens what the user has changed." },
         { name: "onExpandedChange(expanded)", description: "Branches were opened or closed. Not called for what a search opens, nor after update." },
-        { name: "openBranches", description: "true: a double click or Enter on a branch calls onOpen too, instead of opening and closing it." },
+        { name: "branchesOpenAsItems", description: "true: a double click or Enter on a branch calls onOpenItem too, instead of opening and closing it." },
         { name: "compact", description: "true: lower rows with the same text, 22 pixels instead of 26. For a list too." },
         { name: "scrollbar", description: "“always”: it is always seen. Without it only while the mouse is on the tree. For a list too." },
         { name: "rowHeight", description: "The height of a row in pixels, when none of these fits. For a list too." },
@@ -83,7 +83,7 @@ const requests = new Tree({
     expanded: ["Stations"],
     value: "One station",
     onChange: (value) => (result.textContent = "Selected: " + value),
-    onOpen: (item) => (result.textContent = "Opened: " + item.label),
+    onOpenItem: (item) => (result.textContent = "Opened: " + item.label),
 });
 root.querySelector(".pk-panel-body").append(requests.mount());
 
@@ -269,7 +269,7 @@ const contents = new Tree({
         { ...topic("First steps", "Install", "The first station"), section: true },
         { value: "More", label: "More", section: true, items: [topic("Stations", "Add", "Rename"), topic("Reports", "By day", "By month")] },
     ],
-    onOpen: (item) => (root.querySelector(".result").textContent = "Opened: " + item.label),
+    onOpenItem: (item) => (root.querySelector(".result").textContent = "Opened: " + item.label),
 });
 root.querySelector(".pk-panel").append(contents.mount());`,
         },

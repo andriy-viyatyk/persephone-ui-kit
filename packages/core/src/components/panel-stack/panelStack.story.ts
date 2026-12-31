@@ -18,12 +18,14 @@ export const panelStack: Story = {
     api: [
         { name: "<details class=\"pk-panel\">", description: "One collapsible panel. With the attribute open it is open at the beginning." },
         { name: "<summary class=\"pk-panel-header\">", description: "Its header, the first element in it. It has the arrow by itself; the rest is as in every header: pk-panel-title, and pk-push for what goes to the right end." },
-        { name: "PanelStack: panels", description: "The panels from top to bottom. To add or remove one, give a new array with update({ panels }); the content of the others stays." },
-        { name: "PanelStack: value", description: "The value of the open panel. Without it the first one is open. stack.value is always the current one." },
-        { name: "PanelStack: onChange(value)", description: "The user has opened another panel. Not called after update." },
+        { name: "PanelStack: items", description: "The panels from top to bottom. To add or remove one, give a new array with update({ items }); the content of the others stays." },
+        { name: "PanelStack: value", description: "The value of the open panel. Without it, or with null, the first one is open. stack.value is always the current one, null without panels." },
+        { name: "PanelStack: onChange(value, panel)", description: "The user has opened another panel. Not called after update." },
+        { name: "PanelStack: focus()", description: "Goes to the header of the open panel. For what is in it, call focus() of that." },
         { name: "Panel: value, label", description: "What tells it from the others, and its title." },
         { name: "Panel: content", description: "An element, or a function that makes it when it is needed." },
-        { name: "Panel: icon, tooltip", description: "The name of an icon, or an element; and more than the title says." },
+        { name: "Panel: icon, tooltip", description: "The name of an icon, or an element; and more than the title says, a text or a function that makes it when it is shown." },
+        { name: "Panel: name", description: "Written as data-name on the panel, for tests and agents." },
         { name: "Panel: actions", description: "One or several elements at the right end of the header, such as icon buttons or a tag. A click on a button there doesn't open or close the panel." },
         { name: "Panel: padding", description: "true: the content keeps a distance to the edges, for a text or a form. A list reaches them." },
         { name: "Keys", description: "Tab goes from header to header, Enter or Space opens." },
@@ -54,7 +56,7 @@ about.textContent = "12 stations by the sea and in the mountains. They answer ev
 
 const sidebar = new PanelStack({
     value: "stations",
-    panels: [
+    items: [
         { value: "stations", label: "Stations", icon: "home", actions: [button("refresh", "Refresh"), button("plus", "Add a station")],
             content: list("Stations", "home", "Airport", "Castle hill", "Harbour", "Lighthouse", "University") },
         { value: "bookmarks", label: "Bookmarks", icon: "bookmark", actions: count, content: list("Bookmarks", "bookmark", "Radar", "Tides", "Warnings") },

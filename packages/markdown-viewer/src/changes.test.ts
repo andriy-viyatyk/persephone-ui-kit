@@ -194,8 +194,8 @@ describe("a block that gets longer", () => {
     test("its buttons are asked again; the same ones stay and do what they do now", () => {
         const opened = vi.fn();
         const blockButtons = ({ text }: MarkdownBlock): BlockButton[] => [
-            { icon: "open-link", title: "Open", onClick: () => opened(text) },
-            ...(text.length > 5 ? [{ icon: "save" as const, title: "Save", onClick: () => {} }] : []),
+            { icon: "open-link", label: "Open", onClick: () => opened(text) },
+            ...(text.length > 5 ? [{ icon: "save" as const, label: "Save", onClick: () => {} }] : []),
         ];
         const { root, find, write } = show("```js\na", { blockButtons });
         const open = find("[title=Open]");
