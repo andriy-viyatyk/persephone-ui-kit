@@ -1049,8 +1049,9 @@ export function validateFooterRows<R>(footerRows: unknown): readonly R[] | undef
                 `Omit it for no footer.`,
         );
     }
-    if (footerRows) refuseNullRow("footerRows", footerRows);
-    return footerRows;
+    const rows = footerRows as readonly R[] | undefined;
+    if (rows) refuseNullRow("footerRows", rows);
+    return rows;
 }
 
 export function validateHeight(

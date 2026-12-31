@@ -1,6 +1,6 @@
 import { dateInMonth, fromDay, isDate, monthName, monthOf, shiftMonth, toDay, today, weekdayOf } from "../../dates/dates.js";
 import { hasDays, monthInside } from "../../dates/dayRules.js";
-import { checkRange, isWhole, rangeToward, startOf, type DateRange, type OpenDateRange, type RangeRules } from "../../dates/ranges.js";
+import { checkRange, hasNoStart, isWhole, rangeToward, startOf, type DateRange, type OpenDateRange, type RangeRules } from "../../dates/ranges.js";
 import { setAttribute } from "../../label.js";
 import { texts } from "../../texts.js";
 import { endsOf, EndsSwitch, type Ends } from "../segmented-control/EndsSwitch.js";
@@ -123,7 +123,7 @@ export class DualCalendar<OpenEnded extends boolean = false> extends CalendarBas
         const fits = (months: TwoMonths): boolean => months[0] < months[1] && months.every((month) => hasDays(month, props));
         // A set end stands in its own month, with the open side beside it.
         const isOpen = range !== null && !isWhole(range);
-        const goesBack = isOpen ? range.from === null : props.spareMonth === "previous";
+        const goesBack = isOpen ? hasNoStart(range) : props.spareMonth === "previous";
         const [wanted, other] = goesBack ? [previous, next] : [next, previous];
         if (fits(wanted) || !fits(other)) return wanted[0] < wanted[1] ? wanted : other;
         return other;

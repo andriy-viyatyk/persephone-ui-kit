@@ -43,6 +43,11 @@ export function isWhole(range: OpenDateRange): range is DateRange {
     return range.from !== null && range.to !== null;
 }
 
+/** It has no first day: until March 5. */
+export function hasNoStart(range: OpenDateRange): boolean {
+    return range.from === null;
+}
+
 /** The first end that there is. */
 export function startOf({ from, to }: OpenDateRange): string {
     return (from ?? to)!;

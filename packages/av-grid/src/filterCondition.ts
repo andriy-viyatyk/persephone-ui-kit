@@ -93,7 +93,7 @@ function readRange(given: Record<string, unknown>, where: string, column: Condit
     if (period !== undefined && period !== null && typeof period !== "string") {
         fail(`\`${where}.period\` must be the id of a period, such as "last-month", but was ${describe(period)}.`);
     }
-    const known = period ? periodOf(period, column) : undefined;
+    const known = period ? periodOf(period as string, column) : undefined;
     const { from = null, to = null } = (known ? daysOf(known) : given) as { from?: unknown; to?: unknown };
     if (from === null && to === null) {
         if (period) fail(`\`${where}.period\` is "${period}", which is none of the periods of this column, and there is no \`from\` or \`to\`.`);

@@ -1,0 +1,20 @@
+{
+    // The source as a program compiles it that isn't strict, as Persephone: with null checks, which it has for a part of its folders.
+    "extends": "./tsconfig.json",
+    "compilerOptions": {
+        "incremental": true,
+        "tsBuildInfoFile": "node_modules/.cache/tsc/nulls.tsbuildinfo",
+        "strict": false,
+        "noImplicitAny": true,
+        "strictNullChecks": true,
+        "noUncheckedIndexedAccess": false,
+        "paths": {
+            "@persephone-ui/render-grid": ["./packages/render-grid/src/index.ts"],
+            "@persephone-ui/core": ["./packages/core/src/index.ts"],
+            "@persephone-ui/av-grid": ["./packages/av-grid/src/index.ts"],
+            "@persephone-ui/markdown-viewer": ["./packages/markdown-viewer/src/index.ts"]
+        }
+    },
+    "include": [],
+    "files": ["packages/av-grid/src/index.ts", "packages/markdown-viewer/src/index.ts"]
+}

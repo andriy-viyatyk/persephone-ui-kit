@@ -3,7 +3,7 @@ import { toCsv } from "@persephone-ui/core";
 /** The cells of a table as rows of the same length. A cell over several columns or rows stands in its first place, the others are empty. */
 function cellsOf(table: HTMLTableElement): (HTMLTableCellElement | undefined)[][] {
     const rows = [...table.rows];
-    const grid: (HTMLTableCellElement | undefined)[][] = rows.map(() => []);
+    const grid = rows.map((): (HTMLTableCellElement | undefined)[] => []);
     rows.forEach((row, top) => {
         let left = 0;
         for (const cell of row.cells) {
@@ -31,7 +31,7 @@ export function tableToMarkdown(table: HTMLTableElement): string {
     const cells = cellsOf(table);
     if (!cells[0]?.length) return "";
     // Markdown has no table without a header.
-    if (!cells[0].some((cell) => cell?.localName === "th")) cells.unshift(cells[0].map(() => undefined));
+    if (!cells[0].some((cell) => cell?.localName === "th")) cells.unshift(cells[0].map((): undefined => undefined));
     const rows = cells.map((row) => row.map((cell) => (cell ? inLine(markdown(cell)).replaceAll("|", "\\|") : "")));
     const widths = rows[0]!.map((_, x) => Math.min(MAX_FILLED, Math.max(3, ...rows.map((row) => row[x]!.length))));
     const lines = widths.map((width, x) => {

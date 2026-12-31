@@ -81,7 +81,7 @@ import type { ColumnRef } from "./WriteModel.js";
 const NO_EDIT = {
     rowKey: "",
     columnKey: "",
-    value: undefined,
+    value: undefined as unknown,
     openedBy: "key" as EditOrigin,
     changed: false,
 };

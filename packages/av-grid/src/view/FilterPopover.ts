@@ -21,8 +21,8 @@ const FUNNEL = '[data-type="filter-button"]';
 function headerFor<R>(model: AVGridModel<R>, columnKey: string): Element | undefined {
     const root = model.renderModel?.gridRef.current;
     // Compared and not selected: a key can have every character that a property can.
-    const cells = root?.querySelectorAll('[data-type="header-cell"]') ?? [];
-    return Array.from(cells).find((cell) => cell.getAttribute("data-column-key") === columnKey);
+    if (!root) return undefined;
+    return Array.from(root.querySelectorAll('[data-type="header-cell"]')).find((cell) => cell.getAttribute("data-column-key") === columnKey);
 }
 
 function funnelFor<R>(model: AVGridModel<R>, columnKey: string): Element | undefined {

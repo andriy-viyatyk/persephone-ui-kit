@@ -11,5 +11,5 @@ const tsc = (project) =>
 
 let isGood = true;
 for (const name of ["render-grid", "core", "av-grid", "markdown-viewer"]) isGood = (await tsc(`packages/${name}/tsconfig.build.json`)) && isGood;
-const rest = await Promise.all([tsc("tsconfig.json"), tsc("tsconfig.tests.json")]);
+const rest = await Promise.all([tsc("tsconfig.json"), tsc("tsconfig.tests.json"), tsc("tsconfig.loose.json"), tsc("tsconfig.nulls.json")]);
 process.exitCode = isGood && rest.every(Boolean) ? 0 : 1;

@@ -112,7 +112,10 @@ export class ChangeModel<R> {
             .sort((a, b) => (place(a) === place(b) ? 0 : place(a) - place(b)))
             .map((row) => row.row);
         const deletedRows = this.stillDeleted(changes);
-        const addedColumns = changes.addedColumns.flatMap((c) => columns.get(String(c.key)) ?? []);
+        const addedColumns = changes.addedColumns.flatMap((c): Column<R>[] => {
+            const column = columns.get(String(c.key));
+            return column ? [column] : [];
+        });
         const deletedColumns = changes.deletedColumns.filter((c) => !columns.has(String(c.key)));
 
         const lists = [edits, addedRows, deletedRows, addedColumns, deletedColumns];

@@ -9,12 +9,14 @@ export const iconButton: Story = {
         "Always with aria-label and title: nobody can guess every icon.",
         "Only for icons that are widely known, such as close, refresh, copy. Otherwise take a button with a text.",
         "It has no ground of its own, so several of them stay quiet beside each other.",
+        "aria-pressed for what the button switches on and off. A tone when it only shows that something is there, such as a bookmark or a sound.",
     ],
     api: [
         { name: "pk-icon-button", description: "The button, square, with one icon in it." },
         { name: 'data-size="small"', description: "24 px instead of 26." },
         { name: 'data-variant="danger"', description: "Turns red under the mouse." },
         { name: 'aria-pressed="true"', description: "Switched on." },
+        { name: "data-tone", description: "accent, success, warning, danger or info: a state that the icon shows, such as a bookmark that is set." },
         { name: "disabled", description: "As in HTML." },
     ],
     examples: [
@@ -43,6 +45,14 @@ export const iconButton: Story = {
 <button class="pk-icon-button" aria-pressed="false" aria-label="Filter" title="Filter"><svg data-icon="filter-table"></svg></button>
 <button class="pk-icon-button" aria-pressed="false" aria-label="Pin" title="Pin"><svg data-icon="pin"></svg></button>`,
             run: pressable,
+        },
+        {
+            title: "With a state",
+            layout: "row",
+            html: `
+<button class="pk-icon-button" data-tone="accent" aria-label="Edit bookmark" title="Edit bookmark"><svg data-icon="star-filled"></svg></button>
+<button class="pk-icon-button" data-tone="accent" aria-label="Mute" title="Mute"><svg data-icon="volume"></svg></button>
+<button class="pk-icon-button" data-tone="warning" aria-label="Show problems" title="Show problems"><svg data-icon="warning"></svg></button>`,
         },
     ],
 };

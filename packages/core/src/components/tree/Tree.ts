@@ -325,7 +325,7 @@ export class Tree<Item extends TreeItem = TreeItem> extends List<Item, TreeProps
         }
         this.refresh();
         // The nearest one that is still there
-        for (let at = active; at && this.active < 0; at = this.places.get(at.value)?.parent) {
+        for (let at: Item | undefined = active; at && this.active < 0; at = this.places.get(at.value)?.parent) {
             const index = this.indexOf(at.value);
             if (index >= 0) this.moveTo(index);
         }

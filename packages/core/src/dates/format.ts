@@ -1,6 +1,6 @@
 import { checkDate, dateDefaults, isDate } from "./dates.js";
 import { texts } from "../texts.js";
-import { isWhole, startOf, type DateRange, type OpenDateRange } from "./ranges.js";
+import { hasNoStart, isWhole, startOf, type DateRange, type OpenDateRange } from "./ranges.js";
 
 export type DatePart = "year" | "month" | "day";
 
@@ -57,7 +57,7 @@ export const RANGE_SIGN = " – ";
 export function formatRange(range: OpenDateRange | null, format: string = dateDefaults.format): string {
     if (range === null) return "";
     if (isWhole(range)) return formatDate(range.from, format) + RANGE_SIGN + formatDate(range.to, format);
-    return (range.from === null ? texts.toDate : texts.fromDate).replace("{date}", formatDate(startOf(range), format));
+    return (hasNoStart(range) ? texts.toDate : texts.fromDate).replace("{date}", formatDate(startOf(range), format));
 }
 
 /** Two dates with anything between them, or one, which is a range of one day. Read as in `parseDate`. */

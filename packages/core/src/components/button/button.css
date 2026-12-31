@@ -81,6 +81,12 @@
     color: var(--pk-text-strong);
 }
 
+/* A state, not switched on or off: only the icon has a colour. */
+.pk-icon-button[data-tone],
+.pk-icon-button[data-tone]:hover {
+    color: var(--tone);
+}
+
 /* Variants */
 .pk-button[data-variant="primary"] {
     --ground: var(--pk-accent);
