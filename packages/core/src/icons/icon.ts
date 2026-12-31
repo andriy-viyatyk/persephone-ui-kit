@@ -12,6 +12,11 @@ export function icon(name: IconName): SVGSVGElement {
     return svg;
 }
 
+/** For an option that is the name of an icon or an element. */
+export function iconElement(from: IconName | Element): Element {
+    return typeof from === "string" ? icon(from) : from;
+}
+
 /** Draws the icons that were written in HTML as `<svg data-icon="save"></svg>`. Call it again after adding HTML. */
 export function fillIcons(root: ParentNode = document): void {
     for (const svg of root.querySelectorAll<SVGSVGElement>("svg[data-icon]")) {

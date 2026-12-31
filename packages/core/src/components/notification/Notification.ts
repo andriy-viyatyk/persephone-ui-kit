@@ -1,4 +1,4 @@
-import { NO_LAYER, onModalChange, topModal } from "../../floating/layers.js";
+import { keepOnTop } from "../../floating/layers.js";
 import { icon, type IconName } from "../../icons/icon.js";
 import { texts } from "../../texts.js";
 import { View } from "../../view.js";
@@ -133,12 +133,11 @@ class Corner {
     private readonly root = document.createElement("div");
     private readonly more = document.createElement("div");
     private readonly items: Notification[] = [];
+    private takeAway: (() => void) | undefined;
 
     constructor() {
         const { root, more } = this;
         root.className = "pk-notifications";
-        root.popover = "manual";
-        root.setAttribute(NO_LAYER, "");
         more.className = "pk-notifications-more";
         root.append(more);
         root.addEventListener("pointerenter", () => this.items.forEach((item) => item.pause()));
@@ -147,7 +146,6 @@ class Corner {
         root.addEventListener("mousedown", (event) => {
             if (event.target instanceof Element && event.target.closest("button")) event.preventDefault();
         });
-        onModalChange(() => this.goToFront());
     }
 
     has(item: Notification): boolean {
@@ -157,7 +155,7 @@ class Corner {
     add(item: Notification): void {
         this.items.push(item);
         this.more.before(item.root);
-        this.goToFront();
+        this.takeAway ??= keepOnTop(this.root);
         this.arrange();
         if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
             item.root.animate({ transform: ["translateX(110%)", "none"] }, { duration: 200, easing: "ease-out" });
@@ -168,7 +166,9 @@ class Corner {
         this.items.splice(this.items.indexOf(item), 1);
         item.root.remove();
         this.arrange();
-        this.goToFront();
+        if (this.items.length > 0) return;
+        this.takeAway?.();
+        this.takeAway = undefined;
     }
 
     /** At most three: newer ones that stay before older ones, and at least one of those that go by themselves. */
@@ -184,17 +184,6 @@ class Corner {
         for (const item of this.items) item.root.hidden = waiting.includes(item);
         this.more.hidden = waiting.length === 0;
         this.more.textContent = texts.moreNotifications.replace("{count}", String(waiting.length));
-    }
-
-    /** Above an open dialog, and in it: outside of it nothing can be clicked. */
-    private goToFront(): void {
-        const { root } = this;
-        const host = topModal() ?? document.body;
-        if (this.items.length === 0) root.remove();
-        else if (root.parentElement !== host || !root.matches(":popover-open")) {
-            host.append(root);
-            root.showPopover();
-        }
     }
 }
 

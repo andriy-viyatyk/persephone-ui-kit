@@ -33,6 +33,7 @@ summary: "A list of actions behind a button, or at the mouse as a context menu."
 - `dispose()`: When it is no longer needed. Not necessary when its button is removed too.
 - `Item: label, onClick`: The text and what it does. The menu is closed before onClick is called.
 - `Item: icon, hotKey`: The name of an icon, or an element; and the key that does the same.
+- `Item: name`: Written as data-name on the item, for tests and agents.
 - `Item: disabled, danger`: Can't be used now; deletes something.
 - `Item: selected`: true: has a check mark. false: could have one.
 - `Item: startGroup, invisible`: Has a line above it; is left out.
@@ -46,6 +47,7 @@ class Menu {
     readonly isOpen: boolean;
     open(at?: Anchor): void;
     close(): void;
+    cancel(): void; // What Escape and a click on its button do.
     toggle(at?: Anchor): void;
 }
 
@@ -61,6 +63,7 @@ interface MenuProps {
 
 interface MenuItem {
     label: string;
+    name?: string;
     onClick?: () => void;
     icon?: IconName | Element;
     hotKey?: string;

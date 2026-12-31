@@ -8,6 +8,8 @@ export interface Layer {
     /** Closes because the user pressed somewhere else, so the focus goes where they pressed. */
     closeByPress(): void;
     close(): void;
+    /** On Escape, when it doesn't simply close then. */
+    cancel?(): void;
 }
 
 const layers: Layer[] = [];
@@ -55,9 +57,10 @@ export function topModal(): HTMLElement | undefined {
     return layers.findLast((layer) => layer.isModal)?.root;
 }
 
-/** Calls `listener` when another dialog is in front, or none any more. */
-export function onModalChange(listener: () => void): void {
+/** Calls `listener` when another dialog is in front, or none any more, until the returned function is called. */
+export function onModalChange(listener: () => void): () => void {
     modalListeners.add(listener);
+    return () => modalListeners.delete(listener);
 }
 
 /** Where to put something that lies above the page: outside of an open <dialog> it couldn't be used. */
@@ -67,6 +70,28 @@ export function layerHost(near: Element | null | undefined): Element {
 
 /** What lies above everything takes no part: a tooltip. */
 export const NO_LAYER = "data-no-layer";
+
+/**
+ * Keeps an element above everything, also above a dialog that opens later, until the returned function is called. It
+ * can be used there, and a press on it closes nothing.
+ */
+export function keepOnTop(element: HTMLElement): () => void {
+    element.popover = "manual";
+    element.setAttribute(NO_LAYER, "");
+    // In the dialog itself: outside of it nothing can be clicked.
+    const show = (): void => {
+        const host = topModal() ?? document.body;
+        if (element.parentElement === host && element.matches(":popover-open")) return;
+        host.append(element);
+        element.showPopover();
+    };
+    show();
+    const stop = onModalChange(show);
+    return () => {
+        stop();
+        element.remove();
+    };
+}
 
 function onPress(event: Event): void {
     if (event.target instanceof Node) pressed(event.target);
@@ -83,7 +108,9 @@ function pressed(target: Node): void {
 function onKeyDown(event: KeyboardEvent): void {
     if (event.key !== "Escape" || event.defaultPrevented || event.isComposing) return;
     event.preventDefault();
-    layers.at(-1)?.close();
+    const top = layers.at(-1);
+    if (top?.cancel) top.cancel();
+    else top?.close();
 }
 
 /** A press inside of a frame isn't reported here; that the frame has the focus now is. */

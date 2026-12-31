@@ -20,6 +20,11 @@ export interface PopoverProps extends FloatingProps {
     resizable?: boolean | "limit" | undefined;
     /** The user begins to drag the handle. */
     onResize?: (() => void) | undefined;
+    /**
+     * The user wants to close it: with Escape, its button, or a press somewhere else. It stays when this returns `false`,
+     * for example because something in it isn't saved.
+     */
+    onCancel?: (() => unknown) | undefined;
     /** `false`: the focus stays where it is, for example in an input with suggestions below it. */
     takesFocus?: boolean | undefined;
 }
@@ -38,6 +43,14 @@ export class Popover extends Floating<PopoverProps> {
     constructor(props: PopoverProps) {
         super(document.createElement("div"), props);
         this.mount();
+    }
+
+    override cancel(): void {
+        if (this.isOpen && this.props.onCancel?.() !== false) this.close();
+    }
+
+    override closeByPress(): void {
+        if (this.props.onCancel?.() !== false) super.closeByPress();
     }
 
     protected override onMount(): void {
@@ -127,7 +140,8 @@ export class Popover extends Floating<PopoverProps> {
         const last = event.shiftKey ? stops[0] : stops.at(-1);
         const leaves = !last || isSameStop(active, last) || (event.shiftKey && active === this.root);
         if (!leaves) return;
-        this.close();
+        if (this.props.onCancel?.() === false) return;
+        this.closeForTab();
         if (event.shiftKey) event.preventDefault(); // back is the button itself, which has the focus now
     }
 

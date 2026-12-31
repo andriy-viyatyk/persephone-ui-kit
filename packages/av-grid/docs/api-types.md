@@ -416,6 +416,7 @@ interface MenuItem {
     id?: string; // Tells the items of the grid apart, whatever their text is: they are listed in `docs/selection.md`
     items?: MenuItem[]; // Opens a menu beside it
     label: string;
+    name?: string; // Written as `data-name`, for tests and agents
     onClick?: () => void;
     icon?: IconName | Element; // The name of an icon, or an element
     hotKey?: string; // The key that does the same

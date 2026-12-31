@@ -26,6 +26,7 @@ export const popover: Story = {
         { name: "onResize", description: "The user begins to drag the handle." },
         { name: "takesFocus: false", description: "The focus stays where it is, for example in an input with suggestions below it." },
         { name: "onOpen, onClose", description: "Called after it opened, for example to load something, and after it closed for any reason." },
+        { name: "onCancel", description: "The user wants to close it with Escape, its button or a click somewhere else. It stays open when this returns false, for example because something in it isn’t saved." },
         { name: "open(), close(), toggle(), isOpen", description: "open(element) and open(event) open it beside an element or at the mouse, without a button." },
         { name: "update({ … })", description: "Changes the options that are given." },
         { name: "dispose()", description: "When it is no longer needed. Not necessary when its button is removed too." },

@@ -1,6 +1,8 @@
+import { endKey, focusToGiveBack, passOnFocus, watchInput } from "../../floating/lastInput.js";
 import { addLayer, asRestoring, removeLayer, restoreFocus, type Layer } from "../../floating/layers.js";
 import { isSameStop, tabStops } from "../../floating/tabStops.js";
-import { fillIcons, icon, type IconName } from "../../icons/icon.js";
+import { fillIcons, icon, iconElement, type IconName } from "../../icons/icon.js";
+import { setAttribute } from "../../label.js";
 import { texts } from "../../texts.js";
 import { View } from "../../view.js";
 
@@ -12,24 +14,30 @@ export interface DialogButton {
      */
     onClick?: (() => unknown) | undefined;
     variant?: "primary" | "danger" | undefined;
-    icon?: IconName | undefined;
+    /** The name of an icon, or an element. */
+    icon?: IconName | Element | undefined;
     disabled?: boolean | undefined;
     /** On the left, apart from the others. */
     atStart?: boolean | undefined;
+    /** Written as `data-name`, for tests and agents. */
+    name?: string | undefined;
 }
 
 export interface DialogProps {
     title: string;
-    icon?: IconName | undefined;
+    /** The name of an icon, or an element. */
+    icon?: IconName | Element | undefined;
     /** An element, the `content` of a <template>, or a text. */
     content?: Node | string | undefined;
-    /** The main action is the last one. */
+    /** The main action comes first, what only closes the dialog last. */
     buttons?: DialogButton[] | undefined;
     /** In pixels. Without it the dialog is as wide as its content, between 300 and 640. */
     width?: number | undefined;
     /** In pixels, for content that fills the dialog. Without it the dialog is as high as its content. */
     height?: number | undefined;
     onOpen?: (() => void) | undefined;
+    /** The user wants to close it without an answer: with Escape or the x. It stays when this returns `false`. */
+    onCancel?: (() => unknown) | undefined;
     /** However it was closed. */
     onClose?: (() => void) | undefined;
 }
@@ -46,11 +54,16 @@ export class Dialog extends View<DialogProps> implements Layer {
     private readonly titleElement = document.createElement("h2");
     private readonly body = document.createElement("div");
     private readonly footer = document.createElement("footer");
+    /** What the buttons are now. */
+    private readonly buttons = new Map<HTMLButtonElement, DialogButton>();
+    /** Those that wait until their work is done. */
+    private readonly waiting = new Set<HTMLButtonElement>();
     private focusBefore: Element | null = null;
     private opened = false;
 
     constructor(props: DialogProps) {
         super(document.createElement("dialog"), props);
+        watchInput();
         this.mount();
     }
 
@@ -61,7 +74,7 @@ export class Dialog extends View<DialogProps> implements Layer {
     open(): void {
         if (this.opened) return;
         this.opened = true;
-        this.focusBefore = document.activeElement;
+        this.focusBefore = focusToGiveBack();
         document.body.append(this.root);
         fillIcons(this.root);
         asRestoring(() => this.dialog.showModal());
@@ -74,11 +87,18 @@ export class Dialog extends View<DialogProps> implements Layer {
         if (!this.opened) return;
         this.opened = false;
         removeLayer(this);
+        endKey();
+        passOnFocus(this.root, this.focusBefore);
         asRestoring(() => this.dialog.close());
         this.root.remove();
         restoreFocus(this.focusBefore);
         this.focusBefore = null;
         this.props.onClose?.();
+    }
+
+    /** What Escape and the x do. */
+    cancel(): void {
+        if (this.opened && this.props.onCancel?.() !== false) this.close();
     }
 
     override dispose(): void {
@@ -109,10 +129,13 @@ export class Dialog extends View<DialogProps> implements Layer {
         this.listen(root, "cancel", (event) => {
             if (event.target !== root) return; // the one of a file input comes here too
             event.preventDefault();
-            this.close();
+            this.cancel();
         });
+        // Chromium closes it on the second Escape, whatever one does. When it has to stay, it opens again.
         this.listen(root, "close", (event) => {
-            if (event.target === root && !this.dialog.open) this.close();
+            if (event.target !== root || this.dialog.open) return;
+            this.cancel();
+            if (this.opened) asRestoring(() => this.dialog.showModal());
         });
         this.listen(root, "keydown", (event) => this.onKeyDown(event));
         // A click beside it doesn't take the focus out of a field either.
@@ -135,7 +158,7 @@ export class Dialog extends View<DialogProps> implements Layer {
     }
 
     private showHeader(): void {
-        const { title, icon: name } = this.props;
+        const { title, icon: own } = this.props;
         this.titleElement.textContent = title;
         const close = document.createElement("button");
         close.type = "button";
@@ -143,8 +166,8 @@ export class Dialog extends View<DialogProps> implements Layer {
         close.title = texts.close;
         close.setAttribute("aria-label", texts.close);
         close.append(icon("close"));
-        close.onclick = () => this.close();
-        this.header.replaceChildren(...(name ? [icon(name)] : []), this.titleElement, close);
+        close.onclick = () => this.cancel();
+        this.header.replaceChildren(...(own ? [iconElement(own)] : []), this.titleElement, close);
     }
 
     private showContent(): void {
@@ -162,45 +185,65 @@ export class Dialog extends View<DialogProps> implements Layer {
 
     private showButtons(): void {
         const { buttons = [] } = this.props;
-        const focused = [...this.footer.children].indexOf(document.activeElement as Element);
-        this.footer.replaceChildren(...buttons.map((button) => this.buttonElement(button)));
+        const elements = [...this.buttons.keys()];
+        const focused = elements.indexOf(document.activeElement as HTMLButtonElement);
+        // The elements stay: one that the mouse is just pressing would lose the click.
+        for (const element of elements.slice(buttons.length)) {
+            this.buttons.delete(element);
+            element.remove();
+        }
+        buttons.forEach((button, index) => {
+            const element = elements[index] ?? this.addButton();
+            this.buttons.set(element, button);
+            this.showButton(element);
+        });
         this.footer.hidden = buttons.length === 0;
-        // Changed while one of them had the focus: it goes to the one in its place, or else Escape would do nothing.
-        if (focused >= 0) this.focus(this.footer.children[focused] as HTMLElement | undefined);
+        // The one that had the focus is gone or can't be used now: Escape would do nothing.
+        const kept = elements[focused];
+        if (focused >= 0 && !(kept?.isConnected && !kept.disabled)) this.focus(undefined);
     }
 
-    private buttonElement(button: DialogButton): HTMLButtonElement {
+    private addButton(): HTMLButtonElement {
         const element = document.createElement("button");
         element.type = "button";
         element.className = "pk-button";
-        element.disabled = button.disabled ?? false;
-        if (button.variant) element.dataset.variant = button.variant;
-        element.toggleAttribute("data-start", button.atStart ?? false);
-        element.append(...(button.icon ? [icon(button.icon)] : []), button.label);
-        element.onclick = () => void this.press(button, element);
+        element.onclick = () => void this.press(element);
+        this.footer.append(element);
         return element;
     }
 
-    private async press(button: DialogButton, element: HTMLButtonElement): Promise<void> {
-        const answer = button.onClick?.();
+    private showButton(element: HTMLButtonElement): void {
+        const button = this.buttons.get(element);
+        if (!button) return;
+        const isWaiting = this.waiting.has(element);
+        element.disabled = isWaiting || (button.disabled ?? false);
+        setAttribute(element, "data-variant", button.variant);
+        setAttribute(element, "data-name", button.name);
+        element.toggleAttribute("data-start", button.atStart ?? false);
+        const parts: (Node | string)[] = [button.label];
+        if (isWaiting) {
+            const spinner = document.createElement("span");
+            spinner.className = "pk-spinner";
+            parts.unshift(spinner);
+        } else if (button.icon) parts.unshift(iconElement(button.icon));
+        element.replaceChildren(...parts);
+    }
+
+    private async press(element: HTMLButtonElement): Promise<void> {
+        const answer = this.buttons.get(element)?.onClick?.();
         if (!(answer instanceof Promise)) {
             if (answer !== false) this.close();
             return;
         }
-        const spinner = document.createElement("span");
-        spinner.className = "pk-spinner";
-        const ownIcon = element.querySelector("svg");
-        ownIcon?.remove();
-        element.prepend(spinner);
-        element.disabled = true;
+        this.waiting.add(element);
+        this.showButton(element);
         this.focus(undefined); // a disabled button would lose it to the page
         try {
             if ((await answer) !== false) this.close();
         } finally {
             // It goes on when it is still open: the value was wrong, or the work failed. The page gets the error.
-            if (ownIcon) spinner.replaceWith(ownIcon);
-            else spinner.remove();
-            element.disabled = false;
+            this.waiting.delete(element);
+            this.showButton(element);
             if (this.opened && document.activeElement === this.root) element.focus();
         }
     }

@@ -29,6 +29,7 @@ summary: "A small panel beside a button, with anything in it: settings, a filter
 - `onResize`: The user begins to drag the handle.
 - `takesFocus: false`: The focus stays where it is, for example in an input with suggestions below it.
 - `onOpen, onClose`: Called after it opened, for example to load something, and after it closed for any reason.
+- `onCancel`: The user wants to close it with Escape, its button or a click somewhere else. It stays open when this returns false, for example because something in it isn’t saved.
 - `open(), close(), toggle(), isOpen`: open(element) and open(event) open it beside an element or at the mouse, without a button.
 - `update({ … })`: Changes the options that are given.
 - `dispose()`: When it is no longer needed. Not necessary when its button is removed too.
@@ -38,6 +39,7 @@ summary: "A small panel beside a button, with anything in it: settings, a filter
 ```ts
 class Popover {
     constructor(props: PopoverProps);
+    cancel(): void; // What Escape and a click on its button do.
     readonly isOpen: boolean;
     open(at?: Anchor): void;
     close(): void;
@@ -51,6 +53,7 @@ interface PopoverProps {
     maxHeight?: number;
     resizable?: boolean | "limit";
     onResize?: () => void;
+    onCancel?: () => unknown;
     takesFocus?: boolean;
     button?: HTMLElement;
     placement?: Placement;

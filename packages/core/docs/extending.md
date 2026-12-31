@@ -61,8 +61,12 @@ Exports of `@persephone-ui/core`, for a component that should behave like those 
 | `showLabel(element, label, onClick)` | The option `label`, an element or a text, as the name for a screen reader. Returns a function that ends it |
 | `setAttribute(element, name, value)` | `undefined` takes the attribute away |
 | `searchWords(text)`, `hasWords(text, words)` | A search as in all lists: all words, in any order, small or capital letters |
+| `focusToGiveBack(button?)` | What has to get the focus back from something that opens now: what has it, or the text in which the user was writing before they pressed the button |
 | `restoreFocus(element)` | Gives the focus back without opening a tooltip |
+| `isRestoringFocus()` | The focus comes back from something that was closed: a field that opens a list when it gets the focus doesn't open it now |
 | `isBehindLayers(element)`, `hasLayerAbove(layer)` | Whether something open lies above it: then Escape and other keys aren't for it |
+| `addLayer(layer)`, `removeLayer(layer)` | Something of your own that lies above the page: Escape and a press beside it close it in the right order. `Layer` in the types says what it needs |
+| `keepOnTop(element)` | Keeps an element above everything, also above a dialog that opens later, for example the sign that a recording runs. Returns a function that ends it |
 | `swallowSecondClick(event)` | Something closes with a click: the second click of a double click doesn't hit what was behind it |
 | `CLEAR_EVENT` | Comes to an input before its x empties it. A component with a value of its own calls `preventDefault()` and clears that |
 | `showArrow(row, icon)` | The arrow in front of the text in a row of a list, or its empty place with “nothing” |

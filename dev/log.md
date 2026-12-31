@@ -5,6 +5,12 @@ with the same title (`git log --grep "<title>"`).
 
 ## 2026-12-31
 
+### What lies above the page: hooks for Persephone, order of dialog buttons
+- Found while Persephone's popovers, menus, tooltips, dialogs, notifications and progress moved over. `onCancel` keeps a dialog or popover open,
+  the focus goes back to the text the user was writing in, buttons and menu items have a `name`; `addLayer` and others are exported.
+- In a dialog the main action is the first button and "Cancel" the last one, as in Windows.
+- 2,596 unit tests; the parts were tried by mouse and keyboard in Persephone, in two themes.
+
 ### Input in a box, focus of the segmented control
 - Found while Persephone's small controls moved over. A text in a box has the distance that it has without one, and the box has a natural width.
 - New items of a `SegmentedControl` leave the focus on the chosen segment.

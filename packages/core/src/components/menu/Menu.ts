@@ -1,9 +1,11 @@
 import { Floating, type FloatingProps } from "../../floating/Floating.js";
-import { icon, type IconName } from "../../icons/icon.js";
+import { icon, iconElement, type IconName } from "../../icons/icon.js";
 import { TypeAhead } from "../../typeAhead.js";
 
 export interface MenuItem {
     label: string;
+    /** Written as `data-name`, for tests and agents. */
+    name?: string | undefined;
     onClick?: () => void;
     /** The name of an icon, or an element. */
     icon?: IconName | Element | undefined;
@@ -284,7 +286,7 @@ export class Menu extends Floating<MenuProps> {
             // Not prevented: the focus is on the button again, and Tab goes on from there.
             let menu: Menu = this;
             while (menu.parent) menu = menu.parent;
-            menu.close();
+            menu.closeForTab();
             return;
         }
         if (event.ctrlKey || event.altKey || event.metaKey) return;
@@ -376,9 +378,10 @@ function rowElement(item: MenuItem, hasIcons: boolean): HTMLElement {
     if (item.selected !== undefined) row.setAttribute("aria-checked", String(item.selected));
     if (item.disabled) row.setAttribute("aria-disabled", "true");
     if (item.danger) row.dataset.variant = "danger";
+    if (item.name) row.dataset.name = item.name;
     if (hasIcons) {
         const place = span("pk-menu-icon");
-        if (item.icon) place.append(typeof item.icon === "string" ? icon(item.icon) : item.icon);
+        if (item.icon) place.append(iconElement(item.icon));
         row.append(place);
     }
     row.append(span("pk-menu-label", item.label));

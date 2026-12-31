@@ -1,4 +1,4 @@
-import { addLayer, asRestoring, removeLayer, restoreFocus, type Layer } from "../../floating/layers.js";
+import { addLayer, asRestoring, onModalChange, removeLayer, restoreFocus, topModal, type Layer } from "../../floating/layers.js";
 import { texts } from "../../texts.js";
 
 export interface ProgressOptions {
@@ -35,13 +35,24 @@ export function showProgress<T>(
     const row = new Row(options);
     const running = typeof work === "function" ? work(row) : work;
     const { over } = options;
+    const dialogBefore = topModal();
     let cover: Cover | undefined;
-    const timer = setTimeout(() => {
+    let stopWaiting: (() => void) | undefined;
+    const show = (): void => {
+        stopWaiting?.();
+        const dialog = topModal();
+        // The work itself has asked something: covered, the question couldn't be answered.
+        if (!over && dialog && dialog !== dialogBefore && !covers.has(over)) {
+            stopWaiting = onModalChange(show);
+            return;
+        }
         cover = covers.get(over) ?? new Cover(over);
         cover.add(row);
-    }, DELAY);
+    };
+    const timer = setTimeout(show, DELAY);
     const end = (): void => {
         clearTimeout(timer);
+        stopWaiting?.();
         cover?.remove(row);
     };
     running.then(end, end);

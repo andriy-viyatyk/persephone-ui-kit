@@ -30,6 +30,7 @@ export const menu: Story = {
         { name: "dispose()", description: "When it is no longer needed. Not necessary when its button is removed too." },
         { name: "Item: label, onClick", description: "The text and what it does. The menu is closed before onClick is called." },
         { name: "Item: icon, hotKey", description: "The name of an icon, or an element; and the key that does the same." },
+        { name: "Item: name", description: "Written as data-name on the item, for tests and agents." },
         { name: "Item: disabled, danger", description: "Can't be used now; deletes something." },
         { name: "Item: selected", description: "true: has a check mark. false: could have one." },
         { name: "Item: startGroup, invisible", description: "Has a line above it; is left out." },

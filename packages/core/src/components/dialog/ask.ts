@@ -33,7 +33,6 @@ export function ask(options: AskOptions): Promise<boolean> {
             icon: options.icon,
             content: options.text,
             buttons: [
-                { label: options.cancel ?? texts.cancel },
                 {
                     label: options.action,
                     variant: options.danger ? "danger" : "primary",
@@ -41,6 +40,7 @@ export function ask(options: AskOptions): Promise<boolean> {
                         isChosen = true;
                     },
                 },
+                { label: options.cancel ?? texts.cancel },
             ],
             onClose: () => answer(isChosen),
         }).open();
@@ -87,7 +87,6 @@ export function askText(options: AskTextOptions): Promise<string | undefined> {
             content,
             width: 400,
             buttons: [
-                { label: options.cancel ?? texts.cancel },
                 {
                     label: options.action,
                     variant: "primary",
@@ -101,6 +100,7 @@ export function askText(options: AskTextOptions): Promise<string | undefined> {
                         return true;
                     },
                 },
+                { label: options.cancel ?? texts.cancel },
             ],
             onOpen: () => input.select(),
             onClose: () => answer(value),

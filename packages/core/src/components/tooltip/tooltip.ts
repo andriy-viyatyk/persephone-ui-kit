@@ -17,7 +17,9 @@ const contents = new WeakMap<Element, () => TooltipContent | Promise<TooltipCont
 
 /**
  * Gives an element a tooltip that is more than a text, or that is made when it is needed. A function may return a
- * promise; until it is there, the `title` of the element is shown. `undefined` takes the tooltip away.
+ * promise; until it is there, the `title` of the element is shown. When it returns `undefined`, for example because the
+ * text isn't cut off, the tooltip of what is around the element comes. `undefined` instead of a content takes the tooltip
+ * away.
  */
 export function setTooltip(
     element: Element,
@@ -72,6 +74,7 @@ class Tooltips {
         document.addEventListener("focusout", () => this.isByKeyboard && this.leave(), options);
         document.addEventListener("pointerdown", (event) => this.onPress(event), options);
         document.addEventListener("keydown", (event) => this.onKeyDown(event), options);
+        document.addEventListener("scroll", (event) => this.onScroll(event), options);
     }
 
     stop(): void {
@@ -82,6 +85,10 @@ class Tooltips {
     private onPointerOver(event: PointerEvent): void {
         if (event.pointerType === "touch" || !(event.target instanceof Element)) return;
         this.mouseX = event.clientX;
+        if (event.buttons !== 0) {
+            this.leave(); // something is being dragged
+            return;
+        }
         if (this.root.contains(event.target)) {
             clearTimeout(this.timer);
             return;
@@ -107,6 +114,11 @@ class Tooltips {
         this.isByKeyboard = true;
         // Ctrl+C copies from it.
         if (!event.ctrlKey && !event.metaKey) this.hide();
+    }
+
+    /** What it belongs to moves away, or is used for something else, as the rows of a long list are. */
+    private onScroll({ target }: Event): void {
+        if (this.isShown && target instanceof Node && target.contains(this.target ?? null)) this.hide();
     }
 
     private get isShown(): boolean {
@@ -162,7 +174,11 @@ class Tooltips {
                 },
                 () => {}, // the title stays
             );
-        } else this.showContent(target, content ?? title);
+        } else if (content ?? title) this.showContent(target, content ?? title);
+        else {
+            const outer = target.parentElement && this.ownerOf(target.parentElement);
+            if (outer) this.show(outer);
+        }
     }
 
     private showContent(target: Element, content: TooltipContent): void {

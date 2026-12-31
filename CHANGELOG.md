@@ -17,6 +17,13 @@ What changes for who uses the kit: a board, a page, Persephone. Newest first, by
 
 - `SegmentedControl`: new `items` no longer move the focus from the chosen segment to the first one.
 - Input in a box: a text that is at an end of the box has the same distance from the edge as in an input without a box, and in a row that is as wide as its content the box has the width of an input instead of none.
+- Dialog: the main action is the first button and “Cancel” the last one, as in Windows, also in `ask` and `askText`. The buttons of a page's own dialog stay in the order the page gives: change it there.
+- Dialog and popover: `onCancel`, which can keep it open when the user wants to close it. `update({ buttons })` keeps the button elements, so a click isn't lost.
+- Menu items and the buttons of a dialog have `name`, written as `data-name`.
+- Popover, menu and dialog: when a press on a button opened them while the user was writing, the focus goes back to that text, no longer to the button. Enter or Escape, held down, no longer goes on in what has the focus next.
+- Tooltip: when the function of `setTooltip` returns nothing, the tooltip of what is around the element comes. It goes away when its place scrolls, and doesn't come while something is dragged.
+- `showProgress` waits with its cover while the work itself asks something in a dialog.
+- New exports: `addLayer`, `removeLayer`, `isRestoringFocus`, `keepOnTop`.
 - Icon button: `data-tone` colours the icon for a state, with the new tone `accent`.
 
 This is the first version that can be copied. Changes before it aren't listed.
