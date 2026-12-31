@@ -28,15 +28,16 @@ persephone/ui-kit
 
 ## Steps
 
+Persephone moves over first, see [`persephone.md`](persephone.md); what is open here comes after it (user, 2026-12-31).
+
 - [x] **1. The board build**, here: minified files with relative imports, stylesheets, `VERSION.txt`, licenses, and the changelog. The pages for
       agents say how a board uses them.
 - [ ] **2. A trial:** a copy of the board Agent Chat with these files, in Persephone. In VS Code another, simpler board: only boards that need
       nothing special of Persephone run there, and Agent Chat needs its services.
 - [x] **3. The repository is public**, since 2026-12-31. Files and history were searched for private data first.
-- [ ] **4. Persephone:** the submodule, the build into `assets/ui-kit/`, a call that copies packages into a board and updates them, the template
+- [ ] **4. Persephone:** the build into `assets/ui-kit/`, a call that copies packages into a board and updates them, the template
       for new boards, the guide for agents "build a board in the style of Persephone".
-- [ ] **5. Persephone's own components**, one by one, behind its `uikit` views.
-- [ ] **6. npm**, when the interfaces have settled; then the old packages `av-grid` and `av-render-grid` are deprecated.
+- [ ] **5. npm**, when the interfaces have settled; then the old packages `av-grid` and `av-render-grid` are deprecated.
 
 ## To know for the steps
 
@@ -44,7 +45,5 @@ persephone/ui-kit
   (300 KB) are added when they are needed. Not everything at first, because agents forget to delete what they don't use.
 - The commit of the kit is pushed before Persephone's pointer to it. Persephone's builds on GitHub have to fetch submodules
   (`publish.yml`, `linux-ci.yml`, `linux-distros.yml`), and `publish.yml` uses Node 20, while the kit asks for 24.
-- Persephone's TypeScript isn't strict and the kit's is. Check first whether Persephone can compile the source, or has to use the types that
-  the kit builds.
 - Persephone's lint, its document checks and the watcher of its dev server have to leave the submodule out where they don't belong.
 - Agent Chat has a policy of its own in `index.html` (`style-src 'self'`): the kit may not need inline `<style>` there.

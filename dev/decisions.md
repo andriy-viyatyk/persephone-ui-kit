@@ -168,3 +168,4 @@ What was decided and why, so that it isn't discussed or undone again. How things
 | 2026-12-31 | The repository is public before the kit is finished, because the public Persephone can't have a private submodule. | user |
 | 2026-12-31 | The files for boards import each other by path and need no import map. One file for each package, so that a board copies only what it uses. | agent, approved |
 | 2026-12-31 | The changelog is sorted by date and not by version, because a board copies the files of a commit. | agent, approved |
+| 2026-12-31 | Persephone moves over before boards use the kit, and not the other way round as decided on 2026-12-30: moving Persephone will change much in the kit. | user |

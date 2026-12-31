@@ -49,15 +49,21 @@ The order is a proposal: the user names the next component. The names in bracket
 - [x] Minimap (`Minimap`), a component of `core` for any long content, for example a report
 - [x] `markdown-viewer`, for boards and Persephone. Its steps: [`tasks/markdown-viewer.md`](tasks/markdown-viewer.md)
 
-## 4. Boards and Persephone
+## 4. Persephone
+
+Its steps: [`tasks/persephone.md`](tasks/persephone.md)
+
+- [x] The repository is public
+- [ ] Persephone gets the kit as a submodule
+- [ ] Persephone moves over, component by component, behind its existing `uikit` views
+
+## 5. Boards, after Persephone
 
 How it fits together, the rules and the details: [`tasks/boards-and-persephone.md`](tasks/boards-and-persephone.md)
 
 - [x] The board build: files that a board copies into its folder, with their version, and a changelog
 - [ ] A trial in a copy of the board Agent Chat, and in VS Code with a simpler board
-- [x] The repository is public
-- [ ] Persephone gets the kit as a submodule, ships the board build, and copies it into boards; template and guide for agents
-- [ ] Persephone moves over, component by component, behind its existing `uikit` views
+- [ ] Persephone ships the board build and copies it into boards; template and guide for agents
 - [ ] The packages are published on npm
 
 ## Open questions

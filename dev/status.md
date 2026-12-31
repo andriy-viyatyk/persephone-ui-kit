@@ -16,6 +16,7 @@ Nothing.
 
 ## Next
 
-1. A trial: a copy of the board Agent Chat with the files of the kit, and in VS Code a simpler board.
+1. Persephone moves over to the kit, before the boards. The steps are proposed in [`tasks/persephone.md`](tasks/persephone.md); the first is the
+   submodule, with the button.
 
-See the [plan](plan.md), section 4, and its details in [`tasks/boards-and-persephone.md`](tasks/boards-and-persephone.md).
+Boards come after it: [plan](plan.md), section 5.
