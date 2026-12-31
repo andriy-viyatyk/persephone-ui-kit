@@ -93,6 +93,158 @@ describe("Tree.update", () => {
     });
 });
 
+/** The page has the items, as `say` puts them. */
+function showLoading(props: Partial<TreeProps<TreeItem>> = {}) {
+    const loadItems = vi.fn((_branch: TreeItem): void => {});
+    const branch = (more: Partial<TreeItem> = {}): TreeItem => ({ value: "a", label: "a", hasItems: true, ...more });
+    const shown = show({ items: [branch()], loadItems, ...props });
+    const say = (more?: Partial<TreeItem>) => shown.tree.update({ items: [branch(more)] });
+    /** The rows are drawn in the next frame. */
+    const isBusy = (expected: boolean) => vi.waitFor(() => expect(shown.row("a").getAttribute("aria-busy") === "true").toBe(expected));
+    const asked = async () => {
+        await new Promise((done) => setTimeout(done));
+        return loadItems.mock.calls.length;
+    };
+    return { ...shown, branch, say, isBusy, asked, loadItems };
+}
+const inner = [{ value: "a1", label: "a1" }];
+
+describe("a page that loads the items itself", () => {
+    it("is asked once, and says how it goes", async () => {
+        const { tree, rows, say, isBusy, asked } = showLoading();
+        tree.expand("a");
+        await isBusy(true);
+        expect(await asked()).toBe(1);
+        await isBusy(true);
+        say({ loading: true });
+        await isBusy(true);
+        expect(rows()).toEqual(["a"]);
+        say({ items: inner });
+        await isBusy(false);
+        expect(rows()).toEqual(["a", "a1"]);
+        expect(await asked()).toBe(1);
+    });
+
+    it("may answer at once, and the rows are worked out once for each answer", async () => {
+        const { tree, rows, say, asked, loadItems } = showLoading();
+        loadItems.mockImplementation(() => say({ loading: true }));
+        tree.searches = 0;
+        tree.expand("a");
+        expect(await asked()).toBe(1);
+        say({ items: inner });
+        expect(tree.searches).toBe(3); // it is opened, being loaded, loaded
+        expect(rows()).toEqual(["a", "a1"]);
+    });
+
+    it("is asked again when it gives its items and says nothing about the branch, also in a search", async () => {
+        const { tree, say, asked } = showLoading({ search: true, items: [{ value: "a", label: "a", hasItems: true }] });
+        const input = tree.root.querySelector("input")!;
+        input.value = "a";
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        tree.expand("a");
+        expect(await asked()).toBe(1);
+        say({ loading: true });
+        say(); // what was being loaded was dropped
+        expect(await asked()).toBe(2);
+        say({ items: inner });
+        expect(tree.expanded).toEqual([]);
+        expect(await asked()).toBe(2);
+    });
+
+    it("isn't asked for what it brings at the same moment, nor after the end", async () => {
+        const { tree, say, asked } = showLoading({ expanded: ["a"] });
+        say({ items: inner });
+        expect(await asked()).toBe(0);
+        say();
+        tree.dispose();
+        expect(await asked()).toBe(0);
+    });
+
+    it("says why it couldn't, and is asked again by the button", async () => {
+        const { tree, row, rows, say, isBusy, asked } = showLoading();
+        tree.expand("a");
+        await asked();
+        say({ error: "Access denied" });
+        expect(rows()).toEqual(["a", "Couldn't be loaded"]);
+        await isBusy(false);
+        await vi.waitFor(() => tree.root.querySelector<HTMLElement>("[data-name=try-again]")!.click());
+        expect(await asked()).toBe(2);
+        await isBusy(true);
+        expect(rows()).toEqual(["a"]);
+        say({ loading: true });
+        say({ error: "Access denied" });
+        expect(rows()).toEqual(["a", "Couldn't be loaded"]);
+        expect(row("a")).toBeDefined();
+    });
+
+    it("is asked again when the branch is opened again after an error", async () => {
+        const { tree, rows, say, asked } = showLoading();
+        tree.expand("a");
+        await asked();
+        say({ error: "" });
+        expect(rows()).toEqual(["a", "Couldn't be loaded"]);
+        tree.collapse("a");
+        expect(await asked()).toBe(1);
+        tree.expand("a");
+        expect(await asked()).toBe(2);
+    });
+
+    it("keeps the old items below the error", async () => {
+        const { tree, rows, say, isBusy, asked } = showLoading({ expanded: ["a"] });
+        await asked();
+        say({ items: inner, loading: true });
+        await isBusy(true);
+        expect(rows()).toEqual(["a", "a1"]);
+        say({ items: inner, error: "Access denied" });
+        expect(rows()).toEqual(["a", "Couldn't be loaded", "a1"]);
+        tree.collapse("a");
+        tree.expand("a");
+        expect(await asked()).toBe(1); // there is something to see, and the button
+        say({ items: [], loading: true });
+        expect(rows()).toEqual(["a", "No items"]);
+    });
+
+    it("needs no loadItems when it loads by itself", async () => {
+        const { rows, say, isBusy } = showLoading({ loadItems: undefined, expanded: ["a"] });
+        expect(rows()).toEqual(["a", "No items"]);
+        say({ loading: true });
+        expect(rows()).toEqual(["a"]);
+        await isBusy(true);
+    });
+});
+
+describe("Tree.loadItems", () => {
+    it("keeps the old items when they can't be loaded again", async () => {
+        vi.spyOn(console, "error").mockImplementation(() => {});
+        const loadItems = vi.fn(() => Promise.resolve(inner));
+        const { tree, rows } = show({ items: [{ value: "a", label: "a", hasItems: true }], expanded: ["a"], loadItems });
+        await vi.waitFor(() => expect(rows()).toEqual(["a", "a1"]));
+        loadItems.mockImplementation(() => Promise.reject(new Error("no")));
+        tree.reload("a");
+        await vi.waitFor(() => expect(rows()).toEqual(["a", "Couldn't be loaded", "a1"]));
+        loadItems.mockImplementation(() => Promise.resolve(inner));
+        tree.reload("a");
+        await vi.waitFor(() => expect(rows()).toEqual(["a", "a1"]));
+    });
+
+    it("is asked once by a rejection without a reason", async () => {
+        vi.spyOn(console, "error").mockImplementation(() => {});
+        const loadItems = vi.fn(() => Promise.reject());
+        const { rows } = show({ items: [{ value: "a", label: "a", hasItems: true }], expanded: ["a"], loadItems });
+        await vi.waitFor(() => expect(rows()).toEqual(["a", "Couldn't be loaded"]));
+        expect(loadItems).toHaveBeenCalledTimes(1);
+    });
+
+    it("goes on when the page gives the same branches meanwhile, and isn't called for a heading", async () => {
+        const items = (): TreeItem[] => [{ value: "h", label: "h", section: true }, { value: "a", label: "a", hasItems: true }];
+        const loadItems = vi.fn((_branch: TreeItem) => Promise.resolve(inner));
+        const { tree, rows } = show({ items: items(), expanded: ["a"], loadItems });
+        tree.update({ items: items() });
+        await vi.waitFor(() => expect(rows()).toEqual(["h", "a", "a1"]));
+        expect(loadItems.mock.calls.map(([{ value }]) => value)).toEqual(["a"]);
+    });
+});
+
 it("the row “No items” stands for its branch", async () => {
     const menu = vi.fn(() => []);
     const { tree, row } = show({ items: folders(), expanded: ["empty"], menu });

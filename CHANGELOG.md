@@ -39,6 +39,12 @@ What changes for who uses the kit: a board, a page, Persephone. Newest first, by
   - Tree: an item whose `value` is there already is left out, with a message in the console. Before, the whole tree failed.
   - `keyItem` of a list and `keyItems` of a `MultiTree` say what a key of the page is for, such as Delete. `selectedItems` isn't enough: the arrow keys may have gone to another row.
   - An element that `trailing` returns each time, instead of a new one, no longer gets lost while scrolling.
+  - Tree: a page that loads the items itself says with `loading` and `error` of a branch how it goes, and its `loadItems` returns nothing. It is asked for every open branch without
+    items, also for one that was opened in a search, and again when it gives its items and says nothing about the branch. Until now it had to return a promise that never ended.
+  - Tree: when the items of a branch can't be loaded again, “Couldn't be loaded” stands above the old ones; before, these were gone. The button beside it has the `data-name` `try-again`.
+  - Tree: `loadItems` isn't called any more for a heading (`section`) without `hasItems`.
+- The texts of each package have a type for all of them, for a translation that the compiler checks: `Texts`, `DateTexts`, `AdvancedTexts`, `GridTexts`, `MarkdownTexts`. How to change the language
+  while the page runs is in [helpers](packages/core/docs/helpers.md#the-texts-of-the-kit).
 - Popover:
   - `content` may be a function that makes it each time the popover opens, an element or a component such as a `List`. A component is disposed when the popover closes.
   - `onClose` gets the reason: “user”, “page”, “dispose” or “anchor”. A page that remembers whether it is open needs to change that only for “user” and “anchor”.

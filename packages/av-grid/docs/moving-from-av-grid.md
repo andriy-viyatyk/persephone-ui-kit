@@ -66,7 +66,7 @@ Rows are 24px high, as before. A yes / no column looks as it did; header, filter
 
 The new ones can be set on anything around the grid; the old ones worked only on the grid itself.
 
-- Texts of the grid are in `gridTexts`, for a translation.
+- Texts of the grid are in `gridTexts`, for a translation. All of them have the type `GridTexts`, see [helpers](../../core/docs/helpers.md#the-texts-of-the-kit).
 - With `growToHeight` the root has an inline `display: flex`. Hiding it from a stylesheet needs `!important`.
 
 ## New, and often a reason to delete code

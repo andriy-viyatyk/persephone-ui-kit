@@ -36,3 +36,6 @@ export const dateTexts = {
     /** Between two months that don't follow each other. */
     monthsLeftOut: "Months are left out here",
 };
+
+/** All of them, for a page that translates the kit: `const mine: DateTexts = { … }` doesn't compile while one is missing, also when an update of the kit brings a new one. */
+export type DateTexts = typeof dateTexts;

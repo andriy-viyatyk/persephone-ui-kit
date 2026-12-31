@@ -33,3 +33,6 @@ export const texts = {
     /** Below the notifications, when there are too many to show. */
     moreNotifications: "{count} more",
 };
+
+/** All of them, for a page that translates the kit: `const mine: Texts = { … }` doesn't compile while one is missing, also when an update of the kit brings a new one. */
+export type Texts = typeof texts;

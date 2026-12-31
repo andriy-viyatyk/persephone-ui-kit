@@ -18,7 +18,8 @@ Each package may use only the ones above it.
   own: [`principles.md`](principles.md). `dates` is large, about 3,300 lines, and belongs together.
 - **`dates` and `advanced` use `core` as any page does**, through its exports. What only they and components of others need, such as `showLabel` or
   `RowDrag`, stands at the end of `core/src/index.ts`, and for agents in [`extending.md`](../packages/core/docs/extending.md).
-- Each package has its own texts (`dateTexts`, `advancedTexts`, …); a word that several use is in `texts` of `core`.
+- Each package has its own texts (`dateTexts`, `advancedTexts`, …) with a type for all of them; a word that several use is in `texts` of `core`. A component reads them when it is
+  made or drawn, never when its file is loaded: the language may change (`scripts/docs/texts.test.ts`).
 - In development the names point to the source (`vite.aliases.ts`, and `paths` in `tsconfig.json`).
 - **`render-grid` and `av-grid` come from the repository `av-grid`**, version 2.16.1. How they move in is planned in
   [`dev/tasks/av-grid.md`](../dev/tasks/av-grid.md). They are compiled without `noUncheckedIndexedAccess`, so

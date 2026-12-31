@@ -23,10 +23,30 @@ toCsv([["North pier", "4,2"]], { delimiter: "\t" }); // "North pier\t4,2\n"
 
 ## The texts of the kit
 
-The few texts that components bring themselves, such as “Cancel” or “Nothing found”, are in `texts`. Replace them before the first component, for another language:
+The few texts that components bring themselves, such as “Cancel” or “Nothing found”, are in `texts`. Replace them for another language, before the first component:
 
 ```js
 Object.assign(texts, { cancel: "Скасувати", search: "Пошук", nothingFound: "Нічого не знайдено" });
 ```
 
-The other packages have their own besides: `dateTexts`, `advancedTexts`, `gridTexts`, `markdownTexts`.
+Every package has its own, and a type for all of them. What isn't replaced stays English.
+
+| Texts | Type | Package |
+|---|---|---|
+| `texts` | `Texts` | `core`. The others use some of these too |
+| `dateTexts` | `DateTexts` | `dates`, and `dateDefaults.locale` for the names of the months |
+| `advancedTexts` | `AdvancedTexts` | `advanced` |
+| `gridTexts` | `GridTexts` | `av-grid`. Where a number is in a text it is a function |
+| `markdownTexts` | `MarkdownTexts` | `markdown-viewer` |
+
+In TypeScript write all of them with the type. Then the compiler names a text that is missing, also one that an update of the kit has brought:
+
+```ts
+const ukrainian: DateTexts = { month: "Місяць", year: "Рік", /* … all others */ };
+Object.assign(dateTexts, ukrainian);
+```
+
+- `{count}` and the like in a text are replaced by the component, so keep them.
+- Texts of components that you don't use may be left out by name: `Omit<DateTexts, "hour" | "minute">`.
+- The user may change the language while the page runs: replace the texts, then dispose the components and make them again, as for your own labels. What is shown already keeps its
+  texts. To go back to English, keep them before the first change: `const english = { ...texts }`.

@@ -9,4 +9,4 @@ export { TabList, type TabListProps } from "./components/tab-list/TabList.js";
 export type { TabButton, TabItem } from "./components/tab-list/TabView.js";
 export { TagsInput, type TagsInputProps } from "./components/tags-input/TagsInput.js";
 export { calculate } from "./numbers/calculate.js";
-export { advancedTexts } from "./texts.js";
+export { advancedTexts, type AdvancedTexts } from "./texts.js";

@@ -45,3 +45,5 @@ The texts of these components are in `advancedTexts`, and words such as “Close
 ```js
 Object.assign(advancedTexts, { newTab: "Нова вкладка", find: "Знайти" });
 ```
+
+All of them have the type `AdvancedTexts`, see there.

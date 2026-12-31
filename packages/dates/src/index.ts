@@ -10,4 +10,4 @@ export type { DateProblem, DisabledDays } from "./dayRules.js";
 export { formatDate, formatRange, parseDate, parseRange, RANGE_SIGN } from "./format.js";
 export type { DateRange, OpenDateRange, RangeProblem } from "./ranges.js";
 export { formatTime, isTime, parseTime, toTimeString, type TimeProblem } from "./times.js";
-export { dateTexts } from "./texts.js";
+export { dateTexts, type DateTexts } from "./texts.js";

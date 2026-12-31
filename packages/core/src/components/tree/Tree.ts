@@ -15,6 +15,13 @@ export interface TreeItem extends ListItem {
     hasItems?: boolean | undefined;
     /** Instead of `icon` while the branch is open. */
     openIcon?: IconName | Element | undefined;
+    /** For a page that loads the items itself: it is doing it now. A spinner stands in place of the arrow. */
+    loading?: boolean | undefined;
+    /**
+     * For a page that loads the items itself: why it couldn't. In the open branch stands “Couldn't be loaded”, above the items that it still has, with
+     * this as the tooltip, and a button to try again, which calls `loadItems`.
+     */
+    error?: string | undefined;
 }
 
 export interface TreeProps<Item extends TreeItem> extends ListProps<Item> {
@@ -22,8 +29,11 @@ export interface TreeProps<Item extends TreeItem> extends ListProps<Item> {
     expanded?: Item["value"][] | "all" | undefined;
     /** Branches were opened or closed. To remember them for the next time. */
     onExpandedChange?: ((expanded: Item["value"][]) => void) | undefined;
-    /** Brings the items of a branch that has `hasItems` and no `items`, when it is opened for the first time. */
-    loadItems?: ((branch: Item) => Promise<Item[]>) | undefined;
+    /**
+     * An open branch with `hasItems` has no `items`, or the user wants to try again. It returns a promise with the items, which the tree keeps. Or
+     * nothing, when the page loads and keeps them itself: then `loading`, `items` and `error` of the branch say how it goes.
+     */
+    loadItems?: ((branch: Item) => Promise<Item[]> | void) | undefined;
     /** A double click or Enter on a branch calls `onOpen` too, instead of opening and closing it. */
     openBranches?: boolean | undefined;
 }
@@ -70,8 +80,10 @@ export class Tree<Item extends TreeItem = TreeItem, Props extends TreeProps<Item
     private searchedFor = "";
 
     private readonly loaded = new Map<Item["value"], Item[]>();
-    private readonly loading = new Map<Item["value"], Promise<Item[]>>();
+    private readonly loading = new Map<Item["value"], Promise<Item[] | void>>();
     private readonly failed = new Map<Item["value"], unknown>();
+    /** Those that the page loads itself, until it gives its items again. When it says nothing about one then, it is asked again. */
+    private readonly asked = new Set<Item["value"]>();
     /** The branch that a note belongs to */
     private readonly notes = new WeakMap<ListItem, Item>();
     private opening = 0;
@@ -119,6 +131,7 @@ export class Tree<Item extends TreeItem = TreeItem, Props extends TreeProps<Item
 
     override refresh(): void {
         if (!this.isMounted) return;
+        this.asked.clear();
         this.readItems();
         super.refresh();
     }
@@ -166,7 +179,10 @@ export class Tree<Item extends TreeItem = TreeItem, Props extends TreeProps<Item
 
     protected override onUpdate(changes: Partial<Props>): void {
         if ("expanded" in changes) this.readExpanded();
-        if ("items" in changes) this.readItems();
+        if ("items" in changes) {
+            this.asked.clear();
+            this.readItems();
+        }
         if (this.goesToValue(changes)) this.openAround(this.value);
         super.onUpdate(changes);
     }
@@ -204,9 +220,12 @@ export class Tree<Item extends TreeItem = TreeItem, Props extends TreeProps<Item
         for (const map of [this.loaded, this.loading, this.failed]) {
             for (const value of map.keys()) if (!places.has(value)) map.delete(value);
         }
-        // In the meantime the page has brought them itself.
+        // In the meantime the page has brought them itself, or says that it couldn't.
         for (const map of [this.loading, this.failed]) {
-            for (const value of map.keys()) if (places.get(value)!.item.items) map.delete(value);
+            for (const value of map.keys()) {
+                const { item } = places.get(value)!;
+                if (item.items || item.error != null) map.delete(value);
+            }
         }
     }
 
@@ -230,6 +249,15 @@ export class Tree<Item extends TreeItem = TreeItem, Props extends TreeProps<Item
         if (this.staysOpen(item)) return true;
         if (isSearching) return this.searchStates.get(item.value) ?? this.holders.has(item.value);
         return this.states.get(item.value) ?? (this.isAllOpen && this.itemsOf(item) !== undefined);
+    }
+
+    private isLoading(item: Item): boolean {
+        return (item.loading ?? false) || this.loading.has(item.value) || this.asked.has(item.value);
+    }
+
+    /** Why its items couldn't be loaded, while nobody tries it again. */
+    private errorOf(item: Item): unknown {
+        return this.isLoading(item) ? undefined : (item.error ?? this.failed.get(item.value));
     }
 
     /** The item with this value, also in a closed branch. `undefined` when there is none, or it isn't loaded. */
@@ -261,13 +289,13 @@ export class Tree<Item extends TreeItem = TreeItem, Props extends TreeProps<Item
                 rows.push(item);
                 if (!item.section && !(this.isBranch(item) && this.isOpen(item, isSearching))) continue;
                 const inner = this.itemsOf(item);
-                if (this.failed.has(item.value)) rows.push(this.failedNote(item));
-                else if (!inner && this.props.loadItems) this.load(item);
-                else {
-                    // A branch that was found itself, and nothing in it: opening it shows everything.
-                    add(inner ?? [], isAll || !this.holders.has(item.value));
-                    if (!inner?.length && !item.section) rows.push(this.note(item, texts.noItems));
-                }
+                const error = this.errorOf(item);
+                if (error !== undefined) rows.push(this.failedNote(item, error));
+                else if (!inner && item.hasItems) this.load(item);
+                // A branch that was found itself, and nothing in it: opening it shows everything.
+                if (inner) add(inner, isAll || !this.holders.has(item.value));
+                const isKnown = inner !== undefined || !(this.props.loadItems || item.loading);
+                if (!inner?.length && isKnown && error === undefined && !item.section) rows.push(this.note(item, texts.noItems));
             }
         };
         add(this.topItems, !isSearching);
@@ -313,23 +341,25 @@ export class Tree<Item extends TreeItem = TreeItem, Props extends TreeProps<Item
         return note as ListItem as Item;
     }
 
-    private failedNote(branch: Item): Item {
-        const error = this.failed.get(branch.value);
+    private failedNote(branch: Item, error: unknown): Item {
+        const reason = error instanceof Error ? error.message : error;
         return this.note(branch, texts.notLoaded, {
-            tooltip: error instanceof Error ? error.message : undefined,
-            trailing: () => {
+            tooltip: typeof reason === "string" && reason !== "" ? reason : undefined,
+            // Without it nobody would try.
+            trailing: this.props.loadItems && (() => {
                 const button = document.createElement("button");
                 button.type = "button";
                 button.className = "pk-button";
                 button.dataset.size = "small";
                 button.dataset.variant = "quiet";
+                button.dataset.name = "try-again";
                 button.textContent = texts.tryAgain;
                 button.onclick = () => {
                     this.focus();
                     this.reload(branch.value);
                 };
                 return button;
-            },
+            }),
         });
     }
 
@@ -346,9 +376,10 @@ export class Tree<Item extends TreeItem = TreeItem, Props extends TreeProps<Item
     private load(branch: Item): void {
         const { value } = branch;
         const { loadItems } = this.props;
-        if (!loadItems || this.loading.has(value)) return;
+        if (!loadItems || this.isLoading(branch)) return;
         this.failed.delete(value);
-        const items = Promise.resolve().then(() => loadItems(branch));
+        // By then the page may have brought them, or the tree has ended.
+        const items: Promise<Item[] | void> = Promise.resolve().then(async () => (this.loading.get(value) === items ? loadItems(branch) : undefined));
         this.loading.set(value, items);
         const finish = (keep: () => void) => {
             if (this.loading.get(value) !== items) return;
@@ -361,10 +392,16 @@ export class Tree<Item extends TreeItem = TreeItem, Props extends TreeProps<Item
             if (goes) this.goToStart();
         };
         items.then(
-            (loaded) => finish(() => this.loaded.set(value, loaded)),
+            (loaded) => {
+                if (loaded) finish(() => this.loaded.set(value, loaded));
+                else if (this.loading.get(value) === items) {
+                    this.loading.delete(value);
+                    this.asked.add(value);
+                }
+            },
             (error: unknown) => {
                 console.error(error);
-                finish(() => this.failed.set(value, error));
+                finish(() => this.failed.set(value, error ?? ""));
             },
         );
     }
@@ -380,7 +417,10 @@ export class Tree<Item extends TreeItem = TreeItem, Props extends TreeProps<Item
         const isSearching = this.words.length > 0;
         (isSearching ? this.searchStates : this.states).set(item.value, isOpen);
         // Opened again, it is tried again.
-        if (!isOpen) this.failed.delete(item.value);
+        if (!isOpen) {
+            this.failed.delete(item.value);
+            this.asked.delete(item.value);
+        } else if (item.error != null && !this.itemsOf(item)) this.load(item);
         this.showBranches();
         if (!isSearching) this.tellExpanded();
     }
@@ -478,7 +518,7 @@ export class Tree<Item extends TreeItem = TreeItem, Props extends TreeProps<Item
         const level = isNote ? (item as TreeItem as Note).level : (place?.level ?? 0);
         const isBranch = this.isBranch(item);
         const isOpen = isBranch && this.isOpen(item);
-        const isLoading = this.loading.has(item.value);
+        const isLoading = this.isLoading(item);
         row.style.setProperty("--level", String(level));
         row.toggleAttribute("data-note", isNote);
         setAttribute(row, "aria-level", item.section ? undefined : String(level + 1));

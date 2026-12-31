@@ -14,6 +14,7 @@ summary: "Items in branches that open and close: folders and files, groups of re
 - It fills its container, so the container needs a height. In a panel, put it into a pk-panel-body with data-flush.
 - For many items, such as files, set compact: true. Then more of them are seen.
 - Items that take time to load, such as folders: give the branch hasItems: true, and loadItems to the tree. It shows that it is loading, and when that has failed.
+- Let either the tree keep the items that were loaded, or the page, which then says with loading and error of the branch how it goes. Not both.
 - The search finds only what is loaded.
 - The item that is given as value is brought into view, and the branches around it are opened.
 - To remember what is open, save what onExpandedChange brings, and give it back as expanded.
@@ -29,7 +30,8 @@ summary: "Items in branches that open and close: folders and files, groups of re
 - `Item: items`: The items in it, which make it a branch. Those of a heading (section) are always shown below it.
 - `Item: hasItems`: true: it is a branch also without items: an empty folder, or one whose items are loaded when it is opened.
 - `Item: openIcon`: Instead of icon while the branch is open.
-- `loadItems(branch)`: Returns a promise with the items of a branch that has hasItems and no items. The tree keeps them. A page that keeps all items itself may give them with update instead; then the promise only says that it has failed.
+- `Item: loading, error`: For a page that loads the items itself. loading: true shows a spinner in place of the arrow. error is a text: “Couldn't be loaded” stands in the open branch, above the items that it still has, with the text as its tooltip and a button to try again. Give new items to update each time, as for every change: update({ items: [...] }).
+- `loadItems(branch)`: Called when an open branch with hasItems has no items, also when it was opened in a search, and to try again. It returns a promise with the items, which the tree keeps. Or nothing, when the page loads and keeps them: the spinner stays until the next update({ items }). When the branch has neither items nor loading nor error then, for example because its loading was given up, the page is asked again.
 - `expanded`: An array with the values of the open branches, or “all”. tree.expanded is always the current array. Give it once, or keep what onExpandedChange says: an old one in update closes and opens what the user has changed.
 - `onExpandedChange(expanded)`: Branches were opened or closed. Not called for what a search opens, nor after update.
 - `openBranches`: true: a double click or Enter on a branch calls onOpen too, instead of opening and closing it.
@@ -68,7 +70,7 @@ class Tree<Item extends TreeItem = TreeItem, Props extends TreeProps<Item> = Tre
 interface TreeProps<Item extends TreeItem> {
     expanded?: Item["value"][] | "all";
     onExpandedChange?: (expanded: Item["value"][]) => void;
-    loadItems?: (branch: Item) => Promise<Item[]>;
+    loadItems?: (branch: Item) => Promise<Item[]> | void;
     openBranches?: boolean;
     value?: Item["value"] | null;
     onChange?: (value: Item["value"], item: Item) => void; // The user has selected another item.
@@ -83,7 +85,7 @@ interface TreeProps<Item extends TreeItem> {
     compact?: boolean;
     scrollbar?: "hover" | "always";
     rowHeight?: number;
-    loading?: boolean; // Shows a spinner instead of the rows.
+    loading?: boolean;
     empty?: string | Element;
     draggable?: boolean | ((item: Item) => boolean);
     canDrop?: (drop: Drop<Item>) => boolean;
@@ -95,12 +97,14 @@ interface TreeItem {
     items?: TreeItem[];
     hasItems?: boolean;
     openIcon?: IconName | Element;
+    loading?: boolean;
+    error?: string;
     value: string | number;
     label: string;
     icon?: IconName | Element;
     trailing?: string | Element | (() => string | Element); // Stands at the right end: a text, an element, or, in a long list, a function that makes it when the row is drawn.
     trailingVisibility?: "always" | "hover"; // "hover": only while the mouse is on the row. For buttons.
-    tooltip?: string | (() => TooltipContent | Promise<TooltipContent>); // More than the label says, or, as for `setTooltip`, a function that makes it when it is shown. A label that is cut off is shown as a tooltip anyway.
+    tooltip?: string | (() => TooltipContent | Promise<TooltipContent>);
     disabled?: boolean;
     section?: boolean;
 }
@@ -122,7 +126,7 @@ interface Movable {
 }
 ```
 
-Elsewhere: `ListItem` in [List](list.md), `MenuItem` in [Menu](menu.md), `setTooltip` in [Tooltip](tooltip.md), `TooltipContent` in [Tooltip](tooltip.md), `RowAlign` in [List](list.md).
+Elsewhere: `ListItem` in [List](list.md), `MenuItem` in [Menu](menu.md), `TooltipContent` in [Tooltip](tooltip.md), `RowAlign` in [List](list.md).
 
 ## Examples
 
@@ -219,6 +223,60 @@ const explorer = new Tree({
     menu: (item) => (item?.hasItems ? [{ label: "Load again", icon: "refresh", onClick: () => explorer.reload(item.value) }] : []),
 });
 root.querySelector(".pk-panel-body").append(explorer.mount());
+```
+
+### The page loads the items and keeps them
+
+For items that others use too. “Harbour” can't be loaded the first time; then it can, and later “Load again” fails and leaves the old ones
+
+```html
+<section class="pk-panel" style="width: 340px; height: 260px">
+    <div class="pk-panel-body" data-flush></div>
+</section>
+```
+
+```js
+const stations = [{ id: "harbour", name: "Harbour" }, { id: "airport", name: "Airport" }];
+let attempts = 0;
+const askServer = async (station) => {
+    await new Promise((done) => setTimeout(done, 700));
+    if (station.id === "harbour" && attempts++ % 2 === 0) throw new Error("The station doesn't answer");
+    return ["Wind", "Rain", "Temperature"];
+};
+
+const itemOf = ({ id, name, isLoading, problem, sensors }) => ({
+    value: id,
+    label: name,
+    icon: "folder",
+    openIcon: "folder-open",
+    hasItems: true,
+    items: sensors?.map((sensor) => ({ value: id + "/" + sensor, label: sensor, icon: "log" })),
+    loading: isLoading,
+    error: problem,
+});
+const show = () => tree.update({ items: stations.map(itemOf) });
+const load = async (id) => {
+    const station = stations.find((one) => one.id === id);
+    if (station.isLoading) return;
+    station.isLoading = true;
+    show();
+    try {
+        station.sensors = await askServer(station);
+        station.problem = undefined;
+    } catch (error) {
+        station.problem = error.message;
+    }
+    station.isLoading = false;
+    show();
+};
+
+const tree = new Tree({
+    label: "Stations",
+    items: stations.map(itemOf),
+    loadItems: (branch) => void load(branch.value),
+    menu: (item) => (item?.hasItems ? [{ label: "Load again", icon: "refresh", onClick: () => load(item.value) }] : []),
+});
+root.querySelector(".pk-panel-body").append(tree.mount());
 ```
 
 ### Compact, for many files

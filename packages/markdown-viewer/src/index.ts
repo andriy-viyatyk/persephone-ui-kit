@@ -4,4 +4,4 @@ export type { MarkdownBlock } from "./blocks.js";
 export type { BlockButton } from "./buttons.js";
 export type { ResolveUrl, UrlKind } from "./clean.js";
 export { knowsLanguage, type Highlighter } from "./highlight.js";
-export { markdownTexts } from "./texts.js";
+export { markdownTexts, type MarkdownTexts } from "./texts.js";

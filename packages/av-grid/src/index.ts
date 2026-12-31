@@ -81,7 +81,7 @@ export { ColumnsButton } from "./view/ColumnsButton.js";
 export type { ColumnsButtonOptions } from "./view/ColumnsButton.js";
 export { columnsStorageKey } from "./model/ColumnArrangement.js";
 
-export { gridTexts } from "./texts.js";
+export { gridTexts, type GridTexts } from "./texts.js";
 
 // --- helpers --------------------------------------------------------------
 

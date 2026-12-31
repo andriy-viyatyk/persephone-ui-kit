@@ -32,3 +32,6 @@ export const advancedTexts = {
     /** Which place of all that were found one is at. */
     foundOf: "{number} of {all}",
 };
+
+/** All of them, for a page that translates the kit: `const mine: AdvancedTexts = { … }` doesn't compile while one is missing, also when an update of the kit brings a new one. */
+export type AdvancedTexts = typeof advancedTexts;

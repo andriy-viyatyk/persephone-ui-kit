@@ -58,3 +58,5 @@ addDays(today(), -7);
 dateDefaults.locale = "uk";
 Object.assign(dateTexts, { month: "Місяць", year: "Рік", chooseDate: "Виберіть дату" });
 ```
+
+All of them have the type `DateTexts`, see there.

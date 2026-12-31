@@ -60,7 +60,8 @@ It follows the theme. On the viewer or anywhere around it:
 - The colours of code are `--pk-code-keyword`, `--pk-code-name`, `--pk-code-type`, `--pk-code-string`, `--pk-code-number` and `--pk-code-comment`. They are made from the theme;
   change them only for a highlighter of your own.
 - HTML that you make yourself looks the same in an element with the class `pk-markdown`, and `data-compact` for the small look. Nothing is cleaned or highlighted there.
-- Another language: `Object.assign(markdownTexts, { copy: "Копіювати", copied: "Скопійовано" })`, before the first viewer.
+- Another language: `Object.assign(markdownTexts, { copy: "Копіювати", copied: "Скопійовано" })`, before the first viewer. All of them have the type
+  `MarkdownTexts`, see [helpers](../../core/docs/helpers.md#the-texts-of-the-kit).
 
 ## When something is wrong
 

@@ -58,7 +58,7 @@ interface MultiTreeProps<Item extends TreeItem> {
     onSelectedChange?: (selected: Item["value"][], items: Item[]) => void;
     expanded?: "all" | Item["value"][]; // The values of the open branches, or "all" for every one that has its items.
     onExpandedChange?: (expanded: Item["value"][]) => void; // Branches were opened or closed. To remember them for the next time.
-    loadItems?: (branch: Item) => Promise<Item[]>; // Brings the items of a branch that has `hasItems` and no `items`, when it is opened for the first time.
+    loadItems?: (branch: Item) => void | Promise<Item[]>; // An open branch with `hasItems` has no `items`, or the user wants to try again. It returns a promise with the items, which the tree keeps. Or nothing, when the page loads and keeps them itself: then `loading`, `items` and `error` of the branch say how it goes.
     openBranches?: boolean; // A double click or Enter on a branch calls `onOpen` too, instead of opening and closing it.
     value?: Item["value"] | null;
     onChange?: (value: Item["value"], item: Item) => void; // The user has selected another item.

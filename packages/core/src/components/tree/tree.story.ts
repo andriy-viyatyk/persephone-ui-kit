@@ -10,6 +10,7 @@ export const tree: Story = {
         "It fills its container, so the container needs a height. In a panel, put it into a pk-panel-body with data-flush.",
         "For many items, such as files, set compact: true. Then more of them are seen.",
         "Items that take time to load, such as folders: give the branch hasItems: true, and loadItems to the tree. It shows that it is loading, and when that has failed.",
+        "Let either the tree keep the items that were loaded, or the page, which then says with loading and error of the branch how it goes. Not both.",
         "The search finds only what is loaded.",
         "The item that is given as value is brought into view, and the branches around it are opened.",
         "To remember what is open, save what onExpandedChange brings, and give it back as expanded.",
@@ -26,7 +27,8 @@ export const tree: Story = {
         { name: "Item: items", description: "The items in it, which make it a branch. Those of a heading (section) are always shown below it." },
         { name: "Item: hasItems", description: "true: it is a branch also without items: an empty folder, or one whose items are loaded when it is opened." },
         { name: "Item: openIcon", description: "Instead of icon while the branch is open." },
-        { name: "loadItems(branch)", description: "Returns a promise with the items of a branch that has hasItems and no items. The tree keeps them. A page that keeps all items itself may give them with update instead; then the promise only says that it has failed." },
+        { name: "Item: loading, error", description: "For a page that loads the items itself. loading: true shows a spinner in place of the arrow. error is a text: “Couldn't be loaded” stands in the open branch, above the items that it still has, with the text as its tooltip and a button to try again. Give new items to update each time, as for every change: update({ items: [...] })." },
+        { name: "loadItems(branch)", description: "Called when an open branch with hasItems has no items, also when it was opened in a search, and to try again. It returns a promise with the items, which the tree keeps. Or nothing, when the page loads and keeps them: the spinner stays until the next update({ items }). When the branch has neither items nor loading nor error then, for example because its loading was given up, the page is asked again." },
         { name: "expanded", description: "An array with the values of the open branches, or “all”. tree.expanded is always the current array. Give it once, or keep what onExpandedChange says: an old one in update closes and opens what the user has changed." },
         { name: "onExpandedChange(expanded)", description: "Branches were opened or closed. Not called for what a search opens, nor after update." },
         { name: "openBranches", description: "true: a double click or Enter on a branch calls onOpen too, instead of opening and closing it." },
@@ -130,6 +132,56 @@ const explorer = new Tree({
     menu: (item) => (item?.hasItems ? [{ label: "Load again", icon: "refresh", onClick: () => explorer.reload(item.value) }] : []),
 });
 root.querySelector(".pk-panel-body").append(explorer.mount());`,
+        },
+        {
+            title: "The page loads the items and keeps them",
+            note: "For items that others use too. “Harbour” can't be loaded the first time; then it can, and later “Load again” fails and leaves the old ones",
+            html: `
+<section class="pk-panel" style="width: 340px; height: 260px">
+    <div class="pk-panel-body" data-flush></div>
+</section>`,
+            script: `
+const stations = [{ id: "harbour", name: "Harbour" }, { id: "airport", name: "Airport" }];
+let attempts = 0;
+const askServer = async (station) => {
+    await new Promise((done) => setTimeout(done, 700));
+    if (station.id === "harbour" && attempts++ % 2 === 0) throw new Error("The station doesn't answer");
+    return ["Wind", "Rain", "Temperature"];
+};
+
+const itemOf = ({ id, name, isLoading, problem, sensors }) => ({
+    value: id,
+    label: name,
+    icon: "folder",
+    openIcon: "folder-open",
+    hasItems: true,
+    items: sensors?.map((sensor) => ({ value: id + "/" + sensor, label: sensor, icon: "log" })),
+    loading: isLoading,
+    error: problem,
+});
+const show = () => tree.update({ items: stations.map(itemOf) });
+const load = async (id) => {
+    const station = stations.find((one) => one.id === id);
+    if (station.isLoading) return;
+    station.isLoading = true;
+    show();
+    try {
+        station.sensors = await askServer(station);
+        station.problem = undefined;
+    } catch (error) {
+        station.problem = error.message;
+    }
+    station.isLoading = false;
+    show();
+};
+
+const tree = new Tree({
+    label: "Stations",
+    items: stations.map(itemOf),
+    loadItems: (branch) => void load(branch.value),
+    menu: (item) => (item?.hasItems ? [{ label: "Load again", icon: "refresh", onClick: () => load(item.value) }] : []),
+});
+root.querySelector(".pk-panel-body").append(tree.mount());`,
         },
         {
             title: "Compact, for many files",

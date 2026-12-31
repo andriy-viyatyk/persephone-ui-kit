@@ -71,6 +71,8 @@ type ResolveUrl = (url: string, kind: UrlKind) => string | undefined;
 type UrlKind = "link" | "image";
 
 type Highlighter = (code: string, language: string) => Node | undefined;
+
+type MarkdownTexts = typeof markdownTexts;
 ```
 
 ## Values

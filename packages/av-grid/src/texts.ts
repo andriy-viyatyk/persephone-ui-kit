@@ -87,3 +87,6 @@ export const gridTexts = {
     /** The x of a filter in the filter bar, for a screen reader. */
     removeFilter: (column: string) => `Remove the filter of ${column}`,
 };
+
+/** All of them, for a page that translates the kit: `const mine: GridTexts = { … }` doesn't compile while one is missing, also when an update of the kit brings a new one. */
+export type GridTexts = typeof gridTexts;

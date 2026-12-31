@@ -5,6 +5,14 @@ with the same title (`git log --grep "<title>"`).
 
 ## 2026-12-31
 
+### Trees whose page loads the items, and types for the texts
+- Found in the review of Persephone's move to the kit. Its Explorer loads the folders itself, and the tree had a second state for the same, kept in step by a promise that never ended. A folder that was opened in
+  a search could show its spinner until the search ended. Now `loading` and `error` stand in the item, and `loadItems` may return nothing.
+- The tree asks again for an open branch when the page gives its items and says nothing about it: that is what happens when a page has dropped the loading.
+- Old items stay below the error, for both ways to load.
+- A type for all texts of each package: three texts of the kit were English in Persephone in every language, and nobody had noticed.
+- 25 new unit tests: 11 for the tree, 14 for the texts. Of the tree, 10 are about what didn't work or wasn't there before; those for the texts keep it as it is. Tried with mouse and keyboard in Chrome, in the storybook.
+
 ### Markdown viewer, minimap, image viewport: what real documents have
 - Found in the review of Persephone's move to the kit. The hyphen of an emoji is taken off on both sides of a link to a heading, also for the second one of the same name. `SANITIZE_DOM` of DOMPurify is
   off: it dropped ids such as "links", and no id gets into the page anyway.

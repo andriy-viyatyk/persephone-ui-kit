@@ -26,7 +26,7 @@ export { parseCsv, toCsv, type CsvFormat, type CsvReading } from "./csv.js";
 export type { Anchor, Point } from "./floating/follow.js";
 export type { CloseReason } from "./floating/Floating.js";
 export type { Placement } from "./floating/place.js";
-export { texts } from "./texts.js";
+export { texts, type Texts } from "./texts.js";
 export { View } from "./view.js";
 
 // For components made from these, such as those of the packages `dates` and `advanced`.

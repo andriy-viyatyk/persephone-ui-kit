@@ -143,6 +143,8 @@ interface ColumnsButtonOptions<R = any> {
     name?: string; // Written as `data-name`, for tests and agents
 }
 
+type GridTexts = typeof gridTexts;
+
 interface ColumnWidthOptions {
     charWidth?: number; // Approximate width of one character in pixels. Default: 8 (for ~14px font)
     padding?: number; // Padding added to content-based width. Default: 20
