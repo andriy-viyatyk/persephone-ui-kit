@@ -20,7 +20,7 @@ summary: "A field for a date: the user types it, or chooses it from a calendar b
 
 - `value`: “2026-03-11”, or null. dateInput.value is the current one; while something is typed, still the one before.
 - `onChange(value)`: The user has chosen another date, has typed one and pressed Enter or left the field, or has cleared the field.
-- `problem, onProblem(problem)`: Why the typed text is refused: “text” (no complete date), “min”, “max”, “disabled”. undefined when it is right again.
+- `problem, onProblem(problem)`: Why the typed text is refused: “text” (no complete date), “year” (far away: only 1900 to 2100, unless min or max is there), “min”, “max”, “disabled”. undefined when it is right again.
 - `min, max, disabledDays`: What can be chosen, as for a calendar.
 - `presets, extras, weekStart, locale`: For the calendar. A preset is taken at once, as a click on a day is.
 - `scrollable: true`: The weeks of the calendar go on without an end, and the mouse wheel moves them.
@@ -74,7 +74,7 @@ interface DateInputProps {
     disabledDays?: DisabledDays | DisabledDays[];
 }
 
-type DateProblem = "text" | "min" | "max" | "disabled";
+type DateProblem = "text" | "year" | "min" | "max" | "disabled";
 
 interface DatePreset<Value extends string | OpenDateRange = string> {
     label: string;

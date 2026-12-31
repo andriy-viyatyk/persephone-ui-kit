@@ -5,6 +5,14 @@ with the same title (`git log --grep "<title>"`).
 
 ## 2026-12-31
 
+### Grid, filters and dates: what the cell shows, and dates of real data
+- Found in the review of Persephone's move to the kit. A filter for days turned a text with a time into a moment, so it found other rows than those that show the day. Now a text that stands in the cell as it
+  is counts by its first ten characters.
+- The list of columns left out everything without a name, also the first column of a CSV file with an empty header. A column with buttons says `hideable: false`.
+- The mask refused 9999-12-31 as "no complete date". The year is a problem of its own now, and the field in the filter has `min` and `max` for all years; the calendar doesn't, or its list of years would get long.
+- Thousands don't begin with a zero, and the day before the arrow keys is remembered wherever it came from.
+- 20 new unit tests, of which 18 fail without the changes. Tried with mouse and keyboard in Chrome, east of Greenwich.
+
 ### Popovers, dialogs, progress: who closed it, and where the focus goes
 - Found in the review of Persephone's move to the kit. A popover says why it was closed, and gives the focus back only when it had it: `activeElement` is the body also while the focus moves on from a field,
   so it remembers whether the focus was in it.

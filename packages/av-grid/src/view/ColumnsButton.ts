@@ -119,9 +119,12 @@ export class ColumnsButton<R = any> {
         return Boolean(this.list?.root.querySelector<HTMLInputElement>("input[type=search]")?.value.trim());
     }
 
-    /** Not the checkbox of the rows and row numbers, and not what has no name to show, such as a column with buttons. */
+    /**
+     * Not the checkbox of the rows and row numbers, and not a column with buttons: one without a name that the user can't hide. Any other
+     * column without a name is there, such as the first one of a CSV file, or it couldn't be hidden and brought back.
+     */
     private get columns(): Column<R>[] {
-        return this.model.options.columns.filter((column) => !column.isStatusColumn && nameOf(column).trim() !== "");
+        return this.model.options.columns.filter((column) => !column.isStatusColumn && (column.hideable !== false || hasName(column)));
     }
 
     private shownKeys(): string[] {
@@ -186,7 +189,8 @@ export class ColumnsButton<R = any> {
     }
 }
 
-const nameOf = (column: Column<any>): string => column.name ?? String(column.key);
+const hasName = ({ name, key }: Column<any>): boolean => (name ?? String(key)).trim() !== "";
+const nameOf = (column: Column<any>): string => (hasName(column) ? (column.name ?? String(column.key)) : `(${String(column.key)})`);
 const pin = (): Element => icon("pin");
 const handle = (): Element => {
     const element = icon("drag-handle");

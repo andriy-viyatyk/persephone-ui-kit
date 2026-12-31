@@ -148,14 +148,14 @@ export function rowTest<R>(filter: Filter, column: Column<R> | undefined): ((row
     if (type !== undefined && !isBuiltInType(type)) return undefined; // its definition went with the column
     // Read here too: `filterRows` is for applications as well, which write the short forms.
     const condition = readCondition(value, "value", { displayFormat: filter.displayFormat, filterPresets: column?.filterPresets });
-    return condition && conditionTest(condition, column, key);
+    return condition && conditionTest(condition, column, key, column ? column.displayFormat : filter.displayFormat);
 }
 
 export function isBuiltInType(type: string): boolean {
     return type === "options" || type === "text";
 }
 
-function conditionTest<R>(condition: FilterCondition, column: Column<R> | undefined, key: string): (row: R) => boolean {
+function conditionTest<R>(condition: FilterCondition, column: Column<R> | undefined, key: string, displayFormat?: DisplayFormat): (row: R) => boolean {
     const { op } = condition;
     if ("values" in condition) {
         const isOne = valueTest(condition.values.map(optionValue));
@@ -166,7 +166,7 @@ function conditionTest<R>(condition: FilterCondition, column: Column<R> | undefi
                 : (row) => isOne((row as any)[key]);
         return op === "in" ? has : (row) => !has(row);
     }
-    if ("from" in condition) return rangeTest(condition, column, key);
+    if ("from" in condition) return rangeTest(condition, column, key, displayFormat);
     if (!("text" in condition || "texts" in condition)) {
         return op === "blank" ? (row) => isBlank(row, column, key) : (row) => !isBlank(row, column, key);
     }
@@ -193,17 +193,19 @@ function textTest(condition: Extract<FilterCondition, { text: string } | { texts
     return (text) => words.every((word) => text.includes(word));
 }
 
-function rangeTest<R>(condition: RangeCondition, column: Column<R> | undefined, key: string): (row: R) => boolean {
+function rangeTest<R>(condition: RangeCondition, column: Column<R> | undefined, key: string, displayFormat?: DisplayFormat): (row: R) => boolean {
     const isInside = typeof (condition.from ?? condition.to) === "number" ? numberTest(condition as { from: number | null; to: number | null }) : dayTest(condition as OpenDateRange);
+    // Otherwise the cell shows something that was made from the value.
+    const isShown = !column?.formatValue && displayFormat !== "date" && displayFormat !== "dateTime";
     const isNot = isNegative(condition.op);
     const keepsEmpty = takesEmpty(condition);
     const test = (row: R): boolean | undefined => {
         if (column?.filterValues) {
-            const results = column.filterValues(row).map(isInside);
+            const results = column.filterValues(row).map((value) => isInside(value, isShown));
             return results.includes(true) || (results.includes(false) ? false : undefined);
         }
         const value = (row as any)?.[key];
-        return isInside(value === undefined && column?.formatValue ? column.formatValue(column, row) : value);
+        return value === undefined && column?.formatValue ? isInside(column.formatValue(column, row), true) : isInside(value, isShown);
     };
     return (row) => {
         const result = test(row);
@@ -221,13 +223,22 @@ function numberTest({ from, to }: { from: number | null; to: number | null }): (
     };
 }
 
-/** `undefined`: it is no date. A number is a moment, as `Date.now()` gives it. */
-function dayTest({ from, to }: OpenDateRange): (value: unknown) => boolean | undefined {
+/** A day, which a time may follow. */
+const DAY_FIRST = /^\d{4}-\d\d-\d\d(?!\d)/;
+
+/**
+ * `undefined`: it is no date. A number is a moment, as `Date.now()` gives it. `isShown`: a text stands in the cell as it is, so its day is
+ * the one that the user reads there, and not that of the computer's time zone.
+ */
+function dayTest({ from, to }: OpenDateRange): (value: unknown, isShown: boolean) => boolean | undefined {
     const midnight = (date: string) => new Date(`${date}T00:00:00`).getTime();
     const start = from === null ? -Infinity : midnight(from);
     const end = to === null ? Infinity : midnight(addDays(to, 1));
-    return (value) => {
-        if (typeof value === "string" && dayOnly.test(value)) return (from === null || value >= from) && (to === null || value <= to);
+    return (value, isShown) => {
+        if (typeof value === "string" && (isShown ? DAY_FIRST : dayOnly).test(value)) {
+            const day = value.slice(0, 10);
+            return (from === null || day >= from) && (to === null || day <= to);
+        }
         const at = typeof value === "number" ? value : readDate(value)?.getTime();
         return at === undefined || Number.isNaN(at) ? undefined : at >= start && at < end;
     };

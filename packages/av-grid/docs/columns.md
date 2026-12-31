@@ -93,6 +93,7 @@ AVGrid.createColumnsButton(toolbar, { grid }); // with label: "Columns" it has a
 
 - The same button in the bar above the grid: `filterBar: { columnsButton: true }`.
 - `hideable: false`: the user can't hide this column.
+- A column with an empty `name` is in the list under its key, "(actions)". Together with `hideable: false` it isn't there: for a column with buttons.
 - `grid.resetColumns()`: as you have written them. The list has a button for it.
 - `persistColumns` stores only what the user has changed, under `Columns-tickets`. Every grid needs a name of its own; `storage` takes
   another place than `localStorage`.

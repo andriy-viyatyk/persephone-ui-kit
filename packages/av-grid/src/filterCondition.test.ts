@@ -134,6 +134,21 @@ describe("the rows that a condition leaves", () => {
             expect(ids(values, { op: "notRange", from: "2026-03-11", to: null })).toEqual([0, 6, 7, 8]);
         });
 
+        it("of days goes by the day that the cell shows", () => {
+            // East or west of Greenwich, one of the two is on another day there.
+            const values = ["2026-03-10T23:30:00Z", "2026-03-11T00:30:00Z", "2026-03-11T23:30:00Z", "2026-03-12T00:30:00Z", "2026-03-11 14:00", "2026-03-110"];
+            const day = { from: "2026-03-11", to: "2026-03-11" };
+            const isLocal = (value: string) => new Date(value).toDateString() === new Date(2026, 2, 11).toDateString();
+            const local = values.flatMap((value, id) => (isLocal(value) ? [id] : []));
+            expect(ids(values, day)).toEqual([1, 2, 4]);
+            expect(ids(values, { op: "notRange", ...day })).toEqual([0, 3, 5]);
+            expect(ids(values, { from: "2026-03-12", to: null })).toEqual([3]);
+            expect(ids(values, day, { displayFormat: "dateTime" })).toEqual(local);
+            expect(ids(values, day, { formatValue: (_c, row) => new Date(row.v).toLocaleDateString() })).toEqual(local);
+            expect(ids(values, day, { key: "none", formatValue: (_c, row) => row.v })).toEqual([1, 2, 4]);
+            expect(ids(values.map((value) => ["x", value]), day, { filterValues: (row) => row.v })).toEqual([1, 2, 4]);
+        });
+
         it("looks at the value and not at its text, and at all values of a cell", () => {
             expect(ids([1200, 90], { from: 100 }, { formatValue: (_c, row) => `${row.v / 1000} kB` })).toEqual([0]);
             expect(ids([1, 2], { from: 2 }, { key: "none", formatValue: (_c, row) => String(row.v) })).toEqual([1]);

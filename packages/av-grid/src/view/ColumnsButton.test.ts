@@ -124,10 +124,35 @@ describe("the columns button", () => {
         expect(shown(other)).toBe("team");
     });
 
-    it("leaves out row numbers and columns without a name", () => {
-        const grid = make({ columns: [{ key: "id", isStatusColumn: true }, { key: "name" }, { key: "actions", name: "" }], rows: [{ ...rows[0], actions: 0 }] });
-        const { popover } = openList(grid);
-        expect([...popover.querySelectorAll("[role=option] .pk-list-label")].map((e) => e.textContent)).toEqual(["name"]);
+    const labels = ({ popover }: ReturnType<typeof openList>) => [...popover.querySelectorAll("[role=option] .pk-list-label")].map((e) => e.textContent);
+    /** There is no layout here, and without a size the list would draw only its first row. */
+    const giveSize = () => {
+        for (const name of ["offsetWidth", "offsetHeight", "clientWidth", "clientHeight"] as const) vi.spyOn(HTMLElement.prototype, name, "get").mockReturnValue(300);
+    };
+
+    it("leaves out row numbers, and a column without a name that can't be hidden", () => {
+        giveSize();
+        const grid = make({
+            columns: [{ key: "id", isStatusColumn: true }, { key: "name" }, { key: "actions", name: "", hideable: false }],
+            rows: [{ ...rows[0], actions: 0 }],
+        });
+        expect(labels(openList(grid))).toEqual(["name"]);
+    });
+
+    it("has a column without a name under its key, and hides it, but not the last one", () => {
+        giveSize();
+        const grid = make({ columns: [{ key: "id", name: "" }, { key: "name", name: "Name" }, { key: "team", name: " " }] });
+        const list = openList(grid);
+        expect(labels(list)).toEqual(["(id)", "Name", "(team)"]);
+        list.goTo(0);
+        list.press(" ");
+        expect(shown(grid)).toBe("name team");
+        list.goTo(1);
+        list.press(" ");
+        expect(shown(grid)).toBe("team");
+        list.goTo(2);
+        list.press(" ");
+        expect(shown(grid)).toBe("team");
     });
 
     it("has a search from 12 columns on", () => {

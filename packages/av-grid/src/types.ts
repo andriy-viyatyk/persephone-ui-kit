@@ -297,7 +297,7 @@ export interface Column<R = any> {
     width?: number | Percent;
     /** Take the column off the screen. A filter or a sort on it stays applied. */
     hidden?: boolean;
-    /** May the user hide it, in the list of the columns button? Default true. */
+    /** May the user hide it, in the list of the columns button? Default true. With `false` and an empty `name` it isn't in the list. */
     hideable?: boolean;
 
     /**
@@ -622,8 +622,9 @@ export type FilterOp = FilterCondition["op"];
  *
  * Those with a text look at the text on the screen, and small and large letters are the same.
  *
- * The ends of a range are numbers, or days such as "2026-03-11", as the browser's time zone has them. One of them may be
- * `null`. `period` is there when the user has chosen one, such as "last-month": the grid works out its days anew each time,
+ * The ends of a range are numbers, or days such as "2026-03-11". Which day a cell has is what it shows: a text such as
+ * `2026-03-11T22:30:00Z` is on March 11. A `Date`, a number, and what a `displayFormat` or `formatValue` writes, is on the day that
+ * it has in the browser's time zone. One of the ends may be `null`. `period` is there when the user has chosen one, such as "last-month": the grid works out its days anew each time,
  * and a server can ignore it, because `from` and `to` are the days as of when the filter was set or read.
  *
  * `empty` says whether rows without a value pass too. It is only there when it isn't what the condition does anyway: those

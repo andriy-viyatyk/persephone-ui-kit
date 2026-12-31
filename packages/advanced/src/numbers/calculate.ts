@@ -42,6 +42,9 @@ export function isSum(text: string): boolean {
     return /[\d.,\s][-+*/×÷−]/.test(text.replace(/\de[+-]?\d/gi, "0"));
 }
 
+/** "1,200" or "1,234,567", with this sign between the thousands. Nobody writes them with a zero in front: "0,125" has decimals. */
+const hasThousands = (text: string, sign: string): boolean => new RegExp(`^[1-9]\\d{0,2}(\\${sign}\\d{3})+$`).test(text);
+
 /** A number as people write it: with a point or a comma, and with thousands. "1,200" is one thousand two hundred. */
 function toNumber(digits: string): number {
     const [, mantissa = "", exponent = ""] = /^([\d.,]*)(.*)$/.exec(digits)!;
@@ -51,10 +54,10 @@ function toNumber(digits: string): number {
     const sign = mantissa[last]!;
     const other = sign === "." ? "," : ".";
     const signs = mantissa.split(sign).length - 1;
-    const isOnlyThousands = !mantissa.includes(other) && (sign === "," || signs > 1) && new RegExp(`^\\d{1,3}(\\${sign}\\d{3})+$`).test(mantissa);
+    const isOnlyThousands = !mantissa.includes(other) && (sign === "," || signs > 1) && hasThousands(mantissa, sign);
     if (isOnlyThousands) return Number(mantissa.replaceAll(sign, "") + exponent);
     if (signs > 1) return NaN;
     const whole = mantissa.slice(0, last);
-    if (whole.includes(other) && !new RegExp(`^\\d{1,3}(\\${other}\\d{3})+$`).test(whole)) return NaN;
+    if (whole.includes(other) && !hasThousands(whole, other)) return NaN;
     return Number(`${whole.replaceAll(other, "") || "0"}.${mantissa.slice(last + 1)}${exponent}`);
 }

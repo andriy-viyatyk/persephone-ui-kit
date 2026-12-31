@@ -39,6 +39,9 @@ export class DatesPart {
         this.field = new DateRangeInput<true>({
             openEnded: true,
             dropdown: false,
+            // Data has "9999-12-31" for "no end". Not for the calendar, whose list of years would get long.
+            min: "0001-01-01",
+            max: "9999-12-31",
             label,
             value: range,
             onInput: (typed) => {

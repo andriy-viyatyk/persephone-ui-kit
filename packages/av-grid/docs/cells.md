@@ -51,6 +51,7 @@ AVGrid.create(element, {
             name: "",
             width: 40,
             filterType: null,
+            hideable: false,
             render: () => {
                 const button = document.createElement("button");
                 button.className = "pk-icon-button";

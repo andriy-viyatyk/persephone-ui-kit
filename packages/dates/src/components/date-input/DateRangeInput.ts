@@ -6,7 +6,7 @@ import { DualCalendar, type DualCalendarProps, type RangeValue } from "../calend
 import type { Typed } from "../masked-input/MaskedField.js";
 import type { MaskProps } from "../masked-input/MaskedInput.js";
 import { DateFieldBase, type DateFieldProps, type FieldCalendar, type OnChoose } from "./DateFieldBase.js";
-import { dateIn, rangeMask, textsOf } from "./dateMask.js";
+import { dateIn, farYearText, rangeMask, textsOf, yearProblemOf } from "./dateMask.js";
 
 /** `value` is { from: "2026-03-11", to: "2026-03-20" }, with both days, or `null`. */
 export interface DateRangeInputProps<OpenEnded extends boolean = false> extends DateFieldProps<RangeValue<OpenEnded>> {
@@ -51,11 +51,12 @@ export class DateRangeInput<OpenEnded extends boolean = false> extends DateField
 
     protected override read(parts: readonly string[]): Typed<RangeValue<OpenEnded>, RangeProblem> {
         const [from, to] = [parts.slice(0, 3), parts.slice(3)].map((own) =>
-            this.props.openEnded && own.every((part) => part === "") ? null : dateIn(own, this.format, this.props),
+            this.props.openEnded && own.every((part) => part === "") ? null : dateIn(own, this.format),
         );
         if (from === undefined || to === undefined || (from === null && to === null)) return { value: undefined };
         const value: OpenDateRange = { from, to };
-        return { value: value as RangeValue<OpenEnded>, problem: rangeProblemOf(value, this.props) };
+        const farAway = [from, to].map((date) => (date === null ? undefined : yearProblemOf(date, this.props)));
+        return { value: value as RangeValue<OpenEnded>, problem: farAway[0] ?? farAway[1] ?? rangeProblemOf(value, this.props) };
     }
 
     protected override isSame(a: OpenDateRange | null, b: OpenDateRange | null): boolean {
@@ -67,6 +68,8 @@ export class DateRangeInput<OpenEnded extends boolean = false> extends DateField
         switch (problem) {
             case "text":
                 return this.props.openEnded ? dateTexts.noDate : dateTexts.noRange;
+            case "year":
+                return farYearText(this.props);
             case "order":
                 return dateTexts.rangeOrder;
             case "min":

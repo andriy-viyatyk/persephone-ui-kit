@@ -71,7 +71,7 @@ export function daysIn({ from, to }: DateRange): number {
 }
 
 /** With one end only this end counts. */
-export function rangeProblemOf(range: OpenDateRange, rules: RangeRules): Exclude<RangeProblem, "text"> | undefined {
+export function rangeProblemOf(range: OpenDateRange, rules: RangeRules): Exclude<RangeProblem, "text" | "year"> | undefined {
     if (!isWhole(range)) return problemOf(startOf(range), rules);
     const { from, to } = range;
     if (from > to) return "order";

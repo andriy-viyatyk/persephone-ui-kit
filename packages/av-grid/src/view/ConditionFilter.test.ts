@@ -419,6 +419,18 @@ describe("a range of days", () => {
         expect(find("")).toBeNull();
     });
 
+    it.each(["9999-12-31", "0001-01-01", "1850-06-30"])("takes %s, which data may have", async (date) => {
+        const grid = create<any>({ rows: [...dated, { id: 9, due: date }], filterBar: true, columns: [{ key: "due", displayFormat: "date" }, { key: "id" }] });
+        await open(grid, "due");
+        const event = new Event("paste", { bubbles: true, cancelable: true });
+        Object.assign(event, { clipboardData: { getData: () => date } });
+        typed().dispatchEvent(event);
+        expect(day(date).getAttribute("aria-selected")).toBe("true");
+        press(typed(), { key: "Enter" });
+        expect(valueOf(grid, "due")).toEqual({ op: "range", from: date, to: date });
+        expect(ids(grid)).toEqual([9]);
+    });
+
     it("the column can bring its own periods, or none", async () => {
         const own = { id: "sprint", label: "Sprint", value: { from: "2026-03-01", to: "2026-03-14" } };
         const grid = dates({}, { filterPresets: () => [own] });

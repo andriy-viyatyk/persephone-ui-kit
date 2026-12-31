@@ -30,6 +30,8 @@ grid.clearFilters();
 - Short forms when you write one: `["open"]` is `in`, `"menu"` is `contains`, `{ from, to }` is `range`. An empty value removes the filter.
 - `getFilters()` gives `in` and `notIn` with `values: [{ value, label }]`.
 - Days are texts, `"2026-03-11"`. With `period: "last-month"` in place of the ends the days are worked out again each time.
+- A cell is on the day that it shows: a text such as `2026-03-11T22:30:00Z` on March 11. A `Date`, a number, and a column with a `displayFormat` or
+  `formatValue` go by the time zone of the browser.
 - `empty: true` or `false` says whether rows without a value pass, when it differs from what the condition does: those with "not" keep them.
 - Conditions with a text look at what the cell shows; small and large letters are the same.
 

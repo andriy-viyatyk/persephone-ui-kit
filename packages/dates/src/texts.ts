@@ -16,6 +16,8 @@ export const dateTexts = {
     timeTooLate: "Not after {time}",
     /** Why a typed date is refused. */
     noDate: "This isn't a complete date",
+    /** The year is probably a typing error. */
+    yearFarAway: "Only the years from {from} to {to}",
     dateTooEarly: "Not before {date}",
     dateTooLate: "Not after {date}",
     dateDisabled: "This day can't be chosen",

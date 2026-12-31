@@ -17,7 +17,7 @@ export const dateInput: Story = {
     api: [
         { name: "value", description: "“2026-03-11”, or null. dateInput.value is the current one; while something is typed, still the one before." },
         { name: "onChange(value)", description: "The user has chosen another date, has typed one and pressed Enter or left the field, or has cleared the field." },
-        { name: "problem, onProblem(problem)", description: "Why the typed text is refused: “text” (no complete date), “min”, “max”, “disabled”. undefined when it is right again." },
+        { name: "problem, onProblem(problem)", description: "Why the typed text is refused: “text” (no complete date), “year” (far away: only 1900 to 2100, unless min or max is there), “min”, “max”, “disabled”. undefined when it is right again." },
         { name: "min, max, disabledDays", description: "What can be chosen, as for a calendar." },
         { name: "presets, extras, weekStart, locale", description: "For the calendar. A preset is taken at once, as a click on a day is." },
         { name: "scrollable: true", description: "The weeks of the calendar go on without an end, and the mouse wheel moves them." },

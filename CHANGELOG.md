@@ -13,6 +13,10 @@ What changes for who uses the kit: a board, a page, Persephone. Newest first, by
     [`extending.md`](packages/core/docs/extending.md). A class that extends a list and has a method `refresh` of its own needs another name for it.
 - **Breaking**: a dragged row brings no text any more, so an input or editor of the page doesn't take its label by mistake. Where it should, write it in `onDragStart`:
   `event.dataTransfer.setData("text/plain", item.label)`.
+- **Breaking** for a grid with the columns button: a column with an empty `name` is in the list too, under its key, "(actions)", so the user can hide it. Write `hideable: false` for a column with
+  buttons, and it isn't there, as before.
+- **Breaking** for a grid that filters texts with a time by day: `2026-03-11T22:30:00Z` is on March 11, the day that stands in the cell, and no longer on that of the browser's time zone. A column with
+  `displayFormat` or `formatValue`, and `Date` values, go by the time zone as before.
 - **Breaking** for a button of your own that opens something: the tooltip of an element with `aria-expanded="true"` is left out only when it has `aria-haspopup` too. The buttons of a menu, popover or
   select have both. An open branch of a tree has its tooltip now, or its whole name when that is cut off.
 - List and tree:
@@ -42,6 +46,10 @@ What changes for who uses the kit: a board, a page, Persephone. Newest first, by
 - Tree: `itemOf` and `menu` get the branch for its rows “No items” and “Couldn't be loaded”, as a drop on them does. Before, a menu was that of the empty place below the rows.
 - Splitter: a `size` that comes while the user drags doesn't move the panel under the mouse. It is taken at the end, when the user has chosen no other.
 - Segmented control: with new `items` the segments that are still there keep their elements, so a click at that moment isn't lost.
+- Date fields: a year before 1900 or after 2100 is refused with a reason of its own, `problem` "year" and `dateTexts.yearFarAway`, and no longer as "text". A date far away that the page has given stays.
+- Date fields: after March 31, February 28 the arrow key gives March 31 again, also when the date came from the page, the calendar or a paste.
+- The filter of a grid for days takes every year, such as 9999-12-31 for "no end".
+- Number range, `calculate`: "0,125" is 0.125 and no longer 125. "1,200" is still one thousand two hundred.
 - Path input: what is typed stays when the page only gives its old `value` again, and a path that the user has finished can be put back.
 - Calendars: `month` and `months` that are the same as those in view no longer end the scrolling.
 - Select: `items` as a function is called again only for another function.

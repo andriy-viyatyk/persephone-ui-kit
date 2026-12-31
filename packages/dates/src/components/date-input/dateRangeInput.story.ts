@@ -19,7 +19,7 @@ export const dateRangeInput: Story = {
         { name: "value", description: "{ from: “2026-03-11”, to: “2026-03-20” }, or null. While something is typed, input.value is still the one before." },
         { name: "openEnded: true", description: "One of the two dates may stay empty, and is null in the value: { from: “2026-03-05”, to: null }. The field says “From 2026-03-05” then, and the calendar has a switch From, To, Range." },
         { name: "onChange(value)", description: "The user has chosen another range, has typed one and pressed Enter or left the field, or has cleared the field." },
-        { name: "problem, onProblem(problem)", description: "Why the typed text is refused: “text” (not two complete dates), “order” (the end is before the beginning), “length”, “min”, “max”, “disabled”. undefined when it is right again." },
+        { name: "problem, onProblem(problem)", description: "Why the typed text is refused: “text” (not two complete dates), “year” (far away: only 1900 to 2100, unless min or max is there), “order” (the end is before the beginning), “length”, “min”, “max”, “disabled”. undefined when it is right again." },
         { name: "min, max, disabledDays, minDays, maxDays, spanDisabled", description: "What can be chosen, as for a dual calendar." },
         { name: 'presets, extras, weekStart, locale, spareMonth: "previous"', description: "For the calendar. A preset is taken at once, and the calendar stays open, so that the user sees the range and can change it." },
         { name: 'calendarSize: "large"', description: "Larger days." },
@@ -84,7 +84,7 @@ root.firstElementChild.append(
 <div class="pk-field"><span class="pk-field-label">Stay</span><span class="pk-field-hint"></span></div>`,
             script: `
 const [label, hint] = root.firstElementChild.children;
-const why = { text: "Two dates, please", order: "The end is before the beginning", min: "This day is over", length: "Two to fourteen days" };
+const why = { text: "Two dates, please", order: "The end is before the beginning", year: "Is the year right?", min: "This day is over", length: "Two to fourteen days" };
 hint.before(
     new DateRangeInput({
         label,

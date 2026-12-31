@@ -183,3 +183,5 @@ What was decided and why, so that it isn't discussed or undone again. How things
 | 2026-12-31 | A popover that closes because what it was opened from has closed says "anchor", not "page": its own page hasn't closed it and has to know. | agent |
 | 2026-12-31 | Another function for the `content` of an open popover is for the next time. A page that gives its whole state each time makes a new function each time, and what is typed in the popover would be lost. | agent |
 | 2026-12-31 | `showProgress` doesn't look itself for what could have the focus at the end, when what had it is gone: only the page knows what it shows now (`onFocusLost`). | agent |
+| 2026-12-31 | A filter for days goes by the day that the cell shows. A text such as `2026-03-11T22:30:00Z` is on March 11, whatever the time zone of the computer; with a `displayFormat` or `formatValue` the time zone counts. | agent |
+| 2026-12-31 | A column without a name is in the list of columns, under its key in brackets, unless it has `hideable: false`: a column of data that can't be hidden is worse than a column of buttons in the list. | agent |

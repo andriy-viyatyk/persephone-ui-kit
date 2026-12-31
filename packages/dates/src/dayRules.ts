@@ -19,8 +19,8 @@ export interface DayRules {
     disabledDays?: DisabledDays | DisabledDays[] | undefined;
 }
 
-/** Why a date can't be chosen. "text": it is no date, or isn't finished. */
-export type DateProblem = "text" | "min" | "max" | "disabled";
+/** Why a date can't be chosen. "text": it is no date, or isn't finished. "year": typed, and far away, without a min or max there. */
+export type DateProblem = "text" | "year" | "min" | "max" | "disabled";
 
 export function checkRules({ min, max, disabledDays }: DayRules): void {
     if (min !== undefined) checkDate(min, "min");
@@ -35,7 +35,7 @@ export function checkRules({ min, max, disabledDays }: DayRules): void {
     }
 }
 
-export function problemOf(date: string, { min, max, disabledDays }: DayRules): Exclude<DateProblem, "text"> | undefined {
+export function problemOf(date: string, { min, max, disabledDays }: DayRules): Exclude<DateProblem, "text" | "year"> | undefined {
     if (min !== undefined && date < min) return "min";
     if (max !== undefined && date > max) return "max";
     return asArray(disabledDays).some((days) => isIn(date, days)) ? "disabled" : undefined;
