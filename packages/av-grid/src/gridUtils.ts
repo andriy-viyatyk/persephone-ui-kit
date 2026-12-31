@@ -66,6 +66,15 @@ export function searchWords(searchString: string | undefined): string[] {
 }
 
 /**
+ * What a column is called where its place in the grid doesn't say which one it is, such as in the list of columns or in a filter: its name, or, when
+ * that is empty, its key in brackets.
+ */
+export function shownName(name: string | undefined, key: PropertyKey): string {
+    const text = name ?? String(key);
+    return text.trim() === "" ? `(${String(key)})` : text;
+}
+
+/**
  * Gather same-`group` columns together, stably: each group stays anchored where it first
  * appears, ungrouped columns keep their positions relative to the groups around them. Returns
  * the **same array** when nothing moves, so change detection by identity keeps working.

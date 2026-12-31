@@ -35,6 +35,7 @@ What changes for who uses the kit: a board, a page, Persephone. Newest first, by
 - An `<svg>` of another set of icons has the right size by itself where the kit has icons: in a button, an input, a header, the `icon` of an item. The icon of a tab may be one of another set for its buttons too.
 - A frame from another site below the mouse no longer takes over what the user is dragging: a splitter, the handle of a popover, a minimap, an image, days, the edge of a grid column, a range of cells.
 - List and tree: `maxRows: Infinity`, as high as all rows.
+- The filter of a grid column with an empty `name` says which column it is for, with the key in brackets, as the list of columns does. `columnName` in `getFilters()` is empty still.
 
 - **Breaking**: `update` does nothing for an option that is the same (`===`) as the present one. A page may give its whole state each time now: lists, trees, an open select and tab lists no longer
   go back to the selected item, and a branch that the user has closed stays closed. What to change:

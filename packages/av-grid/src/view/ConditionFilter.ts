@@ -5,6 +5,7 @@ import { isCommandKey, isImeKey } from "../core/keys.js";
 import { readCondition, takesEmpty } from "../filterCondition.js";
 import { FILTER_OPS, defaultOpOf, filterKindOf, filterOpLabel, inputOf, opsOf, startsGroup, type FilterInput } from "../filterOps.js";
 import { periodsOf, valuePresetsOf } from "../filterPresets.js";
+import { shownName } from "../gridUtils.js";
 import { gridTexts } from "../texts.js";
 import type { AVGridModel } from "../model/AVGridModel.js";
 import type { Column, DisplayOption, Filter, FilterCondition, FilterOp } from "../types.js";
@@ -76,7 +77,7 @@ export class ConditionFilter<R> implements FilterContent {
         const name = document.createElement("span");
         head.className = "pk-grid-filter-head";
         name.className = "pk-grid-filter-column";
-        name.textContent = name.title = filter.columnName ?? filter.columnKey;
+        name.textContent = name.title = shownName(filter.columnName, filter.columnKey);
         const ops = this.offeredOps();
         if (ops.length > 1) {
             const button = document.createElement("button");
@@ -197,7 +198,7 @@ export class ConditionFilter<R> implements FilterContent {
 
     private newRangePart(): Part {
         const { model, filter, column } = this.options;
-        const label = filter.columnName ?? filter.columnKey;
+        const label = shownName(filter.columnName, filter.columnKey);
         const onProblem = (isWrong: boolean) => {
             this.isWrong = isWrong;
             this.showApply();

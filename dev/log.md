@@ -5,6 +5,9 @@ with the same title (`git log --grep "<title>"`).
 
 ## 2026-12-31
 
+### The filter of a grid column without a name
+- Left over from the repairs of the grid: the list of columns called such a column by its key in brackets, its filter called it nothing. One function for both now, `shownName`. One new unit test, which fails without it.
+
 ### Equal names and conventions, before boards get copies
 - Found in the review of Persephone's move to the kit. The variables of the kit have a prefix now, `--pk-` for pages and `--_pk-` for the kit alone, and a test finds any other.
 - What has two meanings has two names: `onOpen` of a list was a wish of the user, `onOpen` of a popover something that has happened. All old and new names are in the changelog.

@@ -1,4 +1,5 @@
 import { icon, MultiList, Popover, widestRow, type Drop, type MultiListItem } from "@persephone-ui/core";
+import { shownName } from "../gridUtils.js";
 import type { AVGridModel } from "../model/AVGridModel.js";
 import { gridTexts } from "../texts.js";
 import type { Column } from "../types.js";
@@ -139,7 +140,7 @@ export class ColumnsButton<R = any> {
             const locked = (column.hideable === false || isLast) && !column.hidden;
             return {
                 value: String(column.key),
-                label: nameOf(column),
+                label: shownName(column.name, column.key),
                 locked,
                 tooltip: locked ? (isLast ? gridTexts.lastColumn : gridTexts.fixedColumn) : undefined,
                 trailing: this.trailingOf(column),
@@ -190,7 +191,6 @@ export class ColumnsButton<R = any> {
 }
 
 const hasName = ({ name, key }: Column<any>): boolean => (name ?? String(key)).trim() !== "";
-const nameOf = (column: Column<any>): string => (hasName(column) ? (column.name ?? String(column.key)) : `(${String(column.key)})`);
 const pin = (): Element => icon("pin");
 const handle = (): Element => {
     const element = icon("drag-handle");

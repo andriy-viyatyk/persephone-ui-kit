@@ -1,5 +1,6 @@
 import { icon } from "@persephone-ui/core";
 import { conditionText, isBuiltInType, readCondition } from "../filterCondition.js";
+import { shownName } from "../gridUtils.js";
 import { gridTexts } from "../texts.js";
 import type { AVGridModel } from "../model/AVGridModel.js";
 import type { Column, Filter, FilterBarParts } from "../types.js";
@@ -28,7 +29,7 @@ export interface FilterChipText {
 export function describeFilter<R>(model: AVGridModel<R>, filter: Filter): FilterChipText {
     // Of all columns: a filter on a hidden one is still a filter.
     const column = model.models.columns.columnByKey(filter.columnKey);
-    const name = filter.columnName ?? filter.columnKey;
+    const name = shownName(filter.columnName, filter.columnKey);
     const { short, full } = textOf(filter, column);
     const own = ownLabel(model, filter, column, short);
     return { name, values: own ?? short, title: `${name}: ${own ?? full}` };
@@ -155,7 +156,7 @@ export class FilterBar<R = any> {
     };
 
     private chipOf(key: string, filter: Filter | undefined, isPinned: boolean): Chip {
-        const name = this.model.models.filters.filterOrDefault(key).columnName ?? key;
+        const name = shownName(this.model.models.filters.filterOrDefault(key).columnName, key);
         const text = filter ? describeFilter(this.model, filter) : { name, values: "", title: "" };
         const made = JSON.stringify([text, filter !== undefined, isPinned]);
         const chip = this.chips.get(key);

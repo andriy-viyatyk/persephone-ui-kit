@@ -1,6 +1,7 @@
 import { Popover } from "@persephone-ui/core";
 import { isBuiltInType } from "../filterCondition.js";
 import type { FilterInput } from "../filterOps.js";
+import { shownName } from "../gridUtils.js";
 import type { AVGridModel } from "../model/AVGridModel.js";
 import type { Filter, Point } from "../types.js";
 import { ConditionFilter } from "./ConditionFilter.js";
@@ -105,7 +106,7 @@ export function showFilterPopover<R>(
     const closed = new Promise<Filter | undefined>((resolve) => {
         popover = new Popover({
             content: content.element,
-            label: filter.columnName ?? columnKey,
+            label: shownName(filter.columnName, columnKey),
             within: model.renderModel?.gridRef.current ?? undefined, // the header can't tell that the grid is hidden, and a point neither
             onClose: () => {
                 // Before anything of the page, which may throw: otherwise the next click on the funnel would close and not open.

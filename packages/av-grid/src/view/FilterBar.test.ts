@@ -228,6 +228,16 @@ describe("a bar of your own", () => {
         expect(chipTexts()).toEqual([`${text.name}: ${text.values}`]);
     });
 
+    it("a column with an empty name is called by its key in brackets, also in the popover", () => {
+        const grid = create({ rows, columns: [{ key: "id" }, { key: "status", name: "" }], filterBar: true });
+        grid.setFilters([{ columnKey: "status", value: ["open"] }]);
+        expect(chipTexts()).toEqual(["(status): open"]);
+        expect(grid.getFilters()[0]!.columnName).toBe("");
+        void grid.showFilterPopover("status");
+        expect(document.querySelector(".pk-grid-filter-column")!.textContent).toBe("(status)");
+        expect(document.querySelector(".pk-popover")!.getAttribute("aria-label")).toBe("(status)");
+    });
+
     it("describeFilter uses a custom filter's own label", () => {
         const grid = create({
             rows,
