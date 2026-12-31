@@ -6,8 +6,17 @@ export interface ProgressOptions {
     text: string;
     /** A panel, or another element. Without it the whole page is covered. */
     over?: HTMLElement | undefined;
+    /** With `over`: what else can't be used meanwhile, for example a toolbar above the panel. It isn't covered. */
+    beside?: readonly HTMLElement[] | undefined;
+    /** How long the work may take until something is covered, in ms: without it 300, so that short work shows nothing. With 0 it is covered at once. */
+    delay?: number | undefined;
     /** Has a button to cancel. `signal` tells the work about it. */
     canCancel?: boolean | undefined;
+    /**
+     * At the end nothing has the focus, for example because the work has opened another page, and what had it before is hidden. The moment to give it to
+     * what is there now.
+     */
+    onFocusLost?: (() => void) | undefined;
 }
 
 /** What the work can say while it runs. */
@@ -19,7 +28,7 @@ export interface Progress {
     readonly signal: AbortSignal;
 }
 
-/** Work that is done sooner shows nothing, in ms. */
+/** Work that is done sooner shows nothing, unless the page says another time, in ms. */
 const DELAY = 300;
 
 const covers = new Map<HTMLElement | undefined, Cover>();
@@ -34,7 +43,7 @@ export function showProgress<T>(
 ): Promise<T> {
     const row = new Row(options);
     const running = typeof work === "function" ? work(row) : work;
-    const { over } = options;
+    const { over, delay = DELAY } = options;
     const dialogBefore = topModal();
     let cover: Cover | undefined;
     let stopWaiting: (() => void) | undefined;
@@ -47,9 +56,11 @@ export function showProgress<T>(
             return;
         }
         cover = covers.get(over) ?? new Cover(over);
-        cover.add(row);
+        cover.add(row, options);
     };
-    const timer = setTimeout(show, DELAY);
+    let timer: number | undefined;
+    if (delay > 0) timer = window.setTimeout(show, delay);
+    else show();
     const end = (): void => {
         clearTimeout(timer);
         stopWaiting?.();
@@ -118,13 +129,39 @@ class Row implements Progress {
     }
 }
 
+/** How many covers want that an element can't be used. */
+const blockedBy = new Map<HTMLElement, number>();
+
+/** Until the returned function is called. What the page itself has made `inert` stays as it is. */
+function block(elements: readonly Element[]): () => void {
+    const blocked = elements.filter(
+        (element): element is HTMLElement => element instanceof HTMLElement && (!element.inert || blockedBy.has(element)),
+    );
+    for (const element of blocked) {
+        blockedBy.set(element, (blockedBy.get(element) ?? 0) + 1);
+        element.inert = true;
+    }
+    return () => {
+        for (const element of blocked) {
+            const others = (blockedBy.get(element) ?? 1) - 1;
+            if (others > 0) blockedBy.set(element, others);
+            else {
+                blockedBy.delete(element);
+                element.inert = false;
+            }
+        }
+    };
+}
+
 /** Lies over the page, or over one element, with everything that is running there. */
 class Cover implements Layer {
     readonly root: HTMLElement;
     readonly isModal = true;
     private readonly rows: Row[] = [];
-    private readonly focusBefore = document.activeElement;
+    focusBefore: Element | null = document.activeElement;
     private readonly uncover: () => void;
+    private readonly unblock: (() => void)[] = [];
+    private onFocusLost: (() => void) | undefined;
 
     constructor(private readonly over: HTMLElement | undefined) {
         covers.set(over, this);
@@ -134,9 +171,14 @@ class Cover implements Layer {
         this.uncover = over ? this.coverElement(over) : this.coverPage(this.root as HTMLDialogElement);
     }
 
-    add(row: Row): void {
+    add(row: Row, { beside, onFocusLost }: ProgressOptions): void {
         this.rows.push(row);
         this.root.append(row.root);
+        this.onFocusLost = onFocusLost ?? this.onFocusLost;
+        if (!this.over || !beside) return;
+        const hadFocus = beside.some((element) => element.contains(document.activeElement));
+        this.unblock.push(block(beside));
+        if (hadFocus) this.root.focus({ preventScroll: true });
     }
 
     remove(row: Row): void {
@@ -150,8 +192,11 @@ class Cover implements Layer {
         covers.delete(this.over);
         const nothingHasFocus = this.root.contains(document.activeElement) || document.activeElement === document.body;
         this.uncover();
+        for (const unblock of this.unblock) unblock();
         this.root.remove();
-        if (nothingHasFocus || hadFocus) restoreFocus(this.focusBefore);
+        if (!nothingHasFocus && !hadFocus) return;
+        restoreFocus(this.focusBefore);
+        if (document.activeElement === document.body) this.onFocusLost?.();
     }
 
     // As a layer it lies over the whole page. Escape cancels, when that is possible.
@@ -183,14 +228,13 @@ class Cover implements Layer {
     private coverElement(over: HTMLElement): () => void {
         const isStatic = getComputedStyle(over).position === "static";
         if (isStatic) over.style.position = "relative";
-        const covered = [...over.children].filter((child): child is HTMLElement => child instanceof HTMLElement && !child.inert);
         const hadFocus = over.contains(document.activeElement);
-        for (const child of covered) child.inert = true;
+        const unblock = block([...over.children]);
         over.append(this.root);
         over.setAttribute("aria-busy", "true");
         if (hadFocus) this.root.focus({ preventScroll: true });
         return () => {
-            for (const child of covered) child.inert = false;
+            unblock();
             if (isStatic) over.style.position = "";
             over.removeAttribute("aria-busy");
         };

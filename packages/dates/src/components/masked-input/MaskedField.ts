@@ -1,4 +1,4 @@
-import { CLEAR_EVENT, hasLayerAbove, icon, type IconName, Popover, setAttribute, setTooltip, showLabel, View } from "@persephone-ui/core";
+import { CLEAR_EVENT, hasLayerAbove, icon, type IconName, Popover, type PopoverContent, setAttribute, setTooltip, showLabel, View } from "@persephone-ui/core";
 import { MaskedInput, type MaskProps } from "./MaskedInput.js";
 
 /** What every field has that is typed part by part. */
@@ -30,10 +30,8 @@ export interface Typed<Value, Problem> {
 }
 
 /** What is below the field: a calendar, or hours and minutes. */
-export interface Chooser {
-    mount(): HTMLElement;
+export interface Chooser extends PopoverContent {
     focus(): void;
-    dispose(): void;
 }
 
 /** A field that is typed part by part, with something to choose from below it. What both are, says who extends it. */
@@ -47,7 +45,7 @@ export abstract class MaskedField<
     private readonly button = document.createElement("button");
     private mask!: MaskedInput;
     private readonly popover: Popover;
-    /** Made when it opens, and gone when it closes. */
+    /** Made when the popover opens, and gone when it closes. */
     protected chooser: Below | undefined;
     /** Why the text in the field isn't the value. */
     private refused: Problem | undefined;
@@ -57,7 +55,7 @@ export abstract class MaskedField<
         super(document.createElement("div"), props);
         this.check(this.props);
         this.popover = new Popover({
-            content: document.createDocumentFragment(),
+            content: () => (this.chooser = this.createChooser()),
             takesFocus: false, // what is in it gets it
             onClose: () => this.onClosed(),
         });
@@ -120,12 +118,11 @@ export abstract class MaskedField<
         if (this.isDisposed || disabled || readOnly || dropdown === false) return;
         if (!this.isOpen) {
             this.focus(); // it gets the focus back when the popover closes
-            this.chooser = this.createChooser();
-            this.popover.update({ content: this.chooser.mount(), label: this.chooseText });
+            this.popover.update({ label: this.chooseText });
             this.popover.open(this.root);
             this.showState();
         }
-        this.chooser!.focus();
+        this.chooser?.focus();
     }
 
     /** What is typed is taken, as when the user leaves the field. */
@@ -328,7 +325,6 @@ export abstract class MaskedField<
     }
 
     private onClosed(): void {
-        this.chooser?.dispose();
         this.chooser = undefined;
         this.showState();
         this.commit();

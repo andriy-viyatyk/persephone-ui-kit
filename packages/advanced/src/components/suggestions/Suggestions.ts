@@ -41,7 +41,6 @@ export class Suggestions<Item extends ListItem = ListItem> {
             matchWidth: true,
             takesFocus: false,
             onClose: () => {
-                this.list?.dispose();
                 this.list = undefined;
                 this.showState();
             },
@@ -76,15 +75,16 @@ export class Suggestions<Item extends ListItem = ListItem> {
             return;
         }
         const { field, input, words, takesFirst, onPick } = this.props;
-        this.list = new SuggestionList<Item>(
+        const list = new SuggestionList<Item>(
             { ...shown, search: input, selectable: false, scrollbar: "always", onOpen: onPick },
             words,
             takesFirst ?? (() => false),
         );
-        this.popover.update({ content: this.list.mount() });
+        this.list = list;
+        this.popover.update({ content: () => list });
         this.popover.open(field);
-        this.list.goToFirstFound();
-        if (current !== undefined) this.list.scrollTo(current, "center");
+        list.goToFirstFound();
+        if (current !== undefined) list.scrollTo(current, "center");
         this.showState();
     }
 
@@ -98,9 +98,8 @@ export class Suggestions<Item extends ListItem = ListItem> {
         this.list?.pickActive();
     }
 
-    /** Never gives the focus back: it is in the field, or the user has gone on. */
     close(): void {
-        this.popover.closeByPress();
+        this.popover.close();
     }
 
     dispose(): void {

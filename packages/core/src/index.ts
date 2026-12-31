@@ -12,7 +12,7 @@ export { MultiList, type MultiListItem, type MultiListProps } from "./components
 export { Menu, type MenuItem, type MenuProps } from "./components/menu/Menu.js";
 export { notify, type Notification, type NotificationProps, type Tone } from "./components/notification/Notification.js";
 export { PanelStack, type PanelStackProps, type StackPanel } from "./components/panel-stack/PanelStack.js";
-export { Popover, type PopoverProps } from "./components/popover/Popover.js";
+export { Popover, type PopoverContent, type PopoverProps } from "./components/popover/Popover.js";
 export { MultiSelect, type MultiSelectProps } from "./components/select/MultiSelect.js";
 export { Select, type SelectProps } from "./components/select/Select.js";
 export { widestRow } from "./components/select/widestRow.js";
@@ -24,6 +24,7 @@ export { Tree, type TreeItem, type TreeProps } from "./components/tree/Tree.js";
 export { setTooltip, startTooltips, type TooltipContent } from "./components/tooltip/tooltip.js";
 export { parseCsv, toCsv, type CsvFormat, type CsvReading } from "./csv.js";
 export type { Anchor, Point } from "./floating/follow.js";
+export type { CloseReason } from "./floating/Floating.js";
 export type { Placement } from "./floating/place.js";
 export { texts } from "./texts.js";
 export { View } from "./view.js";

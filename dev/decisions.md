@@ -180,3 +180,6 @@ What was decided and why, so that it isn't discussed or undone again. How things
 | 2026-12-31 | When the item where the keyboard is goes away, the keyboard is at the next one, but that isn't selected: selecting is for the user, and shows something in many pages. | agent |
 | 2026-12-31 | The outlined item is public (`keyItem`), and not where the keyboard is in any case: after Ctrl and a click it is on an item that was just taken out of the selection, and no key is for that. | agent |
 | 2026-12-31 | A dragged row brings no text of its own. An editor that the user drops it on by mistake would get it, and most lists had to take it off again. | agent |
+| 2026-12-31 | A popover that closes because what it was opened from has closed says "anchor", not "page": its own page hasn't closed it and has to know. | agent |
+| 2026-12-31 | Another function for the `content` of an open popover is for the next time. A page that gives its whole state each time makes a new function each time, and what is typed in the popover would be lost. | agent |
+| 2026-12-31 | `showProgress` doesn't look itself for what could have the focus at the end, when what had it is gone: only the page knows what it shows now (`onFocusLost`). | agent |

@@ -49,7 +49,7 @@ export class Select<Item extends ListItem = ListItem> extends SelectBase<Item, S
         this.listen(input, "input", (event) => this.onInput(event));
         this.listen(input, "blur", () => {
             // Not when the whole window has lost the focus.
-            if (document.activeElement !== input) popover.closeByPress();
+            if (document.activeElement !== input) this.close();
         });
         // A press in the list leaves the focus in the field, so that one can go on typing.
         this.listen(popover.root, "mousedown", (event) => event.preventDefault());

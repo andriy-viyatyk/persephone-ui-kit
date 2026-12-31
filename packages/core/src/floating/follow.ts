@@ -17,9 +17,11 @@ export interface FollowOptions {
     placement: Placement;
     gap: number;
     shift?: number;
+    /** What it belongs to, for an anchor that doesn't tell when it is gone. */
+    within?: Element | undefined;
     /** After every change of the place. */
     onPlace?: (placement: Placement) => void;
-    /** The anchor was removed from the page or hidden. */
+    /** The anchor, or what it belongs to, was removed from the page or hidden. */
     onLost: () => void;
 }
 
@@ -29,7 +31,7 @@ export interface FollowOptions {
  * to nothing, as only a change is placed again.
  */
 export function follow(root: HTMLElement, options: FollowOptions): () => void {
-    const { anchor, gap, shift = 0 } = options;
+    const { anchor, gap, shift = 0, within } = options;
     let frame = 0;
     let around = "";
     let ownSize = "";
@@ -62,7 +64,7 @@ export function follow(root: HTMLElement, options: FollowOptions): () => void {
     }
 
     function step(): void {
-        if (anchor instanceof Element && !isShown(anchor)) {
+        if ((anchor instanceof Element && !isShown(anchor)) || (within && !isShown(within))) {
             options.onLost();
             return;
         }

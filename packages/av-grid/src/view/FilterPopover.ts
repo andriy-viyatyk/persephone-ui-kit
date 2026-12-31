@@ -106,6 +106,7 @@ export function showFilterPopover<R>(
         popover = new Popover({
             content: content.element,
             label: filter.columnName ?? columnKey,
+            within: model.renderModel?.gridRef.current ?? undefined, // the header can't tell that the grid is hidden, and a point neither
             onClose: () => {
                 // Before anything of the page, which may throw: otherwise the next click on the funnel would close and not open.
                 if (model.flags.filterPopover?.close === close) {
@@ -129,9 +130,6 @@ export function showFilterPopover<R>(
     // The funnel is lit while its filter is open.
     model.flags.filterPopover = { columnKey, close };
     model.update({ rows: [0] });
-    // It goes where the focus is, for example into an open dialog. A point alone doesn't say that.
-    const root = model.renderModel?.gridRef.current;
-    if (!(anchor instanceof Element) && root && !root.contains(document.activeElement)) root.focus({ preventScroll: true });
     popover!.open(followHeader(model, columnKey, anchor));
     content.focus();
     return closed;

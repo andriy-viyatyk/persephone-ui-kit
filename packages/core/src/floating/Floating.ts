@@ -10,9 +10,19 @@ export interface FloatingProps {
     /** Where it stands beside the anchor. On the other side, when there is too little room. */
     placement?: Placement | undefined;
     onOpen?: (() => void) | undefined;
-    /** However it was closed. */
-    onClose?: (() => void) | undefined;
+    /** However it was closed; the reason says how. */
+    onClose?: ((reason: CloseReason) => void) | undefined;
+    /**
+     * The part of the page it belongs to: it closes when this is removed or hidden. Its anchor does the same, but a point or a function can't tell.
+     */
+    within?: Element | undefined;
 }
+
+/**
+ * Why it was closed. "user": with Escape, its button, a press somewhere else, or by choosing something in a menu. "page": with `close` or `toggle`.
+ * "dispose": it has ended. "anchor": what it stood at is removed or hidden, or what it was opened from has closed.
+ */
+export type CloseReason = "user" | "page" | "dispose" | "anchor";
 
 const GAP = 4;
 
@@ -25,7 +35,11 @@ export abstract class Floating<Props extends FloatingProps> extends View<Props> 
     protected anchor: Anchor | undefined;
     private releaseButton: (() => void) | undefined;
     private stopFollowing: (() => void) | undefined;
-    private focusBefore: Element | null = null;
+    private opened = false;
+    /** The focus is in it, or was in something there that has been removed since. */
+    private isFocusInside = false;
+    /** What gets the focus back. @internal */
+    focusBefore: Element | null = null;
 
     protected constructor(root: HTMLElement, props: Props) {
         super(root, props);
@@ -33,7 +47,7 @@ export abstract class Floating<Props extends FloatingProps> extends View<Props> 
     }
 
     get isOpen(): boolean {
-        return this.stopFollowing !== undefined;
+        return this.opened;
     }
 
     /** Opens it beside its button, or at another element or point: `open(event)` opens it at the mouse. */
@@ -42,12 +56,17 @@ export abstract class Floating<Props extends FloatingProps> extends View<Props> 
     }
 
     close(): void {
-        this.end(true);
+        this.end("page");
     }
 
     /** What Escape and a click on its button do. */
     cancel(): void {
-        this.close();
+        this.end("user");
+    }
+
+    /** @internal */
+    closeWithOwner(): void {
+        this.end("anchor");
     }
 
     toggle(at?: Anchor): void {
@@ -56,7 +75,7 @@ export abstract class Floating<Props extends FloatingProps> extends View<Props> 
     }
 
     override dispose(): void {
-        this.close();
+        this.end("dispose");
         super.dispose();
     }
 
@@ -64,12 +83,19 @@ export abstract class Floating<Props extends FloatingProps> extends View<Props> 
         return this.root.contains(target) || (this.opener?.contains(target) ?? false);
     }
 
-    closeByPress(): void {
-        this.end(false);
+    /** Closes it without giving the focus back, because it goes to what was pressed. Returns whether it is closed. @internal */
+    closeByPress(): boolean {
+        this.end("user", false);
+        return true;
     }
 
     protected override onMount(): void {
         this.root.popover = "manual";
+        this.listen(this.root, "focusin", () => (this.isFocusInside = true));
+        this.listen(this.root, "focusout", ({ relatedTarget }) => {
+            // To nothing: what had it is removed, or it goes into a frame, which `activeElement` tells.
+            if (relatedTarget instanceof Node && !this.root.contains(relatedTarget)) this.isFocusInside = false;
+        });
         this.connectButton();
     }
 
@@ -80,30 +106,41 @@ export abstract class Floating<Props extends FloatingProps> extends View<Props> 
     /** `byKeyboard`: opened with a key, so the user goes on with the keyboard. */
     protected openWith(at: Anchor | undefined, byKeyboard: boolean): void {
         if (this.isDisposed) return;
-        const { button, placement } = this.props;
+        const { button, placement, within } = this.props;
         const anchor = at ?? this.buttonAnchor();
         const element = elementOf(anchor);
         if (!anchor || (typeof anchor === "function" && !element)) throw new Error("Nothing to open at. Give the option button, or open(element) or open(event).");
-        this.close();
+        this.end("page");
         this.mount();
 
+        this.opened = true;
+        this.isFocusInside = false;
         this.anchor = anchor;
         this.focusBefore = focusToGiveBack(this.opener);
-        layerHost(element ?? document.activeElement).append(this.root);
+        layerHost(element ?? within).append(this.root);
         this.beforeOpen();
         this.root.showPopover();
         addLayer(this);
+        try {
+            this.onShown();
+        } catch (error) {
+            this.end("page"); // half of it would stay in the page
+            throw error;
+        }
+        if (!this.opened) return; // what was just made has closed it
         this.stopFollowing = follow(this.root, {
             anchor,
             placement: placement ?? "bottom-start",
             gap: element ? this.gap : 0,
             shift: this.shift,
+            within,
             onPlace: (where) => this.onPlace(where),
-            onLost: () => this.close(),
+            onLost: () => this.end("anchor"),
         });
         button?.setAttribute("aria-expanded", "true");
         this.afterOpen(byKeyboard);
-        this.props.onOpen?.();
+        this.isFocusInside ||= this.root.contains(document.activeElement); // without an event, while another window is in front
+        if (this.opened) this.props.onOpen?.();
     }
 
     /** What stands in aria-haspopup of the button. */
@@ -113,6 +150,9 @@ export abstract class Floating<Props extends FloatingProps> extends View<Props> 
 
     /** It is in the page, but not shown yet. */
     protected beforeOpen(): void {}
+
+    /** It is shown, but doesn't have its place yet: the moment to make what is measured in the page. */
+    protected onShown(): void {}
 
     /** It is shown and in its place: the moment to give it the focus. */
     protected afterOpen(_byKeyboard: boolean): void {}
@@ -124,7 +164,7 @@ export abstract class Floating<Props extends FloatingProps> extends View<Props> 
     /** Closes it for the Tab key, which goes on from the button. */
     protected closeForTab(): void {
         const { opener } = this;
-        this.close();
+        this.end("user");
         focusOpener(opener);
     }
 
@@ -133,13 +173,16 @@ export abstract class Floating<Props extends FloatingProps> extends View<Props> 
         return this.props.button ?? elementOf(this.anchor);
     }
 
-    private end(givesFocusBack: boolean): void {
-        if (!this.isOpen) return;
+    /** The one way in which it closes, for classes that extend it too. */
+    protected end(reason: CloseReason, givesFocusBack = true): void {
+        if (!this.opened) return;
+        this.opened = false;
         removeLayer(this);
         this.stopFollowing?.();
         this.stopFollowing = undefined;
-        // Nothing has the focus when what had it was removed.
-        const hadFocus = this.root.contains(document.activeElement) || document.activeElement === document.body;
+        // Nothing has the focus when what had it was removed. But also while it moves on from a field outside: that isn't to be stopped.
+        const { activeElement } = document;
+        const hadFocus = this.root.contains(activeElement) || (activeElement === document.body && this.isFocusInside);
         if (hadFocus) endKey();
         if (!givesFocusBack) passOnFocus(this.root, this.focusBefore);
         this.root.remove();
@@ -148,7 +191,7 @@ export abstract class Floating<Props extends FloatingProps> extends View<Props> 
         this.focusBefore = null;
         this.anchor = undefined;
         this.onClosed();
-        this.props.onClose?.();
+        this.props.onClose?.(reason);
     }
 
     private connectButton(): void {

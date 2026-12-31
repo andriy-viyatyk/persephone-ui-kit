@@ -139,7 +139,7 @@ export class Menu extends Floating<MenuProps> {
     }
 
     /** As the menus of a desktop program. A board in a frame has no other way to know of a click outside of it. */
-    private readonly onWindowBlur = (): void => this.close();
+    private readonly onWindowBlur = (): void => this.end("user");
 
     private takeFocus(): void {
         const target = this.searchField.isConnected ? this.searchInput : this.list;
@@ -217,7 +217,7 @@ export class Menu extends Floating<MenuProps> {
         // First closed: the focus is back when the action opens something of its own.
         let menu: Menu = this;
         while (menu.parent) menu = menu.parent;
-        menu.close();
+        menu.end("user");
         item.onClick?.();
     }
 
@@ -325,7 +325,7 @@ export class Menu extends Floating<MenuProps> {
                 return true;
             case "ArrowLeft":
                 if (!this.parent || (isSearching && !this.isCaretAt("start"))) return false;
-                this.close();
+                this.end("user");
                 return true;
             case "Enter":
                 if (active) this.choose(active, true);

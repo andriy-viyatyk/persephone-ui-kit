@@ -64,6 +64,7 @@ export class Notification extends View<NotificationProps> {
 
     /** Stops the time: the user is reading. @internal */
     pause(): void {
+        if (this.timer === undefined) return;
         clearTimeout(this.timer);
         this.timer = undefined;
         this.left = Math.max(0, this.endsAt - performance.now());
@@ -72,7 +73,8 @@ export class Notification extends View<NotificationProps> {
     /** Goes on, with time to finish reading. @internal */
     resume(): void {
         clearTimeout(this.timer);
-        if (this.stays) return;
+        this.timer = undefined;
+        if (this.stays || corner().isHovered) return;
         const left = Math.max(this.left, 1000);
         this.endsAt = performance.now() + left;
         this.timer = window.setTimeout(() => this.close(), left);
@@ -144,14 +146,22 @@ class Corner {
     private readonly more = document.createElement("div");
     private readonly items: Notification[] = [];
     private takeAway: (() => void) | undefined;
+    /** The user is reading. One that comes now, or changes, waits like the others. */
+    isHovered = false;
 
     constructor() {
         const { root, more } = this;
         root.className = "pk-notifications";
         more.className = "pk-notifications-more";
         root.append(more);
-        root.addEventListener("pointerenter", () => this.items.forEach((item) => item.pause()));
-        root.addEventListener("pointerleave", () => this.items.forEach((item) => item.resume()));
+        root.addEventListener("pointerenter", () => {
+            this.isHovered = true;
+            for (const item of this.items) item.pause();
+        });
+        root.addEventListener("pointerleave", () => {
+            this.isHovered = false;
+            for (const item of this.items) item.resume();
+        });
         // The user goes on typing where they were. The text can still be selected.
         root.addEventListener("mousedown", (event) => {
             if (event.target instanceof Element && event.target.closest("button")) event.preventDefault();
@@ -179,6 +189,7 @@ class Corner {
         if (this.items.length > 0) return;
         this.takeAway?.();
         this.takeAway = undefined;
+        this.isHovered = false; // what is removed isn't left by the mouse
     }
 
     /** At most three: newer ones that stay before older ones, and at least one of those that go by themselves. */

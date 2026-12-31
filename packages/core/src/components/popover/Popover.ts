@@ -5,8 +5,11 @@ import type { Placement } from "../../floating/place.js";
 import { icon, fillIcons } from "../../icons/icon.js";
 
 export interface PopoverProps extends FloatingProps {
-    /** What is in it: an element, or the `content` of a <template>. */
-    content: Node;
+    /**
+     * What is in it: an element, or the `content` of a <template>. Or a function that makes it each time the popover opens, for example a list; it may
+     * return a component too, which is disposed when the popover closes. Another function in `update` is for the next time.
+     */
+    content: Node | (() => Node | PopoverContent);
     /** Its name, when the text of the button doesn't say it. */
     label?: string | undefined;
     /** At least as wide as the button. */
@@ -29,6 +32,16 @@ export interface PopoverProps extends FloatingProps {
     takesFocus?: boolean | undefined;
 }
 
+/** What a function for `content` may return: any component of the kit, or something of your own. */
+export interface PopoverContent {
+    /** What is put into the popover. */
+    readonly root: Node;
+    /** When `root` is in the page, so that it can be measured and get the focus. */
+    mount(): unknown;
+    /** When the popover has closed. */
+    dispose(): void;
+}
+
 /** The least height that the user can drag it to; the least width is in the CSS. */
 const MIN_HEIGHT = 80;
 
@@ -39,6 +52,8 @@ export class Popover extends Floating<PopoverProps> {
     protected override readonly kind = "dialog";
     private handle: HTMLElement | undefined;
     private placement: Placement = "bottom-start";
+    /** From the function of the page, while it is open. */
+    private made: PopoverContent | undefined;
 
     constructor(props: PopoverProps) {
         super(document.createElement("div"), props);
@@ -46,11 +61,12 @@ export class Popover extends Floating<PopoverProps> {
     }
 
     override cancel(): void {
-        if (this.isOpen && this.props.onCancel?.() !== false) this.close();
+        if (this.isOpen && this.props.onCancel?.() !== false) super.cancel();
     }
 
-    override closeByPress(): void {
-        if (this.props.onCancel?.() !== false) super.closeByPress();
+    override closeByPress(): boolean {
+        if (this.isOpen && this.props.onCancel?.() !== false) super.closeByPress();
+        return !this.isOpen;
     }
 
     protected override onMount(): void {
@@ -79,11 +95,15 @@ export class Popover extends Floating<PopoverProps> {
         fillIcons(this.root);
     }
 
+    protected override onShown(): void {
+        if (typeof this.props.content === "function") this.makeContent(this.props.content);
+    }
+
     protected override afterOpen(): void {
-        // An element with autofocus has got it from the browser.
-        if (this.props.takesFocus !== false && !this.root.contains(document.activeElement)) {
-            this.root.focus({ preventScroll: true });
-        }
+        // An element with autofocus has got it from the browser, unless it was made only now.
+        if (this.props.takesFocus === false || this.root.contains(document.activeElement)) return;
+        const wanted = this.made && this.root.querySelector<HTMLElement>("[autofocus]");
+        (wanted ?? this.root).focus({ preventScroll: true });
     }
 
     protected override onPlace(placement: Placement): void {
@@ -93,6 +113,7 @@ export class Popover extends Floating<PopoverProps> {
     }
 
     protected override onClosed(): void {
+        this.dropContent();
         if (this.props.resizable === "limit") return;
         this.root.style.width = this.root.style.height = "";
         this.showMaxHeight();
@@ -104,9 +125,40 @@ export class Popover extends Floating<PopoverProps> {
     }
 
     private showContent(): void {
-        this.root.replaceChildren(this.props.content);
-        if (this.handle) this.root.append(this.handle);
+        const { content } = this.props;
+        if (typeof content === "function") {
+            if (!this.isOpen) this.fill();
+            return;
+        }
+        this.dropContent();
+        this.fill(content);
         if (this.isOpen) fillIcons(this.root);
+    }
+
+    private makeContent(make: () => Node | PopoverContent): void {
+        const content = make();
+        const made: PopoverContent = content instanceof Node ? { root: content, mount: () => undefined, dispose: () => undefined } : content;
+        if (!this.isOpen) {
+            made.dispose(); // closed while it was made
+            return;
+        }
+        this.made = made;
+        this.fill(made.root);
+        made.mount();
+        fillIcons(this.root);
+    }
+
+    private dropContent(): void {
+        const { made } = this;
+        if (!made) return;
+        this.made = undefined;
+        this.fill();
+        made.dispose();
+    }
+
+    private fill(...content: Node[]): void {
+        this.root.replaceChildren(...content);
+        if (this.handle) this.root.append(this.handle);
     }
 
     private showState(): void {

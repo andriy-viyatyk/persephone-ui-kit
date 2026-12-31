@@ -578,7 +578,7 @@ export abstract class ListBase<Item extends ListItem, Props extends ListBaseProp
         const items = this.props.menu(item);
         event.preventDefault();
         if (items.length === 0) return;
-        this.contextMenu ??= new Menu({ items: [], onClose: () => this.markMenuRow(-1) });
+        this.contextMenu ??= new Menu({ items: [], within: this.root, onClose: () => this.markMenuRow(-1) });
         this.contextMenu.close();
         this.contextMenu.update({ items, label: item?.label });
         this.markMenuRow(item ? this.shown.indexOf(item) : -1);

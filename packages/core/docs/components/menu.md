@@ -26,7 +26,8 @@ summary: "A list of actions behind a button, or at the mouse as a context menu."
 - `search`: The text in the empty search field, which a menu of more than 20 items has.
 - `label`: The name of the menu, when it has no button with one.
 - `placement`: “bottom-start” is the default. Also “bottom-end” for a button at the right edge, “right-start” and others.
-- `onOpen, onClose`: Called after it opened, and after it closed for any reason.
+- `onOpen, onClose(reason)`: Called after it opened, and after it closed: “user”, “page” with close(), “dispose”, or “anchor”, when what it stood at is removed or hidden.
+- `within`: The part of the page it belongs to: it closes when this is removed or hidden. For a menu at the mouse, which has no element that could tell.
 - `open(event)`: Opens it at the mouse, for a context menu. open(element) opens it beside an element.
 - `close(), toggle(), isOpen`: For a page that opens it by itself.
 - `refresh()`: Asks the function for the items again, while the menu is open.
@@ -60,7 +61,8 @@ interface MenuProps {
     button?: HTMLElement;
     placement?: Placement;
     onOpen?: () => void;
-    onClose?: () => void;
+    onClose?: (reason: CloseReason) => void;
+    within?: Element;
 }
 
 interface MenuItem {
@@ -78,7 +80,7 @@ interface MenuItem {
 }
 ```
 
-Elsewhere: `Anchor` in [Popover](popover.md), `Placement` in [Popover](popover.md).
+Elsewhere: `Anchor` in [Popover](popover.md), `CloseReason` in [Popover](popover.md), `Placement` in [Popover](popover.md).
 
 ## Examples
 

@@ -295,7 +295,7 @@ export class TabList extends View<TabListProps> {
         const items = menu(view?.item);
         event.preventDefault();
         if (items.length === 0) return;
-        this.contextMenu ??= new Menu({ items: [], onClose: () => this.markMenuTab(undefined) });
+        this.contextMenu ??= new Menu({ items: [], within: this.root, onClose: () => this.markMenuTab(undefined) });
         this.contextMenu.close();
         this.contextMenu.update({ items, label: view?.item.label });
         this.markMenuTab(view);

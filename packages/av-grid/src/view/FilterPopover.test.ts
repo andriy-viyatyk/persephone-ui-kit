@@ -612,3 +612,19 @@ describe("the mount host (task 63)", () => {
         expect(popover()?.parentElement).toBe(document.body);
     });
 });
+
+describe("a grid that is hidden", () => {
+    it.each<[string, { anchor?: { x: number; y: number } }]>([
+        ["at the funnel", {}],
+        ["at a point", { anchor: { x: 20, y: 30 } }],
+    ])("closes its filter, opened %s", async (_, options) => {
+        const grid = create({ rows });
+        const closed = withLayout(() => grid.showFilterPopover("status", options));
+        await settle();
+        expect(popover()).not.toBeNull();
+
+        vi.spyOn(Element.prototype, "getClientRects").mockReturnValue([] as unknown as DOMRectList);
+        await expect(closed).resolves.toBeUndefined();
+        expect(popover()).toBeNull();
+    });
+});

@@ -293,13 +293,13 @@ export function showGridContextMenu<R>(
     // One at a time, and closed on `destroy()`: the menu isn't in the grid. Not by its type, so that the models don't
     // know the views.
     model.flags.contextMenu?.close();
-    // The menu goes where the focus is: into an open dialog, because the rest of the page can't be used. And after it the
-    // keyboard is in the grid.
+    // After the menu the keyboard is in the grid.
     const root = model.renderModel?.gridRef.current;
     if (root && !root.contains(root.ownerDocument.activeElement)) root.focus({ preventScroll: true });
     const menu = new Menu({
         items,
         search: texts.search,
+        within: root ?? undefined,
         onClose: () => {
             if (model.flags.contextMenu === open) model.flags.contextMenu = undefined;
         },

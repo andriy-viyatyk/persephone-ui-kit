@@ -58,7 +58,8 @@ export class Dialog extends View<DialogProps> implements Layer {
     private readonly buttons = new Map<HTMLButtonElement, DialogButton>();
     /** Those that wait until their work is done. */
     private readonly waiting = new Set<HTMLButtonElement>();
-    private focusBefore: Element | null = null;
+    /** What gets the focus back. @internal */
+    focusBefore: Element | null = null;
     private opened = false;
 
     constructor(props: DialogProps) {
@@ -286,8 +287,9 @@ export class Dialog extends View<DialogProps> implements Layer {
         // Still held from opening the dialog, it would press the button that has the focus now.
         if (event.repeat && target instanceof HTMLButtonElement) event.preventDefault();
         if (event.repeat || !(target instanceof HTMLInputElement) || !TEXT_INPUTS.includes(target.type)) return;
-        // In a field with one line Enter is the main action.
-        const main = this.footer.querySelector<HTMLButtonElement>('[data-variant="primary"]:enabled');
+        // In a field with one line Enter is the main action. A popover that was opened from the dialog lies in it too, but isn't in its body.
+        if (!this.body.contains(target)) return;
+        const main = this.footer.querySelector<HTMLButtonElement>('[data-variant="primary"]:not(:disabled)');
         if (!main) return;
         event.preventDefault();
         main.click();

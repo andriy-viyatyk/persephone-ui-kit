@@ -22,7 +22,6 @@ export class MonthHeader {
     private readonly month = listButton();
     private readonly year = listButton();
     private readonly popover: Popover;
-    private list: List | undefined;
     /** The button that the open list belongs to. */
     private opener: HTMLButtonElement | undefined;
     private readonly onGo: (month: string) => void;
@@ -95,7 +94,7 @@ export class MonthHeader {
         this.popover.close();
         if (isOpen) return;
         this.opener = button;
-        this.list = new List({
+        const list = new List({
             items,
             value,
             selectable: false,
@@ -104,11 +103,11 @@ export class MonthHeader {
             label: button === this.month ? dateTexts.month : dateTexts.year,
             onOpen: (item) => this.choose(button, Number(item.value)),
         });
-        this.popover.update({ content: this.list.mount() });
+        this.popover.update({ content: () => list });
         this.popover.open(button);
         button.setAttribute("aria-expanded", "true");
-        this.list.focus();
-        this.list.scrollTo(value, "center");
+        list.focus();
+        list.scrollTo(value, "center");
     }
 
     private choose(button: HTMLButtonElement, value: number): void {
@@ -121,8 +120,6 @@ export class MonthHeader {
     private onClosed(): void {
         this.opener?.setAttribute("aria-expanded", "false");
         this.opener = undefined;
-        this.list?.dispose();
-        this.list = undefined;
     }
 }
 

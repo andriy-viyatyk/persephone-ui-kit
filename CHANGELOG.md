@@ -22,6 +22,18 @@ What changes for who uses the kit: a board, a page, Persephone. Newest first, by
   - Tree: an item whose `value` is there already is left out, with a message in the console. Before, the whole tree failed.
   - `keyItem` of a list and `keyItems` of a `MultiTree` say what a key of the page is for, such as Delete. `selectedItems` isn't enough: the arrow keys may have gone to another row.
   - An element that `trailing` returns each time, instead of a new one, no longer gets lost while scrolling.
+- Popover:
+  - `content` may be a function that makes it each time the popover opens, an element or a component such as a `List`. A component is disposed when the popover closes.
+  - `onClose` gets the reason: “user”, “page”, “dispose” or “anchor”. A page that remembers whether it is open needs to change that only for “user” and “anchor”.
+  - When `onCancel` keeps it open, a click outside leaves what is below it open too.
+  - With `takesFocus: false` it no longer takes the focus back to the field when it closes because the user leaves that with Tab or a click into a frame.
+- Popover and menu: `within`, the part of the page it belongs to. It closes when this is hidden, also when it was opened at the mouse or at a point. The context menus of lists, tab lists and the
+  grid, and the filter of a grid column, do so now.
+- Popover and menu: opened at a point while a dialog is open and nothing has the focus, it is in front of the dialog and no longer behind it.
+- Dialog: Enter in a field of a popover that was opened from the dialog no longer presses the main button of the dialog.
+- Dialog and popover: the focus isn't lost any more when a dialog closes before another one that lies above it, or a popover before a dialog that was opened from it.
+- `showProgress`: `delay`, `beside` for elements next to the covered panel that can't be used meanwhile, and `onFocusLost`. An element that two covers have made unusable can be used after the second one only.
+- Notification: one that comes while the mouse is on the others stays until the mouse has gone.
 - `hidden` hides everything of the kit, now also lists, trees, inputs, selects, text areas and fields.
 - Splitter: a panel that takes the place of the one that it resizes gets its size.
 - Tooltip: a `title` that the page takes away while the mouse is on it doesn't come back.

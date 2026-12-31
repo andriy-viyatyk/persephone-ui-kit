@@ -5,9 +5,13 @@ export interface Layer {
     readonly isModal?: boolean;
     /** Whether a press on this element belongs to it: it is inside, or it is the button that opened it. */
     holds(target: Node): boolean;
-    /** Closes because the user pressed somewhere else, so the focus goes where they pressed. */
-    closeByPress(): void;
+    /** Closes because the user pressed somewhere else, so the focus goes where they pressed. `false`: it stays open, and with it what is below it. */
+    closeByPress(): boolean | void;
     close(): void;
+    /** What it was opened from has closed. Without it `close` is called. */
+    closeWithOwner?(): void;
+    /** What gets the focus when it closes, if it gives it back and is removed then. It changes when that element goes with another layer. */
+    focusBefore?: Element | null;
     /** On Escape, when it doesn't simply close then. */
     cancel?(): void;
 }
@@ -32,14 +36,24 @@ export function removeLayer(layer: Layer): void {
     if (index < 0) return;
     const above = layers.slice(index + 1);
     const nextModal = above.findIndex((other) => other.isModal);
-    for (const other of above.slice(0, nextModal < 0 ? undefined : nextModal).reverse()) other.close();
+    for (const other of above.slice(0, nextModal < 0 ? undefined : nextModal).reverse()) {
+        if (other.closeWithOwner) other.closeWithOwner();
+        else other.close();
+    }
     layers.splice(index, 1);
+    handOnFocus(layer);
     if (layer.isModal) for (const listener of modalListeners) listener();
     if (layers.length === 0) {
         document.removeEventListener("pointerdown", onPress, true);
         document.removeEventListener("keydown", onKeyDown);
         window.removeEventListener("blur", onBlur);
     }
+}
+
+/** A dialog stays when what it was opened from closes. What it would give the focus back to is gone then, so it gets what that would have given it to. */
+function handOnFocus({ root, focusBefore }: Layer): void {
+    if (focusBefore === undefined) return;
+    for (const other of layers) if (other.focusBefore && root.contains(other.focusBefore)) other.focusBefore = focusBefore;
 }
 
 /** Something is open, and the element isn't in it. */
@@ -63,9 +77,13 @@ export function onModalChange(listener: () => void): () => void {
     return () => modalListeners.delete(listener);
 }
 
-/** Where to put something that lies above the page: outside of an open <dialog> it couldn't be used. */
-export function layerHost(near: Element | null | undefined): Element {
-    return near?.closest("dialog[open]") ?? document.body;
+/**
+ * Where to put something that lies above the page: outside of an open <dialog> it couldn't be used. Without an element, for example at a point, it
+ * belongs to what the user can use now.
+ */
+export function layerHost(near: Element | undefined): Element {
+    if (near) return near.closest("dialog[open]") ?? document.body;
+    return document.activeElement?.closest("dialog[open]") ?? topModal() ?? document.body;
 }
 
 /** What lies above everything takes no part: a tooltip. */
@@ -101,7 +119,7 @@ function pressed(target: Node): void {
     if (target instanceof Element && target.closest(`[${NO_LAYER}]`)) return;
     for (const layer of [...layers].reverse()) {
         if (layer.holds(target)) return;
-        layer.closeByPress();
+        if (layer.closeByPress() === false) return;
     }
 }
 

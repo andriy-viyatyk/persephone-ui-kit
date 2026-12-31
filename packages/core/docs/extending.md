@@ -86,7 +86,7 @@ Exports of `@persephone-ui/core`, for a component that should behave like those 
 | `restoreFocus(element)` | Gives the focus back without opening a tooltip |
 | `isRestoringFocus()` | The focus comes back from something that was closed: a field that opens a list when it gets the focus doesn't open it now |
 | `isBehindLayers(element)`, `hasLayerAbove(layer)` | Whether something open lies above it: then Escape and other keys aren't for it |
-| `addLayer(layer)`, `removeLayer(layer)` | Something of your own that lies above the page: Escape and a press beside it close it in the right order. `Layer` in the types says what it needs |
+| `addLayer(layer)`, `removeLayer(layer)` | Something of your own that lies above the page: Escape and a press beside it close it in the right order. `Layer` in the types says what it needs. With `focusBefore`, what the focus goes back to when it closes, a dialog that lies above it and stays open takes that over |
 | `keepOnTop(element)` | Keeps an element above everything, also above a dialog that opens later, for example the sign that a recording runs. Returns a function that ends it |
 | `isCtrlKey(event, "f")` | Ctrl+F, on a Mac Cmd+F, also on a keyboard with other letters, such as a Ukrainian one |
 | `swallowSecondClick(event)` | Something closes with a click: the second click of a double click doesn't hit what was behind it |

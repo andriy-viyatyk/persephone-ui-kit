@@ -11,7 +11,7 @@ summary: "Covers a panel or the whole page while something is running that the u
 
 - Cover as little as possible: the panel that gets its data, not the page.
 - Nothing has to be covered when the user can go on. Then a spinner in the button, or a thin progress bar below the header of the panel, is enough.
-- Work that takes less than 0.3 seconds shows nothing, so call it always. Until then nothing is covered: disable a button that must not be clicked twice.
+- Work that takes less than 0.3 seconds shows nothing, so call it always. Until then nothing is covered: disable a button that must not be clicked twice, or set delay: 0.
 - The text says what is going on: “Loading stations”. Not “Please wait”.
 - Set value when it is known how much is left.
 - Give work of more than a few seconds canCancel, and use signal, or else the button does nothing.
@@ -22,7 +22,11 @@ summary: "Covers a panel or the whole page while something is running that the u
 - `showProgress(work, { … })`: work is a promise, or an async function that gets a progress. Returns a promise with what the work returns.
 - `text`: What is going on.
 - `over`: The panel to cover. Without it the whole page.
+- `beside`: With over: other elements that can’t be used meanwhile, such as a toolbar above the panel. They aren’t covered, and can be used again when nothing runs over the panel any more.
+- `delay`: How long the work may take until something is covered, in milliseconds: without it 300. With 0 it is covered at once, for something that must not be used from now on.
+- `onFocusLost`: At the end the focus goes back to what had it. This is called when nothing has it then, for example because the work has opened another page: give it to that.
 - `canCancel`: Has a button to cancel. On the whole page Escape does it too.
+- `.pk-progress-cover`: The element that lies over the panel or the page. It is put into the panel and has the focus when the panel had it: a page that closes something when the focus or a click goes elsewhere leaves this one out.
 - `progress.text`: Set it to change the text.
 - `progress.value`: From 0 to 1: shows a bar.
 - `progress.signal`: For fetch, or signal.throwIfAborted() between two steps. The overlay stays until the work has ended.
@@ -35,7 +39,10 @@ function showProgress<T>(work: Promise<T> | ((progress: Progress) => Promise<T>)
 interface ProgressOptions {
     text: string;
     over?: HTMLElement;
+    beside?: readonly HTMLElement[];
+    delay?: number;
     canCancel?: boolean;
+    onFocusLost?: () => void;
 }
 
 interface Progress {

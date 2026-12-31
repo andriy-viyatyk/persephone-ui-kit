@@ -67,8 +67,9 @@ class OptionsPopover extends Popover {
         root.addEventListener("mousedown", (event) => event.preventDefault());
     }
 
-    override closeByPress(): void {
+    override closeByPress(): boolean {
         this.onPressOutside();
+        return true;
     }
 }
 

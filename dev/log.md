@@ -5,6 +5,16 @@ with the same title (`git log --grep "<title>"`).
 
 ## 2026-12-31
 
+### Popovers, dialogs, progress: who closed it, and where the focus goes
+- Found in the review of Persephone's move to the kit. A popover says why it was closed, and gives the focus back only when it had it: `activeElement` is the body also while the focus moves on from a field,
+  so it remembers whether the focus was in it.
+- `content` as a function, called when the popover is on the screen and before it gets its place. The suggestions, the fields for dates and times and the months of the calendar use it. A select does it
+  by itself still, because it changes its content while it is open.
+- `focusBefore` is in `Layer`: when a layer goes, a dialog above it that stays takes over what its focus would have gone back to.
+- `within`, because a point or a function as anchor can't tell that its page was hidden. It also says into which dialog the popover goes.
+- `showProgress` got `delay`, `beside` and `onFocusLost`; Persephone had its own timer for that.
+- 38 new unit tests, of which 32 fail without the changes. The same script with mouse and keyboard in Chrome, on the old and the new kit.
+
 ### Lists and trees: the keyboard keeps its place
 - Found in the review of Persephone's move to the kit. The place of the keyboard was known only by the value of its item, so after deleting or renaming one it was at the top. Now it goes by the rows that are
   left around it; when none is, the list shows something else, and it begins anew.
