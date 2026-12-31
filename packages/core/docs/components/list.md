@@ -96,13 +96,14 @@ interface ListItem {
 
 interface Drop<Item extends ListItem> {
     item: Item | undefined;
+    items: Item[];
     source: object | undefined; // The list or tree that the item comes from.
     target: Item | undefined; // The item it is dropped at. `undefined` for the place below all rows.
     place: "before" | "inside" | "after";
     event: DragEvent | KeyboardEvent;
 }
 
-function moveItem<Item extends Movable>(items: Item[], { item, target, place }: Pick<Drop<Item & ListItem>, "item" | "target" | "place">): Item[];
+function moveItem<Item extends Movable>(items: Item[], { item, items: dragged, target, place }: Pick<Drop<Item & ListItem>, "item" | "target" | "place"> & Partial<Pick<Drop<Item & ListItem>, "items">>): Item[];
 
 type RowAlign = "top" | "center" | "bottom" | "nearest";
 

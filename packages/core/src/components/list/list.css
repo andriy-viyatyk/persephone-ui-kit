@@ -202,6 +202,21 @@
     outline-offset: -1px;
 }
 
+/* How many rows are dragged together. The browser takes a picture of it, so it is in the page for a moment, out of view. */
+.pk-drag-count {
+    position: fixed;
+    top: -100px;
+    left: 0;
+    box-sizing: border-box;
+    min-width: 22px;
+    padding: 2px 7px;
+    border-radius: 11px;
+    background: var(--pk-selected);
+    color: var(--pk-selected-text);
+    font: 600 var(--pk-font-size-small) / 18px var(--pk-font);
+    text-align: center;
+}
+
 /* Under a dragged row the mouse isn't "on" the others. */
 .pk-list[data-drop] .pk-list-item:not([aria-selected="true"], [data-drop="inside"]):hover {
     background: none;

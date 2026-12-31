@@ -20,6 +20,7 @@ summary: "Items in branches that open and close: folders and files, groups of re
 - Rows that can be dragged need draggable and onDrop. In onDrop change the items and give them to update; moveItem does it for most cases.
 - When the order is fixed, as with files sorted by name, allow only place “inside” in canDrop.
 - Dragging needs a mouse, so have the same in the context menu, for example “Move to…”.
+- To select several items with Ctrl and Shift, and drag them together, as in a file manager, take a MultiTree.
 - One level isn't a tree: take a list, with headings.
 
 ## Options and members, besides those of a list
@@ -28,7 +29,7 @@ summary: "Items in branches that open and close: folders and files, groups of re
 - `Item: items`: The items in it, which make it a branch. Those of a heading (section) are always shown below it.
 - `Item: hasItems`: true: it is a branch also without items: an empty folder, or one whose items are loaded when it is opened.
 - `Item: openIcon`: Instead of icon while the branch is open.
-- `loadItems(branch)`: Returns a promise with the items of a branch that has hasItems and no items. The tree keeps them.
+- `loadItems(branch)`: Returns a promise with the items of a branch that has hasItems and no items. The tree keeps them. A page that keeps all items itself may give them with update instead; then the promise only says that it has failed.
 - `expanded`: An array with the values of the open branches, or “all”. tree.expanded is always the current array.
 - `onExpandedChange(expanded)`: Branches were opened or closed. Not called for what a search opens, nor after update.
 - `openBranches`: true: a double click or Enter on a branch calls onOpen too, instead of opening and closing it.
@@ -36,8 +37,8 @@ summary: "Items in branches that open and close: folders and files, groups of re
 - `scrollbar`: “always”: it is always seen. Without it only while the mouse is on the tree. For a list too.
 - `rowHeight`: The height of a row in pixels, when none of these fits. For a list too.
 - `draggable`: The user can drag the rows, or those for which the function returns true. For a list too.
-- `onDrop({ item, target, place, source, event })`: Something was dropped before, inside or after the item target, or below all rows: then there is no target. source is the list or tree that the item comes from; for files from outside there is no item, and event.dataTransfer has them. For a list too.
-- `canDrop(drop)`: Whether it may be dropped there. Without it only the own rows may: before and after every item, and inside of a branch. For a list too.
+- `onDrop({ item, items, target, place, source, event })`: Something was dropped before, inside or after the item target, or below all rows: then there is no target. source is the list or tree that the item comes from; for files from outside there is no item, and event.dataTransfer has them. items are all that are dragged together. For a list too.
+- `canDrop(drop)`: Whether it may be dropped there. It may set drop.event.dataTransfer.dropEffect, the sign at the mouse. Without it only the own rows may: before and after every item, and inside of a branch. For a list too.
 - `onDragStart(item, event)`: To give data with event.dataTransfer.setData to something that isn't of the kit. For a list too.
 - `moveItem(items, drop)`: A function of the kit: the items after the drop, as a new array. For lists and trees.
 - `expand(value), collapse(value), expandAll(), collapseAll()`: Open and close branches. expandAll leaves out what isn't loaded.
@@ -48,7 +49,7 @@ summary: "Items in branches that open and close: folders and files, groups of re
 ## Types
 
 ```ts
-class Tree<Item extends TreeItem = TreeItem> {
+class Tree<Item extends TreeItem = TreeItem, Props extends TreeProps<Item> = TreeProps<Item>> {
     constructor(props?: TreeProps<Item>);
     readonly expanded: Item["value"][];
     expand(value: Item["value"]): void;
@@ -104,13 +105,14 @@ interface TreeItem {
 
 interface Drop<Item extends ListItem> {
     item: Item | undefined;
+    items: Item[];
     source: object | undefined;
     target: Item | undefined;
     place: "before" | "inside" | "after";
     event: DragEvent | KeyboardEvent;
 }
 
-function moveItem<Item extends Movable>(items: Item[], { item, target, place }: Pick<Drop<Item & ListItem>, "item" | "target" | "place">): Item[];
+function moveItem<Item extends Movable>(items: Item[], { item, items: dragged, target, place }: Pick<Drop<Item & ListItem>, "item" | "target" | "place"> & Partial<Pick<Drop<Item & ListItem>, "items">>): Item[];
 
 interface Movable {
     value: string | number;

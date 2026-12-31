@@ -33,4 +33,9 @@ What changes for who uses the kit: a board, a page, Persephone. Newest first, by
 - Splitter: it also works when it, or one of the two panels, is in a wrapper with `display: contents`.
 - Tab list: `itemOf(event)`, as in the list.
 
+- `MultiTree` in `advanced`: a tree in which several items are selected with Ctrl and Shift, and dragged together.
+- List and tree: `onDrop` and `canDrop` get `items`, all that are dragged together. `moveItem` moves all of them.
+- Tree: when the page gives the items of a branch with `update` while `loadItems` runs or after it has failed, they are shown at once.
+- For a class that extends a tree: `staysOpen(branch)`, a branch that can't be closed; `draggedWith(item)`; `expandedChanged()`. See `extending.md`.
+
 This is the first version that can be copied. Changes before it aren't listed.

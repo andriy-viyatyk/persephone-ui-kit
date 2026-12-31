@@ -5,6 +5,11 @@ with the same title (`git log --grep "<title>"`).
 
 ## 2026-12-31
 
+### MultiTree, and the tree: hooks for Persephone
+- Found while Persephone's Explorer and its other trees moved over. `MultiTree` in `advanced`, made from the tree: several items selected with Ctrl and Shift, and dragged together.
+- The tree got methods to override (`staysOpen`, `draggedWith`, `expandedChanged`), and `onDrop` gets all dragged items. No new options.
+- 2,606 unit tests; the trees were tried by mouse and keyboard in Persephone, dragging several items in the storybook.
+
 ### The frame: hooks for Persephone
 - Found while Persephone's side panels, splitters, toolbars and browser tabs moved over. The splitter finds its container and the panels beside it through wrappers without a box;
   the tab list says which tab an event is about.

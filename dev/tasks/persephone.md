@@ -55,9 +55,9 @@ All three are repaired component by component, when its turn comes, and not all 
 
 | Wish | Common? | What it becomes |
 |---|---|---|
-| Several selected items in the tree, dragged together | yes, but most trees select one | a component made from the tree, as `MultiList` is from `ListBase` |
-| A root that can't be closed | hardly | a hook: which branches may be closed |
-| A paler second label | no | nothing of its own: the page draws it, with the general hook for a row |
+| Several selected items in the tree, dragged together | yes, but most trees select one | done: `MultiTree` in `advanced`, made from the tree |
+| A root that can't be closed | hardly | done: a method to override, `staysOpen(branch)` |
+| A paler second label | no | done in Persephone, in `showItem` of its own class |
 | Colours of Git states on files | no | the same hook |
 | Folders of the path input one at a time | yes | a hook as in the tree, `loadItems` |
 | Whole months in the calendars | yes, but not in a calendar for days | if at all, a component of its own |

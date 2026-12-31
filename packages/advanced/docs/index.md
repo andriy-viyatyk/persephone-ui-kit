@@ -29,6 +29,7 @@ They work like all components of the kit; read [its index](../../core/docs/index
 - [Tags input](components/tags-input.md): A field with several words that the user types or picks: tags of a note, file patterns, addresses.
 - [Number range](components/number-range.md): From a number, up to a number, or both, for a filter. It can be typed, or entered with the mouse alone on a small calculator.
 - [Category list](components/category-list.md): Names by which something beside it is filtered, with the number of what each one holds: tags, senders, kinds.
+- [Tree with multi-selection](components/multi-tree.md): A tree as in a file manager: several items are selected with Ctrl and Shift, to delete, copy or drag them together.
 - [Image viewport](components/image-viewport.md): Shows a picture or a drawing that the user can zoom and move: a photo, a map, a diagram.
 - [Minimap](components/minimap.md): A small picture of a long page beside it, with a mark on what is in view: for a report, an article, a log.
 <!-- /components -->

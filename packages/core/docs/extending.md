@@ -57,6 +57,9 @@ Other methods to override, each with `super` for the usual case:
 | `open(item)` | A double click or Enter |
 | `handleKey(event)` | A key in the list. Returns whether it means something. `this.active` is where the keyboard is: when it is another one after `super`, an arrow or a letter has moved it |
 | `iconOf(item)` | The icon, asked for when the row is drawn. For a long list with icons that are elements; return the same element for the same item |
+| `draggedWith(item)` | What is dragged together with the item, itself included |
+| `staysOpen(branch)` | In a tree: a branch that can't be closed, such as the folder that holds all others. It has no arrow |
+| `expandedChanged()` | In a tree: the user has opened or closed something. `this.isOpen(item)`, `this.isBranch(item)`, `this.isIn(item, branch)` and `this.itemWith(value)` say how it is now |
 | `wordsOf(text)`, `find(words)` | What to mark in the labels, and the items that a search shows |
 
 - **Write every state each time, also that it isn't there.** Rows are used again for other items while the list scrolls.

@@ -2,6 +2,7 @@ export { CategoryList, isInCategory, type CategoryItem, type CategoryListProps }
 export { ImageViewport, type ImageViewportProps } from "./components/image-viewport/ImageViewport.js";
 export { FindBar, type FindBarProps } from "./components/find-bar/FindBar.js";
 export { Minimap, type MinimapProps } from "./components/minimap/Minimap.js";
+export { MultiTree, type MultiTreeProps } from "./components/multi-tree/MultiTree.js";
 export { NumberRange, type NumberRangeProblem, type NumberRangeProps, type OpenNumberRange } from "./components/number-range/NumberRange.js";
 export { PathInput, type PathInputProps } from "./components/path-input/PathInput.js";
 export { TabList, type TabListProps } from "./components/tab-list/TabList.js";

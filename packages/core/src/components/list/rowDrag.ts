@@ -4,6 +4,8 @@ import type { ListItem } from "./ListBase.js";
 export interface Drop<Item extends ListItem> {
     /** What is dragged. `undefined` for something from outside of the kit, such as files: `event.dataTransfer` has it. */
     item: Item | undefined;
+    /** All that are dragged with it, itself among them, in the order of the rows. One, unless the list lets the user select several. */
+    items: Item[];
     /** The list or tree that the item comes from. */
     source: object | undefined;
     /** The item it is dropped at. `undefined` for the place below all rows. */
@@ -40,6 +42,8 @@ export interface DragRows<Item extends ListItem> {
     spotAt(index: number, place: Drop<Item>["place"], x: number): DropSpot<Item>;
     accepts(drop: Drop<Item>): boolean;
     holds(item: Item, other: Item): boolean;
+    /** What goes along when this row is dragged, itself included. Without it only the row. */
+    draggedWith?(item: Item): Item[];
     dragOver(index: number): void;
     redraw(): void;
 }
@@ -55,7 +59,7 @@ interface Mark {
 const EDGE = 0.25;
 
 /** One at a time, in the whole page: from one list it can go to another. */
-let dragged: { source: object; item: ListItem } | undefined;
+let dragged: { source: object; item: ListItem; items: ListItem[] } | undefined;
 
 /** Dragging rows, in a list, to another list, and from outside. It uses the drag and drop of the browser. */
 export class RowDrag<Item extends ListItem> {
@@ -102,7 +106,7 @@ export class RowDrag<Item extends ListItem> {
     showRow(row: HTMLElement, item: Item, index: number): void {
         if (this.isDraggable(item)) row.draggable = true;
         else row.removeAttribute("draggable");
-        row.toggleAttribute("data-dragged", dragged?.source === this.list && dragged.item.value === item.value);
+        row.toggleAttribute("data-dragged", dragged?.source === this.list && dragged.items.some(({ value }) => value === item.value));
         const mark = this.mark?.index === index ? this.mark : undefined;
         if (mark) row.dataset.drop = mark.place;
         else delete row.dataset.drop;
@@ -113,11 +117,13 @@ export class RowDrag<Item extends ListItem> {
         const item = this.rows.itemAt(this.rows.rowAt(event.target) ?? -1);
         // A link or a selected text in a row is dragged by the browser.
         if (!item || !(event.target instanceof HTMLElement) || !event.target.draggable || !event.dataTransfer) return;
+        const items = this.rows.draggedWith?.(item) ?? [item];
         event.dataTransfer.effectAllowed = "copyMove";
-        event.dataTransfer.setData("text/plain", item.label);
+        event.dataTransfer.setData("text/plain", items.map(({ label }) => label).join("\n"));
+        if (items.length > 1) showCount(items.length, event.dataTransfer);
         this.rows.props().onDragStart?.(item, event);
         if (event.defaultPrevented) return;
-        dragged = { source: this.list, item };
+        dragged = { source: this.list, item, items };
         // The browser takes its picture of the row now, so the row gets pale only after that.
         requestAnimationFrame(() => this.rows.redraw());
 
@@ -159,10 +165,11 @@ export class RowDrag<Item extends ListItem> {
         if (index === undefined || !dataTransfer) return;
         const { source } = dragged ?? {};
         const item = dragged?.item as Item | undefined;
+        const items = (dragged?.items ?? []) as Item[];
         dataTransfer.dropEffect = item ? "move" : "copy";
         if (index < 0) {
             this.hover(-1);
-            const drop: Drop<Item> = { item, source, target: undefined, place: "after", event };
+            const drop: Drop<Item> = { item, items, source, target: undefined, place: "after", event };
             return this.accepts(drop) ? { drop, mark: { index: this.rows.lastRow(), place: "after", level: 0 } } : undefined;
         }
         const row = this.rows.rowElement(event.target as Element).getBoundingClientRect();
@@ -173,8 +180,8 @@ export class RowDrag<Item extends ListItem> {
         this.hover(isInMiddle ? index : -1);
         for (const place of isInMiddle ? (["inside", nearest, other] as const) : ([nearest, "inside", other] as const)) {
             const spot = this.rows.spotAt(index, place, event.clientX);
-            const drop: Drop<Item> = { item, source, target: spot.target, place: spot.place, event };
-            const isItself = source === this.list && item && spot.target && this.rows.holds(item, spot.target);
+            const drop: Drop<Item> = { item, items, source, target: spot.target, place: spot.place, event };
+            const isItself = source === this.list && items.some((one) => spot.target && this.rows.holds(one, spot.target));
             if (!isItself && this.accepts(drop)) return { drop, mark: { index, place, level: spot.level } };
         }
         return undefined;
@@ -198,4 +205,15 @@ export class RowDrag<Item extends ListItem> {
         this.list.root.toggleAttribute("data-drop", mark !== undefined);
         this.rows.redraw();
     }
+}
+
+/** At the mouse, instead of a picture of the one row that it began with. */
+function showCount(count: number, dataTransfer: DataTransfer): void {
+    const sign = document.createElement("div");
+    sign.className = "pk-drag-count";
+    sign.textContent = String(count);
+    document.body.append(sign);
+    dataTransfer.setDragImage(sign, -12, -4);
+    // The browser takes its picture right after this event.
+    setTimeout(() => sign.remove());
 }

@@ -93,6 +93,7 @@ export abstract class ListBase<Item extends ListItem, Props extends ListBaseProp
         spotAt: (index, place, x) => this.spotAt(index, place, x),
         accepts: (drop) => this.accepts(drop),
         holds: (item, other) => this.holds(item, other),
+        draggedWith: (item) => this.draggedWith(item),
         dragOver: (index) => this.dragOver(index),
         redraw: () => this.redraw(),
     });
@@ -196,6 +197,11 @@ export abstract class ListBase<Item extends ListItem, Props extends ListBaseProp
     /** Whether it is the same item, or a part of it: an item can't be dropped into itself. */
     protected holds(item: Item, other: Item): boolean {
         return item.value === other.value;
+    }
+
+    /** What is dragged when the user drags this item, itself among them, in the order of the rows. */
+    protected draggedWith(item: Item): Item[] {
+        return [item];
     }
 
     /** While dragging, the mouse is in the middle of this row, or, with -1, not any more. */
@@ -557,7 +563,7 @@ export abstract class ListBase<Item extends ListItem, Props extends ListBaseProp
         const item = this.shown[this.active];
         if (!step || !item || !this.movesWithKeys || !this.props.onDrop || !this.drag.isDraggable(item)) return false;
         const target = this.shown[this.active + step];
-        const drop: Drop<Item> = { item, source: this, target, place: step < 0 ? "before" : "after", event };
+        const drop: Drop<Item> = { item, items: [item], source: this, target, place: step < 0 ? "before" : "after", event };
         if (target && this.drag.accepts(drop)) {
             this.props.onDrop(drop);
             if (this.active >= 0) this.engine.model.scrollToRowAfterPaint(this.active, "nearest");

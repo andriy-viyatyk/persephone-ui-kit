@@ -43,12 +43,12 @@ export class List<Item extends ListItem = ListItem, Props extends ListProps<Item
         return this.indexOf(this.value);
     }
 
-    protected override pick(index: number): void {
+    protected override pick(index: number, _event?: MouseEvent | KeyboardEvent): void {
         if (this.props.selectable === false) this.open(this.shown[index]!);
         else this.select(index);
     }
 
-    protected override enter(index: number): void {
+    protected override enter(index: number, _event?: MouseEvent | KeyboardEvent): void {
         const item = this.shown[index]!;
         this.select(index);
         this.open(item);

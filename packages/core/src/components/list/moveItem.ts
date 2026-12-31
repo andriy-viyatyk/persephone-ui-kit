@@ -8,23 +8,24 @@ interface Movable {
 }
 
 /**
- * The items after a drop: `onDrop: (drop) => tree.update({ items: (items = moveItem(items, drop)) })`. An item that comes
+ * The items after a drop of one or several: `onDrop: (drop) => tree.update({ items: (items = moveItem(items, drop)) })`. An item that comes
  * from another list is put in; the page takes it out there. The old array stays as it is.
  */
 export function moveItem<Item extends Movable>(
     items: Item[],
-    { item, target, place }: Pick<Drop<Item & ListItem>, "item" | "target" | "place">,
+    { item, items: dragged, target, place }: Pick<Drop<Item & ListItem>, "item" | "target" | "place"> & Partial<Pick<Drop<Item & ListItem>, "items">>,
 ): Item[] {
-    if (!item || item.value === target?.value) return items;
+    const values = dragged ?? (item ? [item] : []);
+    if (values.length === 0 || values.some(({ value }) => value === target?.value)) return items;
     // The page may have more in its item than the list was given.
-    const moving = find(items, item.value) ?? item;
-    const without = change(items, item.value, () => []);
-    if (!target) return [...without, moving];
+    const moving = values.map((one) => find(items, one.value) ?? one);
+    const without = values.reduce((rest, { value }) => change(rest, value, () => []), items);
+    if (!target) return [...without, ...moving];
     if (!find(without, target.value)) return items;
     return change(without, target.value, (found) => {
-        if (place === "before") return [moving, found];
-        if (place === "after") return [found, moving];
-        return [{ ...found, items: [...(found.items ?? []), moving] }];
+        if (place === "before") return [...moving, found];
+        if (place === "after") return [found, ...moving];
+        return [{ ...found, items: [...(found.items ?? []), ...moving] }];
     });
 }
 

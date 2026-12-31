@@ -49,7 +49,7 @@ interface Note extends TreeItem {
 }
 
 /** Items in branches that open and close. Everything else is as in a list. */
-export class Tree<Item extends TreeItem = TreeItem> extends List<Item, TreeProps<Item>> {
+export class Tree<Item extends TreeItem = TreeItem, Props extends TreeProps<Item> = TreeProps<Item>> extends List<Item, Props> {
     private places = new Map<Item["value"], Place<Item>>();
     /** Opened (`true`) or closed. What isn't in it is as `expanded` says. */
     private states = new Map<Item["value"], boolean>();
@@ -78,11 +78,13 @@ export class Tree<Item extends TreeItem = TreeItem> extends List<Item, TreeProps
         return [...known.map(({ item }) => item.value), ...unknown.map(([value]) => value)];
     }
 
+    /** Opens a branch. */
     expand(value: Item["value"]): void {
         const item = this.places.get(value)?.item;
         if (item) this.setOpen(item, true);
     }
 
+    /** Closes a branch. What was open in it is open again when it is opened. */
     collapse(value: Item["value"]): void {
         const item = this.places.get(value)?.item;
         if (item) this.setOpen(item, false);
@@ -93,6 +95,7 @@ export class Tree<Item extends TreeItem = TreeItem> extends List<Item, TreeProps
         this.setAll(true);
     }
 
+    /** Closes every branch. */
     collapseAll(): void {
         this.setAll(false);
     }
@@ -109,6 +112,11 @@ export class Tree<Item extends TreeItem = TreeItem> extends List<Item, TreeProps
     override scrollTo(value: Item["value"], align?: RowAlign): void {
         if (this.openAround(value)) this.expandedChanged();
         super.scrollTo(value, align);
+    }
+
+    /** Whether a branch can't be closed: it has no arrow then. For one that holds all others, such as a folder that is shown with its name. */
+    protected staysOpen(_branch: Item): boolean {
+        return false;
     }
 
     /** Up and down say nothing about the branch that the item should go into. */
@@ -135,7 +143,7 @@ export class Tree<Item extends TreeItem = TreeItem> extends List<Item, TreeProps
         this.own(() => this.loading.clear());
     }
 
-    protected override onUpdate(changes: Partial<TreeProps<Item>>): void {
+    protected override onUpdate(changes: Partial<Props>): void {
         if ("expanded" in changes) this.readExpanded();
         if ("items" in changes) this.readItems();
         if ("value" in changes) this.openAround(this.value);
@@ -165,6 +173,10 @@ export class Tree<Item extends TreeItem = TreeItem> extends List<Item, TreeProps
         for (const map of [this.loaded, this.loading, this.failed]) {
             for (const value of map.keys()) if (!places.has(value)) map.delete(value);
         }
+        // In the meantime the page has brought them itself.
+        for (const map of [this.loading, this.failed]) {
+            for (const value of map.keys()) if (places.get(value)!.item.items) map.delete(value);
+        }
     }
 
     /** `undefined` when they aren't loaded. */
@@ -172,16 +184,23 @@ export class Tree<Item extends TreeItem = TreeItem> extends List<Item, TreeProps
         return (item.items as Item[] | undefined) ?? this.loaded.get(item.value);
     }
 
-    private isBranch(item: Item): boolean {
+    protected isBranch(item: Item): boolean {
         return !item.section && (item.hasItems ?? (this.itemsOf(item)?.length ?? 0) > 0);
     }
 
-    private isOpen(item: Item, isSearching = this.words.length > 0): boolean {
+    protected isOpen(item: Item, isSearching = this.words.length > 0): boolean {
+        if (this.staysOpen(item)) return true;
         if (isSearching) return this.searchStates.get(item.value) ?? this.holders.has(item.value);
         return this.states.get(item.value) ?? (this.props.expanded === "all" && this.itemsOf(item) !== undefined);
     }
 
-    private isIn(item: Item | undefined, branch: Item): boolean {
+    /** The item with this value, also in a closed branch. `undefined` when there is none, or it isn't loaded. */
+    protected itemWith(value: Item["value"]): Item | undefined {
+        return this.places.get(value)?.item;
+    }
+
+    /** Whether it is the branch itself, or somewhere in it. */
+    protected isIn(item: Item | undefined, branch: Item): boolean {
         for (let at = item; at; at = this.places.get(at.value)?.parent) if (at.value === branch.value) return true;
         return false;
     }
@@ -303,7 +322,7 @@ export class Tree<Item extends TreeItem = TreeItem> extends List<Item, TreeProps
     }
 
     private setOpen(item: Item, isOpen: boolean): void {
-        if (!this.isBranch(item) || this.isOpen(item) === isOpen) return;
+        if (!this.isBranch(item) || this.isOpen(item) === isOpen || (!isOpen && this.staysOpen(item))) return;
         const isSearching = this.words.length > 0;
         const active = this.shown[this.active];
         (isSearching ? this.searchStates : this.states).set(item.value, isOpen);
@@ -345,7 +364,8 @@ export class Tree<Item extends TreeItem = TreeItem> extends List<Item, TreeProps
         return hasChanged;
     }
 
-    private expandedChanged(): void {
+    /** Branches were opened or closed, and the rows are drawn: not by `update`, and not for what a search opens. */
+    protected expandedChanged(): void {
         this.props.onExpandedChange?.(this.expanded);
     }
 
@@ -409,7 +429,7 @@ export class Tree<Item extends TreeItem = TreeItem> extends List<Item, TreeProps
         setAttribute(row, "aria-expanded", isBranch ? String(isOpen) : undefined);
         setAttribute(row, "aria-busy", isLoading ? "true" : undefined);
 
-        if (item.section) showArrow(row, undefined);
+        if (item.section || (isBranch && this.staysOpen(item))) showArrow(row, undefined);
         else showArrow(row, !isBranch ? "nothing" : isLoading ? "spinner" : isOpen ? "chevron-down" : "chevron-right");
     }
 
