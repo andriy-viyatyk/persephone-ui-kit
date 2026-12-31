@@ -6,7 +6,8 @@ Read this first. It says where the work stands today; keep it to one screen.
 
 ## In progress
 
-Nothing.
+Persephone moves over: its epic is `doc/epics/EPIC-293.md` in the branch `ui-kit` of Persephone. The submodule, the button and the icon
+button are done and approved.
 
 ## Waiting for the user
 
@@ -16,7 +17,6 @@ Nothing.
 
 ## Next
 
-1. Persephone moves over to the kit, before the boards. The steps are proposed in [`tasks/persephone.md`](tasks/persephone.md); the first is the
-   submodule, with the button.
+1. The small controls in Persephone. The order is in [`tasks/persephone.md`](tasks/persephone.md).
 
-Boards come after it: [plan](plan.md), section 5.
+Boards come after Persephone: [plan](plan.md), section 5.
