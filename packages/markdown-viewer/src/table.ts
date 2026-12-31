@@ -1,3 +1,5 @@
+import { toCsv } from "@persephone-ui/core";
+
 /** The cells of a table as rows of the same length. A cell over several columns or rows stands in its first place, the others are empty. */
 function cellsOf(table: HTMLTableElement): (HTMLTableCellElement | undefined)[][] {
     const rows = [...table.rows];
@@ -16,12 +18,10 @@ function cellsOf(table: HTMLTableElement): (HTMLTableCellElement | undefined)[][
     return grid.map((row) => Array.from({ length: width }, (_, x) => row[x]));
 }
 
-/** For a spreadsheet or a grid. Each cell is one line of plain text. */
-export function tableToCsv(table: HTMLTableElement): string {
-    const value = (text: string) => (/[",]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text);
-    return cellsOf(table)
-        .map((row) => row.map((cell) => value(cell ? inLine(plain(cell)) : "")).join(","))
-        .join("\r\n");
+/** Each cell is one line of plain text. */
+export function tableToCsv(table: HTMLTableElement, delimiter: "," | "\t"): string {
+    const rows = cellsOf(table).map((row) => row.map((cell) => cell && inLine(plain(cell))));
+    return toCsv(rows, { delimiter });
 }
 
 /** Wider columns aren't filled up with spaces, so that one long text doesn't make every line long. */
@@ -46,7 +46,7 @@ export function tableToMarkdown(table: HTMLTableElement): string {
 
 const CELL_STYLE = "border:1px solid #999;padding:4px 8px;vertical-align:top";
 
-/** For Excel, Word or a mail. They don't know the styles of the page, so the lines are written into it. */
+/** For Word, Teams or a mail. They don't know the styles of the page, so the lines are written into it. */
 export function tableToHtml(table: HTMLTableElement): string {
     const copy = table.cloneNode(true) as HTMLTableElement;
     for (const buttons of copy.querySelectorAll(".pk-markdown-buttons")) buttons.remove();

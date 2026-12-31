@@ -42,15 +42,12 @@ No text gets smaller than 12 px: the last two headings are then 12.6 and 12 px, 
 
 - "Copy" is there by itself; `blockButtons` adds more, `onCopy` copies in another way. The buttons stand as in Persephone, half over the upper edge, while the mouse
   or the keyboard is there. Images below 100 x 48 px and those in a link have none.
-- A table is copied as HTML, which Excel and Word take, and as Markdown. Persephone and Agent Chat put lines with tabs there instead of Markdown.
+- A table is copied as text with tabs, for Excel and the grid, and as HTML, for Word and Teams, as in Persephone and Agent Chat.
 - `blocks` draws a block of code by its language. It returns an element or something like a `View`, so Persephone's `MermaidBlockView` fits.
 
 ## For Persephone, when it moves over
 
 - Mermaid: `blocks: { mermaid }`, "Open in the editor" in `blockButtons`, and in `onCopy` the diagram as a picture.
-- A table that is copied and pasted into its grid comes as Markdown, all in one column, because the grid reads only plain text. The grid shall
-  learn to read the HTML table (plan, section 3).
-
 - Its links `#…` written for the old names of headings (letters without accents only) are not found here.
 - `::: mermaid` of Azure DevOps has to be changed into a block of code before the text is given to the viewer.
 

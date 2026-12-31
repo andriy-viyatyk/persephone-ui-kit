@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 // jsdom and not happy-dom: DOMPurify needs a page that reads HTML exactly as a browser does.
 import { afterEach, describe, expect, test, vi } from "vitest";
+import { parseCsv } from "@persephone-ui/core";
 import { MarkdownViewer, markdownTexts, type MarkdownBlock, type MarkdownViewerProps } from "./index.js";
 
 const show = (text: string, props: MarkdownViewerProps = {}) => {
@@ -251,7 +252,7 @@ describe("buttons", () => {
         const own = document.createElement("i");
         const root = show(all, { blocks: { own: () => own }, blockButtons: (block) => void asked.push(block) });
         expect(asked.map(({ kind, text, language }) => [kind, text, language])).toEqual([
-            ["table", "| a   |\n| --- |\n| 1   |", undefined],
+            ["table", "a\n1\n", undefined],
             ["image", "a.png", undefined],
             ["code", "let a = 1;", "ts"],
             ["own", "x", "own"],
@@ -372,10 +373,10 @@ describe("tables to copy", () => {
         show(text, { blockButtons: (one) => void (one.kind === "table" && (found = one)) });
         return found!;
     };
-    const cell = (text: string) => block(`| a |\n|---|\n| ${text} |`).text.split("\n")[2]!.slice(2, -2).trim();
+    const cell = (text: string) => block(`| a |\n|---|\n| ${text} |`).markdown!.split("\n")[2]!.slice(2, -2).trim();
 
     test("as Markdown", () => {
-        expect(block("| Station | Level | State |\n|:--|--:|:-:|\n| North pier | 4.2 | on |\n| x | |").text).toBe(
+        expect(block("| Station | Level | State |\n|:--|--:|:-:|\n| North pier | 4.2 | on |\n| x | |").markdown).toBe(
             ["| Station    | Level | State |", "| :--------- | ----: | :---: |", "| North pier | 4.2   | on    |", "| x          |       |       |"].join("\n"),
         );
     });
@@ -385,14 +386,19 @@ describe("tables to copy", () => {
         const shown = (one: string) => show(`| a |\n|---|\n| ${one} |`).querySelector("td")!.innerHTML;
         expect(shown(again)).toBe(shown(text));
     });
+    test("with tabs, to be pasted into Excel or the grid", () => {
+        const { text } = block('| a, b | "c" |\n|---|---|\n| **x** | one<br>two |\n| | 5" pipe |');
+        expect(text).toBe('a, b\t"""c"""\nx\tone two\n\t"5"" pipe"\n');
+        expect(parseCsv(text, { delimiter: "\t" })).toEqual([["a, b", '"c"'], ["x", "one two"], ["", '5" pipe']]);
+    });
     test("as CSV", () => {
-        expect(block('| a, b | "c" |\n|---|---|\n| **x** | one<br>two |').csv).toBe('"a, b","""c"""\r\nx,one two');
+        expect(block('| a, b | "c" |\n|---|---|\n| **x** | one<br>two |').csv).toBe('"a, b","""c"""\nx,one two\n');
     });
     test("cells over several rows and columns; no header", () => {
-        const { csv, text } = block("<table><tr><td rowspan=2>1</td><td colspan=2>2</td></tr><tr><td>3</td><td><p>4</p><p>5</p></td></tr></table>");
-        expect(csv).toBe("1,2,\r\n,3,4 5");
-        expect(text.split("\n").map((line) => line.replace(/ +/g, " "))).toEqual(["| | | |", "| --- | --- | --- |", "| 1 | 2 | |", "| | 3 | 4 5 |"]);
-        expect(block("<table></table>")).toMatchObject({ csv: "", text: "" });
+        const { csv, markdown } = block("<table><tr><td rowspan=2>1</td><td colspan=2>2</td></tr><tr><td>3</td><td><p>4</p><p>5</p></td></tr></table>");
+        expect(csv).toBe("1,2,\n,3,4 5\n");
+        expect(markdown!.split("\n").map((line) => line.replace(/ +/g, " "))).toEqual(["| | | |", "| --- | --- | --- |", "| 1 | 2 | |", "| | 3 | 4 5 |"]);
+        expect(block("<table></table>")).toMatchObject({ csv: "", text: "", markdown: "" });
     });
     test("as HTML, without what only this page knows", () => {
         const { html } = block("| a | b |\n|--:|---|\n| [x](https://example.com) | `<i>` |");

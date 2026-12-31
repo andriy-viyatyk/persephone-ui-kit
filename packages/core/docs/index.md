@@ -159,4 +159,4 @@ method.dispose(); // when the page takes it away
 | [page.md](page.md) | Layouts, and a finished page to start from |
 | [theme.md](theme.md) | All variables: colours, text, heights, corners, distances |
 | [icons.md](icons.md) | The names of all icons |
-| [helpers.md](helpers.md) | Dates and times, sums, texts for another language, your own component |
+| [helpers.md](helpers.md) | Dates and times, sums, CSV, texts for another language, your own component |

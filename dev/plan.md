@@ -47,7 +47,6 @@ The order is a proposal: the user names the next component. The names in bracket
       and is changed here, and its two bugs are repaired. Its steps: [`tasks/av-grid.md`](tasks/av-grid.md)
 - [ ] The old packages `av-grid` and `av-render-grid` are deprecated, when the new ones are published
 - [x] Minimap (`Minimap`), a component of `core` for any long content, for example a report
-- [ ] The grid reads a copied HTML table when something is pasted, from the markdown viewer or a web page; today only plain text
 - [ ] `markdown-viewer`, for boards and Persephone. Its steps: [`tasks/markdown-viewer.md`](tasks/markdown-viewer.md)
 
 ## 4. Boards

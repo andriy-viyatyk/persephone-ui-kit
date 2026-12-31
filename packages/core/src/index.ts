@@ -41,6 +41,7 @@ export type { DateProblem, DisabledDays } from "./dates/dayRules.js";
 export { formatDate, formatRange, parseDate, parseRange, RANGE_SIGN } from "./dates/format.js";
 export type { DateRange, OpenDateRange, RangeProblem } from "./dates/ranges.js";
 export { formatTime, isTime, parseTime, toTimeString, type TimeProblem } from "./dates/times.js";
+export { parseCsv, toCsv, type CsvFormat, type CsvReading } from "./csv.js";
 export { calculate } from "./numbers/calculate.js";
 export type { Anchor, Point } from "./floating/follow.js";
 export type { Placement } from "./floating/place.js";
