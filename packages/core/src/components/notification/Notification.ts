@@ -21,6 +21,8 @@ export interface NotificationProps {
 const SHOWN = { success: 2000, info: 5000, warning: 5000, action: 8000 };
 /** More time for more text, in ms for each character. */
 const READING = 60;
+/** But not without end, as for a list of paths: it covers a part of the page. The mouse on it stops the time for who reads all of it. */
+const READING_MOST = 10_000;
 /** So many are shown at once. Those that stay wait until there is a place; the others go earlier. */
 const MOST = 3;
 
@@ -138,7 +140,7 @@ export class ShownNotification extends View<NotificationProps> {
     private restart(): void {
         const { text, tone, action } = this.props;
         const least = action ? SHOWN.action : SHOWN[tone && tone !== "danger" ? tone : "info"];
-        this.left = Math.max(least, text.length * READING);
+        this.left = Math.max(least, Math.min(text.length * READING, READING_MOST));
         this.resume();
     }
 }

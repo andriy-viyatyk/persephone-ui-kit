@@ -34,7 +34,7 @@ export { CLEAR_EVENT } from "./components/input/clearButtons.js";
 export { showArrow } from "./components/list/arrow.js";
 export { RowDrag, type DragRows, type DropSpot, type RowDragProps } from "./components/list/rowDrag.js";
 export { addLayer, hasLayerAbove, isBehindLayers, isRestoringFocus, keepOnTop, removeLayer, restoreFocus, type Layer } from "./floating/layers.js";
-export { focusToGiveBack } from "./floating/lastInput.js";
+export { focusToGiveBack, hasLostFocusToOpener } from "./floating/lastInput.js";
 export { Floating, type FloatingProps } from "./floating/Floating.js";
 export type { Side } from "./floating/place.js";
 export { swallowSecondClick } from "./floating/secondClick.js";

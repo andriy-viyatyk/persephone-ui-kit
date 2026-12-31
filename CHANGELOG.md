@@ -3,6 +3,13 @@
 What changes for who uses the kit: a board, a page, Persephone. Newest first, by date, because a board copies the files of a commit: `VERSION.txt` beside them has its date.
 **Breaking** is what a page has to be changed for when it updates; the entry says how. How the kit works inside, and its development, isn't here but in [`dev/log.md`](dev/log.md).
 
+## 2027-01-01
+
+- Popover and menu: the focus goes back to an editor that works with an `EditContext`, such as Monaco, also when they were opened with the mouse. Somebody who was in a grid, a list or a tree goes on there too.
+- Popover and menu: closed with a second press on the button, they give the focus back as with Escape. Closed with a press on something that doesn't take the focus, such as a splitter, too; it was nowhere then.
+- `hasLostFocusToOpener` for something of your own that opens above the page: the same for its button. `closeByPress` of a `Layer` gets what was pressed.
+- Notification: a long text stays 10 seconds at most, no longer 60 ms for every character. An error stays as before.
+
 ## 2026-12-31
 
 - What the kit draws by itself has a fixed `data-name`, for tests and agents: the x and the title of a dialog, the x of a notification, the progress overlay and its button, “+” of a tab list, the zoom of an

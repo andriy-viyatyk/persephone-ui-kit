@@ -139,7 +139,7 @@ the usual case where there is one:
 | `afterOpen(byKeyboard)` | It has its place: the moment to take the focus, with `this.root.focus()`. `byKeyboard` when a key has opened it |
 | `onPlace(placement)` | Where it stands now, perhaps on the other side because of the room |
 | `onClosed()` | It is closed, and out of the page |
-| `cancel()`, `closeByPress()` | The user wants to close it, with Escape or its button, or with a press somewhere else. Without `super` it stays; `closeByPress` returns whether it is closed |
+| `cancel()`, `closeByPress()` | The user wants to close it, with Escape or its button, or with a press somewhere else, on `target`, its argument. Without `super` it stays; `closeByPress` returns whether it is closed |
 | `gap`, `shift` | Pixels between it and what it stands at, and along its edge |
 
 `this.anchor` is what it is open at, `this.end(reason)` closes it with a reason, and `this.closeForTab()` closes it so that Tab goes on from the button.
@@ -154,7 +154,8 @@ Exports of `@persephone-ui/core`, for a component that should behave like those 
 | `setAttribute(element, name, value)` | `undefined` takes the attribute away |
 | `tooltipOf(tooltip)` | What to show for the option `tooltip` of an item, a text or a function (`ItemTooltip`): `setTooltip(row, () => tooltipOf(item.tooltip))` |
 | `searchWords(text)`, `hasWords(text, words)` | A search as in all lists: all words, in any order, small or capital letters |
-| `focusToGiveBack(button?)` | What has to get the focus back from something that opens now: what has it, or the text in which the user was writing before they pressed the button |
+| `focusToGiveBack(button?)` | What has to get the focus back from something that opens now: what has it, or the text in which the user was writing before they pressed the button. With `button`, the button of what opens, also a grid, a list or a tree that had it |
+| `hasLostFocusToOpener(root, button)` | When something closes: it had the focus until the user pressed its button to close it, so the focus is still to be given back |
 | `restoreFocus(element)` | Gives the focus back without opening a tooltip |
 | `isRestoringFocus()` | The focus comes back from something that was closed: a field that opens a list when it gets the focus doesn't open it now |
 | `isBehindLayers(element)`, `hasLayerAbove(layer)` | Whether something open lies above it: then Escape and other keys aren't for it |

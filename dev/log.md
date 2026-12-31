@@ -3,6 +3,15 @@
 What was done and when, newest first. One entry for each step that the user has approved; the details are in the commit
 with the same title (`git log --grep "<title>"`).
 
+## 2027-01-01
+
+### The focus after a popover or menu that the mouse opened
+- Found by the UI tests of Persephone. The kit knew what one writes in by its element or role; Monaco has neither, it types into an `EditContext`. So the caret was gone after every menu.
+- A popover gave the focus back only when it had it at the end. A press on its button, or on what prevents that the focus moves, had taken it before. What is pressed still gets the focus: the browser moves it
+  after the event.
+- A notification with 500 characters stayed for half a minute above the toolbar. 10 seconds at most now.
+- 9 new unit tests.
+
 ## 2026-12-31
 
 ### Names for tests and agents

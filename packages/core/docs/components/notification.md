@@ -25,7 +25,7 @@ summary: "Tells the user at the top right that something has happened, without s
 - `onClose`: Called after it closed for any reason.
 - `update({ text, … })`: Changes it, and starts its time again.
 - `close()`: Closes it.
-- `How long`: success 2 seconds, others 5, with an action 8, and more for a long text. Not while the mouse is on it.
+- `How long`: success 2 seconds, others 5, with an action 8, and more for a long text, up to 10. Not while the mouse is on it.
 - `How many`: Three at once. More errors wait, and a line below says how many.
 
 ## Types

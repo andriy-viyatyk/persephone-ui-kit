@@ -22,7 +22,7 @@ export const notification: Story = {
         { name: "onClose", description: "Called after it closed for any reason." },
         { name: "update({ text, … })", description: "Changes it, and starts its time again." },
         { name: "close()", description: "Closes it." },
-        { name: "How long", description: "success 2 seconds, others 5, with an action 8, and more for a long text. Not while the mouse is on it." },
+        { name: "How long", description: "success 2 seconds, others 5, with an action 8, and more for a long text, up to 10. Not while the mouse is on it." },
         { name: "How many", description: "Three at once. More errors wait, and a line below says how many." },
     ],
     examples: [

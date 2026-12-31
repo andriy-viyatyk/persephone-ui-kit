@@ -216,6 +216,83 @@ describe("the focus", () => {
     });
 });
 
+describe("the focus after a press", () => {
+    /** As in a browser: the event first, then the focus goes to what was pressed, or to nothing. */
+    function pressAndFocus(target: HTMLElement): void {
+        press(target);
+        if (target.tabIndex >= 0) target.focus();
+        else (document.activeElement as HTMLElement | null)?.blur();
+    }
+
+    const places: Record<string, () => HTMLElement> = {
+        "a field": () => add("input"),
+        "an editor with an EditContext": () => Object.assign(add("div"), { tabIndex: 0, editContext: {} }),
+        "a grid": () => Object.assign(add("div"), { tabIndex: 0 }),
+    };
+
+    test.each(Object.keys(places))("on the button, twice: it is in %s again", (name) => {
+        const before = places[name]!();
+        const button = add("button");
+        const one = popover({ button });
+        before.focus();
+        pressAndFocus(button);
+        button.dispatchEvent(new MouseEvent("click", { detail: 1 }));
+        expect(document.activeElement).toBe(one.root);
+        pressAndFocus(button);
+        button.dispatchEvent(new MouseEvent("click", { detail: 1 }));
+        expect(one.isOpen).toBe(false);
+        expect(document.activeElement).toBe(before);
+    });
+
+    test("on a button: another button that had it doesn't get it back", () => {
+        add("button").focus();
+        const button = add("button");
+        const one = popover({ button });
+        pressAndFocus(button);
+        button.dispatchEvent(new MouseEvent("click", { detail: 1 }));
+        one.cancel();
+        expect(document.activeElement).toBe(button);
+    });
+
+    test("into the field that it stands at: it stays there", () => {
+        const before = add("input");
+        const field = add("input");
+        const one = popover();
+        before.focus();
+        one.open(field);
+        pressAndFocus(field);
+        expect(one.isOpen).toBe(true);
+        one.close();
+        expect(document.activeElement).toBe(field);
+    });
+
+    test("somewhere else: it goes back, unless what is pressed takes it", () => {
+        const field = add("input");
+        const next = add("input");
+        const button = add("button");
+        const one = popover({ button });
+        field.focus();
+        one.open();
+        press(add("div")); // as a splitter, which prevents that the focus moves
+        expect(one.isOpen).toBe(false);
+        expect(document.activeElement).toBe(field);
+        one.open();
+        pressAndFocus(next);
+        expect(document.activeElement).toBe(next);
+    });
+
+    test("into a frame: it isn't taken away from there", () => {
+        const field = add("input");
+        const one = popover({ button: add("button") });
+        field.focus();
+        one.open();
+        const focused = vi.spyOn(field, "focus");
+        press(add("webview" as "div"));
+        expect(one.isOpen).toBe(false);
+        expect(focused).not.toHaveBeenCalled();
+    });
+});
+
 test("a popover that refuses to close keeps what is below it open", () => {
     const lower = popover({ button: add("button") });
     const upper = popover({ button: add("button"), onCancel: () => false });

@@ -5,8 +5,8 @@ export interface Layer {
     readonly isModal?: boolean;
     /** Whether a press on this element belongs to it: it is inside, or it is the button that opened it. */
     holds(target: Node): boolean;
-    /** Closes because the user pressed somewhere else, so the focus goes where they pressed. `false`: it stays open, and with it what is below it. */
-    closeByPress(): boolean | void;
+    /** Closes because the user pressed somewhere else, on `target`. `false`: it stays open, and with it what is below it. */
+    closeByPress(target?: Node): boolean | void;
     close(): void;
     /** What it was opened from has closed. Without it `close` is called. */
     closeWithOwner?(): void;
@@ -119,7 +119,7 @@ function pressed(target: Node): void {
     if (target instanceof Element && target.closest(`[${NO_LAYER}]`)) return;
     for (const layer of [...layers].reverse()) {
         if (layer.holds(target)) return;
-        if (layer.closeByPress() === false) return;
+        if (layer.closeByPress(target) === false) return;
     }
 }
 
@@ -134,7 +134,12 @@ function onKeyDown(event: KeyboardEvent): void {
 /** A press inside of a frame isn't reported here; that the frame has the focus now is. */
 function onBlur(): void {
     const active = document.activeElement;
-    if (active instanceof HTMLIFrameElement || active?.localName === "webview") pressed(active);
+    if (active && isFrame(active)) pressed(active);
+}
+
+/** A page of its own, which has the focus itself. */
+export function isFrame(target: Node): boolean {
+    return target instanceof Element && target.matches("iframe, webview");
 }
 
 let restoring = false;

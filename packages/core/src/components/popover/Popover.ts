@@ -64,8 +64,8 @@ export class Popover extends Floating<PopoverProps> {
         if (this.isOpen && this.props.onCancel?.() !== false) super.cancel();
     }
 
-    override closeByPress(): boolean {
-        if (this.isOpen && this.props.onCancel?.() !== false) super.closeByPress();
+    override closeByPress(target?: Node): boolean {
+        if (this.isOpen && this.props.onCancel?.() !== false) super.closeByPress(target);
         return !this.isOpen;
     }
 

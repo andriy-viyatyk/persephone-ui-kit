@@ -23,6 +23,17 @@ function show(text: string): ShownNotification {
 const texts = () => [...document.querySelectorAll(".pk-notification-text")].map((element) => element.textContent);
 const mouse = (type: "pointerenter" | "pointerleave") => document.querySelector(".pk-notifications")!.dispatchEvent(new PointerEvent(type));
 
+test("a long text has more time, but ten seconds at most", () => {
+    show("a".repeat(100));
+    show("b".repeat(2000));
+    vi.advanceTimersByTime(5900);
+    expect(texts()).toHaveLength(2);
+    vi.advanceTimersByTime(200);
+    expect(texts()).toHaveLength(1);
+    vi.advanceTimersByTime(4000);
+    expect(texts()).toEqual([]);
+});
+
 describe("while the mouse is on them", () => {
     test("one that comes or changes stays too, and has its time afterwards", () => {
         const first = show("Saved");

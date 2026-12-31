@@ -1,7 +1,7 @@
 import { View } from "../view.js";
 import { elementOf, follow, type Anchor } from "./follow.js";
-import { endKey, focusOpener, focusToGiveBack, passOnFocus, watchInput } from "./lastInput.js";
-import { addLayer, layerHost, removeLayer, restoreFocus, type Layer } from "./layers.js";
+import { endKey, focusOpener, focusToGiveBack, hasLostFocusToOpener, passOnFocus, watchInput } from "./lastInput.js";
+import { addLayer, isFrame, layerHost, removeLayer, restoreFocus, type Layer } from "./layers.js";
 import type { Placement } from "./place.js";
 
 export interface FloatingProps {
@@ -83,9 +83,12 @@ export abstract class Floating<Props extends FloatingProps> extends View<Props> 
         return this.root.contains(target) || (this.opener?.contains(target) ?? false);
     }
 
-    /** Closes it without giving the focus back, because it goes to what was pressed. Returns whether it is closed. @internal */
-    closeByPress(): boolean {
-        this.end("user", false);
+    /**
+     * Gives the focus back too: the browser moves it on to what was pressed, but only when that takes it; a splitter doesn't. A frame has it already,
+     * and without a `target` it was the focus itself that moved. Returns whether it is closed. @internal
+     */
+    closeByPress(target?: Node): boolean {
+        this.end("user", target !== undefined && !isFrame(target));
         return true;
     }
 
@@ -182,9 +185,12 @@ export abstract class Floating<Props extends FloatingProps> extends View<Props> 
         this.stopFollowing = undefined;
         // Nothing has the focus when what had it was removed. But also while it moves on from a field outside: that isn't to be stopped.
         const { activeElement } = document;
-        const hadFocus = this.root.contains(activeElement) || (activeElement === document.body && this.isFocusInside);
+        const hadFocus =
+            this.root.contains(activeElement) ||
+            (activeElement === document.body && this.isFocusInside) ||
+            hasLostFocusToOpener(this.root, this.opener);
         if (hadFocus) endKey();
-        if (!givesFocusBack) passOnFocus(this.root, this.focusBefore);
+        passOnFocus(this.root, this.focusBefore);
         this.root.remove();
         this.props.button?.setAttribute("aria-expanded", "false");
         if (givesFocusBack && hadFocus) restoreFocus(this.focusBefore);

@@ -10,6 +10,9 @@ const WRITING = [
     "webview",
 ].join();
 
+/** These one only presses, so nobody goes on in them with the keyboard. Those that one writes in are asked for first. */
+const PRESSED = "a, button, input, summary, [role=button], [role=checkbox], [role=link], [role=switch]";
+
 /** Only these close or choose something and would go on to do it, held down, in what has the focus next. */
 const CLOSING_KEYS = ["Enter", "NumpadEnter", "Escape"];
 
@@ -53,17 +56,36 @@ export function watchInput(): void {
     window.addEventListener("blur", release);
 }
 
+/** An editor may have no role: with an `editContext` an element gets the text that is typed, without being editable itself. */
+function isWriting(element: Element): boolean {
+    return element.matches(WRITING) || ("editContext" in element && Boolean(element.editContext));
+}
+
+/** It has the focus for its keys, as a grid, a list or a tree does. */
+function usesKeys(element: Element): boolean {
+    return element instanceof HTMLElement && element.tabIndex >= 0 && !element.matches(PRESSED);
+}
+
 /**
  * What gets the focus back from something that opens now. A press on a button has moved the focus there; somebody who was
- * writing goes on writing afterwards.
+ * writing goes on writing afterwards. When it was the button of what opens, somebody who was in a list goes on there too.
  */
 export function focusToGiveBack(opener?: Element): Element | null {
     watchInput();
     const { activeElement } = document;
-    if (!press?.focusBefore?.isConnected || !press.focusBefore.matches(WRITING)) return activeElement;
-    const isOnPressed =
-        activeElement === document.body ? opener?.contains(press.target) : activeElement?.contains(press.target);
-    return isOnPressed && !activeElement?.contains(press.focusBefore) ? press.focusBefore : activeElement;
+    if (!press?.focusBefore?.isConnected) return activeElement;
+    const { target, focusBefore } = press;
+    const isOnOpener = opener?.contains(target) ?? false;
+    if (!isWriting(focusBefore) && !(isOnOpener && usesKeys(focusBefore))) return activeElement;
+    const isOnPressed = activeElement === document.body ? isOnOpener : activeElement?.contains(target);
+    return isOnPressed && !activeElement?.contains(focusBefore) ? focusBefore : activeElement;
+}
+
+/** The focus was in `root` until the user pressed what had opened it, to close it. So it is still to be given back, unless they write there now. */
+export function hasLostFocusToOpener(root: Element, opener: Element | undefined): boolean {
+    const { activeElement } = document;
+    if (!press?.focusBefore || !opener?.contains(press.target) || !activeElement || isWriting(activeElement)) return false;
+    return root.contains(press.focusBefore) && activeElement.contains(press.target);
 }
 
 /** Something was closed by a press, and `next` would have got the focus from it. What the press opens has to know it. */
