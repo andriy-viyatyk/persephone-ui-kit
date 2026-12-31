@@ -226,7 +226,7 @@ describe("copying", () => {
     });
 
     // The one place copy and the screen disagree: on screen `render` wins, in a copy
-    // `formatValue` does. See *Which hook feeds what* in docs/api.md.
+    // `formatValue` does. See *Which function is used for what* in docs/cells.md.
     it("lets formatValue win over render, unlike the cell", () => {
         const g = grid(3, {
             columns: [
@@ -291,7 +291,7 @@ describe("copying", () => {
 });
 
 /**
- * The precedence table in `docs/api.md`, walked top to bottom:
+ * The precedence table in `docs/cells.md`, walked top to bottom:
  * `copyValue` → `formatValue` → `displayFormat` → text of `render` → `row[key]`.
  *
  * Each test removes the winner and asserts the next rung down, so the ladder is covered as a

@@ -14,6 +14,7 @@ export const dialog: Story = {
         "Enter in a field is the main action. The focus is in the first field, or, without fields, on the button that does nothing.",
         "What the user may want to look up on the page while filling it in isn't a dialog but a panel.",
     ],
+    exports: ["ask", "askText", "AskOptions", "AskTextOptions", "Dialog", "DialogProps", "DialogButton"],
     apiTitle: "Functions, options and members",
     api: [
         { name: "ask({ title, text, action, … })", description: "Asks a question. Returns a promise: true when the user has chosen the action. Also danger, cancel (another text for “Cancel”), icon." },

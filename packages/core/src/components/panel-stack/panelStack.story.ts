@@ -13,6 +13,7 @@ export const panelStack: Story = {
         "Several <details> with the same name close each other; then all may be closed too.",
         "Don't hide what the user needs in a closed panel. The title has to say what is in it.",
     ],
+    exports: ["PanelStack", "PanelStackProps", "StackPanel"],
     apiTitle: "Elements, options and members",
     api: [
         { name: "<details class=\"pk-panel\">", description: "One collapsible panel. With the attribute open it is open at the beginning." },

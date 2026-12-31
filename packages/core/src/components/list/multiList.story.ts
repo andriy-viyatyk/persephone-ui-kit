@@ -13,6 +13,7 @@ export const multiList: Story = {
         "When the order counts too, set draggable and onDrop, and show it with the icon drag-handle as trailing.",
         "Set selectAll when selecting everything makes sense. While searching it is for what was found.",
     ],
+    exports: ["MultiList", "MultiListProps", "MultiListItem"],
     apiTitle: "Options and members, besides those of a list",
     api: [
         { name: "value", description: "The values of the selected items, an array. list.value is always the current one." },

@@ -11,6 +11,7 @@ export const numberRange: Story = {
         "While problem is set, value is still the range before. Don't let the user apply it then.",
         "It has no ground of its own. Put it on a panel, or into a popover. 220 px are enough for its width.",
     ],
+    exports: ["NumberRange", "NumberRangeProps", "OpenNumberRange", "NumberRangeProblem"],
     apiTitle: "Options and members",
     api: [
         { name: "value", description: "{ from: 100, to: 250 }, or null. One of the two may be null: { from: 100, to: null } is from 100 on." },

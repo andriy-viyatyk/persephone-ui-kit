@@ -13,6 +13,7 @@ export const dateRangeInput: Story = {
         "The field is as wide as its container, and in a toolbar as wide as two dates. 226px are enough.",
         "With a label above it, put both into a <div class=\"pk-field\">, not into a <label>, and give the label element to it.",
     ],
+    exports: ["DateRangeInput", "DateRangeInputProps", "RangeValue", "DateRange", "OpenDateRange", "RangeProblem", "DatePreset", "DisabledDays"],
     apiTitle: "Options and members",
     api: [
         { name: "value", description: "{ from: “2026-03-11”, to: “2026-03-20” }, or null. While something is typed, input.value is still the one before." },

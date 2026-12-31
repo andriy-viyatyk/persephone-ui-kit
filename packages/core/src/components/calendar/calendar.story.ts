@@ -13,6 +13,7 @@ export const calendar: Story = {
         "Show with extras which days have something: with a dot, or with a count and size: \"large\". The tooltip says what it means.",
         "Set dateDefaults.weekStart, .locale and .format once for the whole page, not for each calendar.",
     ],
+    exports: ["Calendar", "CalendarProps", "CalendarSelection", "CalendarValue", "DateRange", "DatePreset", "DayExtras", "DisabledDays"],
     apiTitle: "Options and members",
     api: [
         { name: "value", description: "The selected day, “2026-03-11”, or null. calendar.value is always the current one. Another value shows its month." },

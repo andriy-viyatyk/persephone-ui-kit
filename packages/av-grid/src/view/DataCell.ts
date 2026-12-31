@@ -80,8 +80,12 @@ const written = new WeakMap<HTMLElement, string>();
  * the host's own listeners: a kept node's listener can then only close over the row it was
  * built for. What it cannot cover is a listener that closes over state *outside* the row and
  * changes without changing the markup — `onCellClick` is the place for clicks.
+ *
+ * `made` is a copy of what the hook returned, and the new node is compared with it and not with the one in the cell: that one
+ * may have changed since. The tooltips of the kit take the `title` off what the mouse is on, so comparing with it would
+ * replace a button under the mouse, and lose its click again.
  */
-const drawnFor = new WeakMap<HTMLElement, { row: unknown; column: unknown }>();
+const drawnFor = new WeakMap<HTMLElement, { row: unknown; column: unknown; made: Node }>();
 
 /**
  * Write a `render` node into `el`, keeping the node already there when it shows the same thing
@@ -98,7 +102,7 @@ function setCellNode(el: HTMLElement, rendered: Element, row: unknown, column: u
             drawn &&
             drawn.row === row &&
             drawn.column === column &&
-            current.isEqualNode(rendered)
+            drawn.made.isEqualNode(rendered)
         ) {
             return;
         } else {
@@ -111,11 +115,13 @@ function setCellNode(el: HTMLElement, rendered: Element, row: unknown, column: u
     }
     // Updated in place: one record per element, not one allocation per paint.
     if (!drawn) {
-        drawn = { row, column };
+        drawn = { row, column, made: rendered.cloneNode(true) };
         drawnFor.set(el, drawn);
+        return;
     }
     drawn.row = row;
     drawn.column = column;
+    if (current !== rendered) drawn.made = rendered.cloneNode(true);
 }
 
 /**
@@ -450,7 +456,7 @@ export function renderDataCell<R>(
     el.setAttribute("data-row", String(dataRow));
     el.setAttribute("data-col", String(p.col));
     el.setAttribute("data-column-key", String(column.key));
-    // The grid has no row elements (see docs/capabilities.md, "what conformance we claim"),
+    // The grid has no row elements (see `docs/grid.md` of the repository),
     // so the indices ride on the cells: 1-based, with the header as row 1.
     el.setAttribute("role", "gridcell");
     el.setAttribute("aria-rowindex", String(dataRow + 2));

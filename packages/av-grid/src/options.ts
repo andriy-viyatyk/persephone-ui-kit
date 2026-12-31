@@ -821,7 +821,7 @@ export interface AVGridOptions<R = any> {
      *
      * An icon is the name of one of the kit, or an element, as in any `MenuItem`, and `undefined` takes the
      * icon away. An id that is not named keeps the grid's icon. The items `onGridContextMenu` gets
-     * have these icons too. The ids are in `docs/api.md`.
+     * have these icons too. The ids are in `docs/selection.md`.
      */
     menuIcons?: Record<string, MenuItem["icon"]> | undefined;
     /**

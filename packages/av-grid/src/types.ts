@@ -334,7 +334,7 @@ export interface Column<R = any> {
      * filter tests and what a copy writes.
      *
      * Not sorting — that compares `row[key]` directly, so a computed column needs a `rowCompare`
-     * as well. See *Which hook feeds what* in [`docs/api.md`](../docs/api.md) for the whole table.
+     * as well. See *Which function is used for what* in [`docs/cells.md`](../docs/cells.md).
      */
     formatValue?: (column: Column<R>, row: R) => string;
     /**
@@ -361,7 +361,7 @@ export interface Column<R = any> {
      *
      * Copy only: paste coerces through `validate`. And it is the *text* that it changes — pasted
      * back into its own column, a cell brings the value the row holds. See *Which hook feeds what* in
-     * [`docs/api.md`](../docs/api.md) for the whole precedence table.
+     * [`docs/cells.md`](../docs/cells.md).
      */
     copyValue?: (cell: CellContext<R>) => any;
 
@@ -1179,7 +1179,7 @@ export interface ColumnState {
  * ```
  */
 export interface MenuItem extends KitMenuItem {
-    /** Tells the items of the grid apart, whatever their text is: they are listed in `docs/api.md`. */
+    /** Tells the items of the grid apart, whatever their text is: they are listed in `docs/selection.md`. */
     id?: string | undefined;
     items?: MenuItem[] | undefined;
 }

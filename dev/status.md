@@ -6,7 +6,7 @@ Read this first. It says where the work stands today; keep it to one screen.
 
 ## In progress
 
-Nothing. Of the data grid, [`dev/tasks/av-grid.md`](tasks/av-grid.md), all steps but step 5 are approved.
+Nothing.
 
 ## Waiting for the user
 
@@ -16,6 +16,6 @@ Nothing. Of the data grid, [`dev/tasks/av-grid.md`](tasks/av-grid.md), all steps
 
 ## Next
 
-1. The data grid, step 5: stories, the reference for agents, the guide for moving over.
+1. The markdown viewer, with the minimap.
 
 See the [plan](plan.md), section 3.

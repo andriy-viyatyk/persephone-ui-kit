@@ -6,6 +6,9 @@ no framework.
 
 They are made for Persephone itself, for its boards, and for the AI agents that write those boards.
 
+**To build something with the kit, start with [`packages/core/docs/index.md`](packages/core/docs/index.md)**: setup, rules, and an index with one
+page for each component. The data grid has [its own](packages/av-grid/docs/index.md).
+
 **Status:** started. The first components exist; nothing is published.
 
 | Command | |
@@ -14,6 +17,8 @@ They are made for Persephone itself, for its boards, and for the AI agents that 
 | `npm run dev` | the storybook at <http://localhost:5190>, straight from the source |
 | `npm run build` | the packages into `packages/*/dist`, and the storybook |
 | `npm run typecheck` | |
+| `npm test` | |
+| `npm run docs` | writes the generated pages for agents, after a change of a story or an option |
 
 - How it is built, and how to add a component: [`docs/architecture.md`](docs/architecture.md)
 - What is in progress, done and next: [`dev/status.md`](dev/status.md)

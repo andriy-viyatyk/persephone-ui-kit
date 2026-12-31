@@ -1,7 +1,9 @@
 # persephone-ui-kit
 
 Start with [`dev/status.md`](dev/status.md): what is in progress, what waits for the user, what is next. Read
-[`docs/architecture.md`](docs/architecture.md) before you change code.
+[`docs/architecture.md`](docs/architecture.md) before you change code, and [`docs/grid.md`](docs/grid.md) before you change the grid.
+
+To *use* the kit, in a page or a board, you need none of this: read [`packages/core/docs/index.md`](packages/core/docs/index.md).
 
 ## Tracking the work
 
@@ -30,4 +32,5 @@ Start with [`dev/status.md`](dev/status.md): what is in progress, what waits for
 - **Only own code.** Code comes from Persephone, av-grid or this repository. Never copy from a UI kit made for a
   customer, and never name a customer here.
 - Invented data only in examples.
+- After a change of a story, an option or its comment run `npm run docs`, and look at what it changed.
 - Commit, push and publish only when the user asks.

@@ -12,6 +12,7 @@ export const input: Story = {
         "Call startClearButtons() once, when the page starts: every input with a text has an x then, while the mouse is on it. Don't add one yourself.",
         "To put an icon or a button inside, move pk-input from the <input> to a box around it.",
     ],
+    exports: ["startClearButtons"],
     api: [
         { name: "pk-input", description: "On <input>, or on a <label> or <div> with an <input> in it." },
         { name: 'data-size="small"', description: "24 px high, for a dense toolbar." },

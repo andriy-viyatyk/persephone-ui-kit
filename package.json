@@ -16,7 +16,8 @@
         "dev": "vite apps/storybook",
         "build": "npm run build -w @persephone-ui/render-grid && npm run build -w @persephone-ui/core && npm run build -w @persephone-ui/av-grid && vite build apps/storybook",
         "typecheck": "node scripts/typecheck.mjs",
-        "test": "vitest run"
+        "test": "vitest run",
+        "docs": "vitest run scripts/docs/docs.test.ts --update"
     },
     "devDependencies": {
         "@types/node": "^24.19.5",

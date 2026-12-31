@@ -12,7 +12,7 @@
  * its own package, `@persephone-ui/render-grid`, re-exported here unchanged; a host that needs only the
  * engine can depend on that package instead.
  *
- * Everything reachable from this file is public API and is in `docs/api.md`. Everything else is
+ * Everything reachable from this file is public API and is in `docs/`. Everything else is
  * internal and may change without notice.
  */
 

@@ -12,6 +12,7 @@ export const dualCalendar: Story = {
         "In a narrow place set orientation: \"vertical\".",
         "It has no ground of its own. Put it on a panel, or into a popover.",
     ],
+    exports: ["DualCalendar", "DualCalendarProps", "TwoMonths", "RangeValue", "DateRange", "OpenDateRange", "DatePreset", "DayExtras", "DisabledDays"],
     apiTitle: "Options and members",
     api: [
         { name: "value", description: "{ from: “2026-03-11”, to: “2026-04-02” }, with both days, or null. calendar.value is always the current one." },

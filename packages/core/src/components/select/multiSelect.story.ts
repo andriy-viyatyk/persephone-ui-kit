@@ -11,6 +11,7 @@ export const multiSelect: Story = {
         "With a label above it, put both into a <div class=\"pk-field\">, not into a <label>, and give the label element to it.",
         "Set selectAll when selecting everything makes sense.",
     ],
+    exports: ["MultiSelect", "MultiSelectProps", "ListItem"],
     apiTitle: "Options and members, besides those of a select",
     api: [
         { name: "value", description: "The values of the selected items, an array. select.value is always the current one." },

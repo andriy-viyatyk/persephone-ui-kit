@@ -43,15 +43,15 @@ The order is a proposal: the user names the next component. The names in bracket
 
 ## 3. Large parts
 
-- [ ] `av-grid` is copied and becomes `@persephone-ui/av-grid`, which uses `core`. The old package `av-grid` is deprecated
-      then. With it `render-grid` gets its tests back and is changed here, and its two bugs are repaired. Its steps:
-      [`tasks/av-grid.md`](tasks/av-grid.md)
+- [x] `av-grid` is copied and becomes `@persephone-ui/av-grid`, which uses `core`. With it `render-grid` gets its tests back
+      and is changed here, and its two bugs are repaired. Its steps: [`tasks/av-grid.md`](tasks/av-grid.md)
+- [ ] The old packages `av-grid` and `av-render-grid` are deprecated, when the new ones are published
 - [ ] `markdown-viewer`, with the minimap (`Minimap`), which only Persephone's markdown view uses
 
 ## 4. Boards
 
 - [ ] One script file and one stylesheet for a board without a build
-- [ ] A reference for agents, generated from the stories, and a skill or guide "build a board in the style of Persephone"
+- [ ] A skill or guide "build a board in the style of Persephone". The reference for agents exists: `packages/*/docs`
 
 ## 5. Persephone moves over
 

@@ -1,3 +1,4 @@
+import type { RowAlign } from "@persephone-ui/render-grid";
 import type { IconName } from "../../icons/icon.js";
 import { setAttribute } from "../../label.js";
 import { hasWords } from "../../search.js";
@@ -105,7 +106,7 @@ export class Tree<Item extends TreeItem = TreeItem> extends List<Item, TreeProps
     }
 
     /** Opens the branches around an item, and brings it into view. */
-    override scrollTo(value: Item["value"], align?: Parameters<List["scrollTo"]>[1]): void {
+    override scrollTo(value: Item["value"], align?: RowAlign): void {
         if (this.openAround(value)) this.expandedChanged();
         super.scrollTo(value, align);
     }

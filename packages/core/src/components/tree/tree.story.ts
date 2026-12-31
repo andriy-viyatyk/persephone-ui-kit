@@ -18,6 +18,7 @@ export const tree: Story = {
         "Dragging needs a mouse, so have the same in the context menu, for example “Move to…”.",
         "One level isn't a tree: take a list, with headings.",
     ],
+    exports: ["Tree", "TreeProps", "TreeItem", "Drop", "moveItem"],
     apiTitle: "Options and members, besides those of a list",
     api: [
         { name: "items", description: "The items of the first level. value is unique in the whole tree." },

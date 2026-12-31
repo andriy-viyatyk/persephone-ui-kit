@@ -5,6 +5,17 @@ with the same title (`git log --grep "<title>"`).
 
 ## 2026-12-31
 
+### The data grid, step 5: the reference for agents
+- For the whole kit: `packages/core/docs` and `packages/av-grid/docs`, each with an `index.md` that leads to small pages, one
+  for each component or task. They are published with the packages. The one long page of the grid is gone.
+- `npm run docs` generates the pages of the components, the theme, the icons and all options of the grid. Tests check that
+  they are current, the links, the examples, and that nothing is left out.
+- `docs/grid.md` for who changes the grid; a guide for moving over from `av-grid`, not yet tried on a real page.
+- Repaired: a button with a `title` in a cell lost its click while the tooltips were on.
+- The page "Own cells, editors and filters" in the storybook.
+- 2,315 unit tests; the examples and a page that an agent built from the docs alone were run in Edge, not in Persephone's own
+  browser, with touch or a screen reader.
+
 ### The data grid, step 6: a button for the columns
 - `AVGrid.createColumnsButton()`, or `columnsButton` of the filter bar: a list in which the user shows, hides and orders the
   columns, with "Reset". `hideable: false` for a column that has to stay.

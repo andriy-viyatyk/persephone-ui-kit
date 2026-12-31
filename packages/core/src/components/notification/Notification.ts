@@ -45,6 +45,7 @@ export class Notification extends View<NotificationProps> {
         corner().add(this);
     }
 
+    /** @internal */
     get stays(): boolean {
         return this.props.stays ?? this.props.tone === "danger";
     }
@@ -61,14 +62,14 @@ export class Notification extends View<NotificationProps> {
         this.props.onClose?.();
     }
 
-    /** Stops the time: the user is reading. */
+    /** Stops the time: the user is reading. @internal */
     pause(): void {
         clearTimeout(this.timer);
         this.timer = undefined;
         this.left = Math.max(0, this.endsAt - performance.now());
     }
 
-    /** Goes on, with time to finish reading. */
+    /** Goes on, with time to finish reading. @internal */
     resume(): void {
         clearTimeout(this.timer);
         if (this.stays) return;

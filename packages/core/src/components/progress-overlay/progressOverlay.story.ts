@@ -13,6 +13,7 @@ export const progressOverlay: Story = {
         "Give work of more than a few seconds canCancel, and use signal, or else the button does nothing.",
         "showProgress says nothing about errors: it throws what the work throws. Catch it and call notify.",
     ],
+    exports: ["showProgress", "ProgressOptions", "Progress"],
     apiTitle: "Function, options and members",
     api: [
         { name: "showProgress(work, { … })", description: "work is a promise, or an async function that gets a progress. Returns a promise with what the work returns." },

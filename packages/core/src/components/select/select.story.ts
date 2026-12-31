@@ -13,6 +13,7 @@ export const select: Story = {
         "Items that take time to load: give a function, not an array.",
         "For actions take a menu or a split button, for several values a MultiSelect.",
     ],
+    exports: ["Select", "SelectProps", "ListItem"],
     apiTitle: "Options and members",
     api: [
         { name: "items", description: "As for a list: value, label, icon, trailing, tooltip, disabled, section. Or a function that returns them, or a promise of them. It is called once: when the list opens, or at once, when there is a value whose label isn't known." },

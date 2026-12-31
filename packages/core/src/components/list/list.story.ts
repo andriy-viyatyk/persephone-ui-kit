@@ -17,6 +17,7 @@ export const list: Story = {
         "To select several items take a list with checkboxes; for a list that opens from a field, a select.",
         "For several columns take the data grid, and for actions a menu.",
     ],
+    exports: ["List", "ListProps", "ListItem", "Drop", "moveItem"],
     apiTitle: "Options and members",
     api: [
         { name: "items", description: "All items. To change one, give a new array with update({ items }); the selected item and the place stay." },

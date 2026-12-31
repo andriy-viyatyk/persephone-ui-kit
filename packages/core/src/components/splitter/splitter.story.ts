@@ -13,6 +13,7 @@ export const splitter: Story = {
         "For two parts that matter the same, such as two editors, give the size in percent.",
         "A panel that is hidden with the attribute hidden takes its splitter with it.",
     ],
+    exports: ["Splitter", "SplitterProps", "SplitterSize"],
     apiTitle: "Options and members",
     api: [
         { name: "size", description: "Of the panel, in pixels, or as “50%” of the container. Without it the panel begins as large as it is. splitter.size is always the current one." },

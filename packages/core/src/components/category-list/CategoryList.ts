@@ -1,3 +1,4 @@
+import type { RowAlign } from "@persephone-ui/render-grid";
 import { hasWords } from "../../search.js";
 import { texts } from "../../texts.js";
 import { showArrow } from "../list/arrow.js";
@@ -68,7 +69,7 @@ export class CategoryList extends List<CategoryItem, CategoryListProps> {
     }
 
     /** Goes to the category of a name, and brings it into view. */
-    override scrollTo(value: string, align?: Parameters<List["scrollTo"]>[1]): void {
+    override scrollTo(value: string, align?: RowAlign): void {
         if (this.words.length === 0 && this.indexOf(value) < 0) this.show(this.levelFor(value));
         super.scrollTo(value, align);
     }

@@ -12,6 +12,7 @@ export const tagsInput: Story = {
         "With a label above it, put both into a <div class=\"pk-field\">, not into a <label>, and give the label element to it.",
         "The field is as wide as its container, and gets higher with more tags.",
     ],
+    exports: ["TagsInput", "TagsInputProps"],
     apiTitle: "Options and members",
     api: [
         { name: "value", description: "The tags, an array of strings. tagsInput.value is always the current one." },

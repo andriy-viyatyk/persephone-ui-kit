@@ -13,6 +13,7 @@ export const tabList: Story = {
         "What matters in a narrow list too, such as an error, is a dot. A button is seen there only while the mouse is on the tab.",
         "For a list at the right edge of the window set direction: “left”.",
     ],
+    exports: ["TabList", "TabListProps", "TabItem", "TabButton"],
     apiTitle: "Options and members",
     api: [
         { name: "items", description: "{ value, label, icon }, and what follows. value tells a tab from the others: when the label changes, the tab stays the same." },

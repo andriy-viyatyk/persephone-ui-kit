@@ -29,7 +29,7 @@ Each one is shown to the user and committed after their yes.
        with the kit's tags. Its plan: [`av-grid-filters.md`](av-grid-filters.md).
 4. [x] **The engine.** Its two bugs are repaired, and the workarounds in `ListBase` and `list.css` go. Speed with 100,000
        rows is compared with the old one.
-5. [ ] **Stories and reference.** All options, written for an agent; `docs/grid.md` for whoever changes the grid; a guide
+5. [x] **Stories and reference.** All options, written for an agent; `docs/grid.md` for whoever changes the grid; a guide
        for moving over from `av-grid`.
 6. [x] **A button to choose and order the columns.** Perhaps with widths and order kept in the browser.
 
@@ -80,3 +80,13 @@ Each one is shown to the user and committed after their yes.
   - In `core`: Alt with an arrow moves an item of a list that can be dragged; `locked` of an item with a checkbox.
   - Tested: 18 new unit tests, 2,114 in all; in Edge 32 checks with mouse and keyboard in three themes, and the earlier ones
     of the grid, of lists and of selects.
+
+- **Step 5**, and with it the reference for the whole kit.
+  - `api.md` of the old grid (3,168 lines) is replaced by an index and ten pages, one for each task, each about 700 to 1,800 tokens, and two generated lists. `core` has
+    the same with a page for each component.
+  - `scripts/docs` makes the generated ones and tests all: 200 tests.
+  - An agent that knew only these pages built a page with list, grid, filters, editing, dialog and CSV, without a build. It worked at the first try; what it had to guess is
+    in the pages now.
+  - Repaired: a button with a `title` in a cell lost its click when the page had called `startTooltips()`, because the tooltip takes the title off while the mouse is on it. The grid
+    now compares what `render` returns with a copy of what it drew (1.5 µs for each such cell).
+  - What a page draws itself (cells, `editor` with the date input, `filter` with a slider, a total) is shown in the storybook, "Own cells, editors and filters".

@@ -15,6 +15,7 @@ export const flyout: Story = {
         "To keep it open, for example with a pin, set disabled: then all of the content is on the page, which makes room for it. The button for it belongs to the page.",
         "Don't hide in it what the user has to see, such as an error or a filter that is set. onToggle(false) is the moment to move that to the front.",
     ],
+    exports: ["Flyout", "FlyoutProps"],
     apiTitle: "Options and members",
     api: [
         { name: "content", description: "One element, for example a pk-toolbar. A toolbar in it has its lines and its divider in a panel as usual." },

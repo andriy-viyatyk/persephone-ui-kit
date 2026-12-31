@@ -88,7 +88,7 @@ describe("AVGridModel", () => {
             ]);
         });
 
-        // The `rowCompare` row of the precedence table in docs/api.md, and the snippet next to
+        // The `rowCompare` row of the precedence table in docs/cells.md, and the snippet next to
         // it: a priority order the values do not have on their own.
         it("sorts by a column's own rowCompare, ascending and reversed", () => {
             const RANK: Record<string, number> = { high: 0, normal: 1, low: 2 };

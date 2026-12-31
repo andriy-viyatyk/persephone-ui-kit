@@ -57,7 +57,7 @@ function setIcons(items: MenuItem[], icons: AVGridOptions["menuIcons"]): void {
  * them, and because it is the honest way to test what the menu offers without opening one.
  *
  * **Every built-in item carries a stable `id`, prefixed `pk-grid-`** — `pk-grid-copy`, `pk-grid-paste`,
- * `pk-grid-insert-rows`, and the rest; the full table is in `docs/api.md` and it is public contract,
+ * `pk-grid-insert-rows`, and the rest; all of them are in `docs/selection.md` and it is public contract,
  * so renaming one is a breaking change. A host drawing its own menu matches on the id rather
  * than the label, because the labels are counted and pluralised (`Insert 3 rows`) and a host
  * that re-icons the items has nothing else to match on. The prefix is load-bearing twice over:

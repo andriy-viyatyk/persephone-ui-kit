@@ -13,6 +13,7 @@ export const timeInput: Story = {
         "The field is as wide as its container, and in a toolbar as wide as a time. 100px are enough, and 124px with AM and PM.",
         "With a label above it, put both into a <div class=\"pk-field\">, not into a <label>, and give the label element to it.",
     ],
+    exports: ["TimeInput", "TimeInputProps", "TimeProblem"],
     apiTitle: "Options and members",
     api: [
         { name: "value", description: "“14:30”, or null. timeInput.value is the current one; while something is typed or chosen, still the one before." },

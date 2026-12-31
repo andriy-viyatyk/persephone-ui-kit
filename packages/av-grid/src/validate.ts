@@ -592,7 +592,7 @@ export function validateColumns<R>(
 /**
  * Give every column that omitted `width` one measured from its content.
  *
- * `docs/api.md` has always said "omitted, the width is detected from the content and the
+ * The reference has always said "omitted, the width is detected from the content and the
  * header", and for a long time that was only true of *inferred* columns: naming the columns
  * yourself — which is what anyone does the moment they want a header label — silently opted
  * every one of them into a flat 140px. The first host to hit it re-ran `inferColumns()` over a

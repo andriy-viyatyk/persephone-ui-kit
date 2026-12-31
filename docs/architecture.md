@@ -108,33 +108,28 @@ the page. `DateFieldBase` is a `MaskedField` with a calendar below it; `DateInpu
 `NumberRange` is two fields and a calculator that writes into the one that was used last. `EndsSwitch`, From, To, Range, belongs to it and to
 the dual calendar.
 
-## The filters of the grid
+## The grid
 
-A filter is a condition, `{ op: "contains", text }`, whatever its column holds:
+Engine and grid have a page of their own, with the rules that keep them fast: [`grid.md`](grid.md).
 
-- `filterOps.ts` is the table of the conditions: what each one needs, and which columns offer it. A new one begins there.
-- `filterCondition.ts` reads what a page wrote into the full form, tests a row, and writes the text of a tag. Everything that
-  enters the grid goes through `readCondition`; after that only the full form exists. It knows no page.
-- `filterPresets.ts` has the periods for dates, such as "Last month", and reads those of a column. A stored period is worked out
-  anew from the day of today each time the rows are filtered.
-- `view/ConditionFilter.ts` is the popover: the line with the condition, and a part for each kind of input. `ValuesPart.ts` is
-  the list, `DatesPart.ts` a date field with two months below it; numbers are the `NumberRange` of `core`. What is stored must come back from the popover unchanged; `ConditionFilter.test.ts` asks this of every condition.
-- A filter of the page's own (`filter` of a column) has none of this: its value is its own (`OwnFilter.ts`).
+## The pages for agents
 
-The cells of a header are used for other columns while the grid scrolls, so the popover is given a function as its anchor.
+Who builds a page with the kit is mostly an agent. It gets [`packages/core/docs`](../packages/core/docs/index.md) and
+[`packages/av-grid/docs`](../packages/av-grid/docs/index.md): an index each, and small pages, so that it reads only what it needs. They are
+published with the packages, and their folders lie beside each other here and in `node_modules/@persephone-ui`, so links between them work in both.
 
-## The columns of the grid
-
-`ColumnArrangement` holds how the page wants the columns, beside `options.columns`, which has what the user has made of them.
-Reset and `persistColumns` work with the difference. So the two ways in have to stay apart: `takeColumns` for what the page
-gives, `setColumns` for everything else. The list of the button is a `MultiList`; it moves a column with the same event as a
-drag in the header.
+- **Generated** by `npm run docs`: a page for each component from its story and its types, the list in the index, theme, icons, and `api.md` and
+  `api-types.md` of the grid. Never change these by hand; change the story, or the comment in the code. The first sentence of a comment stands in `api.md`.
+- **Written by hand**: all others. Say what to write and what goes wrong, not how it works inside, and not what another page says.
+- `scripts/docs/*.test.ts` fails when a generated page is out of date, a link leads nowhere, an export, option or variable is described nowhere, or an example
+  of a page doesn't run. In these examples `rows`, `columns`, `element` and `grid` are there already; `root` is the element around the HTML before it.
 
 ## Add a component
 
 1. `packages/core/src/components/<name>/<name>.css`, listed in `src/index.css`.
 2. `<name>.story.ts` beside it, listed in a group of `src/stories.ts`: what it is for, rules, all classes and attributes, examples.
-   It is written for an agent that has never seen the component; the reference for agents will be made from it.
+   It is written for an agent that has never seen the component. `exports` names the types that belong to it.
 3. For behaviour, `<Name>.ts`, exported from `src/index.ts`. The examples in its story have a `script`: the storybook
    runs exactly the text that it shows.
-4. `npm run typecheck`, then look at it: hover, pressed, keyboard focus, disabled, and the themes.
+4. `npm run docs` writes its page for agents.
+5. `npm run typecheck`, then look at it: hover, pressed, keyboard focus, disabled, and the themes.

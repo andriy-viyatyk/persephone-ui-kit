@@ -15,6 +15,7 @@ export const menu: Story = {
         "hotKey is only shown. The page has to listen for the key itself.",
         "A menu that can get longer than 20 items needs the option search, so that it has a search field.",
     ],
+    exports: ["Menu", "MenuProps", "MenuItem"],
     apiTitle: "Options and members",
     api: [
         { name: "button", description: "A click on it opens and closes the menu. It stays pressed while the menu is open." },

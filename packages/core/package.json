@@ -12,7 +12,7 @@
         "./core.css": "./dist/core.css",
         "./package.json": "./package.json"
     },
-    "files": ["dist"],
+    "files": ["dist", "docs"],
     "dependencies": {
         "@persephone-ui/render-grid": "0.1.0"
     },

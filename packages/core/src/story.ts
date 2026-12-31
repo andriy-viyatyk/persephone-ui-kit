@@ -1,5 +1,5 @@
 /**
- * What the storybook shows of a component, and later the source of its reference for agents. It is written for somebody
+ * What the storybook shows of a component, and the source of its page for agents (`npm run docs`). It is written for somebody
  * who has never seen the component: what it is for, what to write, and what to leave out.
  */
 export interface Story {
@@ -10,6 +10,8 @@ export interface Story {
     summary: string;
     /** Rules, one sentence each. */
     rules: string[];
+    /** The exports of the package that belong to it. Its reference shows their types. */
+    exports?: string[];
     /** Title of the next list, when it isn't about classes and attributes. */
     apiTitle?: string;
     /** The classes and attributes, or the options, that exist. */

@@ -12,6 +12,7 @@ export const notification: Story = {
         "An action is only an offer. When the user has to decide, take a dialog.",
         "Everything longer than a moment starts with a progress overlay or a busy button, not with a notification.",
     ],
+    exports: ["notify", "Notification", "NotificationProps", "Tone"],
     apiTitle: "Function, options and members",
     api: [
         { name: "notify(text, { … })", description: "Shows it, and returns it with the members below." },

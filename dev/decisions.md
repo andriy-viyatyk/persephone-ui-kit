@@ -142,3 +142,7 @@ What was decided and why, so that it isn't discussed or undone again. How things
 | 2026-12-30 | A button beside the grid, or in the filter bar, shows, hides and orders the columns. Each change works at once. | agent, approved |
 | 2026-12-30 | `persistColumns` stores what the user has changed, and not the whole layout. | agent, approved |
 | 2026-12-30 | In a grid with groups of columns the list only shows and hides, as the header can't be dragged there either. | agent, approved |
+| 2026-12-31 | The reference is for agents, not for people: an index, and a page for each component or task, so that an agent reads only what it needs. | user |
+| 2026-12-31 | It lies in `docs` of each package and is published with it, so it always belongs to the version that is used. `docs` at the top is for who changes the kit. | agent, approved |
+| 2026-12-31 | The pages of the components are generated from the storybook and the types. The pages of the grid are written by hand, one for each task; only the list of all options is generated. | agent, approved |
+| 2026-12-31 | Tests check the pages: links, examples, and that no export, option or variable is left out. | agent, approved |

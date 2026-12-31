@@ -384,7 +384,7 @@ export class AVGrid<R = any> {
         // Grid semantics on the root, cell roles in the renderers. There are deliberately no
         // row elements — that absence is what keeps a one-row scroll to a handful of node
         // touches — so this is grid semantics with sort state exposed, not a fully conformant
-        // ARIA grid. docs/capabilities.md states the claim; do not soften it here either.
+        // ARIA grid. See `docs/grid.md`.
         this.render.root.setAttribute("role", "grid");
         this.render.root.setAttribute("aria-multiselectable", "true");
         this.syncAria();
@@ -640,8 +640,7 @@ export class AVGrid<R = any> {
     }
 
     /**
-     * The applied column filters, normalized — `columnName` and `type` filled in from the
-     * column, and each value an `{ value, label }` option.
+     * The applied column filters in their full form: `columnName` filled in from the column, and `value` a `FilterCondition`.
      *
      * Safe to store and hand back to `setFilters()` later; that is what `persistFilters` does
      * for you when you would rather not.

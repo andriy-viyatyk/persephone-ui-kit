@@ -11,6 +11,7 @@ export const breadcrumb: Story = {
         "When it has too little room, the first parts go into a menu at its start. The last part is always seen.",
         "With a category list beside it, use the same names and separator, and keepSeparator: true.",
     ],
+    exports: ["Breadcrumb", "BreadcrumbProps"],
     apiTitle: "Options and members",
     api: [
         { name: "value", description: "The path of the place where the user is, for example “reports/2026”. breadcrumb.value is always the current one." },

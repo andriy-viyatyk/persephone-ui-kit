@@ -13,6 +13,7 @@ export const categoryList: Story = {
         "Everything that a list has works here too: search, context menu, compact, size, loading. See List.",
         "Give every category list a label.",
     ],
+    exports: ["CategoryList", "CategoryListProps", "CategoryItem", "isInCategory"],
     apiTitle: "Options and members, besides those of a list",
     api: [
         { name: "names", description: "All names, in any order, also several times. The list sorts them. It takes the place of items." },

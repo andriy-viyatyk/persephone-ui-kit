@@ -11,6 +11,7 @@ export const pathInput: Story = {
         "Any text can be typed. Check it in onChange, set invalid, and say below the field what is wrong.",
         "With a label above it, put both into a <div class=\"pk-field\">, not into a <label>, and give the label element to it.",
     ],
+    exports: ["PathInput", "PathInputProps"],
     apiTitle: "Options and members",
     api: [
         { name: "value", description: "The path. pathInput.value is always what stands in the field, without a separator at its end." },

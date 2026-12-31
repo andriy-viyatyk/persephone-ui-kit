@@ -112,7 +112,7 @@ export class Flyout extends View<FlyoutProps> implements Layer {
         this.collapse();
     }
 
-    /** What a layer is closed with, for example by Escape. */
+    /** What a layer is closed with, for example by Escape. @internal */
     close(): void {
         this.collapse();
     }

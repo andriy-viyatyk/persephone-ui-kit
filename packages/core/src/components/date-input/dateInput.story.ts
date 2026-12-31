@@ -12,6 +12,7 @@ export const dateInput: Story = {
         "The field is as wide as its container, and in a toolbar as wide as a date. 138px are enough.",
         "With a label above it, put both into a <div class=\"pk-field\">, not into a <label>, and give the label element to it.",
     ],
+    exports: ["DateInput", "DateInputProps", "DateProblem", "DatePreset", "DayExtras", "DisabledDays"],
     apiTitle: "Options and members",
     api: [
         { name: "value", description: "“2026-03-11”, or null. dateInput.value is the current one; while something is typed, still the one before." },

@@ -12,6 +12,7 @@ export const textarea: Story = {
         "A <label> doesn't work around it. Use a <div class=\"pk-field\"> and give the element with the label as the option label.",
         "A <form> doesn't send it. Read value, or take the text from onChange.",
     ],
+    exports: ["Textarea", "TextareaProps"],
     apiTitle: "Options and members",
     api: [
         { name: "value", description: "The text. As a member it is always the current one." },

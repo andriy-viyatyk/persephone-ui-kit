@@ -43,7 +43,7 @@ export const avGrid: Story = {
         { name: "searchString", description: "Shows only rows with these words." },
         { name: "setRows(rows), setColumns(columns), setOptions(options)", description: "Change it later." },
         { name: "destroy()", description: "Ends it." },
-        { name: "Everything else", description: "In packages/av-grid/docs/api.md." },
+        { name: "Everything else", description: "In packages/av-grid/docs/index.md, a page for each task." },
     ],
     examples: [
         {

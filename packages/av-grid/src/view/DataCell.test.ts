@@ -490,6 +490,24 @@ describe("renderDataCell — the text wrapper", () => {
 
             expect(cellAt(grid, 0, "status").firstElementChild).toBe(before);
         });
+
+        it("keeps it while a tooltip has taken its title, and not when the page changes it", async () => {
+            let title = "Open";
+            const button = () => Object.assign(document.createElement("button"), { title, textContent: "…" });
+            const grid = create({ rows: [{ id: 1 }], columns: [{ key: "id" }, { key: "open", render: button }] });
+            await settle();
+            const before = cellAt(grid, 0, "open").firstElementChild!;
+            before.removeAttribute("title"); // the mouse is on it
+
+            grid.refresh();
+            await settle();
+            expect(cellAt(grid, 0, "open").firstElementChild).toBe(before);
+
+            title = "Close";
+            grid.refresh();
+            await settle();
+            expect(cellAt(grid, 0, "open").firstElementChild!.getAttribute("title")).toBe("Close");
+        });
     });
 
     /**

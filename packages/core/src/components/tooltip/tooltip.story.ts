@@ -12,6 +12,7 @@ export const tooltip: Story = {
         "Nothing to click on belongs in it. Take a popover for that.",
         "While the mouse is on an element its title is taken off, so that the browser doesn't show it too. A new title that is written then is shown at once.",
     ],
+    exports: ["startTooltips", "setTooltip", "TooltipContent"],
     apiTitle: "Functions",
     api: [
         { name: "startTooltips()", description: "Shows all titles as tooltips. Returns a function that ends it." },

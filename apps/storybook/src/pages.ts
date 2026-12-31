@@ -1,5 +1,6 @@
 import * as avGrid from "@persephone-ui/av-grid";
 import { gridStories } from "@persephone-ui/av-grid/stories";
+import * as core from "@persephone-ui/core";
 import { storyGroups } from "@persephone-ui/core/stories";
 import * as renderGrid from "@persephone-ui/render-grid";
 import { el, panel } from "./dom.js";
@@ -43,7 +44,7 @@ export const roots: Page[] = [
         "av-grid",
         "av-grid",
         "The data grid: @persephone-ui/av-grid.",
-        gridStories.map((story) => ({ id: story.id, name: story.name, summary: story.summary, render: () => storyPage(story, avGrid) })),
+        gridStories.map((story) => ({ id: story.id, name: story.name, summary: story.summary, render: () => storyPage(story, { ...core, ...avGrid }) })),
     ),
     branch(
         "render-grid",

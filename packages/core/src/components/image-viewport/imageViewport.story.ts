@@ -13,6 +13,7 @@ export const imageViewport: Story = {
         "An inline <svg> is shown as a picture too: src: “data:image/svg+xml,” + encodeURIComponent(svg.outerHTML). It needs xmlns.",
         "For a drawing that is made anew while the user types, set keepView, so that they don't lose their place.",
     ],
+    exports: ["ImageViewport", "ImageViewportProps"],
     apiTitle: "Options and members",
     api: [
         { name: "src", description: "Address of the picture, also data: or blob:. Another one fits it anew." },

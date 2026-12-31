@@ -1,0 +1,145 @@
+import type { StoryGroup } from "@persephone-ui/core/stories";
+import { inline } from "./componentPage.js";
+import { firstSentence, type Types } from "./types.js";
+
+/** Puts `content` between the two comments that name a section of a page written by hand. */
+export function fillSection(page: string, name: string, content: string): string {
+    const [begin, end] = [`<!-- ${name} -->`, `<!-- /${name} -->`];
+    const [from, to] = [page.indexOf(begin), page.indexOf(end)];
+    if (from < 0 || to < from) throw new Error(`The page has no section ${begin} … ${end}.`);
+    return `${page.slice(0, from + begin.length)}\n${content}\n${page.slice(to)}`;
+}
+
+/** What there is, and when to take it: for the index. */
+export function componentList(groups: StoryGroup[]): string {
+    return groups
+        .map(({ name, summary, stories }) => `\n**${name}.** ${summary}\n\n${stories.map((story) => `- [${story.name}](components/${story.id}.md): ${inline(story.summary)}`).join("\n")}`)
+        .join("\n");
+}
+
+/** The variables of theme.css with the comments behind them, in its groups. */
+export function themePage(css: string): string {
+    const lines = css.slice(css.lastIndexOf(":root {")).split("\n");
+    const out: string[] = [];
+    for (const [index, line] of lines.entries()) {
+        const variable = /^\s*(--pk-[\w-]+): ([^;]*);\s*(?:\/\*\s*(.*?)\s*\*\/)?/.exec(line);
+        const isFirst = index === 1 || lines[index - 1] === "";
+        const heading = isFirst && /^ {4}\/\* (.*?)\.? \*\/$/.exec(line);
+        if (variable) {
+            const [, name, value = "", description = ""] = variable;
+            const size = /^[\d.]+px$/.test(value) ? ` (${value})` : "";
+            out.push(`- \`${name}\`${size}: ${description}`);
+        } else if (heading) out.push("", `## ${heading[1]!.split(". ")[0]}`, "");
+    }
+    return `---
+title: "Theme"
+summary: "All variables of the kit: surfaces, text, controls, meaning, sizes, corners, distances."
+---
+
+# Theme
+
+Colours come from the theme of Persephone and change with it, while the page is open; the kit needs nothing for that. A page that stands alone has Persephone's default theme.
+
+- Use \`--pk-*\` in your CSS, by what it means and not by what it looks like today. \`--p-*\` are the colours of Persephone, from which these are made.
+- For another tint mix it: \`color-mix(in srgb, var(--pk-warning) 15%, transparent)\`.
+- Nothing may depend on whether the theme is dark. Look at your page in a dark and in a light one.
+- Text on \`--pk-accent\` is \`--pk-accent-text\`, on \`--pk-selected\` \`--pk-selected-text\`.
+${out.join("\n")}
+
+For a canvas read them when you draw: \`getComputedStyle(element).color\` of an element that has the colour, because many are calculated.
+`;
+}
+
+export function iconsPage(names: readonly string[]): string {
+    return `---
+title: "Icons"
+summary: "The names of all icons, and how to draw one."
+---
+
+# Icons
+
+They have the colour of the text around them.
+
+- In HTML: \`<svg data-icon="save"></svg>\`, and after adding it \`fillIcons(element)\`.
+- By script: \`button.prepend(icon("save"))\`. \`iconNames\` has all names; one that doesn't exist throws.
+- As an option of a component, such as \`icon: "save"\`: the name, or an element of your own.
+- An icon of your own: an \`<svg class="pk-icon" viewBox="0 0 24 24">\` with \`currentColor\`. First look whether one of these fits.
+
+${names.map((name) => `\`${name}\``).join(", ")}
+`;
+}
+
+/** All options, properties and methods of the grid. */
+export function gridApiPage(types: Types): string {
+    const print = (name: string) => types.print(name, () => true, firstSentence);
+    return `---
+title: "Options, columns and methods of the grid"
+summary: "Every option of AVGrid.create, every property of a column, and every method, with its type. Search in it."
+---
+
+# Options, columns and methods
+
+What to do with them is in the pages of the [index](index.md). The types they name are in [api-types.md](api-types.md).
+
+## Options
+
+Of \`AVGrid.create(element, options)\` and \`grid.setOptions(options)\`. \`R\` is the type of a row.
+
+\`\`\`ts
+${print("AVGridOptions")}
+\`\`\`
+
+## Column
+
+\`\`\`ts
+${print("Column")}
+\`\`\`
+
+## The grid
+
+\`\`\`ts
+${print("AVGrid")}
+\`\`\`
+`;
+}
+
+/** Everything else that the grid exports. */
+export function gridTypesPage(types: Types): string {
+    const main = ["AVGridOptions", "Column", "AVGrid"];
+    const hidden = ["ResolvedOptions", "AVGridState", "AVGridDataChangeEvent", "GridCellParams", "AnyFilter", "CallbackOptionKey", "MountedCellEditor"];
+    const names = types.names.filter((name) => !main.includes(name));
+    const isIn = (name: string, ...places: string[]) => places.some((place) => types.fileOf(name).endsWith(place) || types.fileOf(name).includes(`${place}/`));
+    const engine = names.filter((name) => isIn(name, "/render-grid/src", "/render-grid/dist"));
+    const own = names.filter((name) => !engine.includes(name));
+    const inner = own.filter((name) => hidden.includes(name) || /^class /.test(types.print(name)) && !["FilterBar", "ColumnsButton", "AVGridError"].includes(name));
+    const shown = own.filter((name) => !inner.includes(name));
+    const isType = (name: string) => /^(interface|type|class) /.test(types.print(name));
+    return `---
+title: "Types and functions of the grid"
+summary: "The types that options, columns and callbacks of the grid use, and the functions that the package exports. Search in it."
+---
+
+# Types and functions
+
+## Types
+
+\`\`\`ts
+${shown.filter(isType).map((name) => types.print(name, () => true, firstSentence)).join("\n\n")}
+\`\`\`
+
+## Functions and values
+
+\`\`\`ts
+${shown.filter((name) => !isType(name)).map((name) => line(types.print(name), firstSentence(types.commentFor(name)))).join("\n")}
+\`\`\`
+
+## Not for a page
+
+The parts behind \`grid.model\`: ${list(inner)}. They may change.
+
+From [\`@persephone-ui/render-grid\`](../../render-grid/docs/api.md), exported again: ${list(engine)}.
+`;
+}
+
+const line = (code: string, comment: string) => (comment ? `${code} // ${comment}` : code);
+const list = (names: string[]) => names.map((name) => `\`${name}\``).join(", ");
