@@ -62,13 +62,14 @@ export class SegmentedControl<Value extends string = string> extends View<Segmen
             this.releaseLabel?.();
             this.releaseLabel = showLabel(root, props.label, () => this.focus());
         }
+        const hadFocus = root.contains(document.activeElement);
         if ("items" in changes) this.draw();
         this.showState();
+        if (hadFocus && !root.contains(document.activeElement)) this.focus();
     }
 
     private draw(): void {
         const { root, props, name } = this;
-        const hadFocus = root.contains(document.activeElement);
         this.radios = [];
         root.replaceChildren(
             ...(props.items ?? []).map((item) => {
@@ -90,7 +91,6 @@ export class SegmentedControl<Value extends string = string> extends View<Segmen
                 return segment;
             }),
         );
-        if (hadFocus) this.focus();
     }
 
     private showState(): void {

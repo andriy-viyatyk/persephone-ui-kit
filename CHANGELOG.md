@@ -15,6 +15,8 @@ What changes for who uses the kit: a board, a page, Persephone. Newest first, by
 
 - The files for boards, one or two for each package, to copy into a board. How: [`packages/core/docs/board.md`](packages/core/docs/board.md).
 
+- `SegmentedControl`: new `items` no longer move the focus from the chosen segment to the first one.
+- Input in a box: a text that is at an end of the box has the same distance from the edge as in an input without a box, and in a row that is as wide as its content the box has the width of an input instead of none.
 - Icon button: `data-tone` colours the icon for a state, with the new tone `accent`.
 
 This is the first version that can be copied. Changes before it aren't listed.

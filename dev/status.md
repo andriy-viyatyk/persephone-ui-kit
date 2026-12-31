@@ -9,7 +9,7 @@ Read this first. It says where the work stands today; keep it to one screen.
 Persephone moves over: its epic is `doc/epics/EPIC-293.md` in the branch `ui-kit` of Persephone. The submodule, the button and the icon
 button are done and approved. What Persephone misses goes through [`docs/principles.md`](../docs/principles.md) first.
 
-Now: the small controls (checkbox, radio, switch, slider, segmented control, tag, dot, spinner, progress bar, input, textarea, label).
+The small controls are done and approved. Now: what lies above the page.
 
 ## Waiting for the user
 

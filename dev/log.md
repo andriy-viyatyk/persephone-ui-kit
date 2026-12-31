@@ -5,6 +5,11 @@ with the same title (`git log --grep "<title>"`).
 
 ## 2026-12-31
 
+### Input in a box, focus of the segmented control
+- Found while Persephone's small controls moved over. A text in a box has the distance that it has without one, and the box has a natural width.
+- New items of a `SegmentedControl` leave the focus on the chosen segment.
+- 2,596 unit tests; pictures of all pages compared in two themes: only the date and time inputs moved, by 2 px.
+
 ### core is divided into core, dates and advanced
 - `dates` and `advanced` use only what `core` exports; `extending.md` tells agents how to make components of their own.
 - `SegmentedControl` is new in `core`. The files for boards: `core.js` has 139 KB instead of 256.
