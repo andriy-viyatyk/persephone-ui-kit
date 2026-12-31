@@ -162,3 +162,7 @@ What was decided and why, so that it isn't discussed or undone again. How things
 | 2026-12-31 | It finds the words together, as they were typed, and in code too. Persephone marks each word by itself, and nothing in code. The user finds the new one better. | agent, approved |
 | 2026-12-31 | A block of code without its last fence isn't given to the page to draw: half a diagram would only be an error. | agent, approved |
 | 2026-12-31 | The markdown viewer is built twice: `index.js` for who has a build, and `markdown-viewer.js` with its libraries in it, because a browser can't load `highlight.js` from its package. | agent, approved |
+| 2026-12-31 | Persephone gets the kit as a git submodule, so that the kit can be changed for it without publishing each time. npm gets fewer, stable versions. | user |
+| 2026-12-31 | Every board has its own copy of the kit and doesn't depend on the version of Persephone: a breaking change must not break a board that works, and boards run in VS Code too. Persephone ships the files only to copy them from. | user |
+| 2026-12-31 | Persephone bundles its own UI from the source and doesn't load the files for boards: they lie outside the archive that Electron checks. | agent, approved |
+| 2026-12-31 | The repository is public before the kit is finished, because the public Persephone can't have a private submodule. | user |

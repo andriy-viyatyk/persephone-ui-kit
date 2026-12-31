@@ -16,6 +16,6 @@ Nothing.
 
 ## Next
 
-1. Boards: one script file and one stylesheet for a board without a build.
+1. The board build: files that a board copies into its folder, with their version, and a changelog.
 
-See the [plan](plan.md), section 4.
+See the [plan](plan.md), section 4, and its details in [`tasks/boards-and-persephone.md`](tasks/boards-and-persephone.md).
