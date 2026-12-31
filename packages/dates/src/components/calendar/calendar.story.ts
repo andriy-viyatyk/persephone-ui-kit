@@ -21,7 +21,7 @@ export const calendar: Story = {
         { name: "scrollable: true", description: "The weeks go on without an end, and the mouse wheel moves them, one week with each step. Day 1 has the name of its month." },
         { name: "onChange(value)", description: "The user has selected something else. While the user drags, not yet." },
         { name: "onOpen(value)", description: "A double click on a day, or Enter." },
-        { name: "month, onMonthChange(month)", description: "The month that is shown, “2026-03”, and the user has gone to another one. calendar.month is the current one." },
+        { name: "month, onMonthChange(month)", description: "The month that is shown, “2026-03”, and the user has gone to another one. calendar.month is the current one. Give it once, or keep what onMonthChange says." },
         { name: "min, max", description: "The first and the last day that can be chosen. The user can't go to a month outside." },
         { name: "disabledDays", description: "Days that can't be chosen: “past”, “future”, { weekdays: [0, 6] }, { from, to }, a date, a function (date) => boolean, or an array of these." },
         { name: "minDays, maxDays, spanDisabled: true", description: "For a range: how many days it must and may have; it may go over days that can't be chosen." },

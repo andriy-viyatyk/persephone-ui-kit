@@ -63,6 +63,7 @@ export class FindBar extends View<FindBarProps> {
 
     /** Shows it, with the text that is given, or that is selected in the content, or that it had before. */
     open(text = this.selectedText()): void {
+        if (this.isDisposed) return;
         this.mount();
         const { root, input } = this;
         if (!root.contains(document.activeElement)) this.focusBefore = document.activeElement;

@@ -91,7 +91,7 @@ export abstract class CalendarBase<Value extends string | OpenDateRange, Props e
     protected abstract showDays(): void;
 
     /** Shows the months for the options that the page has changed. */
-    protected abstract followProps(changes: Partial<Props>, before: Props, isOtherValue: boolean): void;
+    protected abstract followProps(before: Props, isOtherValue: boolean): void;
 
     /** The user goes to the months of this value. */
     protected abstract goToValue(range: OpenDateRange): void;
@@ -160,7 +160,7 @@ export abstract class CalendarBase<Value extends string | OpenDateRange, Props e
             this.cancelDrag();
             this.anchorAt(range);
         }
-        this.followProps(changes, before, isOther && range !== null);
+        this.followProps(before, isOther && range !== null);
         this.show();
         this.showPresets();
     }

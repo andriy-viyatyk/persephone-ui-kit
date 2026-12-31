@@ -118,9 +118,9 @@ export class TabList extends View<TabListProps> {
         const before = this.views.map((view) => view.item.value);
         const isGone = "items" in changes && !this.items.some(({ value }) => value === this.value);
         // Which one comes instead, unless the page says it: the next one, or, after the last, the one before it.
-        const next = isGone && !("value" in changes) ? this.nextTo(before, this.value) : undefined;
-        if (next) this.props.value = next.value;
-        else if (isGone && !("value" in changes)) this.props.value = undefined;
+        const isOpen = isGone && !this.isGiven("value");
+        const next = isOpen ? this.nextTo(before, this.value) : undefined;
+        if (isOpen) this.props.value = next?.value;
 
         if ("value" in changes || next) this.hasToScroll = true;
         this.showItems();

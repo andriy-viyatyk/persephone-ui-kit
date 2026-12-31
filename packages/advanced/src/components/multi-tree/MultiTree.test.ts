@@ -110,3 +110,40 @@ describe("moveItem", () => {
         expect(moveItem(items, { item: a, items: [a, b], target: b, place: "after" })).toBe(items);
     });
 });
+
+describe("MultiTree.update", () => {
+    it("has the selection of the user as its present one, so the page can put back an old one", () => {
+        const selected = ["a1"];
+        const { tree, click } = show({ selected });
+        click("a2", { ctrlKey: true });
+        tree.update({ selected });
+        expect(tree.selected).toEqual(["a1"]);
+        tree.update({ value: "b1" });
+        expect(tree.selected).toEqual(["b1"]);
+        tree.update({ selected });
+        expect(tree.selected).toEqual(["a1"]);
+    });
+
+    it("keeps the selection that the page gives together with another value", () => {
+        const selected = ["a1", "a2"];
+        const { tree } = show({ selected, value: "a1" });
+        tree.update({ selected, value: "b1" });
+        expect(tree.selected).toEqual(["a1", "a2"]);
+    });
+
+    it("takes a selection that was given before it was mounted", () => {
+        const tree = new Files({ items, expanded: ["a"] });
+        tree.update({ selected: ["a3"] });
+        document.body.append(tree.mount());
+        expect(tree.selected).toEqual(["a3"]);
+    });
+
+    it("selects the branch of a row “No items” before its menu", async () => {
+        const { tree, send, row } = show({ items: [...items, folder("empty")], expanded: ["empty"] });
+        await vi.waitFor(() => expect(row("empty")).toBeDefined());
+        const note = [...tree.root.querySelectorAll(".pk-list-section")].find((one) => one.textContent === "No items")!;
+        send("a", "click");
+        note.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, button: 2 }));
+        expect(tree.selected).toEqual(["empty"]);
+    });
+});

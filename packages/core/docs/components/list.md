@@ -24,7 +24,7 @@ summary: "Items below each other, of which one can be selected: pages, files, re
 ## Options and members
 
 - `items`: All items. To change one, give a new array with update({ items }); the selected item and the place stay.
-- `value`: The value of the selected item, or null. list.value is always the current one.
+- `value`: The value of the selected item, or null. list.value is always the current one. The list goes to another value, and to one whose item comes later, unless the user is somewhere else by then.
 - `onChange(value, item)`: The user has selected another item. Not called after update.
 - `onOpen(item)`: A double click, or Enter, which selects the item first.
 - `selectable`: false: no item stays selected, and one click calls onOpen.
@@ -41,6 +41,7 @@ summary: "Items below each other, of which one can be selected: pages, files, re
 - `empty`: A text or an element for a list without items. When a search finds nothing, the list says so itself.
 - `itemOf(event)`: The item that an event in the list is about, for what the list doesn't do itself, such as a middle click; undefined below the rows.
 - `focus(), scrollTo(value)`: Gives it the keyboard; brings an item into view, with a second argument “top”, “center” or “bottom”.
+- `refresh()`: Reads the items again, for a change that list.update doesn't tell: items that were changed in place.
 - `update({ … }), dispose()`: Changes the options that are given; ends it.
 - `Item: value, label`: What tells it from the others, a text or a number; and what is shown.
 - `Item: icon`: The name of an icon, or an element.
@@ -57,6 +58,7 @@ class List<Item extends ListItem = ListItem, Props extends ListProps<Item> = Lis
     constructor(props?: ListProps<Item>);
     readonly value: Item["value"] | null;
     focus(): void;
+    refresh(): void;
     scrollTo(value: Item["value"], align?: RowAlign): void;
     itemOf(event: Event): Item | undefined;
 }

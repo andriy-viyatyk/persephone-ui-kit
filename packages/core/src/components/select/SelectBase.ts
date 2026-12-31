@@ -9,7 +9,7 @@ import { widestRow } from "./widestRow.js";
 export interface SelectBaseProps<Item extends ListItem> {
     /**
      * As for a list. A function is called when the items are needed for the first time: when the list opens, or at once,
-     * when there is a value whose label isn't known.
+     * when there is a value whose label isn't known. Another function in `update` stands for other items, so give the same one each time.
      */
     items?: Item[] | (() => Item[] | Promise<Item[]>) | undefined;
     /** The element with the label, or the name, when none is shown. */
@@ -86,7 +86,7 @@ export abstract class SelectBase<Item extends ListItem, Props extends SelectBase
     }
 
     open(): void {
-        if (this.isOpen || this.props.disabled) return;
+        if (this.isOpen || this.isDisposed || this.props.disabled) return;
         this.focus(); // it gets the focus back when the list closes
         if (this.itemsState === "none" || this.itemsState === "failed") void this.load();
         this.list = this.makeList();

@@ -26,6 +26,7 @@ export const menu: Story = {
         { name: "onOpen, onClose", description: "Called after it opened, and after it closed for any reason." },
         { name: "open(event)", description: "Opens it at the mouse, for a context menu. open(element) opens it beside an element." },
         { name: "close(), toggle(), isOpen", description: "For a page that opens it by itself." },
+        { name: "refresh()", description: "Asks the function for the items again, while the menu is open." },
         { name: "update({ … })", description: "Changes the options that are given, also while it is open." },
         { name: "dispose()", description: "When it is no longer needed. Not necessary when its button is removed too." },
         { name: "Item: label, onClick", description: "The text and what it does. The menu is closed before onClick is called." },

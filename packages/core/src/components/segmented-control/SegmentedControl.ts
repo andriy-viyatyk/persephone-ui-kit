@@ -24,12 +24,19 @@ export interface SegmentedControlProps<Value extends string = string> {
     disabled?: boolean | undefined;
 }
 
+interface Drawn<Value extends string> {
+    element: HTMLElement;
+    radio: HTMLInputElement;
+    item: Segment<Value>;
+}
+
 let lastId = 0;
 
 /** The same as the HTML with `pk-segments`, made by script: the radio buttons get a name that no others on the page have. */
 export class SegmentedControl<Value extends string = string> extends View<SegmentedControlProps<Value>> {
     private readonly name = `pk-segments-${++lastId}`;
-    private radios: HTMLInputElement[] = [];
+    /** In the order of the items. */
+    private drawn: Drawn<Value>[] = [];
     private releaseLabel: (() => void) | undefined;
 
     constructor(props: SegmentedControlProps<Value> = {}) {
@@ -43,7 +50,7 @@ export class SegmentedControl<Value extends string = string> extends View<Segmen
 
     /** Goes to the chosen one, or to the first. */
     focus(): void {
-        const usable = this.radios.filter((radio) => !radio.disabled);
+        const usable = this.drawn.map(({ radio }) => radio).filter((radio) => !radio.disabled);
         (usable.find((radio) => radio.checked) ?? usable[0])?.focus({ preventScroll: true });
     }
 
@@ -65,39 +72,62 @@ export class SegmentedControl<Value extends string = string> extends View<Segmen
         const hadFocus = root.contains(document.activeElement);
         if ("items" in changes) this.draw();
         this.showState();
-        if (hadFocus && !root.contains(document.activeElement)) this.focus();
+        // The arrow keys go on from the chosen one. Without another value it stays: the mouse may just be pressing a segment.
+        const isElsewhere = "value" in changes && this.value !== null;
+        if (hadFocus && (isElsewhere || !root.contains(document.activeElement))) this.focus();
     }
 
+    /** Segments that are still there stay the same elements: one that the mouse is just pressing would lose the click. */
     private draw(): void {
-        const { root, props, name } = this;
-        this.radios = [];
-        root.replaceChildren(
-            ...(props.items ?? []).map((item) => {
-                const segment = document.createElement("label");
-                const radio = document.createElement("input");
-                radio.type = "radio";
-                radio.name = name;
-                radio.value = item.value;
-                radio.addEventListener("change", (event) => {
-                    this.props.value = item.value;
-                    this.props.onChange?.(item.value, event);
-                });
-                this.radios.push(radio);
-                segment.append(radio);
-                if (item.icon) segment.append(typeof item.icon === "string" ? icon(item.icon) : item.icon);
-                if (item.label) segment.append(item.label);
-                else setAttribute(radio, "aria-label", item.tooltip);
-                if (item.tooltip) segment.title = item.tooltip;
-                return segment;
-            }),
-        );
+        const { root } = this;
+        const old = [...this.drawn];
+        this.drawn = (this.props.items ?? []).map((item) => {
+            const at = old.findIndex((drawn) => drawn.item.value === item.value);
+            const [known] = at < 0 ? [] : old.splice(at, 1);
+            const drawn = known ?? this.newSegment(item);
+            if (!known || !looksSame(known.item, item)) showSegment(drawn, item);
+            drawn.item = item;
+            return drawn;
+        });
+        for (const { element } of old) element.remove();
+        let next = root.firstElementChild;
+        for (const { element } of this.drawn) {
+            if (element === next) next = next.nextElementSibling;
+            else root.insertBefore(element, next);
+        }
+    }
+
+    private newSegment(item: Segment<Value>): Drawn<Value> {
+        const element = document.createElement("label");
+        const radio = document.createElement("input");
+        radio.type = "radio";
+        radio.name = this.name;
+        radio.value = item.value;
+        radio.addEventListener("change", (event) => {
+            this.props.value = item.value;
+            this.props.onChange?.(item.value, event);
+        });
+        element.append(radio);
+        return { element, radio, item };
     }
 
     private showState(): void {
-        const { items = [], disabled } = this.props;
-        this.radios.forEach((radio, index) => {
-            radio.checked = radio.value === this.value;
-            radio.disabled = Boolean(disabled || items[index]?.disabled);
-        });
+        const { disabled } = this.props;
+        for (const { radio, item } of this.drawn) {
+            radio.checked = item.value === this.value;
+            radio.disabled = Boolean(disabled || item.disabled);
+        }
     }
+}
+
+function looksSame(a: Segment, b: Segment): boolean {
+    return a.label === b.label && a.icon === b.icon && a.tooltip === b.tooltip;
+}
+
+function showSegment({ element, radio }: Drawn<string>, { label, icon: own, tooltip }: Segment): void {
+    while (radio.nextSibling) radio.nextSibling.remove();
+    if (own) element.append(typeof own === "string" ? icon(own) : own);
+    if (label) element.append(label);
+    setAttribute(radio, "aria-label", label ? undefined : tooltip);
+    setAttribute(element, "title", tooltip || undefined);
 }

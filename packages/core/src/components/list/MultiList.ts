@@ -38,6 +38,7 @@ export class MultiList<Item extends MultiListItem = MultiListItem> extends ListB
 
     protected override onMount(): void {
         const { all, allBox, allText, count } = this;
+        this.selected = new Set(this.props.value);
         all.className = "pk-list-all";
         allText.className = "pk-list-label";
         count.className = "pk-list-trailing";

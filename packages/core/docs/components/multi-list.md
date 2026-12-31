@@ -34,6 +34,7 @@ class MultiList<Item extends MultiListItem = MultiListItem> {
     constructor(props?: MultiListProps<Item>);
     readonly value: Item["value"][];
     focus(): void;
+    refresh(): void; // Reads the items again and shows the rows as they are now, for a change that no option tells: the items were changed in place, or a class that extends the list finds others.
     scrollTo(value: Item["value"], align?: RowAlign): void; // Brings an item into view.
     itemOf(event: Event): Item | undefined; // The item that an event in the list is about, for what the list doesn't do itself: that of the row under the mouse, or, when a context menu is asked for with a key, that where the keyboard is. `undefined` for the place below the rows.
 }

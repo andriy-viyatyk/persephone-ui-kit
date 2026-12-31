@@ -40,6 +40,8 @@ interface Surroundings {
 export class Splitter extends View<SplitterProps> {
     /** What the user or the page wants. When there is too little room, the panel is smaller for that time. */
     private wanted: SplitterSize | undefined;
+    /** The page has given it while the user was dragging. */
+    private late: SplitterSize | undefined;
     private readonly defaultSize: SplitterSize | undefined;
     private container: HTMLElement | undefined;
     private stopDragging: (() => void) | undefined;
@@ -60,6 +62,7 @@ export class Splitter extends View<SplitterProps> {
 
     protected override onMount(): void {
         const { root } = this;
+        this.wanted = this.props.size;
         root.className = "pk-splitter";
         root.tabIndex = 0;
         root.setAttribute("role", "separator");
@@ -74,7 +77,10 @@ export class Splitter extends View<SplitterProps> {
     }
 
     protected override onUpdate(changes: Partial<SplitterProps>): void {
-        if ("size" in changes && changes.size !== undefined) this.wanted = changes.size;
+        if (changes.size !== undefined) {
+            if (this.stopDragging) this.late = changes.size;
+            else this.wanted = changes.size;
+        }
         if ("label" in changes) this.showName();
         this.fit();
     }
@@ -155,7 +161,20 @@ export class Splitter extends View<SplitterProps> {
     }
 
     private changed(before: SplitterSize | undefined): void {
-        if (this.wanted !== before && this.wanted !== undefined) this.props.onChange?.(this.wanted);
+        if (this.wanted === before || this.wanted === undefined) return;
+        this.props.size = this.wanted;
+        this.props.onChange?.(this.wanted);
+    }
+
+    /** What the user has chosen is newer than what the page has said meanwhile. Without a choice the page has its way. */
+    private dragged(before: SplitterSize | undefined): void {
+        const { late } = this;
+        this.late = undefined;
+        if (this.wanted !== before) this.changed(before);
+        else if (late !== undefined) {
+            this.wanted = late;
+            this.fit();
+        }
     }
 
     private reset(): void {
@@ -201,7 +220,7 @@ export class Splitter extends View<SplitterProps> {
             "lostpointercapture",
             () => {
                 this.stopDragging?.();
-                this.changed(before);
+                this.dragged(before);
             },
             { signal },
         );
@@ -214,6 +233,7 @@ export class Splitter extends View<SplitterProps> {
                 this.stopDragging?.();
                 this.wanted = before;
                 this.show(startSize, around);
+                this.dragged(before);
             },
             { signal, capture: true },
         );

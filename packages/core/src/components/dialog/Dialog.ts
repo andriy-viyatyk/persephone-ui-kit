@@ -72,7 +72,7 @@ export class Dialog extends View<DialogProps> implements Layer {
     }
 
     open(): void {
-        if (this.opened) return;
+        if (this.opened || this.isDisposed) return;
         this.opened = true;
         this.focusBefore = focusToGiveBack();
         document.body.append(this.root);

@@ -117,7 +117,7 @@ export abstract class MaskedField<
     /** Opens what is below the field, and puts the keyboard into it. */
     open(): void {
         const { disabled, readOnly, dropdown } = this.props;
-        if (disabled || readOnly || dropdown === false) return;
+        if (this.isDisposed || disabled || readOnly || dropdown === false) return;
         if (!this.isOpen) {
             this.focus(); // it gets the focus back when the popover closes
             this.chooser = this.createChooser();
@@ -185,10 +185,6 @@ export abstract class MaskedField<
         if ("label" in changes) this.showName();
         if (this.props.disabled || this.props.readOnly) this.close();
         this.showState();
-    }
-
-    private get isMounted(): boolean {
-        return this.mask !== undefined;
     }
 
     // What is shown

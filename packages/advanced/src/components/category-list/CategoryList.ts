@@ -88,7 +88,6 @@ export class CategoryList extends List<CategoryItem, CategoryListProps> {
         // The names may come later than the value.
         if (this.value !== this.lastValue || (!this.isFound && this.parents.has(this.value))) this.goToValue();
         while (this.category !== "" && !this.levels.has(this.category)) this.category = this.above(this.category);
-        this.filter();
         super.onUpdate(changes);
     }
 

@@ -5,6 +5,21 @@ What changes for who uses the kit: a board, a page, Persephone. Newest first, by
 
 ## 2026-12-31
 
+- **Breaking**: `update` does nothing for an option that is the same (`===`) as the present one. A page may give its whole state each time now: lists, trees, an open select and tab lists no longer
+  go back to the selected item, and a branch that the user has closed stays closed. What to change:
+  - An array or object that the page changes in place and gives again isn't noticed: give a new one, `update({ items: [...items] })`, or call the new `refresh()` of a list or tree.
+  - A function for `items` of a menu isn't asked again with `update({ items })`: call the new `refresh()` of the menu.
+  - A class that extends `View`: `onUpdate` gets only what is different, and isn't called for `update({})`. An option that the user changes has to be written into `this.props`, see
+    [`extending.md`](packages/core/docs/extending.md). A class that extends a list and has a method `refresh` of its own needs another name for it.
+- List, tree, category list: a `value` whose item comes later is gone to when the item is there, also in a branch that is still loading, unless the user has scrolled, clicked or used the keys meanwhile.
+- Tree: `itemOf` and `menu` get the branch for its rows “No items” and “Couldn't be loaded”, as a drop on them does. Before, a menu was that of the empty place below the rows.
+- Splitter: a `size` that comes while the user drags doesn't move the panel under the mouse. It is taken at the end, when the user has chosen no other.
+- Segmented control: with new `items` the segments that are still there keep their elements, so a click at that moment isn't lost.
+- Path input: what is typed stays when the page only gives its old `value` again, and a path that the user has finished can be put back.
+- Calendars: `month` and `months` that are the same as those in view no longer end the scrolling.
+- Select: `items` as a function is called again only for another function.
+- `View`: `isMounted`, `isDisposed` and `isGiven` for classes that extend it. `dispose` runs everything also when a part of it fails. What is disposed can't be opened any more.
+
 - **Breaking**: `core` is divided. Load the stylesheet of a new package after `core.css`, and change the imports:
   - `@persephone-ui/dates`, `dates.css`: `Calendar`, `DualCalendar`, `DateInput`, `DateRangeInput`, `TimeInput`, `dateDefaults` and all functions for dates and times.
   - `@persephone-ui/advanced`, `advanced.css`: `TabList`, `CategoryList`, `isInCategory`, `PathInput`, `TagsInput`, `NumberRange`, `FindBar`, `ImageViewport`, `Minimap`, `calculate`.

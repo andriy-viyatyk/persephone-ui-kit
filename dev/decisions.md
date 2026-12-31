@@ -174,3 +174,6 @@ What was decided and why, so that it isn't discussed or undone again. How things
 | 2026-12-31 | Several selected items in a tree are a component of their own, `MultiTree` in `advanced`, made from `Tree`. Most trees select one item, and stay as they are. | user |
 | 2026-12-31 | In a `MultiTree`, `value` is the item that the page shows and `selected` are all selected ones: with Ctrl and Shift one selects without going anywhere. Space adds an item, because the arrows only move. | agent |
 | 2026-12-31 | What lies in a branch that is closed isn't selected any more in a `MultiTree`: nobody would see that it is deleted too. A search only hides, and `selectedItems` leaves out what it hides. | agent |
+| 2026-12-31 | `update` compares each option with the present one by `===`, in `View` and not in each component, because then nobody can forget it. Contents of arrays aren't compared: that is slow for long lists, and a new array says clearly that something has changed. | agent |
+| 2026-12-31 | What the user has changed is the present option, for all of them, also `expanded` and `month`. So an old one from the page takes it back, as with `value`. | agent |
+| 2026-12-31 | What the page gives while the user drags a splitter is older than what the user chooses. | agent |

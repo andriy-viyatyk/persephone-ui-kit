@@ -78,9 +78,16 @@ export class Notification extends View<NotificationProps> {
         this.timer = window.setTimeout(() => this.close(), left);
     }
 
+    /** Also with the same text its time starts again: it has just happened once more. */
+    override update(changes: Partial<NotificationProps>): void {
+        super.update(changes);
+        if (!this.isDisposed) this.restart();
+    }
+
     protected override onMount(): void {
         this.textElement.className = "pk-notification-text";
         this.show();
+        this.restart();
     }
 
     protected override onUpdate(): void {
@@ -121,7 +128,10 @@ export class Notification extends View<NotificationProps> {
         close.append(icon("close"));
         close.onclick = () => this.close();
         root.replaceChildren(...elements, close);
+    }
 
+    private restart(): void {
+        const { text, tone, action } = this.props;
         const least = action ? SHOWN.action : SHOWN[tone && tone !== "danger" ? tone : "info"];
         this.left = Math.max(least, text.length * READING);
         this.resume();

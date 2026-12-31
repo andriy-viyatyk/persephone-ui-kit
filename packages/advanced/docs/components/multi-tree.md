@@ -42,10 +42,11 @@ class MultiTree<Item extends TreeItem = TreeItem, Props extends MultiTreeProps<I
     expandAll(): void; // Opens every branch that has its items.
     collapseAll(): void; // Closes every branch.
     reload(value: Item["value"]): void; // Loads the items of a branch again. Until they are there, the old ones stay.
+    refresh(): void; // Reads the items again and shows the rows as they are now, for a change that no option tells: the items were changed in place, or a class that extends the list finds others.
     scrollTo(value: Item["value"], align?: RowAlign): void; // Opens the branches around an item, and brings it into view.
+    itemOf(event: Event): Item | undefined; // As in a list. In an open branch that has nothing to show, “No items” and “Couldn't be loaded” stand for the branch.
     readonly value: Item["value"] | null;
     focus(): void;
-    itemOf(event: Event): Item | undefined; // The item that an event in the list is about, for what the list doesn't do itself: that of the row under the mouse, or, when a context menu is asked for with a key, that where the keyboard is. `undefined` for the place below the rows.
 }
 
 interface MultiTreeProps<Item extends TreeItem> {

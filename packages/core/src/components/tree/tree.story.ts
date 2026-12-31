@@ -27,7 +27,7 @@ export const tree: Story = {
         { name: "Item: hasItems", description: "true: it is a branch also without items: an empty folder, or one whose items are loaded when it is opened." },
         { name: "Item: openIcon", description: "Instead of icon while the branch is open." },
         { name: "loadItems(branch)", description: "Returns a promise with the items of a branch that has hasItems and no items. The tree keeps them. A page that keeps all items itself may give them with update instead; then the promise only says that it has failed." },
-        { name: "expanded", description: "An array with the values of the open branches, or “all”. tree.expanded is always the current array." },
+        { name: "expanded", description: "An array with the values of the open branches, or “all”. tree.expanded is always the current array. Give it once, or keep what onExpandedChange says: an old one in update closes and opens what the user has changed." },
         { name: "onExpandedChange(expanded)", description: "Branches were opened or closed. Not called for what a search opens, nor after update." },
         { name: "openBranches", description: "true: a double click or Enter on a branch calls onOpen too, instead of opening and closing it." },
         { name: "compact", description: "true: lower rows with the same text, 22 pixels instead of 26. For a list too." },

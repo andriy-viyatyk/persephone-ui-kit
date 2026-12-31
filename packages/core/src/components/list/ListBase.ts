@@ -211,6 +211,16 @@ export abstract class ListBase<Item extends ListItem, Props extends ListBaseProp
         (this.ownSearch ?? this.box)?.focus({ preventScroll: true });
     }
 
+    /**
+     * Reads the items again and shows the rows as they are now, for a change that no option tells: the items were changed in place, or a class that
+     * extends the list finds others.
+     */
+    refresh(): void {
+        if (!this.isMounted) return;
+        this.filter();
+        this.showRows();
+    }
+
     /** Brings an item into view. */
     scrollTo(value: Item["value"], align: RowAlign = "nearest"): void {
         const index = this.indexOf(value);
@@ -284,13 +294,12 @@ export abstract class ListBase<Item extends ListItem, Props extends ListBaseProp
 
     protected override onUpdate(changes: Partial<Props>): void {
         if ("search" in changes) this.connectSearch();
-        if ("items" in changes || "search" in changes) this.filter();
         if ("label" in changes) this.showName();
+        this.filter();
         this.showState();
         this.engine.setOptions(this.engineOptions());
         this.readRowHeight();
         this.redraw();
-        if ("value" in changes) this.goToStart();
         // Typed before the items were there
         if (this.active < 0 && this.words.length > 0) this.activate(this.firstFound());
     }
@@ -299,10 +308,11 @@ export abstract class ListBase<Item extends ListItem, Props extends ListBaseProp
 
     protected filter(): void {
         const activeValue = this.shown[this.active]?.value;
+        const menuValue = this.shown[this.menuRow]?.value;
         this.words = this.wordsOf(this.searchInput?.value ?? "");
         this.shown = this.find(this.words);
         this.active = activeValue === undefined ? -1 : this.indexOf(activeValue);
-        this.menuRow = -1;
+        this.menuRow = menuValue === undefined ? -1 : this.indexOf(menuValue);
     }
 
     /** After `filter`. */
@@ -470,7 +480,8 @@ export abstract class ListBase<Item extends ListItem, Props extends ListBaseProp
 
     // Where the keyboard is
 
-    private goToStart(): void {
+    /** The keyboard goes to the row where it begins, when that is there, and the row comes into view. */
+    protected goToStart(): void {
         const index = this.startIndex();
         if (index < 0) return;
         this.activate(index);
@@ -509,15 +520,15 @@ export abstract class ListBase<Item extends ListItem, Props extends ListBaseProp
     private onContextMenu(event: MouseEvent): void {
         if (!this.props.menu || event.defaultPrevented || this.head.contains(event.target as Node)) return;
         const isByKeyboard = this.isByKeyboard(event);
-        const index = this.rowFor(event);
-        const item = this.shown[index]?.section ? undefined : this.shown[index];
+        const found = this.itemOf(event);
+        const item = found?.section ? undefined : found;
         const items = this.props.menu(item);
         event.preventDefault();
         if (items.length === 0) return;
         this.contextMenu ??= new Menu({ items: [], onClose: () => this.markMenuRow(-1) });
         this.contextMenu.close();
         this.contextMenu.update({ items, label: item?.label });
-        this.markMenuRow(item ? index : -1);
+        this.markMenuRow(item ? this.shown.indexOf(item) : -1);
         const row = isByKeyboard ? this.root.querySelector(".pk-list-item[data-active]") : null;
         this.contextMenu.open(row ?? event);
     }

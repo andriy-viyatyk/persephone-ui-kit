@@ -79,6 +79,7 @@ export abstract class Floating<Props extends FloatingProps> extends View<Props> 
 
     /** `byKeyboard`: opened with a key, so the user goes on with the keyboard. */
     protected openWith(at: Anchor | undefined, byKeyboard: boolean): void {
+        if (this.isDisposed) return;
         const { button, placement } = this.props;
         const anchor = at ?? this.buttonAnchor();
         const element = elementOf(anchor);

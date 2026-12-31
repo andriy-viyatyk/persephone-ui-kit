@@ -29,6 +29,7 @@ summary: "A list of actions behind a button, or at the mouse as a context menu."
 - `onOpen, onClose`: Called after it opened, and after it closed for any reason.
 - `open(event)`: Opens it at the mouse, for a context menu. open(element) opens it beside an element.
 - `close(), toggle(), isOpen`: For a page that opens it by itself.
+- `refresh()`: Asks the function for the items again, while the menu is open.
 - `update({ … })`: Changes the options that are given, also while it is open.
 - `dispose()`: When it is no longer needed. Not necessary when its button is removed too.
 - `Item: label, onClick`: The text and what it does. The menu is closed before onClick is called.
@@ -44,6 +45,7 @@ summary: "A list of actions behind a button, or at the mouse as a context menu."
 ```ts
 class Menu {
     constructor(props: MenuProps);
+    refresh(): void;
     readonly isOpen: boolean;
     open(at?: Anchor): void;
     close(): void;

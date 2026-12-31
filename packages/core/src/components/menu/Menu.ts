@@ -66,6 +66,11 @@ export class Menu extends Floating<MenuProps> {
         this.mount();
     }
 
+    /** Asks the function for the items again and shows them, while it is open. */
+    refresh(): void {
+        if (this.isOpen) this.readItems();
+    }
+
     protected override onMount(): void {
         super.onMount();
         const { root, list, searchField, searchInput } = this;

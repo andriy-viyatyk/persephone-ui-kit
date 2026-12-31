@@ -24,7 +24,7 @@ summary: "One month that is always in view, of which the user selects a day or a
 - `scrollable: true`: The weeks go on without an end, and the mouse wheel moves them, one week with each step. Day 1 has the name of its month.
 - `onChange(value)`: The user has selected something else. While the user drags, not yet.
 - `onOpen(value)`: A double click on a day, or Enter.
-- `month, onMonthChange(month)`: The month that is shown, “2026-03”, and the user has gone to another one. calendar.month is the current one.
+- `month, onMonthChange(month)`: The month that is shown, “2026-03”, and the user has gone to another one. calendar.month is the current one. Give it once, or keep what onMonthChange says.
 - `min, max`: The first and the last day that can be chosen. The user can't go to a month outside.
 - `disabledDays`: Days that can't be chosen: “past”, “future”, { weekdays: [0, 6] }, { from, to }, a date, a function (date) => boolean, or an array of these.
 - `minDays, maxDays, spanDisabled: true`: For a range: how many days it must and may have; it may go over days that can't be chosen.

@@ -21,7 +21,7 @@ export const list: Story = {
     apiTitle: "Options and members",
     api: [
         { name: "items", description: "All items. To change one, give a new array with update({ items }); the selected item and the place stay." },
-        { name: "value", description: "The value of the selected item, or null. list.value is always the current one." },
+        { name: "value", description: "The value of the selected item, or null. list.value is always the current one. The list goes to another value, and to one whose item comes later, unless the user is somewhere else by then." },
         { name: "onChange(value, item)", description: "The user has selected another item. Not called after update." },
         { name: "onOpen(item)", description: "A double click, or Enter, which selects the item first." },
         { name: "selectable", description: "false: no item stays selected, and one click calls onOpen." },
@@ -38,6 +38,7 @@ export const list: Story = {
         { name: "empty", description: "A text or an element for a list without items. When a search finds nothing, the list says so itself." },
         { name: "itemOf(event)", description: "The item that an event in the list is about, for what the list doesn't do itself, such as a middle click; undefined below the rows." },
         { name: "focus(), scrollTo(value)", description: "Gives it the keyboard; brings an item into view, with a second argument “top”, “center” or “bottom”." },
+        { name: "refresh()", description: "Reads the items again, for a change that list.update doesn't tell: items that were changed in place." },
         { name: "update({ … }), dispose()", description: "Changes the options that are given; ends it." },
         { name: "Item: value, label", description: "What tells it from the others, a text or a number; and what is shown." },
         { name: "Item: icon", description: "The name of an icon, or an element." },

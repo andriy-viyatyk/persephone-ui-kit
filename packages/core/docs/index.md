@@ -51,6 +51,9 @@ method.dispose(); // when the page takes it away
 ```
 
 - What the user enters is kept by the component. `value` in `update` is only for a change that comes from you, and doesn't call `onChange`.
+- **An option that is the same as the present one does nothing**, so a page may give its whole state each time: a list doesn't scroll, and an open branch isn't closed. What the user has
+  changed is the present one: give the old `value` to take a choice back.
+- **An array or object is the same as long as it is the same object.** Give a new one, `update({ items: [...items] })`. After a change in place a list, a tree and a grid have `refresh()`.
 - `onChange` is a finished change, `onInput` each key where there is one.
 - `label`: the element with the text of the label, or a text when none is shown. One of them is always needed.
 - `size: "small"`, `disabled`, `readOnly`, `invalid`, `focus()`, and `open()`, `close()`, `isOpen` mean the same everywhere.

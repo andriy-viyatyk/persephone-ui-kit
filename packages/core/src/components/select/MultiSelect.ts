@@ -89,8 +89,8 @@ export class MultiSelect<Item extends ListItem = ListItem> extends SelectBase<It
 
     protected override listProps(): ListBaseProps<Item> {
         const base = super.listProps();
-        const { selectAll, readOnly } = this.props;
-        const props = { ...base, value: this.value, selectAll, readOnly, search: this.items.length > this.maxRows };
+        const { value, selectAll, readOnly } = this.props;
+        const props = { ...base, value, selectAll, readOnly, search: this.items.length > this.maxRows };
         return props;
     }
 

@@ -16,7 +16,7 @@ export const splitter: Story = {
     exports: ["Splitter", "SplitterProps", "SplitterSize"],
     apiTitle: "Options and members",
     api: [
-        { name: "size", description: "Of the panel, in pixels, or as “50%” of the container. Without it the panel begins as large as it is. splitter.size is always the current one." },
+        { name: "size", description: "Of the panel, in pixels, or as “50%” of the container. Without it the panel begins as large as it is. splitter.size is always the current one. A size from update that comes while the user drags waits, and is dropped when they have chosen another." },
         { name: "defaultSize", description: "A double click brings the panel back to it. Without it, back to the first size. Give it when size is one that was saved." },
         { name: "resizes", description: "“before”, or “after”: which of the two it resizes." },
         { name: "min, max", description: "The least and the largest size in pixels. Without them 60, and as much as there is." },

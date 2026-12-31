@@ -16,7 +16,7 @@ export const select: Story = {
     exports: ["Select", "SelectProps", "ListItem"],
     apiTitle: "Options and members",
     api: [
-        { name: "items", description: "As for a list: value, label, icon, trailing, tooltip, disabled, section. Or a function that returns them, or a promise of them. It is called once: when the list opens, or at once, when there is a value whose label isn't known." },
+        { name: "items", description: "As for a list: value, label, icon, trailing, tooltip, disabled, section. Or a function that returns them, or a promise of them. It is called once: when the list opens, or at once, when there is a value whose label isn't known. Another function in update loads anew, so give the same one, not one that is written there." },
         { name: "value", description: "The value of the selected item, or null. select.value is always the current one." },
         { name: "onChange(value, item)", description: "The user has selected another item, or emptied the field: null and undefined. Not called after update." },
         { name: "clearable", description: "The user can empty the field: with an x while the mouse is on it, or with the Delete key." },

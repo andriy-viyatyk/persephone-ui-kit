@@ -285,7 +285,7 @@ export class Flyout extends View<FlyoutProps> implements Layer {
     private start(isWished: boolean): void {
         clearTimeout(this.timer);
         const { root, body } = this;
-        if (this.isExpanded || this.props.disabled || root.getClientRects().length === 0) return;
+        if (this.isExpanded || this.isDisposed || this.props.disabled || root.getClientRects().length === 0) return;
         const { current } = Flyout;
         if (current && !current.root.contains(root)) {
             if (!isWished && current.isInUse()) return;

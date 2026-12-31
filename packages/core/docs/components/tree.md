@@ -30,7 +30,7 @@ summary: "Items in branches that open and close: folders and files, groups of re
 - `Item: hasItems`: true: it is a branch also without items: an empty folder, or one whose items are loaded when it is opened.
 - `Item: openIcon`: Instead of icon while the branch is open.
 - `loadItems(branch)`: Returns a promise with the items of a branch that has hasItems and no items. The tree keeps them. A page that keeps all items itself may give them with update instead; then the promise only says that it has failed.
-- `expanded`: An array with the values of the open branches, or “all”. tree.expanded is always the current array.
+- `expanded`: An array with the values of the open branches, or “all”. tree.expanded is always the current array. Give it once, or keep what onExpandedChange says: an old one in update closes and opens what the user has changed.
 - `onExpandedChange(expanded)`: Branches were opened or closed. Not called for what a search opens, nor after update.
 - `openBranches`: true: a double click or Enter on a branch calls onOpen too, instead of opening and closing it.
 - `compact`: true: lower rows with the same text, 22 pixels instead of 26. For a list too.
@@ -57,10 +57,11 @@ class Tree<Item extends TreeItem = TreeItem, Props extends TreeProps<Item> = Tre
     expandAll(): void;
     collapseAll(): void;
     reload(value: Item["value"]): void;
+    refresh(): void; // Reads the items again and shows the rows as they are now, for a change that no option tells: the items were changed in place, or a class that extends the list finds others.
     scrollTo(value: Item["value"], align?: RowAlign): void;
+    itemOf(event: Event): Item | undefined; // As in a list. In an open branch that has nothing to show, “No items” and “Couldn't be loaded” stand for the branch.
     readonly value: Item["value"] | null;
     focus(): void;
-    itemOf(event: Event): Item | undefined; // The item that an event in the list is about, for what the list doesn't do itself: that of the row under the mouse, or, when a context menu is asked for with a key, that where the keyboard is. `undefined` for the place below the rows.
 }
 
 interface TreeProps<Item extends TreeItem> {

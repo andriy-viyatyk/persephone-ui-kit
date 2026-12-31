@@ -56,7 +56,6 @@ export class NumberRange extends View<NumberRangeProps> {
     private wrong: NumberRangeProblem | undefined;
     /** The switch was used with the mouse. */
     private isByMouse = false;
-    private isBuilt = false;
     private releaseLabel: (() => void) | undefined;
 
     constructor(props: NumberRangeProps = {}) {
@@ -115,7 +114,6 @@ export class NumberRange extends View<NumberRangeProps> {
 
         root.append(this.switch.mount(), fields, keys);
         this.own(() => this.releaseLabel?.());
-        this.isBuilt = true;
         this.showName();
         this.write();
         this.showExtent();
@@ -126,7 +124,7 @@ export class NumberRange extends View<NumberRangeProps> {
         const { value: before } = this;
         super.update(changes);
         // What is typed stays, when the page only writes its state again.
-        if (this.isBuilt && !isSame(before, this.value)) this.write();
+        if (this.isMounted && !isSame(before, this.value)) this.write();
     }
 
     protected override onUpdate(changes: Partial<NumberRangeProps>): void {

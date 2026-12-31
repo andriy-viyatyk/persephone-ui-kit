@@ -5,6 +5,15 @@ with the same title (`git log --grep "<title>"`).
 
 ## 2026-12-31
 
+### "Given" is not "changed"
+- Found in the review of Persephone's move to the kit: every component took an option that was given again for a new wish, and Persephone, like any page that hands over its whole state, gives all each
+  time. Lists jumped back to the selected item, closed branches opened, a splitter moved under the mouse.
+- `View.update` leaves out what is `===` the present option. In return every component writes what the user has changed into its options: the open branches, the selection of a `MultiTree`, the size of a
+  splitter, the months of the calendars and the path of a path input weren't there yet.
+- `refresh()` of lists and menus for what `update` can't notice; `isGiven`, `isMounted` and `isDisposed` in `View`.
+- The first unit tests of lists, trees, selects, splitter, calendars, tab list and path input: 45 new ones, of which 30 fail without the change; the others hold what had to stay, such as a refused choice.
+  Tried with mouse and keyboard in the storybook.
+
 ### Find bar and markdown viewer: hooks for Persephone
 - Found while Persephone's Markdown, search, minimap and pictures moved over. A page can look for a text and ask what was found (`find`, `text`, `count`, `place`); the buttons of the find bar have classes.
 - Ctrl+F and Ctrl+A work on a keyboard with other letters, such as a Ukrainian one: `isCtrlKey` in `core`.

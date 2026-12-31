@@ -15,12 +15,13 @@ const MOVING = new Set(["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "E
  * an item, as in a `Tree`, and selects only that.
  */
 export class MultiTree<Item extends TreeItem = TreeItem, Props extends MultiTreeProps<Item> = MultiTreeProps<Item>> extends Tree<Item, Props> {
-    private marked = new Set<Item["value"]>(this.props.selected ?? (this.props.value == null ? [] : [this.props.value]));
+    private marked = new Set<Item["value"]>();
     /** Where a selection with Shift begins. */
-    private rangeStart: Item["value"] | null = this.props.value ?? null;
+    private rangeStart: Item["value"] | null = null;
 
     constructor(props: MultiTreeProps<Item> = {}) {
         super(props);
+        this.readSelected();
     }
 
     /** The values of the selected items, also of those that a search hides. */
@@ -39,6 +40,7 @@ export class MultiTree<Item extends TreeItem = TreeItem, Props extends MultiTree
     }
 
     protected override onMount(): void {
+        this.readSelected();
         super.onMount();
         const { root } = this;
         root.querySelector("[role=tree]")!.setAttribute("aria-multiselectable", "true");
@@ -59,11 +61,19 @@ export class MultiTree<Item extends TreeItem = TreeItem, Props extends MultiTree
         this.own(() => root.removeEventListener("contextmenu", beforeMenu, true));
     }
 
+    /** Before it is mounted, the page may change its options. */
+    private readSelected(): void {
+        const { value, selected } = this.props;
+        this.marked = new Set(selected ?? (value == null ? [] : [value]));
+        this.rangeStart = value ?? null;
+    }
+
     protected override onUpdate(changes: Partial<Props>): void {
         if (changes.selected) this.marked = new Set(changes.selected);
         // The page has gone to another item.
-        else if ("value" in changes && !(changes.value != null && this.marked.has(changes.value))) {
+        else if (!(this.isGiven("selected") && this.props.selected) && "value" in changes && !(changes.value != null && this.marked.has(changes.value))) {
             this.marked = new Set(changes.value == null ? [] : [changes.value]);
+            this.props.selected = this.selected;
         }
         if (changes.value != null) this.rangeStart = changes.value;
         super.onUpdate(changes);
@@ -135,6 +145,7 @@ export class MultiTree<Item extends TreeItem = TreeItem, Props extends MultiTree
         const items = this.shown.filter((item) => !item.section && marked.has(item.value));
         const seen = new Set(items.map(({ value }) => value));
         this.marked = new Set([...[...marked].filter((value) => !seen.has(value)), ...seen]);
+        this.props.selected = this.selected;
         this.redraw();
         this.props.onSelectedChange?.(this.selected, items);
     }

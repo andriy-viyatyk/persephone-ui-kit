@@ -19,7 +19,7 @@ summary: "Lies in the gap between two panels, and the user drags it to give one 
 
 ## Options and members
 
-- `size`: Of the panel, in pixels, or as “50%” of the container. Without it the panel begins as large as it is. splitter.size is always the current one.
+- `size`: Of the panel, in pixels, or as “50%” of the container. Without it the panel begins as large as it is. splitter.size is always the current one. A size from update that comes while the user drags waits, and is dropped when they have chosen another.
 - `defaultSize`: A double click brings the panel back to it. Without it, back to the first size. Give it when size is one that was saved.
 - `resizes`: “before”, or “after”: which of the two it resizes.
 - `min, max`: The least and the largest size in pixels. Without them 60, and as much as there is.

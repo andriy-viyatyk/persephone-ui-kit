@@ -95,7 +95,7 @@ export class PathInput extends View<PathInputProps> {
     }
 
     protected override onUpdate(changes: Partial<PathInputProps>): void {
-        // The same path isn't written again: the user may be typing the next name of it.
+        // The path that is typed isn't written again: the user may be typing the next name of it.
         if ("value" in changes && (changes.value ?? "") !== this.value) {
             this.input.value = this.finished = changes.value ?? "";
             this.hasTyped = false;
@@ -180,7 +180,7 @@ export class PathInput extends View<PathInputProps> {
         this.hasTyped = false;
         if (input.value !== value) input.value = value;
         if (value === this.finished) return;
-        this.finished = value;
+        this.finished = this.props.value = value;
         this.props.onChange?.(value);
     }
 

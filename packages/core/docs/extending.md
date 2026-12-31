@@ -34,6 +34,12 @@ class Counter extends View {
 element.append(new Counter({ count: 3 }).mount());
 ```
 
+- `onUpdate(changes)` gets only the options that are different now, and isn't called when there are none. `this.props` has them all.
+- **When the user changes an option, write it into `this.props`**, before you call the function of the page: `this.props.value = value; this.props.onChange?.(value);`. `update` compares
+  with it. Without that the page can't take the choice back.
+- `isGiven("value")` says in `onUpdate` whether the page has given an option at all, also the same one, for something that you do “unless the page says it”.
+- `isMounted` and `isDisposed` are for methods that the page calls at any time, and for what comes after an `await`. After the end `own` runs its function at once.
+
 ## Extend a list
 
 `showItem(row, item)` is called whenever a row is drawn, also in a [Tree](components/tree.md). Here a list of files shows which ones are changed:
@@ -60,7 +66,7 @@ Other methods to override, each with `super` for the usual case:
 | `draggedWith(item)` | What is dragged together with the item, itself included |
 | `staysOpen(branch)` | In a tree: a branch that can't be closed, such as the folder that holds all others. It has no arrow |
 | `expandedChanged()` | In a tree: the user has opened or closed something. `this.isOpen(item)`, `this.isBranch(item)`, `this.isIn(item, branch)` and `this.itemWith(value)` say how it is now |
-| `wordsOf(text)`, `find(words)` | What to mark in the labels, and the items that a search shows |
+| `wordsOf(text)`, `find(words)` | What to mark in the labels, and the items that a search shows. When they depend on something of your own, call `refresh()` after a change of it |
 
 - **Write every state each time, also that it isn't there.** Rows are used again for other items while the list scrolls.
 - In a row, `.pk-list-label` is the text, `.pk-list-icon` the icon, `.pk-list-trailing` what is at its right end.

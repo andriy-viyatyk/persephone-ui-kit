@@ -98,20 +98,17 @@ export class DualCalendar<OpenEnded extends boolean = false> extends CalendarBas
 
     protected override onUpdate(changes: Partial<DualCalendarProps<OpenEnded>>): void {
         super.onUpdate(changes);
-        if (changes.months === undefined && "value" in changes) this.props.months = undefined; // the value is newer
+        if (!this.isGiven("months") && "value" in changes) this.props.months = undefined; // the value is newer
     }
 
-    protected override followProps(
-        changes: Partial<DualCalendarProps<OpenEnded>>,
-        before: DualCalendarProps<OpenEnded>,
-        isOtherValue: boolean,
-    ): void {
+    protected override followProps(before: DualCalendarProps<OpenEnded>, isOtherValue: boolean): void {
         const { range, shown, props } = this;
         const isCleared = range === null && before.value != null;
         if (isOtherValue || isCleared || !props.openEnded !== !before.openEnded) this.ends = endsOf(range);
         const isInView = range !== null && [range.from, range.to].every((date) => date === null || shown.includes(monthOf(date)));
         const isOutside = !shown.some((month) => hasDays(month, props));
-        if (changes.months || isOutside || (isOtherValue && !isInView)) this.shown = this.monthsToShow();
+        const areOtherMonths = props.months !== undefined && props.months.join() !== before.months?.join();
+        if (areOtherMonths || isOutside || (isOtherValue && !isInView)) this.shown = this.monthsToShow();
     }
 
     // Months
@@ -148,6 +145,7 @@ export class DualCalendar<OpenEnded extends boolean = false> extends CalendarBas
     private goByUser(months: TwoMonths): void {
         if (months.join() === this.shown.join()) return;
         this.shown = months;
+        this.props.months = [...months];
         this.show();
         this.props.onMonthsChange?.([...months]);
     }

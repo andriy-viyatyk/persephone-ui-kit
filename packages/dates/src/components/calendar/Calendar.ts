@@ -97,17 +97,14 @@ export class Calendar<Selection extends CalendarSelection = "day"> extends Calen
 
     protected override onUpdate(changes: Partial<CalendarProps<Selection>>): void {
         super.onUpdate(changes);
-        if (changes.month === undefined && "value" in changes) this.props.month = undefined; // the value is newer
+        if (!this.isGiven("month") && "value" in changes) this.props.month = undefined; // the value is newer
     }
 
-    protected override followProps(
-        changes: Partial<CalendarProps<Selection>>,
-        before: CalendarProps<Selection>,
-        isOtherValue: boolean,
-    ): void {
+    protected override followProps(before: CalendarProps<Selection>, isOtherValue: boolean): void {
         const { props, range, shownMonth } = this;
         const isInView = range !== null && monthOf(range.from!) <= shownMonth && monthOf(range.to!) >= shownMonth;
-        if (changes.month !== undefined || (isOtherValue && !isInView)) return this.setMonth(this.monthToShow());
+        const isOtherMonth = props.month !== undefined && props.month !== before.month;
+        if (isOtherMonth || (isOtherValue && !isInView)) return this.setMonth(this.monthToShow());
         const { min, max, scrollable, weekStart } = props;
         const isSame = min === before.min && max === before.max && scrollable === before.scrollable && weekStart === before.weekStart;
         if (!isSame) this.setMonth(monthInside(shownMonth, props));
@@ -132,7 +129,7 @@ export class Calendar<Selection extends CalendarSelection = "day"> extends Calen
 
     private goByUser(month: string): void {
         const isOther = month !== this.shownMonth;
-        this.shownMonth = month;
+        this.shownMonth = this.props.month = month;
         const top = this.weekOf(`${month}-01`);
         if (this.props.scrollable && top !== this.motion.goal) this.motion.go(top);
         if (!isOther) return;
@@ -250,6 +247,7 @@ export class Calendar<Selection extends CalendarSelection = "day"> extends Calen
         const month = isByUser ? this.monthInView() : this.shownMonth;
         const isOther = month !== this.shownMonth;
         this.shownMonth = month;
+        if (isOther) this.props.month = month;
         if (isOther) this.show();
         else {
             this.beginPaint();
