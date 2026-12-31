@@ -5,6 +5,12 @@ with the same title (`git log --grep "<title>"`).
 
 ## 2026-12-31
 
+### The frame: hooks for Persephone
+- Found while Persephone's side panels, splitters, toolbars and browser tabs moved over. The splitter finds its container and the panels beside it through wrappers without a box;
+  the tab list says which tab an event is about.
+- The page about building a page had the splitter in a container without a gap.
+- 2,596 unit tests; splitters, side panels and tabs were tried by mouse and keyboard in Persephone.
+
 ### Lists: hooks for Persephone
 - Found while Persephone's lists, selects, breadcrumbs, path, tags and date fields moved over. A list says which item an event is about (`itemOf`), an item's
   tooltip may be made when it is shown, `pick` of a class that extends a list gets the event, a breadcrumb takes several separators.

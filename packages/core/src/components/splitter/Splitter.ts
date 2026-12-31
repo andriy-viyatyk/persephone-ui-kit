@@ -86,8 +86,8 @@ export class Splitter extends View<SplitterProps> {
 
     private look(): Surroundings | undefined {
         const { root } = this;
-        const container = root.parentElement;
-        const [before, after] = [root.previousElementSibling, root.nextElementSibling];
+        const container = boxAround(root);
+        const [before, after] = [neighbourOf(root, "before"), neighbourOf(root, "after")];
         const [target, other] = this.props.resizes === "after" ? [after, before] : [before, after];
         if (!container || !(target instanceof HTMLElement) || !isSeen(root) || !isSeen(target)) return undefined;
         return {
@@ -243,6 +243,27 @@ export class Splitter extends View<SplitterProps> {
         event.preventDefault();
         if (event.key !== "Enter") this.changed(before);
     }
+}
+
+/** A wrapper with `display: contents` has no box: what is in it lies in the container around it. */
+function isWrapper(element: Element | null): boolean {
+    return element !== null && getComputedStyle(element).display === "contents";
+}
+
+function boxAround(element: Element): HTMLElement | null {
+    let around = element.parentElement;
+    while (around && isWrapper(around)) around = around.parentElement;
+    return around;
+}
+
+/** What lies beside it, also when one of the two is in a wrapper. */
+function neighbourOf(element: Element, side: "before" | "after"): Element | null {
+    const next = side === "before" ? "previousElementSibling" : "nextElementSibling";
+    let start: Element = element;
+    while (!start[next] && start.parentElement && isWrapper(start.parentElement)) start = start.parentElement;
+    let found = start[next];
+    while (found && isWrapper(found)) found = side === "before" ? found.lastElementChild : found.firstElementChild;
+    return found;
 }
 
 function isSeen(element: HTMLElement): boolean {

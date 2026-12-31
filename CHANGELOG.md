@@ -30,4 +30,7 @@ What changes for who uses the kit: a board, a page, Persephone. Newest first, by
 - **Breaking** for a class that extends a list: `pick(index, event)` gets the event instead of whether Shift was held.
 - Breadcrumb: `separator` may be several.
 
+- Splitter: it also works when it, or one of the two panels, is in a wrapper with `display: contents`.
+- Tab list: `itemOf(event)`, as in the list.
+
 This is the first version that can be copied. Changes before it aren't listed.

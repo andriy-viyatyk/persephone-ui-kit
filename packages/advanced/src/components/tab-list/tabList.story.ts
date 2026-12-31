@@ -33,6 +33,7 @@ export const tabList: Story = {
         { name: "menu(item)", description: "Returns the items of the context menu. item is undefined below the tabs." },
         { name: "direction", description: "“right”, or “left”: where a narrow tab grows." },
         { name: "label", description: "The name for a screen reader, or the element with it." },
+        { name: "itemOf(event)", description: "The tab that an event in the list is about, for what the list doesn't do itself; undefined below the tabs." },
         { name: "update({ … }), dispose()", description: "Changes the options that are given; ends it." },
         { name: "Keys", description: "Up, Down, Home and End select, Delete closes, Ctrl+Up and Ctrl+Down move the tab. Tab goes to the buttons of the selected tab." },
     ],

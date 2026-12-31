@@ -71,6 +71,11 @@ export class TabList extends View<TabListProps> {
         return this.props.items ?? [];
     }
 
+    /** The tab that an event in the list is about; `undefined` for the empty place and the button for a new tab. */
+    itemOf(event: Event): TabItem | undefined {
+        return this.viewAt(event.target)?.item;
+    }
+
     override dispose(): void {
         super.dispose();
         for (const view of this.views) view.flyout.dispose();

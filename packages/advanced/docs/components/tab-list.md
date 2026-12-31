@@ -36,6 +36,7 @@ summary: "Tabs below each other, for pages that the user opens, closes and moves
 - `menu(item)`: Returns the items of the context menu. item is undefined below the tabs.
 - `direction`: “right”, or “left”: where a narrow tab grows.
 - `label`: The name for a screen reader, or the element with it.
+- `itemOf(event)`: The tab that an event in the list is about, for what the list doesn't do itself; undefined below the tabs.
 - `update({ … }), dispose()`: Changes the options that are given; ends it.
 - `Keys`: Up, Down, Home and End select, Delete closes, Ctrl+Up and Ctrl+Down move the tab. Tab goes to the buttons of the selected tab.
 
@@ -46,6 +47,7 @@ class TabList {
     constructor(props?: TabListProps);
     readonly value: TabItem["value"] | undefined;
     readonly items: TabItem[];
+    itemOf(event: Event): TabItem | undefined;
 }
 
 interface TabListProps {

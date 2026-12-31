@@ -32,7 +32,7 @@ html, body { height: 100%; margin: 0; }
 ```
 
 - **`min-height: 0` and `min-width: 0`** on everything that takes the room that is left. Without them a list or a grid makes the page higher instead of scrolling.
-- A [Splitter](components/splitter.md) between two panels makes the width adjustable. It lies in the gap: the container then has no `gap`.
+- A [Splitter](components/splitter.md) between two panels makes the width adjustable. It lies in the `gap` of the container and doesn't make it larger.
 - A list, tree or grid lies in a `pk-panel-body` with `data-flush`, or right in the panel in an element with `flex: 1; min-height: 0`.
 - Several lists in a sidebar: [PanelStack](components/panel-stack.md). More tools in little room: a [Toolbar](components/toolbar.md) with `data-size="small"`.
 
@@ -112,7 +112,7 @@ A list, details with tags and actions, and a grid. It needs `av-grid` too.
 ```html
 <style>
     .stations { height: 560px; }
-    .stations-columns { display: flex; flex: 1; min-height: 0; }
+    .stations-columns { display: flex; flex: 1; gap: var(--pk-gap-panels); min-height: 0; }
     .stations-list { width: 240px; }
     .stations-details { flex: 1; min-width: 0; }
     .stations-grid { flex: 1; min-height: 0; }
