@@ -5,6 +5,11 @@ with the same title (`git log --grep "<title>"`).
 
 ## 2026-12-31
 
+### core is divided into core, dates and advanced
+- `dates` and `advanced` use only what `core` exports; `extending.md` tells agents how to make components of their own.
+- `SegmentedControl` is new in `core`. The files for boards: `core.js` has 139 KB instead of 256.
+- 2,594 unit tests; pictures of all 52 pages of the storybook compared, before and after, in two themes. Not tested: a real board.
+
 ### The files for boards
 - `npm run build:board` writes minified files that a board copies into its folder. They import each other by path, so no import map is needed.
 - `VERSION.txt` with the commit, licenses, and `CHANGELOG.md` for who updates a copy. `packages/core/docs/board.md` for agents, with a small board.

@@ -1,4 +1,4 @@
-import { DateRangeInput, DualCalendar, type DatePreset, type OpenDateRange } from "@persephone-ui/core";
+import { DateRangeInput, DualCalendar, type DatePreset, type OpenDateRange } from "@persephone-ui/dates";
 import { isCommandKey, isImeKey } from "../core/keys.js";
 import { daysOf } from "../filterPresets.js";
 import type { FilterPeriod } from "../types.js";

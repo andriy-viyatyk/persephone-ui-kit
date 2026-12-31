@@ -3,8 +3,10 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import * as advanced from "@persephone-ui/advanced";
 import * as grid from "@persephone-ui/av-grid";
 import * as core from "@persephone-ui/core";
+import * as dates from "@persephone-ui/dates";
 import * as viewer from "@persephone-ui/markdown-viewer";
 import * as engine from "@persephone-ui/render-grid";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
@@ -26,6 +28,8 @@ describe("the files for boards", () => {
     test.for([
         ["render-grid", engine],
         ["core", core],
+        ["dates", dates],
+        ["advanced", advanced],
         ["av-grid", grid],
         ["markdown-viewer", viewer],
     ] as const)("%s.js has the same exports as the package", async ([name, source]) => {
@@ -35,7 +39,7 @@ describe("the files for boards", () => {
 
     test("each file says what it is", () => {
         const files = readdirSync(folder).filter((file) => /\.(js|css)$/.test(file));
-        expect(files).toHaveLength(7);
+        expect(files).toHaveLength(11);
         for (const file of files) expect(read(file).split("\n")[0]).toMatch(/^\/\*! Persephone UI kit: [\w-]+ \d+\.\d+\.\d+, [0-9a-f]{7}( and changes)?, MIT \*\/$/);
         expect(read("VERSION.txt")).toMatch(/^Commit: [0-9a-f]{40}/m);
     });

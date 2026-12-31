@@ -8,7 +8,9 @@
         "paths": {
             "@persephone-ui/render-grid": ["./packages/render-grid/src/index.ts"],
             "@persephone-ui/av-grid": ["./packages/av-grid/src/index.ts"],
-            "@persephone-ui/core": ["./packages/core/dist/index.d.ts"]
+            "@persephone-ui/core": ["./packages/core/dist/index.d.ts"],
+            "@persephone-ui/dates": ["./packages/dates/dist/index.d.ts"],
+            "@persephone-ui/advanced": ["./packages/advanced/dist/index.d.ts"]
         },
         "noUncheckedIndexedAccess": false
     },

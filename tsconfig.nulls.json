@@ -11,10 +11,12 @@
         "paths": {
             "@persephone-ui/render-grid": ["./packages/render-grid/src/index.ts"],
             "@persephone-ui/core": ["./packages/core/src/index.ts"],
+            "@persephone-ui/dates": ["./packages/dates/src/index.ts"],
+            "@persephone-ui/advanced": ["./packages/advanced/src/index.ts"],
             "@persephone-ui/av-grid": ["./packages/av-grid/src/index.ts"],
             "@persephone-ui/markdown-viewer": ["./packages/markdown-viewer/src/index.ts"]
         }
     },
     "include": [],
-    "files": ["packages/av-grid/src/index.ts", "packages/markdown-viewer/src/index.ts"]
+    "files": ["packages/dates/src/index.ts", "packages/advanced/src/index.ts", "packages/av-grid/src/index.ts", "packages/markdown-viewer/src/index.ts"]
 }

@@ -1,4 +1,4 @@
-import { dateDefaults } from "@persephone-ui/core";
+import { dateDefaults } from "@persephone-ui/dates";
 import { afterEach, describe, expect, it } from "vitest";
 import { conditionText, readCondition } from "./filterCondition.js";
 import { FILTER_OPS, inputOf, isNegative } from "./filterOps.js";

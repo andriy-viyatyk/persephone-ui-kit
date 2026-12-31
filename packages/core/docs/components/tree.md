@@ -111,15 +111,13 @@ interface Drop<Item extends ListItem> {
 
 function moveItem<Item extends Movable>(items: Item[], { item, target, place }: Pick<Drop<Item & ListItem>, "item" | "target" | "place">): Item[];
 
-type RowAlign = "top" | "center" | "bottom" | "nearest";
-
 interface Movable {
     value: string | number;
     items?: Movable[];
 }
 ```
 
-Elsewhere: `ListItem` in [List](list.md), `MenuItem` in [Menu](menu.md).
+Elsewhere: `ListItem` in [List](list.md), `MenuItem` in [Menu](menu.md), `RowAlign` in [List](list.md).
 
 ## Examples
 

@@ -92,7 +92,7 @@ root.querySelector("button").onclick = () => check() && save();
 ```
 
 - A form in a [dialog](components/dialog.md): the main button is one of `buttons`, and its `onClick` returns `false` while something is wrong. Make a new dialog for each time, or empty the fields yourself.
-- A number: `<input class="pk-input" inputmode="decimal">`, and check it. `calculate(text)` reads "1200*1.2" too. [Number range](components/number-range.md) is only for filters.
+- A number: `<input class="pk-input" inputmode="decimal">`, and check it. `calculate(text)` of [advanced](../../advanced/docs/index.md#sums) reads "1200*1.2" too. [Number range](../../advanced/docs/components/number-range.md) is only for filters.
 - Yes or no: a [checkbox](components/checkbox.md) in a form with “Save”, a [switch](components/switch.md) for what works at once.
 
 ## What happens meanwhile

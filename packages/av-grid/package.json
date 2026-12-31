@@ -14,7 +14,9 @@
     },
     "files": ["dist", "docs"],
     "dependencies": {
+        "@persephone-ui/advanced": "0.1.0",
         "@persephone-ui/core": "0.1.0",
+        "@persephone-ui/dates": "0.1.0",
         "@persephone-ui/render-grid": "0.1.0"
     },
     "scripts": {

@@ -46,7 +46,7 @@ The order is a proposal: the user names the next component. The names in bracket
 - [x] `av-grid` is copied and becomes `@persephone-ui/av-grid`, which uses `core`. With it `render-grid` gets its tests back
       and is changed here, and its two bugs are repaired. Its steps: [`tasks/av-grid.md`](tasks/av-grid.md)
 - [ ] The old packages `av-grid` and `av-render-grid` are deprecated, when the new ones are published
-- [x] Minimap (`Minimap`), a component of `core` for any long content, for example a report
+- [x] Minimap (`Minimap`), a component of `advanced` for any long content, for example a report
 - [x] `markdown-viewer`, for boards and Persephone. Its steps: [`tasks/markdown-viewer.md`](tasks/markdown-viewer.md)
 
 ## 4. Persephone
@@ -54,8 +54,9 @@ The order is a proposal: the user names the next component. The names in bracket
 Its steps: [`tasks/persephone.md`](tasks/persephone.md)
 
 - [x] The repository is public
-- [ ] Persephone gets the kit as a submodule
-- [ ] Persephone moves over, component by component, behind its existing `uikit` views
+- [x] Persephone gets the kit as a submodule
+- [x] `core` is divided into `core`, `dates` and `advanced`, before Persephone uses more of it
+- [ ] Persephone moves over, component by component; its own `uikit` components are dropped
 
 ## 5. Boards, after Persephone
 

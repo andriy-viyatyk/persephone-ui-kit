@@ -5,7 +5,7 @@ summary: "One viewer for each message, an answer that arrives in pieces, scrolli
 
 # A chat
 
-One compact viewer for each message, all with the same options. One [find bar](../../core/docs/components/find-bar.md) for the element with all messages.
+One compact viewer for each message, all with the same options. One [find bar](../../advanced/docs/components/find-bar.md) of `@persephone-ui/advanced` for the element with all messages.
 
 ```html
 <section class="pk-panel" style="height: 420px">

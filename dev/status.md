@@ -9,7 +9,7 @@ Read this first. It says where the work stands today; keep it to one screen.
 Persephone moves over: its epic is `doc/epics/EPIC-293.md` in the branch `ui-kit` of Persephone. The submodule, the button and the icon
 button are done and approved. What Persephone misses goes through [`docs/principles.md`](../docs/principles.md) first.
 
-`core` is divided into `core`, `advanced` and `dates` before that goes on: [`tasks/packages.md`](tasks/packages.md).
+Now: the small controls (checkbox, radio, switch, slider, segmented control, tag, dot, spinner, progress bar, input, textarea, label).
 
 ## Waiting for the user
 
@@ -19,6 +19,6 @@ button are done and approved. What Persephone misses goes through [`docs/princip
 
 ## Next
 
-1. The small controls in Persephone. The order is in [`tasks/persephone.md`](tasks/persephone.md).
+1. What lies above the page in Persephone: popover, menu, tooltip, dialog and the others. The order is in [`tasks/persephone.md`](tasks/persephone.md).
 
 Boards come after Persephone: [plan](plan.md), section 5.

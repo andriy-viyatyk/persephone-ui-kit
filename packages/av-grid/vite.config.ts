@@ -11,7 +11,7 @@ export default defineConfig({
         cssCodeSplit: true, // otherwise a stylesheet can't be an entry
         lib: { entry: { index: at("./src/index.ts"), "av-grid": at("./src/index.css") }, formats: ["es"] },
         rolldownOptions: {
-            external: ["@persephone-ui/render-grid", "@persephone-ui/core"],
+            external: [/^@persephone-ui\//],
             output: { assetFileNames: "[name][extname]" },
         },
     },

@@ -1,0 +1,16 @@
+{
+    "extends": "../../tsconfig.json",
+    "compilerOptions": {
+        "rootDir": "src",
+        "outDir": "dist",
+        "incremental": true,
+        "tsBuildInfoFile": "dist/.tsbuildinfo",
+        "declaration": true,
+        "noEmit": false,
+        "emitDeclarationOnly": true,
+        "types": [],
+        "paths": { "@persephone-ui/core": ["../core/dist/index.d.ts"] }
+    },
+    "include": ["src"],
+    "exclude": ["src/stories.ts", "src/**/*.story.ts", "src/**/*.test.ts"]
+}

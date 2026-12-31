@@ -57,7 +57,7 @@ A filter is a condition, `{ op: "contains", text }`, whatever its column holds:
 - `filterPresets.ts` has the periods for dates, such as "Last month", and reads those of a column. A stored period is worked out
   anew from the day of today each time the rows are filtered.
 - `view/ConditionFilter.ts` is the popover: the line with the condition, and a part for each kind of input. `ValuesPart.ts` is
-  the list, `DatesPart.ts` a date field with two months below it; numbers are the `NumberRange` of `core`. What is stored must come back
+  the list, `DatesPart.ts` a date field with two months below it; numbers are the `NumberRange` of `advanced`. What is stored must come back
   from the popover unchanged; `ConditionFilter.test.ts` asks this of every condition.
 - A filter of the page's own (`filter` of a column) has none of this: its value is its own (`OwnFilter.ts`).
 

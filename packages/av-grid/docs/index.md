@@ -10,6 +10,8 @@ A table for 100,000 rows and more, in plain TypeScript, in the look of the kit. 
 
 ```js
 import "@persephone-ui/core/core.css";
+import "@persephone-ui/dates/dates.css"; // the filters use both
+import "@persephone-ui/advanced/advanced.css";
 import "@persephone-ui/av-grid/av-grid.css";
 import { startTooltips } from "@persephone-ui/core";
 import { AVGrid } from "@persephone-ui/av-grid";

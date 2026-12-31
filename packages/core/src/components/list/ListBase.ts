@@ -87,6 +87,7 @@ export abstract class ListBase<Item extends ListItem, Props extends ListBaseProp
     private readonly drag = new RowDrag<Item>(this, {
         props: () => this.props,
         rowAt: (target) => (target instanceof Node && this.head.contains(target) ? undefined : this.rowOf(target)),
+        rowElement: (target) => target.closest(".pk-list-row")!,
         itemAt: (index) => this.shown[index],
         lastRow: () => this.shown.length - 1,
         spotAt: (index, place, x) => this.spotAt(index, place, x),

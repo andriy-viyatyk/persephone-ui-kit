@@ -1,5 +1,5 @@
 /** The ready values of a filter: those of the column, and the periods that every column with dates has. */
-import { addDays, addMonths, today, type OpenDateRange } from "@persephone-ui/core";
+import { addDays, addMonths, today, type OpenDateRange } from "@persephone-ui/dates";
 import { describe, fail } from "./errors.js";
 import { gridTexts } from "./texts.js";
 import type { Column, FilterPeriod, FilterPreset, FilterValuesPreset } from "./types.js";

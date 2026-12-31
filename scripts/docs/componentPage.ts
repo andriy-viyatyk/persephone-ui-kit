@@ -4,8 +4,16 @@ import type { Types } from "./types.js";
 /** They mean the same in every component; the index describes them. */
 export const COMMON = ["label", "size", "disabled", "readOnly", "invalid", "focus", "isOpen", "open", "close", "x", "y"];
 
-/** The reference of a component, made from its story and its types. `homes`: the page of every other type, by name. */
-export function componentPage(story: Story, types: Types, homes: Map<string, Story>): string {
+/** The page on which a type is described. */
+export interface Home {
+    story: Story;
+    /** The folder of its package. */
+    folder: string;
+}
+
+/** The reference of a component, made from its story and its types. `homes`: the page of every type of all packages, by name. */
+export function componentPage(story: Story, folder: string, types: Types, homes: Map<string, Home>): string {
+    const linkTo = (home: Home) => (home.folder === folder ? "" : `../../../${home.folder}/docs/components/`) + `${home.story.id}.md`;
     const own = story.exports ?? [];
     const code = [...own.map((name) => types.print(name, (member) => !isDescribed(story, member))), ...types.printMissing(own)];
     const others = [...homes].filter(([name]) => !own.includes(name) && code.some((one) => new RegExp(`\\b${name}\\b`).test(one)));
@@ -17,7 +25,7 @@ export function componentPage(story: Story, types: Types, homes: Map<string, Sto
         "",
         `# ${story.name}`,
         "",
-        own.length ? `\`import { ${own.filter((name) => !/^(interface|type) /.test(types.print(name))).join(", ")} } from "@persephone-ui/core";\`` : "No script: classes on native elements.",
+        own.length ? `\`import { ${own.filter((name) => !/^(interface|type) /.test(types.print(name))).join(", ")} } from "@persephone-ui/${folder}";\`` : "No script: classes on native elements.",
         "",
         "## Rules",
         "",
@@ -27,7 +35,7 @@ export function componentPage(story: Story, types: Types, homes: Map<string, Sto
         "",
         ...story.api.map(({ name, description }) => `- \`${name}\`: ${inline(description)}`),
         ...(code.length ? ["", "## Types", "", "```ts", code.join("\n\n"), "```"] : []),
-        ...(others.length ? ["", `Elsewhere: ${others.map(([name, home]) => `\`${name}\` in [${home.name}](${home.id}.md)`).join(", ")}.`] : []),
+        ...(others.length ? ["", `Elsewhere: ${others.map(([name, home]) => `\`${name}\` in [${home.story.name}](${linkTo(home)})`).join(", ")}.`] : []),
         "",
         "## Examples",
         ...story.examples.flatMap(example),

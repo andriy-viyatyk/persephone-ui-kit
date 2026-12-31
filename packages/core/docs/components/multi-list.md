@@ -70,11 +70,9 @@ interface MultiListItem {
     disabled?: boolean;
     section?: boolean; // A heading above the items that follow. It can't be chosen.
 }
-
-type RowAlign = "top" | "center" | "bottom" | "nearest";
 ```
 
-Elsewhere: `moveItem` in [List](list.md), `Drop` in [List](list.md), `MenuItem` in [Menu](menu.md).
+Elsewhere: `moveItem` in [List](list.md), `Drop` in [List](list.md), `MenuItem` in [Menu](menu.md), `RowAlign` in [List](list.md).
 
 ## Examples
 

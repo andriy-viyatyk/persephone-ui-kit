@@ -1,11 +1,13 @@
 // @vitest-environment happy-dom
 import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
+import * as advanced from "@persephone-ui/advanced";
 import * as grid from "@persephone-ui/av-grid";
 import * as core from "@persephone-ui/core";
+import * as dates from "@persephone-ui/dates";
 import * as viewer from "@persephone-ui/markdown-viewer";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { examplesIn, pagesIn, proseOf, read, ROOTS, runExample } from "./examples.js";
+import { ADVANCED, CORE, DATES, examplesIn, GRID, pagesIn, proseOf, read, ROOTS, runExample, VIEWER } from "./examples.js";
 
 // Whether the pages for agents are right: every link leads somewhere, every example runs, and nothing is left out.
 // The examples of the Markdown viewer run in viewerPages.test.ts.
@@ -44,21 +46,24 @@ describe("nothing is left out", () => {
     const variablesOf = (css: string) => [...new Set([...css.matchAll(/^\s*(--pk-[\w-]+):/gm)].map(([, name]) => name!))];
 
     test("exports", () => {
-        expect(missingIn(ROOTS[0]!, Object.keys(core))).toEqual([]);
-        expect(missingIn(ROOTS[1]!, Object.keys(grid))).toEqual([]);
-        expect(missingIn(ROOTS[2]!, Object.keys(viewer))).toEqual([]);
+        expect(missingIn(CORE, Object.keys(core))).toEqual([]);
+        expect(missingIn(DATES, Object.keys(dates))).toEqual([]);
+        expect(missingIn(ADVANCED, Object.keys(advanced))).toEqual([]);
+        expect(missingIn(GRID, Object.keys(grid))).toEqual([]);
+        expect(missingIn(VIEWER, Object.keys(viewer))).toEqual([]);
     });
     test("variables", () => {
-        expect(missingIn(ROOTS[0]!, variablesOf(read("packages/core/src/theme/theme.css")))).toEqual([]);
-        expect(missingIn(ROOTS[1]!, variablesOf(read("packages/av-grid/src/grid.css")).filter((name) => name.startsWith("--pk-grid-")))).toEqual([]);
+        expect(missingIn(CORE, variablesOf(read("packages/core/src/theme/theme.css")))).toEqual([]);
+        expect(missingIn(ADVANCED, variablesOf(read("packages/advanced/src/components/minimap/minimap.css")))).toEqual([]);
+        expect(missingIn(GRID, variablesOf(read("packages/av-grid/src/grid.css")).filter((name) => name.startsWith("--pk-grid-")))).toEqual([]);
         const styles = read("packages/markdown-viewer/src/markdown.css") + read("packages/markdown-viewer/src/code.css");
         const used = [...new Set([...styles.matchAll(/--pk-(?:markdown|code)-[a-z]+/g)].map(([name]) => name))];
         expect(used.length).toBeGreaterThan(7);
-        expect(missingIn(ROOTS[2]!, used)).toEqual([]);
+        expect(missingIn(VIEWER, used)).toEqual([]);
     });
     test("options and columns of the grid are in a page with an example, not only in api.md", () => {
-        const written = pages.filter((page) => page.startsWith(ROOTS[1]!) && !/\/api/.test(page)).map(read).join("\n");
-        const api = read(`${ROOTS[1]}/api.md`);
+        const written = pages.filter((page) => page.startsWith(GRID) && !/\/api/.test(page)).map(read).join("\n");
+        const api = read(`${GRID}/api.md`);
         const names = [...api.matchAll(/^ {4}(?:static |readonly )*(\w+)\??(?:<[^(]*>)?[:(]/gm)].map(([, name]) => name!);
         // Rarely needed, or said by their name.
         const enough = ["overscanRow", "overscanColumn", "className", "addRowLabel", "version", "model", "render", "onColumnResize", "addRow", "addColumns", "addColumn", "deleteColumns", "deleteSelectedRows", "getSearchString", "setSearchString", "isFiltered", "getFilterBar", "isDestroyed"];
@@ -66,9 +71,9 @@ describe("nothing is left out", () => {
         expect(names.filter((name) => !enough.includes(name) && !new RegExp(`\\b${name}\\b`).test(written))).toEqual([]);
     });
     test("options of the Markdown viewer are in an example, not only in api.md", () => {
-        const props = /interface MarkdownViewerProps \{\n([\s\S]*?)\n\}/.exec(read(`${ROOTS[2]}/api.md`))![1]!;
+        const props = /interface MarkdownViewerProps \{\n([\s\S]*?)\n\}/.exec(read(`${VIEWER}/api.md`))![1]!;
         const names = [...props.matchAll(/^ {4}(\w+)\??:/gm)].map(([, name]) => name!);
-        const code = examplesIn(pagesIn(ROOTS[2])).map((example) => example.code).join("\n");
+        const code = examplesIn(pagesIn(VIEWER)).map((example) => example.code).join("\n");
         expect(names.length).toBeGreaterThan(7);
         expect(names.filter((name) => !new RegExp(`\\b${name}\\b`).test(code))).toEqual([]);
     });
@@ -88,22 +93,22 @@ describe("examples", () => {
         }));
 
     let warnings: string[];
-    const defaults = { ...core.dateDefaults };
-    const texts = { ...core.texts };
+    const defaults = { ...dates.dateDefaults };
+    const texts = [core.texts, dates.dateTexts, advanced.advancedTexts].map((own) => ({ own, before: { ...own } }));
     beforeEach(() => {
         warnings = [];
         for (const type of ["warn", "error"] as const) vi.spyOn(console, type).mockImplementation((...args) => void warnings.push(args.join(" ")));
         vi.spyOn(console, "log").mockImplementation(() => {});
     });
     afterEach(() => {
-        Object.assign(core.dateDefaults, defaults);
-        Object.assign(core.texts, texts);
+        Object.assign(dates.dateDefaults, defaults);
+        for (const { own, before } of texts) Object.assign(own, before);
         document.body.replaceChildren();
         vi.restoreAllMocks();
     });
 
     // An example that asks for places needs a real layout, which there is none of here.
-    test.for(examplesIn([...pagesIn(ROOTS[0]), ...pagesIn(ROOTS[1])]).filter(({ code }) => !code.includes("getBoundingClientRect")))("$name", async ({ html, code }) => {
+    test.for(examplesIn([CORE, DATES, ADVANCED, GRID].flatMap(pagesIn)).filter(({ code }) => !code.includes("getBoundingClientRect")))("$name", async ({ html, code }) => {
         const root = document.createElement("div");
         root.innerHTML = html.replace(/<script[\s\S]*?<\/script>/g, ""); // the example is its script
         const [element, other, toolbar] = [0, 1, 2].map(() => document.createElement("div"));
@@ -122,6 +127,8 @@ describe("examples", () => {
         const ask = code.includes('ask("/') || code.includes("ask(`/") ? server : core.ask;
         const scope = {
             ...grid,
+            ...dates,
+            ...advanced,
             ...core,
             ask,
             root,

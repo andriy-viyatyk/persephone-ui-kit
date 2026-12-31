@@ -5,7 +5,7 @@ summary: "A document or a report with its contents beside it, search and a minim
 
 # A long document
 
-The contents on the left, the text with a [find bar](../../core/docs/components/find-bar.md) and a [minimap](../../core/docs/components/minimap.md) on the right. Take only what the
+The contents on the left, the text with a [find bar](../../advanced/docs/components/find-bar.md) and a [minimap](../../advanced/docs/components/minimap.md) on the right, both of `@persephone-ui/advanced`. Take only what the
 length of the text needs: below three screens the scrollbar is enough.
 
 ```html

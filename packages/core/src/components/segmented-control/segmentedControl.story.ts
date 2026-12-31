@@ -10,11 +10,17 @@ export const segmentedControl: Story = {
         "One is always chosen. For a single thing that is on or off take a button with aria-pressed.",
         "All inputs of one control have the same name, and no other control on the page has it: the browser needs it for the arrow keys.",
         "An icon alone needs a title on the <label> and an aria-label on the <input>.",
+        "When a script makes it anyway, take the class SegmentedControl: it draws the same HTML and takes care of the name.",
     ],
+    exports: ["SegmentedControl", "SegmentedControlProps", "Segment"],
+    apiTitle: "Classes, options and members",
     api: [
         { name: "pk-segments", description: "On the element around the choices, with role=\"radiogroup\" and an aria-label. In it one <label> with a radio <input> for each choice." },
         { name: 'data-size="small"', description: "24 px high instead of 26." },
         { name: "checked, disabled", description: "On the <input>, as in HTML. The event change says that another one was chosen." },
+        { name: "items", description: "Of the class: the choices, each with value, label, icon, tooltip and disabled. Without a label the tooltip is its name." },
+        { name: "value", description: "Of the class: the chosen one, or null. control.value is always the current one." },
+        { name: "onChange(value, event)", description: "Of the class: the user has chosen another one. Not called after update." },
     ],
     examples: [
         {
@@ -54,6 +60,22 @@ export const segmentedControl: Story = {
 root.querySelector(".pk-segments").addEventListener("change", (event) => {
     root.querySelector("output").textContent = event.target.value;
 });`,
+        },
+        {
+            title: "Made by a script",
+            html: `<output>Preview</output>`,
+            script: `
+const view = new SegmentedControl({
+    label: "View",
+    value: "preview",
+    items: [
+        { value: "text", label: "Text" },
+        { value: "preview", label: "Preview" },
+        { value: "tree", icon: "tree-expanded", tooltip: "Tree" },
+    ],
+    onChange: (value) => (root.querySelector("output").textContent = value),
+});
+root.prepend(view.mount());`,
         },
         {
             title: "Small and disabled",

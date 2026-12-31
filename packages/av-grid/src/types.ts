@@ -18,7 +18,8 @@
  * `React.MouseEvent` / `React.DragEvent` handler types (replaced with DOM events).
  */
 
-import type { IconName, MenuItem as KitMenuItem, OpenDateRange } from "@persephone-ui/core";
+import type { IconName, MenuItem as KitMenuItem } from "@persephone-ui/core";
+import type { OpenDateRange } from "@persephone-ui/dates";
 import type { GridSelection, SelectedCount } from "./model/FocusModel.js";
 import type { Percent, RenderCellParams } from "@persephone-ui/render-grid";
 

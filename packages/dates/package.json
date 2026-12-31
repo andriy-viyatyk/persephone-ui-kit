@@ -1,0 +1,23 @@
+{
+    "name": "@persephone-ui/dates",
+    "version": "0.1.0",
+    "private": true,
+    "description": "Fields and calendars for dates, ranges of dates and times, and functions for dates as texts, in the style of Persephone. Plain TypeScript and CSS, no framework, no third-party dependency.",
+    "license": "MIT",
+    "type": "module",
+    "sideEffects": ["*.css"],
+    "types": "./dist/index.d.ts",
+    "exports": {
+        ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" },
+        "./dates.css": "./dist/dates.css",
+        "./package.json": "./package.json"
+    },
+    "files": ["dist", "docs"],
+    "dependencies": {
+        "@persephone-ui/core": "0.1.0"
+    },
+    "scripts": {
+        "types": "tsc -p tsconfig.build.json",
+        "build": "vite build && npm run types"
+    }
+}

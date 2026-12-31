@@ -5,7 +5,7 @@ summary: "One of two to five short choices, all of them in view: a view, a mode,
 
 # Segmented control
 
-No script: classes on native elements.
+`import { SegmentedControl } from "@persephone-ui/core";`
 
 ## Rules
 
@@ -14,12 +14,43 @@ No script: classes on native elements.
 - One is always chosen. For a single thing that is on or off take a button with aria-pressed.
 - All inputs of one control have the same name, and no other control on the page has it: the browser needs it for the arrow keys.
 - An icon alone needs a title on the `<label>` and an aria-label on the `<input>`.
+- When a script makes it anyway, take the class SegmentedControl: it draws the same HTML and takes care of the name.
 
-## Classes and attributes
+## Classes, options and members
 
 - `pk-segments`: On the element around the choices, with role="radiogroup" and an aria-label. In it one `<label>` with a radio `<input>` for each choice.
 - `data-size="small"`: 24 px high instead of 26.
 - `checked, disabled`: On the `<input>`, as in HTML. The event change says that another one was chosen.
+- `items`: Of the class: the choices, each with value, label, icon, tooltip and disabled. Without a label the tooltip is its name.
+- `value`: Of the class: the chosen one, or null. control.value is always the current one.
+- `onChange(value, event)`: Of the class: the user has chosen another one. Not called after update.
+
+## Types
+
+```ts
+class SegmentedControl<Value extends string = string> {
+    constructor(props?: SegmentedControlProps<Value>);
+    readonly value: Value | null;
+    focus(): void; // Goes to the chosen one, or to the first.
+}
+
+interface SegmentedControlProps<Value extends string = string> {
+    items?: Segment<Value>[];
+    value?: Value | null;
+    onChange?: (value: Value, event: Event) => void;
+    label?: HTMLElement | string;
+    size?: "small";
+    disabled?: boolean;
+}
+
+interface Segment<Value extends string = string> {
+    value: Value;
+    label?: string;
+    icon?: IconName | Element;
+    tooltip?: string;
+    disabled?: boolean;
+}
+```
 
 ## Examples
 
@@ -62,6 +93,26 @@ No script: classes on native elements.
 root.querySelector(".pk-segments").addEventListener("change", (event) => {
     root.querySelector("output").textContent = event.target.value;
 });
+```
+
+### Made by a script
+
+```html
+<output>Preview</output>
+```
+
+```js
+const view = new SegmentedControl({
+    label: "View",
+    value: "preview",
+    items: [
+        { value: "text", label: "Text" },
+        { value: "preview", label: "Preview" },
+        { value: "tree", icon: "tree-expanded", tooltip: "Tree" },
+    ],
+    onChange: (value) => (root.querySelector("output").textContent = value),
+});
+root.prepend(view.mount());
 ```
 
 ### Small and disabled

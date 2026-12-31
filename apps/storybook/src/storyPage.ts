@@ -1,9 +1,9 @@
-import * as kit from "@persephone-ui/core";
+import { icon } from "@persephone-ui/core";
 import type { Example, Story } from "@persephone-ui/core/stories";
 import { copyText, el, panel } from "./dom.js";
 
-/** `scope`: what the scripts of the examples find by name, usually the exports of the package. */
-export function storyPage(story: Story, scope: object = kit): HTMLElement {
+/** `scope`: what the scripts of the examples find by name, the exports of the packages. */
+export function storyPage(story: Story, scope: object): HTMLElement {
     return el(
         "div",
         "sb-page",
@@ -37,7 +37,7 @@ function examplePanel(example: Example, scope: object): HTMLElement {
         code.hidden = !code.hidden;
         showCode.setAttribute("aria-pressed", String(!code.hidden));
     };
-    const copy = el("button", { className: "pk-icon-button", type: "button", title: "Copy the code" }, kit.icon("copy"));
+    const copy = el("button", { className: "pk-icon-button", type: "button", title: "Copy the code" }, icon("copy"));
     copy.dataset.size = "small";
     copy.setAttribute("aria-label", "Copy the code");
     copy.onclick = () => copyText(source, copy);

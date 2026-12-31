@@ -60,14 +60,14 @@ interface PopoverProps {
 
 type Placement = Side | `${Side}-start` | `${Side}-end`;
 
+type Side = "top" | "bottom" | "left" | "right";
+
 type Anchor = Element | Point | (() => Element | undefined);
 
 interface Point {
     x: number;
     y: number;
 }
-
-type Side = "top" | "bottom" | "left" | "right";
 ```
 
 ## Examples

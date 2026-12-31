@@ -53,8 +53,8 @@ interface AskTextOptions {
     value?: string;
     placeholder?: string;
     check?: (value: string) => string | undefined;
-    text?: string;
     title: string;
+    text?: string;
     action: string;
     cancel?: string;
     icon?: IconName;

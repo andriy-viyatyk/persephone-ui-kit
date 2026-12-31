@@ -54,9 +54,9 @@ interface FlyoutProps {
     disabled?: boolean;
     onToggle?: (isExpanded: boolean) => void;
 }
-
-type Side = "top" | "bottom" | "left" | "right";
 ```
+
+Elsewhere: `Side` in [Popover](popover.md).
 
 ## Examples
 

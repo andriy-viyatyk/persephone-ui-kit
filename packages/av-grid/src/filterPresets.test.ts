@@ -1,4 +1,4 @@
-import { dateDefaults } from "@persephone-ui/core";
+import { dateDefaults } from "@persephone-ui/dates";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { daysOf, periodOf, periodsOf, validateFilterPresets, valuePresetsOf } from "./filterPresets.js";
 import type { FilterPreset } from "./types.js";

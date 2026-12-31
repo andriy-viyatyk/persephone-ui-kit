@@ -13,7 +13,7 @@ export const popover: Story = {
         "autofocus on an input gives it the focus when the popover opens.",
         "Use resizable for a long list or text, where some people want to see more.",
     ],
-    exports: ["Popover", "PopoverProps", "Placement", "Anchor", "Point"],
+    exports: ["Popover", "PopoverProps", "Placement", "Side", "Anchor", "Point"],
     apiTitle: "Options and members",
     api: [
         { name: "button", description: "A click on it opens and closes the popover. It stays pressed while the popover is open." },

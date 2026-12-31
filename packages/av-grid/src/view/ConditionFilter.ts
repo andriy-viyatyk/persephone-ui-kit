@@ -1,4 +1,6 @@
-import { icon, Menu, NumberRange, Textarea, type OpenDateRange, type OpenNumberRange } from "@persephone-ui/core";
+import { NumberRange, type OpenNumberRange } from "@persephone-ui/advanced";
+import { icon, Menu, Textarea } from "@persephone-ui/core";
+import type { OpenDateRange } from "@persephone-ui/dates";
 import { isCommandKey, isImeKey } from "../core/keys.js";
 import { readCondition, takesEmpty } from "../filterCondition.js";
 import { FILTER_OPS, defaultOpOf, filterKindOf, filterOpLabel, inputOf, opsOf, startsGroup, type FilterInput } from "../filterOps.js";

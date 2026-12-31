@@ -29,10 +29,12 @@ export interface RowDragProps<Item extends ListItem> {
 }
 
 /** What the list does for it. */
-interface Rows<Item extends ListItem> {
+export interface DragRows<Item extends ListItem> {
     props(): RowDragProps<Item>;
     /** -1 below the rows, `undefined` where nothing can be dropped. */
     rowAt(target: EventTarget | null): number | undefined;
+    /** The element of the row that `target` is in. */
+    rowElement(target: Element): Element;
     itemAt(index: number): Item | undefined;
     lastRow(): number;
     spotAt(index: number, place: Drop<Item>["place"], x: number): DropSpot<Item>;
@@ -62,7 +64,7 @@ export class RowDrag<Item extends ListItem> {
 
     constructor(
         private readonly list: { readonly root: HTMLElement },
-        private readonly rows: Rows<Item>,
+        private readonly rows: DragRows<Item>,
     ) {}
 
     /** Listens until the returned function is called. */
@@ -163,7 +165,7 @@ export class RowDrag<Item extends ListItem> {
             const drop: Drop<Item> = { item, source, target: undefined, place: "after", event };
             return this.accepts(drop) ? { drop, mark: { index: this.rows.lastRow(), place: "after", level: 0 } } : undefined;
         }
-        const row = (event.target as Element).closest(".pk-list-row, .pk-tab-row")!.getBoundingClientRect();
+        const row = this.rows.rowElement(event.target as Element).getBoundingClientRect();
         const part = (event.clientY - row.top) / row.height;
         const nearest = part < 0.5 ? "before" : "after";
         const other = part < 0.5 ? "after" : "before";

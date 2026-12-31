@@ -7,14 +7,18 @@ Each package may use only the ones above it.
 | Package | Holds | State |
 |---|---|---|
 | `packages/render-grid` | the engine that draws only the rows in view, `@persephone-ui/render-grid` | copied, with its tests |
-| `packages/core` | theme, icons, all general components; long lists use `render-grid` | started |
-| `packages/av-grid` | the data grid; its popovers, menus, inputs and lists come from `core` | copied, with the parts of `core` |
+| `packages/core` | theme, icons, the basic components; long lists use `render-grid` | started |
+| `packages/dates` | fields and calendars for dates and times, and dates as texts; uses `core` | started |
+| `packages/advanced` | what is made from the basic components: tab list, category list, path and tags input, number range, find bar, image viewport, minimap; uses `core`, not `dates` | started |
+| `packages/av-grid` | the data grid; its popovers, menus, inputs and lists come from the three above | copied, with the parts of `core` |
 | `packages/markdown-viewer` | shows Markdown; uses `marked`, `DOMPurify` and `highlight.js` | started |
 | `apps/storybook` | shows everything; never published | started |
 
 - **`core` is for basic components, `advanced` for what is made from them**, and what is large or brings a third-party library with it gets a package of its
-  own: [`principles.md`](principles.md). `advanced` doesn't exist yet, and some components in `core` belong there; which ones is in
-  [`dev/tasks/packages.md`](../dev/tasks/packages.md).
+  own: [`principles.md`](principles.md). `dates` is large, about 3,300 lines, and belongs together.
+- **`dates` and `advanced` use `core` as any page does**, through its exports. What only they and components of others need, such as `showLabel` or
+  `RowDrag`, stands at the end of `core/src/index.ts`, and for agents in [`extending.md`](../packages/core/docs/extending.md).
+- Each package has its own texts (`dateTexts`, `advancedTexts`, …); a word that several use is in `texts` of `core`.
 - In development the names point to the source (`vite.aliases.ts`, and `paths` in `tsconfig.json`).
 - **`render-grid` and `av-grid` come from the repository `av-grid`**, version 2.16.1. How they move in is planned in
   [`dev/tasks/av-grid.md`](../dev/tasks/av-grid.md). They are compiled without `noUncheckedIndexedAccess`, so
@@ -56,7 +60,7 @@ checkboxes), `SelectBase` (select, multi-select). A select makes a list each tim
 lists that work out themselves which rows they have; dragging rows, `rowDrag.ts`, belongs to all lists.
 An input with suggestions below it (tags input, path input) has a `Suggestions`: the list, its popover, and what a screen
 reader needs. The field says what there is to choose from, and keeps the focus and the keys that aren't for the list.
-A tab list isn't one of them, because every tab is a flyout; it only uses `rowDrag.ts` too.
+A tab list isn't one of them, because every tab is a flyout; it only uses `RowDrag` too.
 
 An image viewport moves and zooms its picture with a transform; the overlay is inside of it, so it needs no calculation. The
 sums are in `zoomSteps.ts`, without the DOM.
@@ -94,7 +98,7 @@ parts.
 
 ## Dates and times
 
-In [`packages/core/src/dates`](../packages/core/src/dates), without the DOM: `dates.ts` (sums, names, `dateDefaults`),
+In [`packages/dates/src`](../packages/dates/src), without the DOM: `dates.ts` (sums, names, `dateDefaults`),
 `format.ts` (to a text and back), `dayRules.ts` (what can be chosen), `ranges.ts` (the same for a range). A date is a text, "2026-03-11"; sums use the number
 of the day in UTC, never a local `Date`. `times.ts` has the same for a time of day, "14:30".
 
@@ -110,7 +114,7 @@ the page. `DateFieldBase` is a `MaskedField` with a calendar below it; `DateInpu
 ## Numbers
 
 `numbers/calculate.ts` works out what is typed into a field for a number, `1200*1.2`, without `eval` and without the DOM.
-`NumberRange` is two fields and a calculator that writes into the one that was used last. `EndsSwitch`, From, To, Range, belongs to it and to
+`NumberRange` is two fields and a calculator that writes into the one that was used last. Its switch From, To, Range is a `SegmentedControl`, as in
 the dual calendar.
 
 ## The grid
@@ -148,7 +152,8 @@ A board has its own copy of the kit, see [`dev/tasks/boards-and-persephone.md`](
 
 ## The pages for agents
 
-Who builds a page with the kit is mostly an agent. It gets [`packages/core/docs`](../packages/core/docs/index.md),
+Who builds a page with the kit is mostly an agent. It gets [`packages/core/docs`](../packages/core/docs/index.md), whose index lists the components of `dates` and `advanced` too,
+[`packages/dates/docs`](../packages/dates/docs/index.md), [`packages/advanced/docs`](../packages/advanced/docs/index.md),
 [`packages/av-grid/docs`](../packages/av-grid/docs/index.md) and [`packages/markdown-viewer/docs`](../packages/markdown-viewer/docs/index.md): an index each, and small pages, so that it reads only what it needs. They are
 published with the packages, and their folders lie beside each other here and in `node_modules/@persephone-ui`, so links between them work in both.
 
@@ -161,6 +166,7 @@ published with the packages, and their folders lie beside each other here and in
 
 ## Add a component
 
+0. Choose the package: [`principles.md`](principles.md#which-package). `core` is only an example here; stories of the others are listed without groups.
 1. `packages/core/src/components/<name>/<name>.css`, listed in `src/index.css`.
 2. `<name>.story.ts` beside it, listed in a group of `src/stories.ts`: what it is for, rules, all classes and attributes, examples.
    It is written for an agent that has never seen the component. `exports` names the types that belong to it.

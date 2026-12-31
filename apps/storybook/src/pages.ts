@@ -1,7 +1,11 @@
+import * as advanced from "@persephone-ui/advanced";
+import { advancedStories } from "@persephone-ui/advanced/stories";
 import * as avGrid from "@persephone-ui/av-grid";
 import { gridStories } from "@persephone-ui/av-grid/stories";
 import * as core from "@persephone-ui/core";
 import { storyGroups } from "@persephone-ui/core/stories";
+import * as dates from "@persephone-ui/dates";
+import { dateStories } from "@persephone-ui/dates/stories";
 import * as markdownViewer from "@persephone-ui/markdown-viewer";
 import { markdownStories } from "@persephone-ui/markdown-viewer/stories";
 import * as renderGrid from "@persephone-ui/render-grid";
@@ -22,6 +26,9 @@ export interface Page {
     items?: Page[];
 }
 
+/** What the scripts of the examples find by name: a page may use several packages. */
+const kit = { ...core, ...dates, ...advanced, ...avGrid, ...markdownViewer };
+
 /** First the general pages, then every package. */
 export const roots: Page[] = [
     branch("overview", "Overview", "What all packages have in common.", [
@@ -32,27 +39,39 @@ export const roots: Page[] = [
     branch(
         "core",
         "core",
-        "Theme, icons and all general components: @persephone-ui/core.",
+        "Theme, icons and the basic components: @persephone-ui/core.",
         storyGroups.map((group) =>
             branch(
                 `core/${group.id}`,
                 group.name,
                 group.summary,
-                group.stories.map((story) => ({ id: story.id, name: story.name, summary: story.summary, render: () => storyPage(story) })),
+                group.stories.map((story) => ({ id: story.id, name: story.name, summary: story.summary, render: () => storyPage(story, kit) })),
             ),
         ),
+    ),
+    branch(
+        "dates",
+        "dates",
+        "Fields and calendars for dates and times: @persephone-ui/dates.",
+        dateStories.map((story) => ({ id: story.id, name: story.name, summary: story.summary, render: () => storyPage(story, kit) })),
+    ),
+    branch(
+        "advanced",
+        "advanced",
+        "What is made from the basic components and does more: @persephone-ui/advanced.",
+        advancedStories.map((story) => ({ id: story.id, name: story.name, summary: story.summary, render: () => storyPage(story, kit) })),
     ),
     branch(
         "av-grid",
         "av-grid",
         "The data grid: @persephone-ui/av-grid.",
-        gridStories.map((story) => ({ id: story.id, name: story.name, summary: story.summary, render: () => storyPage(story, { ...core, ...avGrid }) })),
+        gridStories.map((story) => ({ id: story.id, name: story.name, summary: story.summary, render: () => storyPage(story, kit) })),
     ),
     branch(
         "markdown-viewer",
         "markdown-viewer",
         "Shows Markdown: @persephone-ui/markdown-viewer.",
-        markdownStories.map((story) => ({ id: story.id, name: story.name, summary: story.summary, render: () => storyPage(story, { ...core, ...markdownViewer }) })),
+        markdownStories.map((story) => ({ id: story.id, name: story.name, summary: story.summary, render: () => storyPage(story, kit) })),
     ),
     branch(
         "render-grid",

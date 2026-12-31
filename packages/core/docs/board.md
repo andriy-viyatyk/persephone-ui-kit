@@ -15,7 +15,9 @@ extension “Persephone Boards”, and from any web server. It never loads the k
 | Copy | For |
 |---|---|
 | `core.js`, `core.css`, `render-grid.js`, `VERSION.txt`, `LICENSE.txt` | every board |
-| `av-grid.js`, `av-grid.css` | the [data grid](../../av-grid/docs/index.md) |
+| `dates.js`, `dates.css` | [dates and times](../../dates/docs/index.md) |
+| `advanced.js`, `advanced.css` | the [advanced components](../../advanced/docs/index.md) |
+| `av-grid.js`, `av-grid.css`, and the files of dates and advanced | the [data grid](../../av-grid/docs/index.md) |
 | `markdown-viewer.js`, `markdown-viewer.css`, `markdown-viewer.licenses.md` | the [Markdown viewer](../../markdown-viewer/docs/index.md) |
 
 - **Copy only what the board uses.** What is missing can be added later, from the same version.
@@ -28,6 +30,7 @@ All pages of this documentation import by the name of the package. In a board wr
 | In the examples | In a board |
 |---|---|
 | `from "@persephone-ui/core"` | `from "./lib/ui-kit/core.js"` |
+| `from "@persephone-ui/dates"` | `from "./lib/ui-kit/dates.js"`, and `advanced` in the same way |
 | `from "@persephone-ui/av-grid"` | `from "./lib/ui-kit/av-grid.js"` |
 | `from "@persephone-ui/markdown-viewer"` | `from "./lib/ui-kit/markdown-viewer.js"` |
 | `import "@persephone-ui/core/core.css"` | `<link rel="stylesheet" href="./lib/ui-kit/core.css">`, the same for the others |
@@ -35,7 +38,7 @@ All pages of this documentation import by the name of the package. In a board wr
 The path is relative to the script that has the `import`: in `src/list.js` it begins with `../lib/`.
 
 - **`<script type="module">`**, or `import` is an error. Modules don't load from `file://`: open the page in Persephone or from a server.
-- **Order of the stylesheets:** `board-base.css` when the board has one, `core.css`, `av-grid.css` and `markdown-viewer.css`, then your own.
+- **Order of the stylesheets:** `board-base.css` when the board has one, `core.css`, `dates.css`, `advanced.css`, `av-grid.css` and `markdown-viewer.css`, as far as the board has them, then your own.
 
 ## A small board
 

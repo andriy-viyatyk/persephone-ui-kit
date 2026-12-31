@@ -13,7 +13,8 @@ export class Types {
     private readonly checker: ts.TypeChecker;
     private readonly exports: Map<string, ts.Symbol>;
 
-    constructor(entry: string, configFile: string) {
+    /** `known`: types of other packages, which have pages of their own. */
+    constructor(entry: string, configFile: string, private readonly known: string[] = []) {
         const config = ts.readConfigFile(configFile, ts.sys.readFile);
         const root = configFile.replace(/[^\\/]+$/, "");
         const { options } = ts.parseJsonConfigFileContent(config.config, ts.sys, root);
@@ -38,7 +39,7 @@ export class Types {
                 const symbol = found && this.original(found);
                 const declaration = symbol?.declarations?.[0];
                 const isOwn = declaration && !/node_modules/.test(declaration.getSourceFile().fileName);
-                if (isOwn && !ts.isTypeParameterDeclaration(declaration) && !this.exports.has(name) && !missing.has(name)) {
+                if (isOwn && !ts.isTypeParameterDeclaration(declaration) && !this.exports.has(name) && !this.known.includes(name) && !missing.has(name)) {
                     missing.set(name, this.printDeclaration(name, declaration));
                 }
             }

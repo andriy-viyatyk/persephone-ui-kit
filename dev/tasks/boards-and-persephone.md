@@ -41,8 +41,8 @@ Persephone moves over first, see [`persephone.md`](persephone.md); what is open 
 
 ## To know for the steps
 
-- A new board gets `core` and `render-grid`, which `core` needs: about 370 KB with the stylesheet. `av-grid` (210 KB) and `markdown-viewer`
-  (300 KB) are added when they are needed. Not everything at first, because agents forget to delete what they don't use.
+- A new board gets `core` and `render-grid`, which `core` needs: about 230 KB with the stylesheet. `dates` (70 KB), `advanced` (70 KB), `av-grid`
+  (200 KB, and needs both of them) and `markdown-viewer` (300 KB) are added when they are needed. Not everything at first, because agents forget to delete what they don't use.
 - The commit of the kit is pushed before Persephone's pointer to it. Persephone's builds on GitHub have to fetch submodules
   (`publish.yml`, `linux-ci.yml`, `linux-distros.yml`), and `publish.yml` uses Node 20, while the kit asks for 24.
 - Persephone's lint, its document checks and the watcher of its dev server have to leave the submodule out where they don't belong.

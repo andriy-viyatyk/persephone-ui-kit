@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 
-import { dateDefaults } from "@persephone-ui/core";
+import { dateDefaults } from "@persephone-ui/dates";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AVGrid } from "../AVGrid.js";
 import type { AVGridOptions } from "../options.js";

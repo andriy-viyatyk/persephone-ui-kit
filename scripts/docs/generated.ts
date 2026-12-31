@@ -10,11 +10,14 @@ export function fillSection(page: string, name: string, content: string): string
     return `${page.slice(0, from + begin.length)}\n${content}\n${page.slice(to)}`;
 }
 
-/** What there is, and when to take it: for the index. */
-export function componentList(groups: StoryGroup[]): string {
-    return groups
-        .map(({ name, summary, stories }) => `\n**${name}.** ${summary}\n\n${stories.map((story) => `- [${story.name}](components/${story.id}.md): ${inline(story.summary)}`).join("\n")}`)
-        .join("\n");
+/** What there is, and when to take it: for an index. `path` leads from there to the pages. */
+export function componentList(stories: Story[], path = ""): string {
+    return stories.map((story) => `- [${story.name}](${path}components/${story.id}.md): ${inline(story.summary)}`).join("\n");
+}
+
+/** The same in groups. A group with a `path` belongs to another package. */
+export function componentGroups(groups: (StoryGroup & { path?: string })[]): string {
+    return groups.map(({ name, summary, stories, path }) => `\n**${name}.** ${summary}\n\n${componentList(stories, path)}`).join("\n");
 }
 
 /** The variables of theme.css with the comments behind them, in its groups. */

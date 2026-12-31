@@ -1,7 +1,12 @@
 import { readdirSync, readFileSync } from "node:fs";
 
 /** The pages for agents: a folder of each package. */
-export const ROOTS = ["packages/core/docs", "packages/av-grid/docs", "packages/markdown-viewer/docs"] as const;
+export const CORE = "packages/core/docs";
+export const DATES = "packages/dates/docs";
+export const ADVANCED = "packages/advanced/docs";
+export const GRID = "packages/av-grid/docs";
+export const VIEWER = "packages/markdown-viewer/docs";
+export const ROOTS = [CORE, DATES, ADVANCED, GRID, VIEWER];
 
 export const read = (path: string) => readFileSync(path, "utf8").replaceAll("\r\n", "\n");
 

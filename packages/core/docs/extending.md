@@ -1,0 +1,70 @@
+---
+title: "Your own components"
+summary: "The base class View, how to change a component by extending it, and the functions that the components of the kit are made with."
+---
+
+# Your own components
+
+Take the first of these that is enough: the options of a component; your own CSS for it; a class that extends it; a component of your own, made from others.
+
+Use only `--pk-*` variables in your CSS, and classes with a prefix of your own, not `pk-`.
+
+## A component of your own
+
+Extend `View`: it has `root`, `mount`, `update` and `dispose` like all others.
+
+```js
+class Counter extends View {
+    constructor(props = {}) {
+        super(document.createElement("button"), props);
+    }
+
+    onMount() {
+        this.root.className = "pk-button";
+        this.listen(this.root, "click", () => this.update({ count: (this.props.count ?? 0) + 1 })); // ends with dispose
+        const timer = setInterval(() => {}, 1000);
+        this.own(() => clearInterval(timer)); // so does this
+        this.onUpdate();
+    }
+
+    onUpdate() {
+        this.root.textContent = `Clicked ${this.props.count ?? 0} times`;
+    }
+}
+element.append(new Counter({ count: 3 }).mount());
+```
+
+## Extend a list
+
+`showItem(row, item)` is called whenever a row is drawn, also in a [Tree](components/tree.md). Here a list of files shows which ones are changed:
+
+```js
+class FileList extends List {
+    showItem(row, item) {
+        super.showItem(row, item); // whether it is selected
+        row.classList.toggle("my-changed", item.isChanged ?? false);
+    }
+}
+const files = new FileList({ label: "Files", items: [{ value: "a", label: "tides.csv", isChanged: true }, { value: "b", label: "notes.md" }] });
+element.append(files.mount());
+```
+
+- **Write every state each time, also that it isn't there.** Rows are used again for other items while the list scrolls.
+- In a row, `.pk-list-label` is the text, `.pk-list-icon` the icon, `.pk-list-trailing` what is at its right end.
+
+## What the components are made with
+
+Exports of `@persephone-ui/core`, for a component that should behave like those of the kit:
+
+| | |
+|---|---|
+| `showLabel(element, label, onClick)` | The option `label`, an element or a text, as the name for a screen reader. Returns a function that ends it |
+| `setAttribute(element, name, value)` | `undefined` takes the attribute away |
+| `searchWords(text)`, `hasWords(text, words)` | A search as in all lists: all words, in any order, small or capital letters |
+| `restoreFocus(element)` | Gives the focus back without opening a tooltip |
+| `isBehindLayers(element)`, `hasLayerAbove(layer)` | Whether something open lies above it: then Escape and other keys aren't for it |
+| `swallowSecondClick(event)` | Something closes with a click: the second click of a double click doesn't hit what was behind it |
+| `CLEAR_EVENT` | Comes to an input before its x empties it. A component with a value of its own calls `preventDefault()` and clears that |
+| `showArrow(row, icon)` | The arrow in front of the text in a row of a list, or its empty place with “nothing” |
+| `RowDrag` | Dragging rows, for a list that isn't a `List`. Its second argument says what the rows are: `DragRows` in the types |
+| `widestRow(items, hasCheckbox?)` | An invisible element as wide as the longest item: above a list in a [Popover](components/popover.md) it makes the popover wide enough |

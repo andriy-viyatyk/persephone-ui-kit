@@ -5,6 +5,8 @@ import { join } from "node:path";
 export const FILES = {
     "render-grid": ["render-grid.js"],
     core: ["core.js", "core.css"],
+    dates: ["dates.js", "dates.css"],
+    advanced: ["advanced.js", "advanced.css"],
     "av-grid": ["av-grid.js", "av-grid.css"],
     "markdown-viewer": ["markdown-viewer.js", "markdown-viewer.css", "markdown-viewer.licenses.md"],
 };
@@ -17,7 +19,7 @@ Date: ${date}
 License: MIT, see LICENSE.txt. What is in markdown-viewer.js besides: markdown-viewer.licenses.md.
 
 These files belong together. Never change one, and never replace only some of them: take all from the same version.
-A board needs core.js, core.css and render-grid.js; av-grid.* and markdown-viewer.* only when it uses them.
+A board needs core.js, core.css and render-grid.js; the others only when it uses them. av-grid.* needs dates.* and advanced.* too.
 
 How to use this version: ${repository}/blob/${commit}/packages/core/docs/index.md
 What has changed since:  ${repository}/blob/main/CHANGELOG.md, entries after the date above

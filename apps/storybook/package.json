@@ -4,8 +4,10 @@
     "private": true,
     "type": "module",
     "dependencies": {
+        "@persephone-ui/advanced": "*",
         "@persephone-ui/av-grid": "*",
         "@persephone-ui/core": "*",
+        "@persephone-ui/dates": "*",
         "@persephone-ui/markdown-viewer": "*",
         "@persephone-ui/render-grid": "*"
     }

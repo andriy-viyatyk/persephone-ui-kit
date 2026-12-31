@@ -2,7 +2,7 @@
  * The value of the built-in filter: a condition such as `{ op: "contains", text: "desk" }`. Reading one from what a page
  * wrote, testing rows with it, and its text in the filter bar. Everything after `readCondition` knows only the full form.
  */
-import { addDays, formatDate, isDate, RANGE_SIGN, toDateString, type OpenDateRange } from "@persephone-ui/core";
+import { addDays, formatDate, isDate, RANGE_SIGN, toDateString, type OpenDateRange } from "@persephone-ui/dates";
 import { columnDisplayValue, dayOnly, formatDisplayValue, numberIn, readDate, valueLabel, valueTest } from "./cellValue.js";
 import { describe, fail } from "./errors.js";
 import { FILTER_OPS, filterOpLabel, inputOf, isFilterOp, isNegative } from "./filterOps.js";

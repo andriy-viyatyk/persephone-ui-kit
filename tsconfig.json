@@ -25,9 +25,13 @@
             "@persephone-ui/av-grid/stories": ["./packages/av-grid/src/stories.ts"],
             "@persephone-ui/core": ["./packages/core/src/index.ts"],
             "@persephone-ui/core/stories": ["./packages/core/src/stories.ts"],
+            "@persephone-ui/dates": ["./packages/dates/src/index.ts"],
+            "@persephone-ui/dates/stories": ["./packages/dates/src/stories.ts"],
+            "@persephone-ui/advanced": ["./packages/advanced/src/index.ts"],
+            "@persephone-ui/advanced/stories": ["./packages/advanced/src/stories.ts"],
             "@persephone-ui/markdown-viewer": ["./packages/markdown-viewer/src/index.ts"],
             "@persephone-ui/markdown-viewer/stories": ["./packages/markdown-viewer/src/stories.ts"]
         }
     },
-    "include": ["scripts", "packages/core/src", "packages/markdown-viewer/src", "packages/av-grid/src/stories.ts", "packages/*/vite.config.ts", "apps/*/src", "apps/*/vite.config.ts", "vite.aliases.ts", "vitest.config.ts", "vitest.setup.ts"]
+    "include": ["scripts", "packages/core/src", "packages/dates/src", "packages/advanced/src", "packages/markdown-viewer/src", "packages/av-grid/src/stories.ts", "packages/*/vite.config.ts", "apps/*/src", "apps/*/vite.config.ts", "vite.aliases.ts", "vitest.config.ts", "vitest.setup.ts"]
 }

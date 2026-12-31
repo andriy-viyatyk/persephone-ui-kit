@@ -1,0 +1,12 @@
+import type { Story } from "@persephone-ui/core/stories";
+import { categoryList } from "./components/category-list/categoryList.story.js";
+import { findBar } from "./components/find-bar/findBar.story.js";
+import { imageViewport } from "./components/image-viewport/imageViewport.story.js";
+import { minimap } from "./components/minimap/minimap.story.js";
+import { numberRange } from "./components/number-range/numberRange.story.js";
+import { pathInput } from "./components/path-input/pathInput.story.js";
+import { tabList } from "./components/tab-list/tabList.story.js";
+import { tagsInput } from "./components/tags-input/tagsInput.story.js";
+
+/** In the order in which the storybook lists them. */
+export const advancedStories: Story[] = [tabList, findBar, pathInput, tagsInput, numberRange, categoryList, imageViewport, minimap];

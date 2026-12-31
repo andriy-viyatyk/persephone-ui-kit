@@ -51,7 +51,7 @@ element.append(viewer.mount());
 
 ## A diagram or a chart
 
-A block of code whose language is in `blocks` is drawn by your page. The function gets the code, and returns an element or a [View](../../core/docs/helpers.md#a-component-of-your-own):
+A block of code whose language is in `blocks` is drawn by your page. The function gets the code, and returns an element or a [View](../../core/docs/extending.md#a-component-of-your-own):
 
 ```js
 const blocks = {

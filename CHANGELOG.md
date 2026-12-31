@@ -5,7 +5,15 @@ What changes for who uses the kit: a board, a page, Persephone. Newest first, by
 
 ## 2026-12-31
 
-- The files for boards: `core`, `render-grid`, `av-grid` and `markdown-viewer`, to copy into a board. How: [`packages/core/docs/board.md`](packages/core/docs/board.md).
+- **Breaking**: `core` is divided. Load the stylesheet of a new package after `core.css`, and change the imports:
+  - `@persephone-ui/dates`, `dates.css`: `Calendar`, `DualCalendar`, `DateInput`, `DateRangeInput`, `TimeInput`, `dateDefaults` and all functions for dates and times.
+  - `@persephone-ui/advanced`, `advanced.css`: `TabList`, `CategoryList`, `isInCategory`, `PathInput`, `TagsInput`, `NumberRange`, `FindBar`, `ImageViewport`, `Minimap`, `calculate`.
+  - The grid needs both, with their stylesheets.
+  - Their texts moved from `texts` to `dateTexts` and `advancedTexts`. In `texts` stay the words that several use: `close`, `clear`, `more`, `loading`, `nothingFound`, `from`, `to`, `range`.
+- `SegmentedControl`: the segmented control for a page that makes it by script.
+- `core` exports what a component of your own needs to behave like those of the kit: [`extending.md`](packages/core/docs/extending.md).
+
+- The files for boards, one or two for each package, to copy into a board. How: [`packages/core/docs/board.md`](packages/core/docs/board.md).
 
 - Icon button: `data-tone` colours the icon for a state, with the new tone `accent`.
 

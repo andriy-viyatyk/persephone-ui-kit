@@ -1,6 +1,6 @@
 ---
 title: "Persephone UI kit"
-summary: "Start here to build a page with the kit: setup, rules for every page, and an index of all components with one page for each."
+summary: "Start here to build a page with the kit: setup, rules for every page, and an index of all components of all packages, with one page for each."
 ---
 
 # Persephone UI kit
@@ -12,7 +12,9 @@ before you write it. Each has rules, options, exact types and examples that run.
 
 | Package | |
 |---|---|
-| `@persephone-ui/core` | theme, icons, all components of the [index](#components) |
+| `@persephone-ui/core` | theme, icons, and the basic components |
+| `@persephone-ui/dates` | fields and calendars for dates and times: [its index](../../dates/docs/index.md) |
+| `@persephone-ui/advanced` | components made from the basic ones, which do more, such as tabs, a find bar, a minimap: [its index](../../advanced/docs/index.md) |
 | `@persephone-ui/av-grid` | the data grid: **[its own index](../../av-grid/docs/index.md)** |
 | `@persephone-ui/markdown-viewer` | shows Markdown: a document, a help page, a chat, the answer of an agent: **[its own index](../../markdown-viewer/docs/index.md)** |
 | `@persephone-ui/render-grid` | the engine below lists and grid, which draws only the rows in view. You need it only for rows that no list can show: [api](../../render-grid/docs/api.md) |
@@ -31,7 +33,7 @@ fillIcons(); // draws <svg data-icon="save"></svg>; again after you add HTML
 **In a board, or any page without a build**, copy the files of the kit into its folder and import them by their path: [board.md](board.md).
 
 The packages aren't on npm yet. In this repository their names work without a build. Load `core.css` after other stylesheets, such as `board-base.css` of a Persephone
-board, and `av-grid.css` after it.
+board, and those of the other packages after it: `dates.css`, `advanced.css`, `av-grid.css`. The grid needs both of the others too.
 
 ## Two kinds of component
 
@@ -70,21 +72,18 @@ method.dispose(); // when the page takes it away
 
 ## Components
 
+All packages but the grid and the Markdown viewer. The first line of a page has the import.
+
 <!-- The list is made from the storybook: `npm run docs`. -->
 <!-- components -->
 
-**Layout.** What a page is divided into.
+**Layout.** What a page is divided into, and where the user is.
 
 - [Panel](components/panel.md): The rounded surface that everything lies on. A page is a dark ground with panels on it, close together.
 - [Collapsible panels](components/panel-stack.md): Panels that open and close with their header: one alone, or a stack of them in a sidebar, where one is always open.
 - [Splitter](components/splitter.md): Lies in the gap between two panels, and the user drags it to give one of them another size.
 - [Toolbar](components/toolbar.md): A row of controls for what is below it: the first thing in a panel, a panel of its own, or a status bar at the bottom.
-
-**Navigation.** Where the user is, and the way to somewhere else.
-
-- [Tab list](components/tab-list.md): Tabs below each other, for pages that the user opens, closes and moves. In a narrow list only the icons are seen, and a tab shows the rest above the page while the mouse is on it.
 - [Breadcrumb](components/breadcrumb.md): Where the user is, in folders or groups in each other, and the way back to every place above it.
-- [Find bar](components/find-bar.md): Finds a text in a part of the page, says how often it is there, and goes from one place to the next: in a report, a document, a chat.
 
 **Buttons.** What the user can do.
 
@@ -98,14 +97,6 @@ method.dispose(); // when the page takes it away
 - [Textarea](components/textarea.md): Text of several lines. It grows with the text, or is as high as its container. Always used instead of a `<textarea>`.
 - [Select](components/select.md): A field with a list below it, of which one item is selected. Typing in the field searches in the list.
 - [Multi-select](components/multi-select.md): A field with a list below it, in which every item has a checkbox. For filters and forms.
-- [Tags input](components/tags-input.md): A field with several words that the user types or picks: tags of a note, file patterns, addresses.
-- [Path input](components/path-input.md): A field for a path, such as a category or a folder. Below it one finds what is there already, level by level.
-- [Date input](components/date-input.md): A field for a date: the user types it, or chooses it from a calendar below the field.
-- [Date range input](components/date-range-input.md): A field for a range of dates: the user types both, or chooses them from two months below the field.
-- [Time input](components/time-input.md): A field for a time of day: the user types it, or chooses hour and minute below the field.
-- [Calendar](components/calendar.md): One month that is always in view, of which the user selects a day or a range: a journal, a log, a plan.
-- [Dual calendar](components/dual-calendar.md): Two months for one range, which can go from one to the other: a period of a report, a stay, a sprint.
-- [Number range](components/number-range.md): From a number, up to a number, or both, for a filter. It can be typed, or entered with the mouse alone on a small calculator.
 - [Checkbox](components/checkbox.md): Yes or no, or any number of things out of a few. A class on `<input type="checkbox">`.
 - [Radio button](components/radio.md): One thing out of a few, all of them visible. A class on `<input type="radio">`.
 - [Switch](components/switch.md): Turns something on or off, and it works at once. A class on `<input type="checkbox" role="switch">`.
@@ -118,12 +109,6 @@ method.dispose(); // when the page takes it away
 - [List](components/list.md): Items below each other, of which one can be selected: pages, files, results of a search. Also very long.
 - [List with checkboxes](components/multi-list.md): A list in which any number of items can be selected: files to copy, columns to show, stations for a report.
 - [Tree](components/tree.md): Items in branches that open and close: folders and files, groups of requests, the parts of a document.
-- [Category list](components/category-list.md): Names by which something beside it is filtered, with the number of what each one holds: tags, senders, kinds.
-
-**Media.** Pictures and drawings, and the overview of a long page.
-
-- [Image viewport](components/image-viewport.md): Shows a picture or a drawing that the user can zoom and move: a photo, a map, a diagram.
-- [Minimap](components/minimap.md): A small picture of a long page beside it, with a mark on what is in view: for a report, an article, a log.
 
 **Overlays.** What opens above the page.
 
@@ -141,6 +126,25 @@ method.dispose(); // when the page takes it away
 - [Spinner](components/spinner.md): Something is going on, and nobody knows how long it takes. Stands where the result will be, or in the button that started it.
 - [Tag](components/tag.md): A word or a number that belongs to the thing beside it: a state, a kind, a count. On a `<button>` it is a filter that is on or off.
 - [Dot](components/dot.md): The smallest sign of a state: connected, running, something new. Stands before a text, or in the corner of an icon button.
+
+**Dates and times.** The package `@persephone-ui/dates`.
+
+- [Date input](../../dates/docs/components/date-input.md): A field for a date: the user types it, or chooses it from a calendar below the field.
+- [Date range input](../../dates/docs/components/date-range-input.md): A field for a range of dates: the user types both, or chooses them from two months below the field.
+- [Time input](../../dates/docs/components/time-input.md): A field for a time of day: the user types it, or chooses hour and minute below the field.
+- [Calendar](../../dates/docs/components/calendar.md): One month that is always in view, of which the user selects a day or a range: a journal, a log, a plan.
+- [Dual calendar](../../dates/docs/components/dual-calendar.md): Two months for one range, which can go from one to the other: a period of a report, a stay, a sprint.
+
+**Advanced.** Made from the basic components: the package `@persephone-ui/advanced`.
+
+- [Tab list](../../advanced/docs/components/tab-list.md): Tabs below each other, for pages that the user opens, closes and moves. In a narrow list only the icons are seen, and a tab shows the rest above the page while the mouse is on it.
+- [Find bar](../../advanced/docs/components/find-bar.md): Finds a text in a part of the page, says how often it is there, and goes from one place to the next: in a report, a document, a chat.
+- [Path input](../../advanced/docs/components/path-input.md): A field for a path, such as a category or a folder. Below it one finds what is there already, level by level.
+- [Tags input](../../advanced/docs/components/tags-input.md): A field with several words that the user types or picks: tags of a note, file patterns, addresses.
+- [Number range](../../advanced/docs/components/number-range.md): From a number, up to a number, or both, for a filter. It can be typed, or entered with the mouse alone on a small calculator.
+- [Category list](../../advanced/docs/components/category-list.md): Names by which something beside it is filtered, with the number of what each one holds: tags, senders, kinds.
+- [Image viewport](../../advanced/docs/components/image-viewport.md): Shows a picture or a drawing that the user can zoom and move: a photo, a map, a diagram.
+- [Minimap](../../advanced/docs/components/minimap.md): A small picture of a long page beside it, with a mark on what is in view: for a report, an article, a log.
 <!-- /components -->
 
 ## Everything else
@@ -151,4 +155,5 @@ method.dispose(); // when the page takes it away
 | [page.md](page.md) | Layouts, and a finished page to start from |
 | [theme.md](theme.md) | All variables: colours, text, heights, corners, distances |
 | [icons.md](icons.md) | The names of all icons |
-| [helpers.md](helpers.md) | Dates and times, sums, CSV, texts for another language, your own component |
+| [helpers.md](helpers.md) | CSV, texts for another language |
+| [extending.md](extending.md) | Your own components: from the beginning, or by extending one of the kit |

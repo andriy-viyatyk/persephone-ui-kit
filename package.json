@@ -14,7 +14,7 @@
     ],
     "scripts": {
         "dev": "vite apps/storybook",
-        "build": "npm run build -w @persephone-ui/render-grid && npm run build -w @persephone-ui/core && npm run build -w @persephone-ui/av-grid && npm run build -w @persephone-ui/markdown-viewer && npm run build:board && vite build apps/storybook",
+        "build": "npm run build -w @persephone-ui/render-grid && npm run build -w @persephone-ui/core && npm run build -w @persephone-ui/dates && npm run build -w @persephone-ui/advanced && npm run build -w @persephone-ui/av-grid && npm run build -w @persephone-ui/markdown-viewer && npm run build:board && vite build apps/storybook",
         "build:board": "node scripts/board/build.mjs",
         "typecheck": "node scripts/typecheck.mjs",
         "test": "vitest run",
