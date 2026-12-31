@@ -34,7 +34,7 @@ export function examplesIn(pages: string[]): PageExample[] {
 
 /** Runs one with these names in its scope, and waits a little for what it has started. */
 export async function runExample(code: string, scope: Record<string, unknown>, wait: number): Promise<void> {
-    const body = code.replace(/^import .*$/gm, "").replace(/;\n {4}\{ "imports"[\s\S]*/, "");
+    const body = code.replace(/^import .*$/gm, "");
     const run = new Function(...Object.keys(scope), `return (async () => { ${body}\n })()`);
     await run(...Object.values(scope));
     await new Promise((done) => setTimeout(done, wait));

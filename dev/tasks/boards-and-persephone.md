@@ -1,6 +1,6 @@
 # Boards and Persephone
 
-How the kit gets into boards and into Persephone. Decided with the user on 2026-12-31. Nothing of it is tested yet.
+How the kit gets into boards and into Persephone. Decided with the user on 2026-12-31. Tested so far: only the board build, in Edge.
 
 ```
 persephone-ui-kit (own repository) ── later, stable versions ──► npm
@@ -28,7 +28,7 @@ persephone/ui-kit
 
 ## Steps
 
-- [ ] **1. The board build**, here: minified files with relative imports, stylesheets, `VERSION.txt`, licenses, and the changelog. The pages for
+- [x] **1. The board build**, here: minified files with relative imports, stylesheets, `VERSION.txt`, licenses, and the changelog. The pages for
       agents say how a board uses them.
 - [ ] **2. A trial:** a copy of the board Agent Chat with these files, in Persephone. In VS Code another, simpler board: only boards that need
       nothing special of Persephone run there, and Agent Chat needs its services.

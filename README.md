@@ -16,9 +16,11 @@ page for each component. The data grid has [its own](packages/av-grid/docs/index
 | `npm install` | once; Node 24 |
 | `npm run dev` | the storybook at <http://localhost:5190>, straight from the source |
 | `npm run build` | the packages into `packages/*/dist`, and the storybook |
+| `npm run build:board` | the files that a board copies, into `dist/board`: [how a board uses them](packages/core/docs/board.md) |
 | `npm run typecheck` | |
 | `npm test` | |
 | `npm run docs` | writes the generated pages for agents, after a change of a story or an option |
 
 - How it is built, and how to add a component: [`docs/architecture.md`](docs/architecture.md)
+- What has changed for who uses it: [`CHANGELOG.md`](CHANGELOG.md)
 - What is in progress, done and next: [`dev/status.md`](dev/status.md)

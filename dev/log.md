@@ -5,6 +5,12 @@ with the same title (`git log --grep "<title>"`).
 
 ## 2026-12-31
 
+### The files for boards
+- `npm run build:board` writes minified files that a board copies into its folder. They import each other by path, so no import map is needed.
+- `VERSION.txt` with the commit, licenses, and `CHANGELOG.md` for who updates a copy. `packages/core/docs/board.md` for agents, with a small board.
+- It replaces the browser build of the Markdown viewer.
+- 2,580 unit tests; run in Edge with the security rules of Persephone, Agent Chat and VS Code. Not tested: a real board in either.
+
 ### The markdown viewer, step 4: pages for agents
 - `packages/markdown-viewer/docs`: an index, a page each for a chat, a long document, links and images, and blocks, and the generated `api.md`.
 - An example with contents, search and minimap. A link to a heading scrolls only what is around the text.

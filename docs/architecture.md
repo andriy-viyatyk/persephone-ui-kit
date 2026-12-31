@@ -131,9 +131,18 @@ its colours, and code, tables and images a box with buttons.
 - `BlockDrawer.ts` draws the blocks. A code or table that gets longer keeps its box, so one can press its buttons and scroll in it meanwhile.
 - `blocks.ts` says what a block is and copies it; `table.ts` makes a table into Markdown, CSV and HTML, from what is shown and not from the source, as a
   table may be written in HTML too.
-- It is built twice: `index.js` for who has a build, and `markdown-viewer.js` with its three libraries in it, because a browser can't load `highlight.js` from
-  its package. Their licenses are written beside it.
 - Its tests run in `jsdom`, because `DOMPurify` isn't reliable in `happy-dom`.
+
+## The files for boards
+
+A board has its own copy of the kit, see [`dev/tasks/boards-and-persephone.md`](../dev/tasks/boards-and-persephone.md) for why. `npm run build:board` writes the files to
+`dist/board`; `node scripts/board/build.mjs <folder>` writes them elsewhere, for example into Persephone.
+
+- One minified file for each package, made from the source and not from its `dist`. They import each other as `./core.js`, so a page needs no import map.
+- The libraries of the Markdown viewer are in its file, because a browser can't load `highlight.js` from its package. Their licenses lie beside it.
+- `files.mjs` says which files a package has, and what is checked after each build: that no import leads out of the folder and no stylesheet loads anything.
+- `VERSION.txt` has the commit. Files that were made with changes in the source say so too; don't give those to anybody.
+- What a page has to be changed for goes into [`CHANGELOG.md`](../CHANGELOG.md), in the same commit as the change.
 
 ## The pages for agents
 

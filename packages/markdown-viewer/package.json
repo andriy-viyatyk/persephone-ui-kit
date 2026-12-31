@@ -9,7 +9,6 @@
     "types": "./dist/index.d.ts",
     "exports": {
         ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" },
-        "./browser": { "types": "./dist/index.d.ts", "import": "./dist/markdown-viewer.js" },
         "./markdown-viewer.css": "./dist/markdown-viewer.css",
         "./package.json": "./package.json"
     },
@@ -22,6 +21,6 @@
     },
     "scripts": {
         "types": "tsc -p tsconfig.build.json",
-        "build": "vite build && vite build --config vite.browser.config.ts && npm run types"
+        "build": "vite build && npm run types"
     }
 }

@@ -29,6 +29,8 @@ const grid = AVGrid.create(element, {
 });
 ```
 
+In a board, or a page without a build: [the files to copy](../../core/docs/board.md).
+
 `element` is an element or a selector. Only `rows` is required: without `columns` they are found in the rows.
 
 ## Which page

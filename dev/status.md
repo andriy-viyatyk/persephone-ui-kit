@@ -16,6 +16,6 @@ Nothing.
 
 ## Next
 
-1. The board build: files that a board copies into its folder, with their version, and a changelog.
+1. A trial: a copy of the board Agent Chat with the files of the kit, and in VS Code a simpler board.
 
 See the [plan](plan.md), section 4, and its details in [`tasks/boards-and-persephone.md`](tasks/boards-and-persephone.md).

@@ -32,5 +32,7 @@ To *use* the kit, in a page or a board, you need none of this: read [`packages/c
 - **Only own code.** Code comes from Persephone, av-grid or this repository. Never copy from a UI kit made for a
   customer, and never name a customer here.
 - Invented data only in examples.
+- **What breaks a page that updates** goes into [`CHANGELOG.md`](CHANGELOG.md) with **Breaking** and what to change, in the same commit. New things that a
+  page can use too, but without that word.
 - After a change of a story, an option or its comment run `npm run docs`, and look at what it changed.
 - Commit, push and publish only when the user asks.

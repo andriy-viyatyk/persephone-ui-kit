@@ -21,14 +21,7 @@ element.append(viewer.mount()); // element is scrolled, for example a pk-panel-b
 viewer.update({ text: "# Tides\n\nThe **high water** is at 14:35." });
 ```
 
-Without a build take [the files of core](../../core/docs/index.md#setup), and these two from the `dist` of this package. `markdown-viewer.js` has everything in it
-but `core`; keep `third-party-licenses.md` beside it.
-
-```html
-<link rel="stylesheet" href="./ui/markdown-viewer/markdown-viewer.css">
-<!-- in "imports" of the import map -->
-"@persephone-ui/markdown-viewer": "./ui/markdown-viewer/markdown-viewer.js"
-```
+In a board, or a page without a build: [the files to copy](../../core/docs/board.md).
 
 ## Which page
 

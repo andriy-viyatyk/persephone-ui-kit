@@ -105,7 +105,7 @@ describe("examples", () => {
     // An example that asks for places needs a real layout, which there is none of here.
     test.for(examplesIn([...pagesIn(ROOTS[0]), ...pagesIn(ROOTS[1])]).filter(({ code }) => !code.includes("getBoundingClientRect")))("$name", async ({ html, code }) => {
         const root = document.createElement("div");
-        root.innerHTML = html;
+        root.innerHTML = html.replace(/<script[\s\S]*?<\/script>/g, ""); // the example is its script
         const [element, other, toolbar] = [0, 1, 2].map(() => document.createElement("div"));
         document.body.append(root, element!, other!, toolbar!);
         const rows = tickets(300);

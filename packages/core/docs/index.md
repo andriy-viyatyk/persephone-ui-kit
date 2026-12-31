@@ -7,7 +7,7 @@ summary: "Start here to build a page with the kit: setup, rules for every page, 
 
 Rounded controls on rounded panels, dense enough for a developer tool, in every theme of Persephone. Plain TypeScript and CSS, no framework.
 
-**How to read this.** Read this page once. Building a whole page: read [page.md](page.md) too, it has a finished one to start from. Then open the page of each component you use,
+**How to read this.** Read this page once. Building a whole page: read [page.md](page.md) too, it has a finished one to start from. Building a board: [board.md](board.md) first. Then open the page of each component you use,
 before you write it. Each has rules, options, exact types and examples that run. Don't read them all.
 
 | Package | |
@@ -28,21 +28,10 @@ startClearButtons(); // the x in inputs
 fillIcons(); // draws <svg data-icon="save"></svg>; again after you add HTML
 ```
 
-The packages aren't on npm yet. In this repository their names work without a build. Elsewhere run `npm run build` here and take the files:
+**In a board, or any page without a build**, copy the files of the kit into its folder and import them by their path: [board.md](board.md).
 
-```html
-<link rel="stylesheet" href="./ui/core/core.css">
-<link rel="stylesheet" href="./ui/av-grid/av-grid.css">
-<script type="importmap">
-    { "imports": {
-        "@persephone-ui/render-grid": "./ui/render-grid/index.js",
-        "@persephone-ui/core": "./ui/core/index.js",
-        "@persephone-ui/av-grid": "./ui/av-grid/index.js"
-    } }
-</script>
-```
-
-Each folder is the `dist` of the package. The page has to come from a server: modules don't load from `file://`. Load `core.css` after other stylesheets, such as `board-base.css` of a Persephone board, and `av-grid.css` after it.
+The packages aren't on npm yet. In this repository their names work without a build. Load `core.css` after other stylesheets, such as `board-base.css` of a Persephone
+board, and `av-grid.css` after it.
 
 ## Two kinds of component
 
@@ -158,6 +147,7 @@ method.dispose(); // when the page takes it away
 
 | Page | |
 |---|---|
+| [board.md](board.md) | A board, or a page without a build: the files to copy, a small board to start from, an old copy |
 | [page.md](page.md) | Layouts, and a finished page to start from |
 | [theme.md](theme.md) | All variables: colours, text, heights, corners, distances |
 | [icons.md](icons.md) | The names of all icons |
