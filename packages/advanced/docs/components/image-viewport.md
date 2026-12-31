@@ -21,7 +21,7 @@ summary: "Shows a picture or a drawing that the user can zoom and move: a photo,
 
 - `src`: Address of the picture, also data: or blob:. Another one fits it anew.
 - `alt`: What is seen in it, for a screen reader.
-- `keepView`: The next src is a new version of the same picture: zoom and place stay. When all of it was in view, all of the new one is.
+- `keepView`: The next src is a new version of the same picture: zoom and place stay. When all of it was in view, all of the new one is. One that can't be shown, such as a drawing whose text is unfinished, doesn't count; without src it begins anew.
 - `enlarge`: A picture smaller than the viewport is enlarged until it fits. For drawings; a photo gets blurred.
 - `wheel`: “zoom”, or “ctrl”: the wheel zooms only together with Ctrl. Two fingers on a touchpad zoom in both.
 - `controls`: The buttons at the bottom right. false when the page has its own.
@@ -29,7 +29,7 @@ summary: "Shows a picture or a drawing that the user can zoom and move: a photo,
 - `canPan(event)`: Return false when a press isn't meant to move the picture, for example event.button !== 0 while the left button draws.
 - `onLoad({ width, height })`: The picture is there.
 - `onZoom(zoom)`: The zoom has changed, by the user, the page or the size of the window. 1 is the picture's own size.
-- `onCopy()`: Ctrl+C. The page puts the picture into the clipboard.
+- `onCopy()`: Ctrl+C, whatever text is selected elsewhere. The page puts the picture into the clipboard.
 - `fit(), zoomIn(), zoomOut(), zoomTo(zoom)`: What the buttons do. They wait for the picture when it isn't there yet.
 - `showPoint({ x, y }, zoom)`: Brings a place of the picture into the middle, with this zoom or the current one.
 - `pointAt(event)`: The place of the picture under the mouse.

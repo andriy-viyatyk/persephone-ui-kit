@@ -52,9 +52,11 @@ fillIcons(root);
 
 ## Headings
 
-- `data-anchor` of a heading is its name in links, as on GitHub: “What's new?” is `whats-new`, a second one `whats-new-1`. Headings have no `id`, because two texts in a page
+- `data-anchor` of a heading is its name in links, as on GitHub: “What's new?” is `whats-new`, a second one `whats-new-1`. Of “🚀 Features” it is
+  `features`; a link as GitHub writes it, `#-features`, finds it too. Headings have no `id`, because two texts in a page
   may have the same ones.
 - A link `[…](#whats-new)` in the text scrolls there by itself. `viewer.scrollToAnchor("whats-new")` does the same and returns whether there is such a heading.
+  When it is in a closed `<details>`, that is opened.
 - To open a document at a heading, call `scrollToAnchor` after its element is in the page.
 - After an `update` with another text make the contents anew.
 
@@ -62,4 +64,4 @@ fillIcons(root);
 
 - A page that is scrolled as a whole: `document.body.append(new Minimap().mount())`, and room for it at the right edge; the find bar gets `target: viewer.root`.
 - Tables that the user wants to sort or filter are better in a [grid](../../av-grid/docs/index.md), opened by a [button on the table](blocks.md#buttons).
-- Data at the beginning of the file, between two lines `---`, is shown as a block of code. Take it off before, when nobody needs to see it.
+- Data at the beginning of the file, between two lines `---`, is shown as a block of code, also when comments stand before its first key. Take it off before, when nobody needs to see it.

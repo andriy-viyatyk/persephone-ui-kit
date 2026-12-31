@@ -19,6 +19,19 @@ What changes for who uses the kit: a board, a page, Persephone. Newest first, by
   `displayFormat` or `formatValue`, and `Date` values, go by the time zone as before.
 - **Breaking** for a button of your own that opens something: the tooltip of an element with `aria-expanded="true"` is left out only when it has `aria-haspopup` too. The buttons of a menu, popover or
   select have both. An open branch of a tree has its tooltip now, or its whole name when that is cut off.
+- Markdown viewer:
+  - **Breaking** for a page that gave another `resolveUrl` to have everything drawn anew, for example to load the same images again: only the parts with other addresses are drawn now. What was drawn, a
+    diagram, a selection and opened `<details>`, stays. For all of it give another `blocks`: `update({ blocks: { ...blocks } })`.
+  - A link to a heading with an emoji works as GitHub writes it, `#-features` for “🚀 Features”, and so does one to a place that the author has called `links`, `images`, `title` or the like.
+  - A link to a heading in a closed `<details>`, and `scrollToAnchor`, open it. `openDetails` of `core` does it for places of your own.
+  - `[text]()` is a text and no link; before, it opened the page itself. `resolveUrl` isn't asked for an empty address any more.
+  - A footnote is recognized directly below its text too, without an empty line between them.
+  - Data at the beginning is recognized also when a comment, an empty line or a key such as `"title"`, `tides.title` or `назва` comes first.
+  - A text that can't be read, for example with thousands of `>` in each other, or when `resolveUrl` throws an error, is shown as it is written, and the error goes to `reportError`. Before, `mount` or
+    `update` failed.
+  - The button “Copy” of a block has the `data-name` `copy`.
+- Minimap: `leaveOut`, the attributes that the copy doesn't get, such as `data-testid`.
+- Image viewport: with `keepView` zoom and place stay also when a version in between couldn't be shown. Ctrl+C copies the picture also when a text is selected elsewhere in the page.
 - List and tree:
   - When the item where the keyboard is goes away or gets another `value`, the arrow keys go on from the next one, and no longer from the top. When a branch is closed around it, from the branch.
   - A click on a button in a row leaves the keyboard in the list, and an empty or loading list keeps it too. `focus()` works for these as well.

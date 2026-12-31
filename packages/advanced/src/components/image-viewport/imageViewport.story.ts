@@ -18,7 +18,7 @@ export const imageViewport: Story = {
     api: [
         { name: "src", description: "Address of the picture, also data: or blob:. Another one fits it anew." },
         { name: "alt", description: "What is seen in it, for a screen reader." },
-        { name: "keepView", description: "The next src is a new version of the same picture: zoom and place stay. When all of it was in view, all of the new one is." },
+        { name: "keepView", description: "The next src is a new version of the same picture: zoom and place stay. When all of it was in view, all of the new one is. One that can't be shown, such as a drawing whose text is unfinished, doesn't count; without src it begins anew." },
         { name: "enlarge", description: "A picture smaller than the viewport is enlarged until it fits. For drawings; a photo gets blurred." },
         { name: "wheel", description: "“zoom”, or “ctrl”: the wheel zooms only together with Ctrl. Two fingers on a touchpad zoom in both." },
         { name: "controls", description: "The buttons at the bottom right. false when the page has its own." },
@@ -26,7 +26,7 @@ export const imageViewport: Story = {
         { name: "canPan(event)", description: "Return false when a press isn't meant to move the picture, for example event.button !== 0 while the left button draws." },
         { name: "onLoad({ width, height })", description: "The picture is there." },
         { name: "onZoom(zoom)", description: "The zoom has changed, by the user, the page or the size of the window. 1 is the picture's own size." },
-        { name: "onCopy()", description: "Ctrl+C. The page puts the picture into the clipboard." },
+        { name: "onCopy()", description: "Ctrl+C, whatever text is selected elsewhere. The page puts the picture into the clipboard." },
         { name: "fit(), zoomIn(), zoomOut(), zoomTo(zoom)", description: "What the buttons do. They wait for the picture when it isn't there yet." },
         { name: "showPoint({ x, y }, zoom)", description: "Brings a place of the picture into the middle, with this zoom or the current one." },
         { name: "pointAt(event)", description: "The place of the picture under the mouse." },

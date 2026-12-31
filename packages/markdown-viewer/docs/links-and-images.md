@@ -30,7 +30,8 @@ element.append(viewer.mount());
 - `onLink` also gets clicks with the middle button and with Ctrl: look at `event` when that should open a new tab.
 - `#rules` scrolls to the heading by itself. It isn't given to `resolveUrl`, and only to `onLink` when there is no such heading.
 - Without `resolveUrl` a link may be `http`, `https`, `mailto`, `tel`, `file` or a path. A scheme of your own, `my-app:…`, works when `resolveUrl` returns it.
-- `undefined` leaves only the text of the link.
+- `undefined` leaves only the text of the link. So does an address that is empty, `[the map]()`: you aren't asked for it.
+- When what `resolveUrl` returns changes, give another function with `update`: only the parts with other addresses are drawn anew.
 
 ## Images
 

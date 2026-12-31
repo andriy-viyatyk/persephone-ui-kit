@@ -5,6 +5,8 @@ import { placeMinimap, scrollTopAt, type MinimapPlace } from "./minimapPlace.js"
 export interface MinimapProps {
     /** The element that is scrolled. Without it the page itself. */
     target?: HTMLElement | undefined;
+    /** Attributes that the copy doesn't get, such as `data-testid`, so that who looks for one finds only the content. An `id` in an SVG stays. */
+    leaveOut?: readonly string[] | undefined;
 }
 
 /** A small picture of all that is in a scrolled element, with a mark on what is in view. The user drags the mark, or presses a place. */
@@ -53,7 +55,7 @@ export class Minimap extends View<MinimapProps> {
     }
 
     protected override onUpdate(changes: Partial<MinimapProps>): void {
-        if ("target" in changes) this.follow();
+        if ("target" in changes || "leaveOut" in changes) this.follow();
     }
 
     /** What is scrolled */
@@ -65,11 +67,11 @@ export class Minimap extends View<MinimapProps> {
         this.stopDragging?.();
         this.stopFollowing?.();
         const { root, frame } = this;
-        const { target } = this.props;
+        const { target, leaveOut = [] } = this.props;
         root.toggleAttribute("data-page", !target);
 
         const arrange = () => this.arrangeSoon();
-        const copy = new ElementCopy(target ?? document.body, root, arrange);
+        const copy = new ElementCopy(target ?? document.body, root, leaveOut, arrange);
         this.copy = copy;
         frame.replaceChildren(copy.root);
 

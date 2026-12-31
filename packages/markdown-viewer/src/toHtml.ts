@@ -10,7 +10,8 @@ interface Footnote {
 
 const DEFINITION = /^ {0,3}\[\^([^\]\s]+)\]:[ \t]*/;
 const OWN_BLOCK = /^ {0,3}(?:#{1,6}[ \t]|[-*+][ \t]|\d+[.)][ \t]|>|```|~~~|\||<|\[\^[^\]\s]+\]:)/;
-const FRONT_MATTER = /^---[ \t]*\r?\n([\w-]+[ \t]*:[\s\S]*?)\r?\n(?:---|\.\.\.)[ \t]*(?=\r?\n|$)/;
+/** Data at the beginning: the first line that isn't empty and no comment has a key, such as `title:` or `"title":`. Else it is a text between two lines. */
+const FRONT_MATTER = /^---[ \t]*\r?\n((?:[ \t]*(?:#.*)?\r?\n)*(?:[\p{L}\p{N}_][\p{L}\p{M}\p{N}_.-]*|"[^"\r\n]+"|'[^'\r\n]+')[ \t]*:(?!\/\/)[\s\S]*?)\r?\n(?:---|\.\.\.)[ \t]*(?=\r?\n|$)/u;
 
 /** The footnotes of the text that is read at the moment. */
 let footnotes = new Map<string, Footnote>();
@@ -20,6 +21,12 @@ let mentioned: string[] = [];
 const definition: TokenizerAndRendererExtension = {
     name: "footnote",
     level: "block",
+    // Asked for each paragraph with all that follows, so it looks no further than the empty line at its end.
+    start: (src) => {
+        const [paragraph] = src.split(/\n[ \t]*\n/, 1);
+        const at = paragraph!.search(/\n {0,3}\[\^[^\]\s]+\]:/);
+        return at < 0 ? undefined : at;
+    },
     tokenizer(src) {
         const start = DEFINITION.exec(src);
         if (!start) return undefined;

@@ -134,7 +134,7 @@ its colours, and code, tables and images a box with buttons.
   These are put in when the text is already in the page, so that they can measure themselves, and are disposed with the text.
 - **A new text changes the old one.** `parts.ts` compares both from the top down by what `clean.ts` has returned, and leaves alone what is the same. As the
   viewer has put boxes and colours into the page since, it remembers for every code, table, image and `<details>`, and all around them, how they were before. So
-  whoever changes the content of the page later has to tell `Parts`. A test compares it, letter by letter, with a text that is drawn at once.
+  whoever changes the content of the page later has to tell `Parts`. Another `resolveUrl` goes this way too; other `blocks`, `blockButtons` or `highlight` begin anew. A test compares it, letter by letter, with a text that is drawn at once.
 - `BlockDrawer.ts` draws the blocks. A code or table that gets longer keeps its box, so one can press its buttons and scroll in it meanwhile.
 - `blocks.ts` says what a block is and copies it; `table.ts` makes a table into Markdown, CSV and HTML, from what is shown and not from the source, as a
   table may be written in HTML too.

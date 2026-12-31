@@ -38,6 +38,7 @@ export { focusToGiveBack } from "./floating/lastInput.js";
 export type { Side } from "./floating/place.js";
 export { swallowSecondClick } from "./floating/secondClick.js";
 export { setAttribute, showLabel } from "./label.js";
+export { openDetails } from "./openDetails.js";
 export { hasWords, searchWords } from "./search.js";
 export { isCtrlKey } from "./shortcut.js";
 export type { RowAlign } from "@persephone-ui/render-grid";

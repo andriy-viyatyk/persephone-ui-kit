@@ -1,13 +1,12 @@
+import { openDetails } from "@persephone-ui/core";
+
 /** So far from the edge of what is scrolled a place has to be, to be seen well: the find bar lies there. */
 const MARGIN = 44;
 
 /** Shows a place: opens every `<details>` around it, and scrolls all that has to be scrolled. What is seen already stays where it is. */
 export function reveal(range: Range): void {
     const inner = range.startContainer.parentElement;
-    const summary = inner?.closest("summary");
-    for (let details = inner?.closest("details"); details; details = details.parentElement?.closest("details")) {
-        if (summary?.parentElement !== details) details.open = true; // its summary is seen anyway
-    }
+    if (inner) openDetails(inner);
     for (let element = inner; element; element = element.parentElement) {
         const isPage = element === document.scrollingElement;
         const { overflowX, overflowY } = getComputedStyle(element);

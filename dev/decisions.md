@@ -185,3 +185,6 @@ What was decided and why, so that it isn't discussed or undone again. How things
 | 2026-12-31 | `showProgress` doesn't look itself for what could have the focus at the end, when what had it is gone: only the page knows what it shows now (`onFocusLost`). | agent |
 | 2026-12-31 | A filter for days goes by the day that the cell shows. A text such as `2026-03-11T22:30:00Z` is on March 11, whatever the time zone of the computer; with a `displayFormat` or `formatValue` the time zone counts. | agent |
 | 2026-12-31 | A column without a name is in the list of columns, under its key in brackets, unless it has `hideable: false`: a column of data that can't be hidden is worse than a column of buttons in the list. | agent |
+| 2026-12-31 | The minimap keeps ids in its copy unless the page gives `leaveOut: ["id"]`: a style such as `#report h2` has to fit the copy too, or its lines break elsewhere. Those in an SVG stay always, for its gradients. | agent |
+| 2026-12-31 | Data at the beginning of a Markdown text needs a key in its first line that isn't empty and no comment. Taking everything between two lines `---`, as some programs do, would make a block of code of a text. | agent |
+| 2026-12-31 | A picture that can't be shown doesn't end `keepView`, but no `src` does: that is how a page says that another picture comes. | agent |

@@ -33,6 +33,7 @@ element.append(viewer.mount());
 - `block.element` is the element that is shown.
 - Read the texts of a table in `onClick`, not before: they are made when somebody asks for them.
 - `title` is the tooltip, so say what happens: “Open in the grid”. `onClick` may be `async`; when it throws, the button says that it didn't work.
+- `name` is written as `data-name`, for CSS and tests. “Copy” has `copy`.
 - For several ways to open something use one button with a [menu](../../core/docs/components/menu.md), opened at `event.currentTarget`.
 - The rows for a grid: `parseCsv(block.csv)` of [core](../../core/docs/helpers.md#csv); the first row has the names of the columns.
 

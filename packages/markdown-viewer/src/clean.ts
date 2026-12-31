@@ -32,6 +32,7 @@ export function clean(html: string, resolveUrl: ResolveUrl | undefined): Documen
         ALLOWED_ATTR: ATTRIBUTES,
         ALLOW_DATA_ATTR: false,
         ALLOW_ARIA_ATTR: false,
+        SANITIZE_DOM: false, // it would drop ids such as "links"; none of them gets into the page, see `cleanNames`
         ALLOWED_URI_REGEXP: /^(?!(?:java|vb)script:)/i, // the rest is decided below
         RETURN_DOM_FRAGMENT: true,
     });
@@ -73,10 +74,10 @@ function cleanStyle(element: HTMLElement): void {
 function cleanLink(link: HTMLAnchorElement, resolveUrl: ResolveUrl | undefined): void {
     const written = link.getAttribute("href");
     link.removeAttribute("href");
-    if (written === null) return;
+    if (!written?.trim()) return; // `[text]()`, not finished yet: it would lead to the page itself
     const isPlace = written.startsWith("#");
     const url = isPlace || !resolveUrl ? written : resolveUrl(written, "link");
-    if (url === undefined || !isLink(url, resolveUrl !== undefined)) return;
+    if (!url?.trim() || !isLink(url, resolveUrl !== undefined)) return;
     link.setAttribute("href", url);
     if (isPlace) return;
     link.target = "_blank";
@@ -85,7 +86,7 @@ function cleanLink(link: HTMLAnchorElement, resolveUrl: ResolveUrl | undefined):
 
 function cleanImage(image: HTMLImageElement, resolveUrl: ResolveUrl | undefined): void {
     const written = image.getAttribute("src") ?? "";
-    const url = resolveUrl ? resolveUrl(written, "image") : written;
+    const url = resolveUrl && written.trim() ? resolveUrl(written, "image") : written;
     if (url && (resolveUrl || isImage(url))) {
         image.setAttribute("src", url);
         image.referrerPolicy = "no-referrer";

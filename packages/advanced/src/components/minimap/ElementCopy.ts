@@ -18,10 +18,11 @@ export class ElementCopy {
     private readonly changes: MutationObserver;
     private later: ReturnType<typeof setTimeout> | undefined;
 
-    /** `without` is left out: the minimap itself, when it is in the element that it shows. */
+    /** `without` is left out: the minimap itself, when it is in the element that it shows. `leaveOut`: attributes that the page doesn't want twice. */
     constructor(
         private readonly source: Element,
         private readonly without: Element,
+        private readonly leaveOut: readonly string[],
         private readonly onChange: () => void,
     ) {
         this.root = this.copy(source) as Element;
@@ -83,10 +84,17 @@ export class ElementCopy {
         if (EMPTY.has(node.tagName)) return document.createElement(node.tagName);
         if (isBox(node)) return boxFor(node);
         const copy = node.cloneNode(false) as Element;
-        for (const name of node.getAttributeNames()) if (isLeftOut(name)) copy.removeAttribute(name);
+        for (const name of node.getAttributeNames()) if (this.isLeftOut(node, name)) copy.removeAttribute(name);
         if (node instanceof HTMLCanvasElement) this.canvases.set(node, copy as HTMLCanvasElement);
         copyValue(node, copy);
         return copy;
+    }
+
+    /** Names would put a copy into the group or the form of the real one; the others would run or take the focus. */
+    private isLeftOut(element: Element, name: string): boolean {
+        if (name === "name" || name === "form" || name === "autofocus" || name.startsWith("on")) return true;
+        if (name === "id" && element instanceof SVGElement) return false; // its styles and gradients find it by that
+        return this.leaveOut.includes(name);
     }
 
     // Following
@@ -118,7 +126,7 @@ export class ElementCopy {
 
     private followAttribute(element: Element, name: string): void {
         const copy = this.copies.get(element);
-        if (!(copy instanceof Element) || EMPTY.has(element.tagName) || isLeftOut(name)) return;
+        if (!(copy instanceof Element) || EMPTY.has(element.tagName) || this.isLeftOut(element, name)) return;
         if (isBox(element)) {
             const box = boxFor(element);
             copy.replaceWith(box);
@@ -178,11 +186,6 @@ function boxFor(element: Element): HTMLElement {
     Object.assign(box.style, { width, height, display });
     box.setAttribute("data-pk-box", "");
     return box;
-}
-
-/** Names would put a copy into the group or the form of the real one; the others would run or take the focus. */
-function isLeftOut(name: string): boolean {
-    return name === "name" || name === "form" || name === "autofocus" || name.startsWith("on");
 }
 
 /** What the user has entered isn't in the attributes. */

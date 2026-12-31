@@ -26,7 +26,7 @@ What to do with them is in the pages of the [index](index.md).
 ```ts
 class MarkdownViewer {
     constructor(props?: MarkdownViewerProps);
-    scrollToAnchor(name: string): boolean; // Scrolls to a heading by its name in links, such as "first-steps", or to an id in the text
+    scrollToAnchor(name: string): boolean; // Scrolls to a heading by its name in links, such as "first-steps", or to an id in the text, and opens the `<details>` that it is in
 }
 
 interface MarkdownViewerProps {

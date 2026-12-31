@@ -1,4 +1,4 @@
-import { icon, setAttribute, texts, View } from "@persephone-ui/core";
+import { icon, isCtrlKey, setAttribute, texts, View } from "@persephone-ui/core";
 import { advancedTexts } from "../../texts.js";
 import { fitZoom, limitZoom, nextStep, wheelFactor, type Size } from "./zoomSteps.js";
 
@@ -57,6 +57,8 @@ export class ImageViewport extends View<ImageViewportProps> {
     private x = 0;
     private y = 0;
     private fitted = true;
+    /** The last picture, when the one after it couldn't be shown: the next one gets its zoom and place. */
+    private lost: Size | undefined;
     /** What the page wanted before the picture was there. */
     private later: (() => void) | undefined;
     private told = "";
@@ -236,18 +238,21 @@ export class ImageViewport extends View<ImageViewportProps> {
         }
         this.image.removeAttribute("src");
         this.picture = undefined;
+        this.lost = undefined;
         this.setState("empty");
     }
 
     private onLoaded(): void {
-        const { image, content, picture: before } = this;
+        const { image, content } = this;
+        const before = this.fitted ? this.lost : this.picture;
         const picture = image.naturalWidth && image.naturalHeight ? { width: image.naturalWidth, height: image.naturalHeight } : NO_SIZE;
         this.picture = picture;
+        this.lost = undefined;
         content.style.width = `${picture.width}px`;
         content.style.height = `${picture.height}px`;
         this.setState("ready");
         this.measure();
-        if (before && this.props.keepView && !this.fitted) {
+        if (before && this.props.keepView) {
             // What a drawing gets, it mostly gets at the right or at the bottom, so its beginning stays where it is.
             const [x, y] = [picture.width - before.width, picture.height - before.height];
             this.moveTo(this.x + (x / 2) * this.currentZoom, this.y + (y / 2) * this.currentZoom);
@@ -260,6 +265,8 @@ export class ImageViewport extends View<ImageViewportProps> {
     }
 
     private onFailed(): void {
+        // A drawing whose text the user is writing is broken with almost every bracket.
+        if (!this.fitted) this.lost = this.picture;
         this.picture = undefined;
         this.later = undefined;
         this.setState("failed");
@@ -436,8 +443,9 @@ export class ImageViewport extends View<ImageViewportProps> {
     // Keyboard
 
     private onKeyDown(event: KeyboardEvent): void {
-        if (event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey || !this.isShown) return;
-        if (event.target !== this.root && !this.isOnBar(event)) return;
+        if (event.defaultPrevented || !this.isShown || (event.target !== this.root && !this.isOnBar(event))) return;
+        if (isCtrlKey(event, "c")) return this.copyByKey(event);
+        if (event.ctrlKey || event.altKey || event.metaKey) return;
         const { key } = event;
         if (key === "+" || key === "=") this.zoomIn();
         else if (key === "-" || key === "_") this.zoomOut();
@@ -468,6 +476,15 @@ export class ImageViewport extends View<ImageViewportProps> {
         if (!isInView) this.showPoint(this.pointAt({ clientX: its.left + its.width / 2, clientY: its.top + its.height / 2 }));
     }
 
+    /** The browser sends `copy` to the text that is selected, also when that is elsewhere in the page, and not to what has the focus. */
+    private copyByKey(event: KeyboardEvent): void {
+        const { onCopy } = this.props;
+        if (!onCopy) return;
+        event.preventDefault();
+        if (!event.repeat) onCopy();
+    }
+
+    /** From the menu of the browser or the application. */
     private onCopy(event: ClipboardEvent): void {
         const { onCopy } = this.props;
         if (!onCopy || !this.picture || (event.target as Element).closest("input, textarea, [contenteditable]")) return;

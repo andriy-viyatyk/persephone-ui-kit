@@ -89,6 +89,7 @@ Exports of `@persephone-ui/core`, for a component that should behave like those 
 | `addLayer(layer)`, `removeLayer(layer)` | Something of your own that lies above the page: Escape and a press beside it close it in the right order. `Layer` in the types says what it needs. With `focusBefore`, what the focus goes back to when it closes, a dialog that lies above it and stays open takes that over |
 | `keepOnTop(element)` | Keeps an element above everything, also above a dialog that opens later, for example the sign that a recording runs. Returns a function that ends it |
 | `isCtrlKey(event, "f")` | Ctrl+F, on a Mac Cmd+F, also on a keyboard with other letters, such as a Ukrainian one |
+| `openDetails(element)` | Opens every `<details>` around a place, before you scroll to it |
 | `swallowSecondClick(event)` | Something closes with a click: the second click of a double click doesn't hit what was behind it |
 | `CLEAR_EVENT` | Comes to an input before its x empties it. A component with a value of its own calls `preventDefault()` and clears that |
 | `showArrow(row, icon)` | The arrow in front of the text in a row of a list, or its empty place with “nothing” |

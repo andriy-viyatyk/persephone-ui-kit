@@ -75,6 +75,25 @@ describe("Minimap", () => {
         expect(copy().querySelector("[onload]")).toBeNull();
     });
 
+    it("leaves out the attributes that the page names, but keeps the ids of a drawing", async () => {
+        const { target, minimap, copy } = create(
+            `<h1 id="a" data-name="title">Title</h1><svg id="s"><linearGradient id="g"></linearGradient><rect fill="url(#g)" data-name="bar"></rect></svg>`,
+        );
+        target.dataset.name = "report";
+        minimap.update({ leaveOut: ["id", "data-name"] });
+        const named = () => minimap.root.querySelectorAll("[data-name]").length;
+        const ids = () => [...copy().querySelectorAll("[id]")].map((element) => element.id);
+        expect([named(), ids()]).toEqual([0, ["s", "g"]]);
+        target.querySelector("h1")!.dataset.name = "other";
+        target.querySelector("h1")!.id = "b";
+        target.insertAdjacentHTML("beforeend", `<p id="p" data-name="new">x</p>`);
+        await changed();
+        expect(copy().querySelector("p")!.textContent).toBe("x");
+        expect([named(), ids()]).toEqual([0, ["s", "g"]]);
+        minimap.update({ leaveOut: undefined });
+        expect([named(), ids()]).toEqual([4, ["b", "s", "g", "p"]]);
+    });
+
     it("shows what the user has entered", () => {
         const { target, copy } = create(`<input value="old"><textarea></textarea>`);
         for (const field of target.querySelectorAll<HTMLInputElement>("input, textarea")) {

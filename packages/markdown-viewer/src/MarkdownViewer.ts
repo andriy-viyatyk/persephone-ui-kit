@@ -1,4 +1,4 @@
-import { View } from "@persephone-ui/core";
+import { openDetails, View } from "@persephone-ui/core";
 import { findAnchor, nameHeadings } from "./anchors.js";
 import { BlockDrawer, type OwnBlock } from "./BlockDrawer.js";
 import type { MarkdownBlock } from "./blocks.js";
@@ -27,8 +27,8 @@ export interface MarkdownViewerProps {
     onCopy?: ((block: MarkdownBlock) => void | Promise<void>) | undefined;
 }
 
-/** With another one of these everything looks different. */
-const LOOKS = ["resolveUrl", "highlight", "blocks", "blockButtons"] as const;
+/** With another one of these everything is drawn anew. What `resolveUrl` changes can be seen in the content itself. */
+const LOOKS = ["highlight", "blocks", "blockButtons"] as const;
 
 /** Shows Markdown. It is as high as its text; what is around it scrolls. With a new text only what is different in it is drawn. */
 export class MarkdownViewer extends View<MarkdownViewerProps> {
@@ -41,9 +41,10 @@ export class MarkdownViewer extends View<MarkdownViewerProps> {
         super(document.createElement("div"), props);
     }
 
-    /** Scrolls to a heading by its name in links, such as "first-steps", or to an id in the text. Returns whether it exists. */
+    /** Scrolls to a heading by its name in links, such as "first-steps", or to an id in the text, and opens the `<details>` that it is in. Returns whether it exists. */
     scrollToAnchor(name: string): boolean {
         const place = findAnchor(this.root, name.replace(/^#/, ""));
+        if (place) openDetails(place);
         // Only what is around the text brings the heading to its top; the page outside moves no more than it has to.
         const toTop: ScrollIntoViewOptions & { container: "nearest" } = { block: "start", container: "nearest" };
         place?.scrollIntoView(toTop);
@@ -63,7 +64,7 @@ export class MarkdownViewer extends View<MarkdownViewerProps> {
     protected override onUpdate(): void {
         this.applyLook();
         const isNew = LOOKS.some((name) => this.props[name] !== this.shown[name]);
-        if (isNew || this.props.text !== this.shown.text) this.draw(isNew);
+        if (isNew || this.props.text !== this.shown.text || this.props.resolveUrl !== this.shown.resolveUrl) this.draw(isNew);
     }
 
     private applyLook(): void {
@@ -72,9 +73,7 @@ export class MarkdownViewer extends View<MarkdownViewerProps> {
 
     private draw(isNew = true): void {
         this.shown = this.props;
-        const content = clean(toHtml(this.props.text ?? ""), this.props.resolveUrl);
-        nameHeadings(content);
-        wrap(content);
+        const content = this.read();
         this.parts.remember(content);
         if (isNew) {
             this.blocks.endAll();
@@ -83,6 +82,20 @@ export class MarkdownViewer extends View<MarkdownViewerProps> {
         const added = this.parts.show(this.root, content);
         this.blocks.tidy();
         this.blocks.draw(added);
+    }
+
+    private read(): DocumentFragment {
+        const { text = "", resolveUrl } = this.props;
+        try {
+            const content = clean(toHtml(text), resolveUrl);
+            nameHeadings(content);
+            wrap(content);
+            return content;
+        } catch (error) {
+            // For example a thousand quotes in each other. One text doesn't take the page away that it is on.
+            reportError(error);
+            return asCode(text);
+        }
     }
 
     private onClick(event: MouseEvent): void {
@@ -98,6 +111,14 @@ export class MarkdownViewer extends View<MarkdownViewerProps> {
         event.preventDefault();
         this.props.onLink(url, event);
     }
+}
+
+/** The text as it is written. */
+function asCode(text: string): DocumentFragment {
+    const content = document.createDocumentFragment();
+    const code = content.appendChild(document.createElement("pre")).appendChild(document.createElement("code"));
+    code.textContent = text;
+    return content;
 }
 
 /** What is in a `<details>` has a line beside it, and the box of a task stands where the dot would be. */

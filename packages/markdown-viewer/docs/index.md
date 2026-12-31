@@ -41,8 +41,8 @@ Read only what the task needs. Every example runs as it is; `element` is a `<div
   first block need above it.
 - **`compact: true`** for a chat, a side panel, a preview: 14px and less space. Without it, 16px, for a document that is read from the beginning to the end.
 - **A new text goes to `update({ text })`.** Never make a new viewer for it: the old one draws only what is different, and keeps the selection and what the user has opened.
-- **In `update` give only what changes.** `blocks`, `blockButtons`, `resolveUrl` and `highlight` draw everything anew when they are another object, so make them once,
-  outside of the function that updates.
+- **Make `blocks`, `blockButtons` and `highlight` once**, outside of the function that updates: when one is another object, everything is drawn anew. With another `resolveUrl` only
+  the parts with other addresses are.
 - **Give `onLink`** in a board or an application. By itself a link opens a new window.
 - **Never write such a text into `innerHTML`**, also not a part of it in a button or a block of your own.
 - `viewer.dispose()` when the page takes it away; its blocks end with it.
@@ -68,9 +68,10 @@ It follows the theme. On the viewer or anywhere around it:
 |---|---|
 | No look at all | The two stylesheets |
 | The text is cut off, or the page gets too high | What is around it doesn't scroll: `overflow: auto`, and `min-height: 0` in a flex column |
-| Everything is drawn anew with each update; a diagram blinks | `blocks`, `blockButtons`, `resolveUrl` or `highlight` is a new object each time |
+| Everything is drawn anew with each update; a diagram blinks | `blocks`, `blockButtons` or `highlight` is a new object each time |
 | An image is only a link, or missing | [links-and-images.md](links-and-images.md#images) |
 | A path arrives as `My%20map.md` | `decodeURIComponent(url)` in `onLink` |
 | A diagram stays code | Its last fence is missing, the function returned `undefined`, or the language in `blocks` isn't in small letters |
 | Code has no colours | No language behind the fence, one that the highlighter doesn't know, or more than 200,000 characters |
+| The text is one block of code, with its `#` and `*` | It couldn't be read, for example with thousands of `>` in each other, or your `resolveUrl` has thrown an error. The reason is in the console |
 | Classes, ids or styles of the text are gone | They are taken out, see [what is taken out](links-and-images.md#what-is-taken-out) |

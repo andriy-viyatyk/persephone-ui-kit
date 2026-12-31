@@ -146,11 +146,26 @@ describe("what stays", () => {
         expect(blockButtons).toHaveBeenCalledTimes(1);
     });
     test("everything is new with another way to draw", () => {
-        const { viewer, find } = show("[a](b)\n\n```js\na\n```");
+        const { viewer, find } = show("```js\na\n```");
         const code = find("pre");
-        viewer.update({ resolveUrl: (url) => `/x/${url}` });
-        expect(find("a").getAttribute("href")).toBe("/x/b");
+        viewer.update({ highlight: () => undefined });
         expect(find("pre")).not.toBe(code);
+    });
+    test("with another resolveUrl only the addresses that are different", () => {
+        const drawn = vi.fn(() => document.createElement("b"));
+        const text = "[a](b) ![x](https://example.com/x.png)\n\n![y](y.png)\n\n<details><summary>S</summary>\n\n[c](/d)\n\n</details>\n\n```chart\n1\n```";
+        const { viewer, find } = show(text, { blocks: { chart: drawn }, resolveUrl: (url) => url });
+        find<HTMLDetailsElement>("details").open = true;
+        const [image, chart] = [find("img"), find("b")];
+        viewer.update({ resolveUrl: (url) => url.replace(/^\//, "/root/") });
+        expect(find("details a").getAttribute("href")).toBe("/root/d");
+        expect(find("img")).toBe(image);
+        expect(find("b")).toBe(chart);
+        expect(find<HTMLDetailsElement>("details").open).toBe(true);
+        expect(drawn).toHaveBeenCalledTimes(1);
+        viewer.update({ resolveUrl: (url) => url.replace("y.png", "z.png") });
+        expect(find("p:nth-of-type(2) img").getAttribute("src")).toBe("z.png");
+        expect(find("img")).toBe(image);
     });
 });
 

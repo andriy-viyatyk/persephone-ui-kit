@@ -6,7 +6,7 @@ export interface BlockButton {
     icon: IconName | Element;
     /** What it does, as its tooltip: "Open in the editor". */
     title: string;
-    /** Written as `data-name`, for CSS and tests. */
+    /** Written as `data-name`, for CSS and tests. That of "Copy" is `copy`. */
     name?: string | undefined;
     /** `event.currentTarget` is the button, for example to open a menu there. */
     onClick: (event: MouseEvent) => void | Promise<void>;
@@ -39,7 +39,7 @@ export class BlockButtons {
         this.others = others;
         const { copy: title, copied, notCopied, failed } = markdownTexts;
         this.root.replaceChildren(
-            makeButton({ icon: "copy", title, onClick: this.copy }, notCopied, copied),
+            makeButton({ icon: "copy", title, name: "copy", onClick: this.copy }, notCopied, copied),
             ...others.map((button, index) => makeButton({ ...button, onClick: (event) => this.others[index]!.onClick(event) }, failed)),
         );
     }

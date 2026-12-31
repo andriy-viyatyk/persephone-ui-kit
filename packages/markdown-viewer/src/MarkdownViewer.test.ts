@@ -47,6 +47,29 @@ describe("Markdown", () => {
         expect(root.querySelector("h1")?.textContent).toBe("Text");
         expect(show("---\n\nSome text\n\n---").querySelectorAll("hr")).toHaveLength(2);
     });
+    test.for(["# made by a tool\ntitle: Tides", "\n# one\n\n  # two\ntitle: Tides", '"title": Tides', "'the title' : Tides", "tides.title: Tides", "назва: Tides"])("data may begin with %j", (data) => {
+        const root = show(`---\n${data}\n---\n\n# Text`);
+        expect(root.querySelector("pre > code.language-yaml")?.textContent.trim()).toBe(data.trim());
+        expect(root.querySelectorAll("h1, h2, hr")).toHaveLength(1);
+    });
+    test.for(["# Tides\n\nSome text", "https://example.com/tides", "- one\n- two"])("%j between two lines is a text", (text) => {
+        expect(show(`---\n${text}\n\n---`).querySelectorAll("hr")).toHaveLength(2);
+    });
+    test("a text that can't be read is shown as it is, and the page is told", () => {
+        const report = vi.fn();
+        vi.stubGlobal("reportError", report);
+        const text = `# Tides ${">".repeat(20_000)} <b>x</b>`.replace("# Tides ", "");
+        const viewer = new MarkdownViewer({ text: "# Before" });
+        const root = viewer.mount();
+        viewer.update({ text });
+        expect(root.querySelector("pre")?.textContent).toBe(text);
+        expect(root.querySelector("h1, b")).toBeNull();
+        expect(report).toHaveBeenCalledTimes(1);
+        viewer.update({ text: "# After" });
+        expect(root.textContent?.trim()).toBe("After");
+        expect(new MarkdownViewer({ text: "[a](b)", resolveUrl: () => { throw new Error("no"); } }).mount().textContent).toContain("[a](b)");
+        vi.unstubAllGlobals();
+    });
     test("text that changes, and the look", () => {
         const viewer = new MarkdownViewer({ text: "one", compact: true });
         const root = viewer.mount();
@@ -76,6 +99,20 @@ describe("footnotes", () => {
         expect(html("a[^1]")).toBe("<p>a[^1]</p>");
         expect(html("a\n\n[^1]: note")).toBe("<p>a</p>");
         expect(show("a[^1]\n\n[^1]: see[^2]\n[^2]: see[^1]").querySelectorAll("section li")).toHaveLength(2);
+    });
+    test.for([
+        ["a paragraph", "text[^1]\n[^1]: note\n[^2]: other[^1]\n\nEnd"],
+        ["a paragraph of several lines", "text\nand[^1]\n   [^1]: note\n\nEnd"],
+        ["a list", "- one\n- text[^1]\n[^1]: note\n\nEnd"],
+        ["a quote", "> text[^1]\n[^1]: note\n\nEnd"],
+    ])("directly below %s", ([, text]) => {
+        const root = show(text!);
+        expect([...root.querySelectorAll("section li")].map((note) => note.textContent!.trim())).toEqual(["note\u00a0↩"]);
+        expect(root.textContent).not.toContain("[^");
+        expect(root.querySelector("section")!.previousElementSibling!.textContent).toBe("End");
+    });
+    test("the brackets in the middle of a line don't end a paragraph", () => {
+        expect(html("a\nb [^1]: c")).toBe("<p>a\nb [^1]: c</p>");
     });
     test("a heading right below isn't part of it", () => {
         const root = show("a[^1]\n\n[^1]: note\n# Heading");
@@ -176,6 +213,16 @@ describe("links", () => {
         expect(href("[a](b.md)", { resolveUrl: () => undefined })).toBeNull();
         expect(href("[a](b.md)", { resolveUrl: () => " java\nscript:alert(1)" })).toBeNull();
     });
+    test("without an address lead nowhere, and nobody is asked", () => {
+        const resolveUrl = vi.fn((url: string) => `C:/work/${url}`);
+        for (const text of ["[a]()", "[a](<>)", '<a href="">a</a>']) {
+            expect(href(text)).toBeNull();
+            expect(href(text, { resolveUrl })).toBeNull();
+        }
+        expect(href("[a](b)", { resolveUrl: () => " " })).toBeNull();
+        expect(show("![A map]()", { resolveUrl }).innerHTML.trim()).toBe("<p><span>A map</span></p>");
+        expect(resolveUrl).not.toHaveBeenCalled();
+    });
     test("a click", () => {
         const onLink = vi.fn();
         const root = show("[a **b**](c.md) [d](#nowhere) [e](#here)\n\n# Here", { onLink });
@@ -241,6 +288,42 @@ describe("headings", () => {
         expect(viewer.scrollToAnchor(name)).toBe(index !== undefined);
         expect(scrolled).toEqual(index === undefined ? [] : [index]);
     });
+    /** The text of the heading to which it scrolls. */
+    const goTo = (text: string, name: string) => {
+        const viewer = new MarkdownViewer({ text });
+        const root = viewer.mount();
+        let found: string | null = null;
+        for (const place of root.querySelectorAll<HTMLElement>("[data-anchor]")) place.scrollIntoView = () => void (found = place.textContent || place.dataset.anchor!);
+        viewer.scrollToAnchor(name);
+        return found;
+    };
+    test.for([
+        ["-features", "🚀 Features"],
+        ["#-features-1", "🚀 Features!"],
+        ["usage-", "Usage 🎉"],
+        ["re\u0301sume\u0301", "Résumé"],
+        ["r%C3%A9sum%C3%A9-1", "Re\u0301sume\u0301"],
+        ["-", null],
+        ["#🚀", null],
+    ])("%s finds %s", ([name, heading]) => {
+        expect(goTo("# 🎉\n\n# 🚀 Features\n\n# 🚀 Features!\n\n# Usage 🎉\n\n# Résumé\n\n# Re\u0301sume\u0301", name!)).toBe(heading);
+    });
+    test.for(["links", "images", "title", "body", "location", "method", "name", "ok"])("the author may call a place %s", (name) => {
+        expect(goTo(`<a name="${name}"></a>\n\nText`, name)).toBe(name);
+        expect(goTo(`<b id="${name}">x</b>`, name)).toBe("x");
+    });
+    test("one in a closed section is opened, one in the line that is always seen isn't", () => {
+        const viewer = new MarkdownViewer({
+            text: "<details><summary>A</summary><details><summary><h2>In the line</h2></summary>\n\n## Inside\n\n</details></details>\n\n<details><summary>Other</summary>x</details>",
+        });
+        const root = viewer.mount();
+        const open = () => [...root.querySelectorAll("details")].map((details) => details.open);
+        for (const heading of root.querySelectorAll("h2")) heading.scrollIntoView = () => {};
+        viewer.scrollToAnchor("in-the-line");
+        expect(open()).toEqual([true, false, false]);
+        viewer.scrollToAnchor("inside");
+        expect(open()).toEqual([true, true, false]);
+    });
 });
 
 describe("buttons", () => {
@@ -260,6 +343,7 @@ describe("buttons", () => {
         ]);
         expect(asked.map(({ element }) => element)).toEqual([root.querySelector("table"), root.querySelector("img"), root.querySelector("pre"), own]);
         expect(buttons(root).map((button) => button.title)).toEqual(Array(4).fill("Copy"));
+        expect(buttons(root).map((button) => button.dataset.name)).toEqual(Array(4).fill("copy"));
     });
     test("those of the page come behind, and get the event", async () => {
         const opened: unknown[] = [];
@@ -301,7 +385,7 @@ describe("buttons", () => {
     });
     test("a button has the name that the page gives it", () => {
         const [copy, other] = buttons(show("```\na\n```", { blockButtons: () => [{ icon: "edit", title: "Edit", name: "edit-code", onClick: () => {} }] }));
-        expect([copy!.dataset.name, other!.dataset.name]).toEqual([undefined, "edit-code"]);
+        expect([copy!.dataset.name, other!.dataset.name]).toEqual(["copy", "edit-code"]);
     });
     test("onCopy can change without a new drawing, the buttons can't", () => {
         const viewer = new MarkdownViewer({ text: "```\na\n```" });

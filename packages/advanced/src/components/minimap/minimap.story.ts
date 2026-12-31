@@ -9,7 +9,7 @@ export const minimap: Story = {
         "Put it right after the element that is scrolled, into the same container with display: flex. There it is as high as that element, and the page's styles fit its copy too.",
         "For a page that is scrolled as a whole: document.body.append(new Minimap().mount()). It stays at the right edge; leave room for it with body { padding-right: calc(var(--pk-minimap-width) + 16px) }.",
         "It follows changes of the content by itself, also what the user enters. A chart on a canvas is copied when something changes, when the mouse comes, and once more 1.2 seconds later; after drawing at another time call refresh().",
-        "Its copy has the same ids and classes as the content. document.querySelector finds the content first; where a script takes all elements of a class, let it begin at the scrolled element.",
+        "Its copy has the same ids and classes as the content, or the page's styles wouldn't fit it. document.querySelector finds the content first; where a script takes all elements of a class, let it begin at the scrolled element. Attributes that only scripts and tests look for: leaveOut: [“data-testid”].",
         "Not beside a list, a tree or a grid with many rows: only those in view exist, so there is nothing else to show.",
         "Frames, videos and elements of your own kind (<my-chart>) are shown as empty boxes.",
     ],
@@ -17,6 +17,7 @@ export const minimap: Story = {
     apiTitle: "Options and members",
     api: [
         { name: "target", description: "The element that is scrolled. Without it the page itself." },
+        { name: "leaveOut", description: "Names of attributes that the copy doesn’t get, so that who looks for one finds only the content. “id” too, when no style of the page needs it; those in an SVG stay." },
         { name: "refresh()", description: "Copies everything anew. For what it can’t notice: another stylesheet, or something drawn on a canvas." },
         { name: "update({ … }), dispose()", description: "Changes the options that are given; ends it." },
         { name: "--pk-minimap-width", description: "Its width, 120px. The copy gets as much smaller as the content is wider, at most to a quarter." },

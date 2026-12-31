@@ -5,6 +5,15 @@ with the same title (`git log --grep "<title>"`).
 
 ## 2026-12-31
 
+### Markdown viewer, minimap, image viewport: what real documents have
+- Found in the review of Persephone's move to the kit. The hyphen of an emoji is taken off on both sides of a link to a heading, also for the second one of the same name. `SANITIZE_DOM` of DOMPurify is
+  off: it dropped ids such as "links", and no id gets into the page anyway.
+- Another `resolveUrl` no longer draws everything anew: what it returns stands in the cleaned HTML, and `Parts` compares that. Persephone drew each document of a repository twice.
+- An error while a text is read is caught where it is read. What draws it isn't in that `try`: an error in `blockButtons` is one of the page.
+- The minimap copies ids and `data-name` still, unless the page says no: styles may need them.
+- `openDetails` in `core`, for the find bar and the viewer.
+- 39 new unit tests, of which 28 fail without the changes; the first ones of the image viewport. Tried with mouse and keyboard in Chrome.
+
 ### Grid, filters and dates: what the cell shows, and dates of real data
 - Found in the review of Persephone's move to the kit. A filter for days turned a text with a time into a moment, so it found other rows than those that show the day. Now a text that stands in the cell as it
   is counts by its first ten characters.
