@@ -62,7 +62,25 @@ const mention: TokenizerAndRendererExtension = {
     },
 };
 
-const marked = new Marked({ gfm: true, extensions: [definition, mention] });
+/** The class of a code whose last ``` hasn't come yet: the text is still being written. `clean.ts` makes an attribute of it. */
+export const ARRIVING = "pk-arriving";
+
+function isArriving(raw: string): boolean {
+    const [, fence] = /^ {0,3}(`{3,}|~{3,})/.exec(raw) ?? [];
+    return fence !== undefined && !new RegExp(`\\n {0,3}${fence[0]}{${fence.length},}[ \\t]*\\n*$`).test(raw);
+}
+
+const marked = new Marked({
+    gfm: true,
+    extensions: [definition, mention],
+    renderer: {
+        code({ raw, text, lang }) {
+            const [language] = lang?.match(/^\S+/) ?? [];
+            if (!language || !isArriving(raw)) return false; // as always
+            return `<pre><code class="language-${attribute(language)} ${ARRIVING}">${attribute(text)}\n</code></pre>`;
+        },
+    },
+});
 
 /** Markdown to HTML. What comes out isn't safe yet: the text may have any HTML in it. */
 export function toHtml(text: string): string {

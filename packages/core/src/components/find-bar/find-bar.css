@@ -1,0 +1,65 @@
+/* Lies in the upper corner of the container that it is put into. */
+.pk-find-bar {
+    position: absolute;
+    z-index: 2;
+    top: 6px;
+    right: 18px; /* beside the scrollbar */
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    box-sizing: border-box;
+    max-width: calc(100% - 24px);
+    padding: 4px;
+    border: 1px solid var(--pk-border);
+    border-radius: var(--pk-radius-panel);
+    background: var(--pk-surface-raised);
+    box-shadow: var(--pk-shadow);
+    color: var(--pk-text);
+    font-family: var(--pk-font);
+    font-size: var(--pk-font-size-small);
+    line-height: 1.45;
+}
+
+.pk-find-bar[hidden] {
+    display: none;
+}
+
+:where(:has(> .pk-find-bar)) {
+    position: relative;
+}
+
+:has(> .pk-minimap) > .pk-find-bar {
+    right: calc(var(--pk-minimap-width) + 18px);
+}
+
+.pk-find-bar > .pk-input {
+    flex: 0 1 190px;
+    min-width: 60px;
+}
+
+/* As wide as "Nothing found", so that the field stays where it is. */
+.pk-find-bar-count {
+    flex: none;
+    min-width: 13ch;
+    padding: 0 4px;
+    color: var(--pk-text-muted);
+    text-align: center;
+    white-space: nowrap;
+}
+
+::highlight(pk-found) {
+    background-color: color-mix(in srgb, var(--pk-warning) 32%, transparent);
+    color: var(--pk-text-strong);
+}
+
+/* Black on a light yellow, white on a dark one */
+::highlight(pk-found-current) {
+    background-color: var(--pk-warning);
+    color: oklch(from var(--pk-warning) clamp(0, (0.62 - l) * 100, 1) 0 0);
+}
+
+@media print {
+    .pk-find-bar {
+        display: none;
+    }
+}

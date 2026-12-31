@@ -94,6 +94,7 @@ method.dispose(); // when the page takes it away
 
 - [Tab list](components/tab-list.md): Tabs below each other, for pages that the user opens, closes and moves. In a narrow list only the icons are seen, and a tab shows the rest above the page while the mouse is on it.
 - [Breadcrumb](components/breadcrumb.md): Where the user is, in folders or groups in each other, and the way back to every place above it.
+- [Find bar](components/find-bar.md): Finds a text in a part of the page, says how often it is there, and goes from one place to the next: in a report, a document, a chat.
 
 **Buttons.** What the user can do.
 

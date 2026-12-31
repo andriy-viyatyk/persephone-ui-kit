@@ -63,6 +63,33 @@ Heights are given without the waves.
 [^1]: The mean of the lowest water of each day, over nineteen years.
 `;
 
+const ANSWER = `The tide at the **lighthouse** is unusual today, so I looked at the last fourteen hours.
+
+${fence}tide
+0.4 1.1 2.3 3.4 4.2 4.0 3.1 2.0 1.0 0.5 0.9 1.9 3.2 4.1
+${fence}
+
+Three things stand out:
+
+1. The high water came **twenty minutes early**.
+2. The script reads the level only once an hour:
+   ${fence}ts
+   for (const station of stations) {
+       const { level } = await readTide(station);
+       if (level > LIMIT) warn(station, level);
+   }
+   ${fence}
+3. The old bridge doesn't answer.
+
+| Station | Level | State |
+|---|--:|:-:|
+| North pier | 4.20 m | answers |
+| Lighthouse | 3.85 m | answers |
+| Old bridge | 1.10 m | **silent** |
+
+I would read the level every ten minutes. Then a warning for the lighthouse comes in time, also when the high water is early.
+`;
+
 const PICTURE = `data:image/svg+xml,${encodeURIComponent(
     `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="120"><rect width="240" height="120" fill="#16324f"/><circle cx="185" cy="35" r="14" fill="#f4d58d"/><path d="M95 95 101 38h18l6 57z" fill="#e8e8e8"/><path d="M99 60h22l2 15H97zM103 38v-12h14v12z" fill="#c8453b"/><path d="M0 95q30-10 60 0t60 0 60 0 60 0v25H0z" fill="#2a6f97"/></svg>`,
 )}`;
@@ -101,6 +128,10 @@ export const markdown: Story = {
         "“Copy” puts a table into the clipboard in two forms: as text with tabs, which Excel and the grid divide into cells, and as HTML for Word and Teams. An image goes there as a picture, if its server allows to read it.",
         "The buttons stand half over the upper edge of a block. Leave 12px of room above the text, as a pk-panel-body does.",
         "A diagram or a chart is a block of code that your page draws: give a function for its language in blocks. The code comes from the text, so never write it into innerHTML.",
+        "A text that is still arriving, such as the answer of an agent: call update({ text }) with all that is there so far, as often as you like. Only what is new is drawn; what is finished, a selection in it, and what the user has opened stay.",
+        "For a long text that arrives in many small pieces, collect them for 50 ms before you call update.",
+        "A block that the page draws stays code until its last ``` has arrived.",
+        "To find something in it, put a FindBar of core beside it. For a chat, one for all messages.",
         "The class pk-markdown alone gives the look to HTML that you make yourself. There is no highlighting and no cleaning then.",
     ],
     exports: ["MarkdownViewer", "MarkdownViewerProps", "ResolveUrl", "UrlKind", "Highlighter", "MarkdownBlock", "BlockButton", "OwnBlock", "OwnBlockView"],
@@ -111,7 +142,7 @@ export const markdown: Story = {
         { name: "onLink(url, event)", description: "The user has clicked on a link, also with the middle button. Links to a heading (#first-steps) scroll by themselves, and only come here when there is no such heading." },
         { name: "resolveUrl(url, kind)", description: "Returns the address to use for a “link” or an “image”, or undefined to leave it out." },
         { name: "highlight(code, language)", description: "Another highlighter: returns an element, or undefined to use the kit’s own. That knows about 40 languages, among them ts, js, json, css, html, bash, powershell, python, csharp, sql, yaml and diff." },
-        { name: "blockButtons(block)", description: "Returns more buttons for a block: icon, title, onClick(event). block has kind (“code”, “table”, “image”, “own”), language, element, and text: the code, the table with tabs between its cells, or the address of the image. A table has csv, html and markdown too, an image toPng()." },
+        { name: "blockButtons(block)", description: "Returns more buttons for a block: icon, title, onClick(event). While a block is arriving, it is asked again with each piece. block has kind (“code”, “table”, “image”, “own”), language, element, and text: the code, the table with tabs between its cells, or the address of the image. A table has csv, html and markdown too, an image toPng()." },
         { name: "blocks", description: "Functions by language, in small letters: { mermaid: (code) => element }. Instead of an element it may be a View, which is mounted and disposed by the viewer. With undefined the block stays code. An element that needs time is returned at once and filled later. Its box is as wide as the text; for a narrow diagram: [data-block=“mermaid”] { width: fit-content; }" },
         { name: "onCopy(block)", description: "Copies a block instead of the viewer. When it throws an error, the button says that it didn’t work." },
         { name: "scrollToAnchor(name)", description: "Scrolls to the heading with this name, such as “first-steps”. Returns whether it exists." },
@@ -207,6 +238,59 @@ const viewer = new MarkdownViewer({
     },
 });
 root.querySelector(".viewer").append(viewer.mount());`,
+        },
+        {
+            title: "A text that is arriving, and search",
+            note: "Select something while it is arriving. Ctrl+F finds a text",
+            layout: "page",
+            html: `
+<section class="pk-panel" style="height: 420px">
+    <header class="pk-panel-header">
+        <h3 class="pk-panel-title">Answer</h3>
+        <button class="pk-button pk-push again" data-size="small">Once more</button>
+        <button class="pk-icon-button find" data-size="small" title="Find" aria-label="Find"><svg data-icon="search"></svg></button>
+    </header>
+    <div style="display: flex; flex: 1; min-height: 0">
+        <div class="pk-panel-body viewer" style="flex: 1"></div>
+    </div>
+</section>
+<script type="text/markdown">
+${ANSWER}</script>`,
+            script: `
+const answer = root.querySelector("script").textContent;
+const scroller = root.querySelector(".viewer");
+const drawTide = (code) => {
+    const chart = document.createElement("div");
+    chart.style.cssText = "display: flex; align-items: end; gap: 3px; height: 60px";
+    for (const level of code.split(/\\s+/)) {
+        const bar = chart.appendChild(document.createElement("div"));
+        bar.style.cssText = "flex: 1; border-radius: 2px; background: var(--pk-info); height: " + level * 14 + "px";
+    }
+    return chart;
+};
+
+const viewer = new MarkdownViewer({ compact: true, blocks: { tide: drawTide } });
+scroller.append(viewer.mount());
+
+let timer;
+function write() {
+    clearInterval(timer);
+    let length = 0;
+    timer = setInterval(() => {
+        // Goes on with the text, unless the user has scrolled up.
+        const isAtEnd = scroller.scrollTop + scroller.clientHeight > scroller.scrollHeight - 20;
+        length += 6;
+        viewer.update({ text: answer.slice(0, length) });
+        if (isAtEnd) scroller.scrollTop = scroller.scrollHeight;
+        if (length >= answer.length || !scroller.isConnected) clearInterval(timer);
+    }, 40);
+}
+write();
+root.querySelector(".again").onclick = write;
+
+const bar = new FindBar({ target: scroller, shortcuts: document });
+scroller.after(bar.mount());
+root.querySelector(".find").onclick = () => bar.open();`,
         },
     ],
 };

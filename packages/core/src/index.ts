@@ -11,6 +11,7 @@ export { ask, askText, type AskOptions, type AskTextOptions } from "./components
 export { Dialog, type DialogButton, type DialogProps } from "./components/dialog/Dialog.js";
 export { ImageViewport, type ImageViewportProps } from "./components/image-viewport/ImageViewport.js";
 export { startClearButtons } from "./components/input/clearButtons.js";
+export { FindBar, type FindBarProps } from "./components/find-bar/FindBar.js";
 export { Flyout, type FlyoutProps } from "./components/flyout/Flyout.js";
 export { List, type ListProps } from "./components/list/List.js";
 export type { ListItem } from "./components/list/ListBase.js";

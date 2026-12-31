@@ -158,3 +158,6 @@ What was decided and why, so that it isn't discussed or undone again. How things
 | 2026-12-31 | "Copy" is on every code, table and image by itself; the page adds "Open in…" with `blockButtons`, and draws own kinds of blocks with `blocks`. | agent, approved |
 | 2026-12-31 | A table is copied in two forms: as text that can be pasted into Excel and the grid, with tabs, as both don't divide a text at commas; and as HTML for Word and Teams. Not as Markdown. | user |
 | 2026-12-31 | Writing and reading CSV is in `core`, for the grid, the markdown viewer and any page. The grid keeps its own functions with columns and records. | user |
+| 2026-12-31 | The search is a component of its own in `core`, `FindBar`, and not part of the markdown viewer: a chat has many texts and one search. | agent, approved |
+| 2026-12-31 | It finds the words together, as they were typed, and in code too. Persephone marks each word by itself, and nothing in code. The user finds the new one better. | agent, approved |
+| 2026-12-31 | A block of code without its last fence isn't given to the page to draw: half a diagram would only be an error. | agent, approved |

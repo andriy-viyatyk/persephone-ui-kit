@@ -13,6 +13,7 @@ import { progressOverlay } from "./components/progress-overlay/progressOverlay.s
 import { checkbox } from "./components/choice/checkbox.story.js";
 import { radio } from "./components/choice/radio.story.js";
 import { switchStory } from "./components/choice/switch.story.js";
+import { findBar } from "./components/find-bar/findBar.story.js";
 import { flyout } from "./components/flyout/flyout.story.js";
 import { imageViewport } from "./components/image-viewport/imageViewport.story.js";
 import { input } from "./components/input/input.story.js";
@@ -58,7 +59,7 @@ export const storyGroups: StoryGroup[] = [
         id: "navigation",
         name: "Navigation",
         summary: "Where the user is, and the way to somewhere else.",
-        stories: [tabList, breadcrumb],
+        stories: [tabList, breadcrumb, findBar],
     },
     {
         id: "buttons",

@@ -45,6 +45,14 @@ No text gets smaller than 12 px: the last two headings are then 12.6 and 12 px, 
 - A table is copied as text with tabs, for Excel and the grid, and as HTML, for Word and Teams, as in Persephone and Agent Chat.
 - `blocks` draws a block of code by its language. It returns an element or something like a `View`, so Persephone's `MermaidBlockView` fits.
 
+## How step 3 is built
+
+- The viewer compares the new text with the old one and draws only what is different, also inside of lists, quotes and tables. It needs no option for that.
+- A block of code whose last fence is missing isn't given to `blocks`: half a diagram would only be an error. It also stays code at the end of a finished text.
+- The search is `FindBar` in `core`, because a chat has many texts and one search. It looks as in Persephone; new: it finds text in code too, words only in the
+  order in which they are typed, and follows the content. Persephone finds each word by itself, and nothing in code.
+- An update takes 1 to 3 ms for a message of up to 9 KB, 10 ms for 47 KB, 35 ms for 157 KB: the text is read anew each time.
+
 ## For Persephone, when it moves over
 
 - Mermaid: `blocks: { mermaid }`, "Open in the editor" in `blockButtons`, and in `onCopy` the diagram as a picture.
@@ -55,5 +63,5 @@ No text gets smaller than 12 px: the last two headings are then 12.6 and 12 px, 
 
 1. [x] **Text.** All of Markdown in the kit's look, normal and compact; highlighted code; links; cleaning of unsafe HTML.
 2. [x] **Blocks.** Buttons on code, tables and pictures; own kinds of blocks.
-3. [ ] **Changing text and search.** A message that is still arriving draws only what has changed; search with a count and next / previous.
+3. [x] **Changing text and search.** A message that is still arriving draws only what has changed; search with a count and next / previous.
 4. [ ] **Pages for agents**, and an example together with the minimap.

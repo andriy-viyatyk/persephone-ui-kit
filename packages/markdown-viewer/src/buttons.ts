@@ -15,13 +15,36 @@ const ANSWER = 1200;
 const FAILURE = 3000;
 
 /** The buttons of one block, over its upper edge. */
-export function makeButtons(copy: () => void | Promise<void>, others: BlockButton[]): HTMLElement {
-    const bar = document.createElement("span");
-    bar.className = "pk-markdown-buttons";
-    const { copy: title, copied, notCopied, failed } = markdownTexts;
-    bar.append(makeButton({ icon: "copy", title, onClick: copy }, notCopied, copied), ...others.map((button) => makeButton(button, failed)));
-    return bar;
+export class BlockButtons {
+    readonly root = document.createElement("span");
+    private others: BlockButton[] = [];
+
+    constructor(
+        private readonly copy: () => void | Promise<void>,
+        others: BlockButton[],
+    ) {
+        this.root.className = "pk-markdown-buttons";
+        this.draw(others);
+    }
+
+    /** The block has changed. The same buttons stay, because one of them may be pressed at the moment. */
+    update(others: BlockButton[]): void {
+        if (nameOf(others) === nameOf(this.others)) this.others = others;
+        else this.draw(others);
+    }
+
+    private draw(others: BlockButton[]): void {
+        this.others = others;
+        const { copy: title, copied, notCopied, failed } = markdownTexts;
+        this.root.replaceChildren(
+            makeButton({ icon: "copy", title, onClick: this.copy }, notCopied, copied),
+            ...others.map((button, index) => makeButton({ ...button, onClick: (event) => this.others[index]!.onClick(event) }, failed)),
+        );
+    }
 }
+
+/** What one sees of them. An icon that is an element may be a new one each time, so it doesn't count. */
+const nameOf = (buttons: BlockButton[]) => JSON.stringify(buttons.map(({ icon, title }) => [title, typeof icon === "string" && icon]));
 
 function makeButton({ icon: picture, title, onClick }: BlockButton, failure: string, success?: string): HTMLButtonElement {
     const button = document.createElement("button");

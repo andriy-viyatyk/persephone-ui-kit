@@ -83,6 +83,12 @@ export const texts = {
     selectAll: "Select all",
     /** The same while searching: only those that are found. */
     selectFound: "Select all found",
+    /** In the empty field of a find bar. */
+    find: "Find",
+    previousMatch: "Previous (Shift+Enter)",
+    nextMatch: "Next (Enter)",
+    /** Which place of all that were found one is at. */
+    foundOf: "{number} of {all}",
     countOfAll: "{count} of {all}",
     /** Below the notifications, when there are too many to show. */
     moreNotifications: "{count} more",

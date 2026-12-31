@@ -1,4 +1,5 @@
 import createDOMPurify, { type DOMPurify } from "dompurify";
+import { ARRIVING } from "./toHtml.js";
 
 export type UrlKind = "link" | "image";
 
@@ -52,8 +53,10 @@ export function clean(html: string, resolveUrl: ResolveUrl | undefined): Documen
  */
 function cleanNames(element: HTMLElement): void {
     const language = element.localName === "code" && /(?:^|\s)(language-\S+)/.exec(element.className)?.[1];
+    const isArriving = language && element.classList.contains(ARRIVING);
     element.removeAttribute("class");
     if (language) element.className = language;
+    if (isArriving) element.dataset.arriving = "";
     const name = element.id || (element.localName === "a" && element.getAttribute("name"));
     element.removeAttribute("id");
     element.removeAttribute("name");

@@ -59,6 +59,9 @@ A tab list isn't one of them, because every tab is a flyout; it only uses `rowDr
 An image viewport moves and zooms its picture with a transform; the overlay is inside of it, so it needs no calculation. The
 sums are in `zoomSteps.ts`, without the DOM.
 
+A find bar searches any element, and never changes it: places are coloured with the highlights of the browser (`CSS.highlights`). `findText.ts` reads the
+element as one long text, with an edge between paragraphs; `reveal.ts` opens and scrolls to a place.
+
 The tooltip and the x of the inputs are neither: `startTooltips()` listens on the document and shows every `title`, so elements come and go freely.
 `startClearButtons()` does the same for every input. A page calls both once.
 
@@ -122,6 +125,10 @@ its colours, and code, tables and images a box with buttons.
 - A text has no ids and classes in the page: a chat has many texts with the same headings. A place that a link leads to is in `data-anchor`.
 - Only then come the parts of the viewer itself: the boxes with buttons (`buttons.ts`) around code, tables and images, and the blocks that the page draws.
   These are put in when the text is already in the page, so that they can measure themselves, and are disposed with the text.
+- **A new text changes the old one.** `parts.ts` compares both from the top down by what `clean.ts` has returned, and leaves alone what is the same. As the
+  viewer has put boxes and colours into the page since, it remembers for every code, table, image and `<details>`, and all around them, how they were before. So
+  whoever changes the content of the page later has to tell `Parts`. A test compares it, letter by letter, with a text that is drawn at once.
+- `BlockDrawer.ts` draws the blocks. A code or table that gets longer keeps its box, so one can press its buttons and scroll in it meanwhile.
 - `blocks.ts` says what a block is and copies it; `table.ts` makes a table into Markdown, CSV and HTML, from what is shown and not from the source, as a
   table may be written in HTML too.
 - Its tests run in `jsdom`, because `DOMPurify` isn't reliable in `happy-dom`.

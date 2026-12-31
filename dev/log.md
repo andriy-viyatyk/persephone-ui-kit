@@ -5,6 +5,13 @@ with the same title (`git log --grep "<title>"`).
 
 ## 2026-12-31
 
+### The markdown viewer, step 3: changing text and search
+- A new text changes the old one: only what is different is drawn, so finished code, diagrams, a selection and opened details stay.
+  Code and tables that grow keep their buttons and their scroll.
+- A block that the page draws itself stays code until its last fence has arrived.
+- `FindBar` in `core`: searches any element, with a count, next / previous and Ctrl+F, and follows the content while it changes.
+- 2,555 unit tests; tested in Edge in three themes. Not tested: a board, Persephone's own browser, touch, a screen reader.
+
 ### The markdown viewer, step 2: blocks
 - Buttons on code, tables and images: "Copy" by itself, others from the page (`blockButtons`); `onCopy` for another clipboard.
 - A table is copied as text with tabs and as HTML, an image as a PNG. A block also gives a table as CSV and Markdown.
