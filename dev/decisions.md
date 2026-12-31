@@ -169,3 +169,5 @@ What was decided and why, so that it isn't discussed or undone again. How things
 | 2026-12-31 | The files for boards import each other by path and need no import map. One file for each package, so that a board copies only what it uses. | agent, approved |
 | 2026-12-31 | The changelog is sorted by date and not by version, because a board copies the files of a commit. | agent, approved |
 | 2026-12-31 | Persephone moves over before boards use the kit, and not the other way round as decided on 2026-12-30: moving Persephone will change much in the kit. | user |
+| 2026-12-31 | The kit is a general library and not Persephone's own. What is specific isn't built into a component: it gets stable selectors and hooks, so that the application can do it. Rich functionality goes into a second component made from the basic one. The rules are in [`docs/principles.md`](../docs/principles.md). | user |
+| 2026-12-31 | `core` holds only basic, flexible components. What is made from them and does more goes into a package `advanced`; what is large and complicated gets its own, as `av-grid`. Before, `core` wasn't to be divided. | user |

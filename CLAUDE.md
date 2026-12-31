@@ -1,7 +1,7 @@
 # persephone-ui-kit
 
 Start with [`dev/status.md`](dev/status.md): what is in progress, what waits for the user, what is next. Read
-[`docs/architecture.md`](docs/architecture.md) before you change code, and [`docs/grid.md`](docs/grid.md) before you change the grid.
+[`docs/architecture.md`](docs/architecture.md) before you change code, [`docs/principles.md`](docs/principles.md) before you add anything to a component, and [`docs/grid.md`](docs/grid.md) before you change the grid.
 
 To *use* the kit, in a page or a board, you need none of this: read [`packages/core/docs/index.md`](packages/core/docs/index.md).
 
@@ -26,8 +26,11 @@ To *use* the kit, in a page or a board, you need none of this: read [`packages/c
   content. Don't start the next one before that.
 - **Look at it in a browser** in the themes Persephone, Persephone Light and Monokai before you show it. Monokai has an
   accent that is almost grey and finds most mistakes with colours.
-- **Persephone is the source of requirements.** Before you build a component, read its counterpart in
-  `C:\projects\persephone\src\renderer\uikit` and where it is used. Carry over what it can do, not its look.
+- **The kit is for many applications, not only for Persephone.** What is common goes into a component; what is specific stays in the application, and the
+  component gets a class, an attribute or a hook for it. Better a second component made from the basic one than a basic one that can do everything:
+  [`docs/principles.md`](docs/principles.md).
+- **Persephone shows what is needed in practice.** Read the counterpart of a component in `C:\projects\persephone\src\renderer\uikit`, and where it is
+  used. Carry over what others would need too, not all that it can do, and not its look.
 - Persephone and the repository `av-grid` are read-only from here.
 - **Only own code.** Code comes from Persephone, av-grid or this repository. Never copy from a UI kit made for a
   customer, and never name a customer here.

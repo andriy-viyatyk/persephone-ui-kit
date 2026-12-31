@@ -7,7 +7,9 @@ Read this first. It says where the work stands today; keep it to one screen.
 ## In progress
 
 Persephone moves over: its epic is `doc/epics/EPIC-293.md` in the branch `ui-kit` of Persephone. The submodule, the button and the icon
-button are done and approved.
+button are done and approved. What Persephone misses goes through [`docs/principles.md`](../docs/principles.md) first.
+
+`core` is divided into `core`, `advanced` and `dates` before that goes on: [`tasks/packages.md`](tasks/packages.md).
 
 ## Waiting for the user
 

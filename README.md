@@ -21,6 +21,7 @@ page for each component. The data grid has [its own](packages/av-grid/docs/index
 | `npm test` | |
 | `npm run docs` | writes the generated pages for agents, after a change of a story or an option |
 
+- What belongs in a component and what doesn't: [`docs/principles.md`](docs/principles.md)
 - How it is built, and how to add a component: [`docs/architecture.md`](docs/architecture.md)
 - What has changed for who uses it: [`CHANGELOG.md`](CHANGELOG.md)
 - What is in progress, done and next: [`dev/status.md`](dev/status.md)

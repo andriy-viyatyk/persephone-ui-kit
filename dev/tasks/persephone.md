@@ -1,7 +1,7 @@
 # Persephone moves over
 
 Persephone comes first, boards after it (user, 2026-12-31): moving Persephone will change the kit, and boards shouldn't live through that.
-The steps are a proposal, not approved yet. Boards wait in [`boards-and-persephone.md`](boards-and-persephone.md).
+Boards wait in [`boards-and-persephone.md`](boards-and-persephone.md).
 
 ## What was found in Persephone (2026-12-31)
 
@@ -17,9 +17,12 @@ The steps are a proposal, not approved yet. Boards wait in [`boards-and-persepho
 
 ## The rules
 
-- **A component is exchanged behind its present class.** `ButtonView` keeps its options and its `data-*` attributes and draws the kit's
-  button. So 81 files don't change at once, and each step can be looked at and undone by itself.
-- **What Persephone needs and others could use goes into the kit**; what only Persephone has stays there: page tabs, Mermaid, its tree providers.
+- **The old components are dropped, not wrapped** (user). Persephone uses the classes of the kit directly; only for what is just a stylesheet here, such as the
+  button, it keeps a small view of its own.
+- **What Persephone misses isn't simply added to the kit** (user). Each wish goes through [`docs/principles.md`](../../docs/principles.md). What only Persephone
+  has stays there: page tabs, Mermaid, its tree providers.
+- **Each step makes its components ready for others too:** their parts and states are listed on their pages, and base classes are exported where Persephone
+  builds on them. See below.
 - **An old component is deleted in the step that replaces it.** There are never two for long.
 - **The kit's commit is pushed before** Persephone's pointer to it.
 - The kit may break its interfaces meanwhile, as nobody else uses it. The changelog is kept all the same.
@@ -33,7 +36,28 @@ The steps are a proposal, not approved yet. Boards wait in [`boards-and-persepho
    To check: above a `<webview>` and a board, and that a press inside of them closes it.
 4. **Lists:** list, select, multi-select, category list, breadcrumb, path, tags and date input.
 5. **Frame:** panels, toolbars, splitters, collapsible panels, the tabs of the browser page. Here Persephone gets its rounded panels.
-6. **Tree and Explorer**, with what the tree still needs: several selected items, dragging them together, a root that can't be closed, a paler second label.
+6. **Tree and Explorer**, with what the Explorer still misses; see the table below.
 7. **Data grid:** `av-grid` 2.16.1 is replaced by `@persephone-ui/av-grid`, with its filters and its choice of columns.
 8. **Markdown:** the viewer with Mermaid added by Persephone, search, minimap, image viewport.
 9. **Cleaning up:** what is left of the old components, its storybook, its guide for components, documents.
+
+## Looked at again with the principles (2026-12-31)
+
+**What is missing for applications that want to go their own way:**
+
+- Of 137 classes in the stylesheets of `core`, 102 are on no page for agents. Inner parts, such as `pk-list-label`, can be styled today, but nobody has promised that they stay.
+- An item of a list can't bring a class or a state of its own to its row. So a page can't mark a row, for example as changed or ignored.
+- The base classes (`ListBase`, `SelectBase`, `Floating`, `CalendarBase`, `Suggestions`) aren't exported, so one can extend only the finished components.
+
+All three are repaired component by component, when its turn comes, and not all at once without a use to try them on.
+
+**Wishes that were planned as options.** A proposal; each is decided in its step:
+
+| Wish | Common? | What it becomes |
+|---|---|---|
+| Several selected items in the tree, dragged together | yes, but most trees select one | a component made from the tree, as `MultiList` is from `ListBase` |
+| A root that can't be closed | hardly | a hook: which branches may be closed |
+| A paler second label | no | nothing of its own: the page draws it, with the general hook for a row |
+| Colours of Git states on files | no | the same hook |
+| Folders of the path input one at a time | yes | a hook as in the tree, `loadItems` |
+| Whole months in the calendars | yes, but not in a calendar for days | if at all, a component of its own |

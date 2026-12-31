@@ -12,9 +12,9 @@ Each package may use only the ones above it.
 | `packages/markdown-viewer` | shows Markdown; uses `marked`, `DOMPurify` and `highlight.js` | started |
 | `apps/storybook` | shows everything; never published | started |
 
-- **`core` isn't divided further.** The grid needs popover, menu, list, input and checkbox, so a smaller core would
-  bring nothing to anybody.
-- A part gets a package of its own when it is large, or brings a third-party library with it.
+- **`core` is for basic components, `advanced` for what is made from them**, and what is large or brings a third-party library with it gets a package of its
+  own: [`principles.md`](principles.md). `advanced` doesn't exist yet, and some components in `core` belong there; which ones is in
+  [`dev/tasks/packages.md`](../dev/tasks/packages.md).
 - In development the names point to the source (`vite.aliases.ts`, and `paths` in `tsconfig.json`).
 - **`render-grid` and `av-grid` come from the repository `av-grid`**, version 2.16.1. How they move in is planned in
   [`dev/tasks/av-grid.md`](../dev/tasks/av-grid.md). They are compiled without `noUncheckedIndexedAccess`, so
@@ -42,6 +42,8 @@ focus ring, scrollbars), so a component on one of these needs selectors at least
 rule draws them.
 
 ## Two kinds of component
+
+What a component should be able to do, and what is left to the page, is in [`principles.md`](principles.md).
 
 1. **No behaviour: a class on a native element.** Button, input, panel. No script, works in any HTML.
 2. **Behaviour: a TypeScript class.** Textarea, popover, menu, dialog, list. They extend
