@@ -6,6 +6,7 @@
     "dependencies": {
         "@persephone-ui/av-grid": "*",
         "@persephone-ui/core": "*",
+        "@persephone-ui/markdown-viewer": "*",
         "@persephone-ui/render-grid": "*"
     }
 }

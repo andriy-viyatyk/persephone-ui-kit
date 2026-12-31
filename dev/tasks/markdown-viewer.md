@@ -28,16 +28,24 @@ As in Agent Chat (`markdown.css` of that board). Persephone's compact mode has t
 
 No text gets smaller than 12 px: the last two headings are then 12.6 and 12 px, and code in a text 12.6 px.
 
-## Proposed, not yet confirmed
+## How step 1 is built
 
-- `marked` and `DOMPurify` instead of `unified` with its plugins: 69 KB instead of 341 KB, both minified. Two boards use them already.
+- `marked` and `DOMPurify` instead of `unified` with its plugins: 69 KB instead of 341 KB, both minified. With `highlight.js` and 40 languages the package has 278 KB, 88 KB compressed. Two boards use them already.
   Persephone's rules for untrusted documents have to be made anew for it, and tested, before it moves over.
 - `highlight.js` instead of Monaco, with an option for another highlighter.
 - What belongs to Persephone stays there and is given as options: where links lead, which pictures may load, wiki and guide links.
 
+- A text gets no classes, ids and free styles in the page; Persephone allows all three. Links use names of their own (`data-anchor`).
+- Images: from the web, the page's own place or `data:`, unless `resolveUrl` says otherwise. One that is left out becomes a link.
+
+## For Persephone, when it moves over
+
+- Its links `#…` written for the old names of headings (letters without accents only) are not found here.
+- `::: mermaid` of Azure DevOps has to be changed into a block of code before the text is given to the viewer.
+
 ## Steps
 
-1. [ ] **Text.** All of Markdown in the kit's look, normal and compact; highlighted code; links; cleaning of unsafe HTML.
+1. [x] **Text.** All of Markdown in the kit's look, normal and compact; highlighted code; links; cleaning of unsafe HTML.
 2. [ ] **Blocks.** Buttons on code, tables and pictures; own kinds of blocks.
 3. [ ] **Changing text and search.** A message that is still arriving draws only what has changed; search with a count and next / previous.
 4. [ ] **Pages for agents**, and an example together with the minimap.

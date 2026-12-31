@@ -150,3 +150,8 @@ What was decided and why, so that it isn't discussed or undone again. How things
 | 2026-12-31 | The markdown viewer is a package for boards and Persephone, with highlighted code and buttons on blocks. It has no Mermaid; who uses it can add own kinds of blocks. | user |
 | 2026-12-31 | Its compact mode looks like the text of the board Agent Chat, not like Persephone's compact mode of today. | user |
 | 2026-12-31 | The copy in the minimap is as wide as the content, not always 800 pixels, so lines break in the same places. | agent, approved |
+| 2026-12-31 | The markdown viewer uses `marked`, `DOMPurify` and `highlight.js`, and not `unified` and Monaco as Persephone does. | agent, approved |
+| 2026-12-31 | A Markdown text gets no classes, ids or free styles in the page; Persephone allows them. A link to a heading uses a name of its own, so two messages with the same heading aren't in each other's way. | agent, approved |
+| 2026-12-31 | The page decides with `resolveUrl` which addresses are used. By itself the viewer loads images from the web, but none from a disk or a network share. An image that is left out becomes a link. | agent, approved |
+| 2026-12-31 | Long lines of code scroll, as in Agent Chat; in Persephone they wrap. The normal look is the compact one, larger. | agent, approved |
+| 2026-12-31 | The colours of code are made from the theme: violet and turquoise are its link colour with another hue. | agent, approved |

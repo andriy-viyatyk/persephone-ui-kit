@@ -5,6 +5,12 @@ with the same title (`git log --grep "<title>"`).
 
 ## 2026-12-31
 
+### The markdown viewer, step 1: text
+- New package `@persephone-ui/markdown-viewer` with `MarkdownViewer`: normal and compact, footnotes, highlighted code, links, cleaning.
+- `marked` makes the HTML, `DOMPurify` cleans it in a document of its own where nothing loads, `highlight.js` colours the code.
+- Its tests run in `jsdom`, because `DOMPurify` isn't reliable in `happy-dom`.
+- Not tested yet: in a board, and in Persephone's own browser.
+
 ### Minimap
 - `Minimap` in `core`: a small copy of a scrolled element, or of the whole page, with a mark on what is in view. It follows
   changes, also canvases and what is typed.

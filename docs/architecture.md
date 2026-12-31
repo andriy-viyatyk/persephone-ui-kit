@@ -9,7 +9,7 @@ Each package may use only the ones above it.
 | `packages/render-grid` | the engine that draws only the rows in view, `@persephone-ui/render-grid` | copied, with its tests |
 | `packages/core` | theme, icons, all general components; long lists use `render-grid` | started |
 | `packages/av-grid` | the data grid; its popovers, menus, inputs and lists come from `core` | copied, with the parts of `core` |
-| `packages/markdown-viewer`, others | one large part each, so that a page without it doesn't load it | planned |
+| `packages/markdown-viewer` | shows Markdown; uses `marked`, `DOMPurify` and `highlight.js` | started |
 | `apps/storybook` | shows everything; never published | started |
 
 - **`core` isn't divided further.** The grid needs popover, menu, list, input and checkbox, so a smaller core would
@@ -111,6 +111,16 @@ the dual calendar.
 ## The grid
 
 Engine and grid have a page of their own, with the rules that keep them fast: [`grid.md`](grid.md).
+
+## The Markdown viewer
+
+A text goes through `toHtml.ts` (`marked`, with footnotes and the data at the beginning), then `clean.ts`, then headings get names, code
+its colours, and tables their box.
+
+- **Everything up to `clean.ts` is unsafe.** It works in a document of its own, where nothing loads, and only what it returns gets into the page. `DOMPurify`
+  has a list of what is allowed; addresses, styles, classes and ids are decided after it. What is added later may not take HTML from the text again.
+- A text has no ids and classes in the page: a chat has many texts with the same headings. A place that a link leads to is in `data-anchor`.
+- Its tests run in `jsdom`, because `DOMPurify` isn't reliable in `happy-dom`.
 
 ## The pages for agents
 

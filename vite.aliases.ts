@@ -11,4 +11,7 @@ export const aliases = [
     { find: /^@persephone-ui\/av-grid$/, replacement: at("./packages/av-grid/src/index.ts") },
     { find: /^@persephone-ui\/av-grid\/stories$/, replacement: at("./packages/av-grid/src/stories.ts") },
     { find: /^@persephone-ui\/av-grid\/av-grid\.css$/, replacement: at("./packages/av-grid/src/index.css") },
+    { find: /^@persephone-ui\/markdown-viewer$/, replacement: at("./packages/markdown-viewer/src/index.ts") },
+    { find: /^@persephone-ui\/markdown-viewer\/stories$/, replacement: at("./packages/markdown-viewer/src/stories.ts") },
+    { find: /^@persephone-ui\/markdown-viewer\/markdown-viewer\.css$/, replacement: at("./packages/markdown-viewer/src/index.css") },
 ];

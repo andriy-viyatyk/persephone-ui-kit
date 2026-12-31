@@ -1,0 +1,77 @@
+/* The colours of code. Two that a theme doesn't have, violet and turquoise, are its link colour with another hue: that has the
+   right lightness for the theme. When it is almost white, as in Monokai, they get darker and stronger, to be told apart. */
+:root {
+    --pk-code-keyword: oklch(from var(--pk-info) min(l, 0.76) max(c, 0.12) calc(h + 62)); /* if, return, tags of HTML */
+    --pk-code-name: var(--pk-info); /* functions, names of attributes and keys */
+    --pk-code-type: oklch(from var(--pk-info) min(l, 0.76) max(c, 0.1) calc(h - 55)); /* types, classes, what the language brings */
+    --pk-code-string: var(--pk-success); /* texts */
+    --pk-code-number: var(--pk-warning); /* numbers, true, false, null */
+    --pk-code-comment: var(--pk-text-muted); /* comments */
+}
+
+.pk-code-comment,
+.pk-code-quote {
+    color: var(--pk-code-comment);
+    font-style: italic;
+}
+
+.pk-code-keyword,
+.pk-code-selector-tag,
+.pk-code-doctag,
+.pk-code-name,
+.pk-code-meta,
+.pk-code-template-tag {
+    color: var(--pk-code-keyword);
+}
+
+.pk-code-title,
+.pk-code-section,
+.pk-code-attr,
+.pk-code-attribute,
+.pk-code-selector-id,
+.pk-code-selector-class {
+    color: var(--pk-code-name);
+}
+
+.pk-code-type,
+.pk-code-built_in,
+.pk-code-title.class_,
+.pk-code-variable.language_,
+.pk-code-selector-attr,
+.pk-code-selector-pseudo {
+    color: var(--pk-code-type);
+}
+
+.pk-code-string,
+.pk-code-regexp,
+.pk-code-char.escape_,
+.pk-code-link,
+.pk-code-addition {
+    color: var(--pk-code-string);
+}
+
+.pk-code-number,
+.pk-code-literal,
+.pk-code-symbol,
+.pk-code-bullet,
+.pk-code-variable.constant_ {
+    color: var(--pk-code-number);
+}
+
+.pk-code-deletion {
+    color: var(--pk-danger);
+}
+
+/* What is put into a text: its own colours begin again. */
+.pk-code-subst {
+    color: var(--pk-text);
+}
+
+.pk-code-emphasis {
+    font-style: italic;
+}
+
+.pk-code-strong,
+.pk-code-section {
+    font-weight: 600;
+}

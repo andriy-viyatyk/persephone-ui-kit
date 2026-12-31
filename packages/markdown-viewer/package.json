@@ -1,0 +1,26 @@
+{
+    "name": "@persephone-ui/markdown-viewer",
+    "version": "0.1.0",
+    "private": true,
+    "description": "Shows Markdown in the style of Persephone: safe, with highlighted code, in a normal and a compact look. Plain TypeScript and CSS, no framework.",
+    "license": "MIT",
+    "type": "module",
+    "sideEffects": ["*.css"],
+    "types": "./dist/index.d.ts",
+    "exports": {
+        ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" },
+        "./markdown-viewer.css": "./dist/markdown-viewer.css",
+        "./package.json": "./package.json"
+    },
+    "files": ["dist", "docs"],
+    "dependencies": {
+        "@persephone-ui/core": "0.1.0",
+        "dompurify": "^3.5.2",
+        "highlight.js": "^11.13.0",
+        "marked": "^18.4.5"
+    },
+    "scripts": {
+        "types": "tsc -p tsconfig.build.json",
+        "build": "vite build && npm run types"
+    }
+}
