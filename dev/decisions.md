@@ -161,3 +161,4 @@ What was decided and why, so that it isn't discussed or undone again. How things
 | 2026-12-31 | The search is a component of its own in `core`, `FindBar`, and not part of the markdown viewer: a chat has many texts and one search. | agent, approved |
 | 2026-12-31 | It finds the words together, as they were typed, and in code too. Persephone marks each word by itself, and nothing in code. The user finds the new one better. | agent, approved |
 | 2026-12-31 | A block of code without its last fence isn't given to the page to draw: half a diagram would only be an error. | agent, approved |
+| 2026-12-31 | The markdown viewer is built twice: `index.js` for who has a build, and `markdown-viewer.js` with its libraries in it, because a browser can't load `highlight.js` from its package. | agent, approved |

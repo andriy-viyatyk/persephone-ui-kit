@@ -5,6 +5,12 @@ with the same title (`git log --grep "<title>"`).
 
 ## 2026-12-31
 
+### The markdown viewer, step 4: pages for agents
+- `packages/markdown-viewer/docs`: an index, a page each for a chat, a long document, links and images, and blocks, and the generated `api.md`.
+- An example with contents, search and minimap. A link to a heading scrolls only what is around the text.
+- `dist/markdown-viewer.js`: the viewer with its libraries in one file, for a page without a build.
+- 2,571 unit tests; the examples and the one file were run in Edge. Not tested: a board, Persephone's own browser, an agent that builds from the pages.
+
 ### The markdown viewer, step 3: changing text and search
 - A new text changes the old one: only what is different is drawn, so finished code, diagrams, a selection and opened details stay.
   Code and tables that grow keep their buttons and their scroll.

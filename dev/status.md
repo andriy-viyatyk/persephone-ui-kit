@@ -16,6 +16,6 @@ Nothing.
 
 ## Next
 
-1. The markdown viewer, step 4, pages for agents: [`tasks/markdown-viewer.md`](tasks/markdown-viewer.md).
+1. Boards: one script file and one stylesheet for a board without a build.
 
-See the [plan](plan.md), section 3.
+See the [plan](plan.md), section 4.

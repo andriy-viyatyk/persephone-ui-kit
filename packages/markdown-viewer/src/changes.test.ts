@@ -60,9 +60,12 @@ ${fence}
 
 The end.`;
 
+/** These draw a text many hundred times: 1 to 2 seconds, and more on a busy computer. In ms. */
+const LONG = 30_000;
+
 describe("the same as when it is drawn at once", () => {
     const blocks = { chart: (code: string) => Object.assign(document.createElement("b"), { textContent: code }) };
-    test("letter by letter", () => {
+    test("letter by letter", { timeout: LONG }, () => {
         const { root, write } = show("", { blocks });
         for (let length = 1; length <= MESSAGE.length; length++) {
             const text = MESSAGE.slice(0, length);
@@ -70,7 +73,7 @@ describe("the same as when it is drawn at once", () => {
             if (root.innerHTML !== fresh(text, { blocks })) expect(root.innerHTML, `after ${length} letters`).toBe(fresh(text, { blocks }));
         }
     });
-    test("backwards, and with parts changed, taken out and put in", () => {
+    test("backwards, and with parts changed, taken out and put in", { timeout: LONG }, () => {
         const { root, write } = show(MESSAGE, { blocks });
         const parts = MESSAGE.split("\n\n");
         // No real chance, so that a failure comes again

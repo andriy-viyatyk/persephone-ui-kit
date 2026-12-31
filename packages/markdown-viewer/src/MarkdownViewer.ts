@@ -44,7 +44,10 @@ export class MarkdownViewer extends View<MarkdownViewerProps> {
     /** Scrolls to a heading by its name in links, such as "first-steps", or to an id in the text. Returns whether it exists. */
     scrollToAnchor(name: string): boolean {
         const place = findAnchor(this.root, name.replace(/^#/, ""));
-        place?.scrollIntoView({ block: "start" });
+        // Only what is around the text brings the heading to its top; the page outside moves no more than it has to.
+        const toTop: ScrollIntoViewOptions & { container: "nearest" } = { block: "start", container: "nearest" };
+        place?.scrollIntoView(toTop);
+        place?.scrollIntoView({ block: "nearest" });
         return place !== undefined;
     }
 

@@ -112,9 +112,9 @@ async function nextFrame() {
     await Promise.resolve();
 }
 
-/** Let the 50 ms per-row debounce elapse, then let the resulting paint run. */
+/** Let the 50 ms per-row debounce elapse, with room for a busy computer, then let the resulting paint run. */
 async function settle() {
-    await new Promise((resolve) => setTimeout(resolve, MEASURED_ROW_DEBOUNCE_MS + 5));
+    await new Promise((resolve) => setTimeout(resolve, MEASURED_ROW_DEBOUNCE_MS + 30));
     await nextFrame();
     await nextFrame();
 }

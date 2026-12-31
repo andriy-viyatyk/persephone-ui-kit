@@ -193,7 +193,7 @@ describe("links", () => {
         click(nowhere!);
         click(here!);
         expect(onLink.mock.calls.map(([url]) => url)).toEqual(["c.md", "c.md", "#nowhere"]);
-        expect(scroll).toHaveBeenCalledOnce();
+        expect(scroll.mock.calls.map(([options]) => options.block)).toEqual(["start", "nearest"]);
         expect(click(show("[a](https://example.com)").querySelector("a")!)).toBe(false);
     });
 });
@@ -236,7 +236,8 @@ describe("headings", () => {
         const viewer = new MarkdownViewer({ text });
         const headings = [...viewer.mount().querySelectorAll<HTMLElement>("h1, h2")];
         const scrolled: number[] = [];
-        headings.forEach((heading, at) => (heading.scrollIntoView = () => void scrolled.push(at)));
+        // Twice: to the top of what is around the text, and then into view for the page outside.
+        headings.forEach((heading, at) => (heading.scrollIntoView = (options) => void (typeof options === "object" && options.block === "start" && scrolled.push(at))));
         expect(viewer.scrollToAnchor(name)).toBe(index !== undefined);
         expect(scrolled).toEqual(index === undefined ? [] : [index]);
     });

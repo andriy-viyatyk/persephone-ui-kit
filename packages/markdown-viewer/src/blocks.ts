@@ -7,7 +7,7 @@ export interface MarkdownBlock {
     element: Element;
     /** The code, also of an own block; the table with tabs between its cells, for Excel or a grid; the address of the image. */
     text: string;
-    /** Of a code: what is written behind its ```, if there is something. */
+    /** Of a code: the word behind its first fence, if there is one. */
     language?: string | undefined;
     /** Of a table: with commas, for a file. */
     csv?: string;

@@ -112,6 +112,32 @@ Get-ChildItem *.csv | Where-Object Length -gt 1MB | Sort-Object Name
 ${fence}
 `;
 
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+const REPORT = `# Tides of the year
+
+Every station was asked once an hour. Months with a storm have a note.
+
+${MONTHS.map((month, index) => {
+    const level = (3.6 + ((index * 7) % 9) / 10).toFixed(1);
+    const isStormy = index % 3 === 1;
+    return `## ${month}
+
+The highest water was **${level} m**, ${index % 2 ? "in the first week, shortly after the new moon" : "in the last days of the month"}. The station at the old bridge didn't answer on ${2 + (index % 4)} days.
+
+| Station | Highest | Lowest | Answers |
+|---|--:|--:|--:|
+| North pier | ${level} m | 0.${3 + (index % 5)} m | ${700 + index * 3} |
+| Lighthouse | ${(Number(level) - 0.3).toFixed(1)} m | 0.${2 + (index % 4)} m | ${712 - index * 5} |
+| Old bridge | ${(Number(level) - 1.9).toFixed(1)} m | 0.1 m | ${640 + index} |
+${isStormy ? `\n> A storm from the north-west on the ${11 + index}th. The lower part of the pier was closed for two days.\n` : ""}
+### Work in ${month}
+
+- ${["The lamp of the lighthouse was cleaned", "New cable at the old bridge", "The script asks twice before it gives up"][index % 3]}
+- Measured with \`tides ${month.toLowerCase()} --all\`
+`;
+}).join("\n")}`;
+
 export const markdown: Story = {
     id: "markdown",
     name: "Markdown viewer",
@@ -291,6 +317,46 @@ root.querySelector(".again").onclick = write;
 const bar = new FindBar({ target: scroller, shortcuts: document });
 scroller.after(bar.mount());
 root.querySelector(".find").onclick = () => bar.open();`,
+        },
+        {
+            title: "A long document",
+            note: "With contents, a minimap, and Ctrl+F after a click into the text",
+            layout: "page",
+            html: `
+<div style="display: flex; height: 560px">
+    <section class="pk-panel contents" style="width: 200px">
+        <header class="pk-panel-header"><h3 class="pk-panel-title">Contents</h3></header>
+        <div class="pk-panel-body" data-flush></div>
+    </section>
+    <section class="pk-panel" style="flex: 1; min-width: 0; margin-left: var(--pk-gap-panels)">
+        <header class="pk-panel-header">
+            <h3 class="pk-panel-title">report.md</h3>
+            <button class="pk-icon-button pk-push find" data-size="small" title="Find" aria-label="Find"><svg data-icon="search"></svg></button>
+        </header>
+        <div style="display: flex; flex: 1; min-height: 0">
+            <div class="pk-panel-body text" tabindex="-1" style="flex: 1; outline: none"></div>
+        </div>
+    </section>
+</div>
+<script type="text/markdown">
+${REPORT}</script>`,
+            script: `
+const scroller = root.querySelector(".text");
+const viewer = new MarkdownViewer({ text: root.querySelector("script").textContent });
+scroller.append(viewer.mount());
+
+const bar = new FindBar({ target: scroller, shortcuts: scroller });
+scroller.after(bar.mount(), new Minimap({ target: scroller }).mount());
+root.querySelector(".find").onclick = () => bar.open();
+
+// Search in viewer.root: the minimap is a copy, with the same headings.
+const headings = [...viewer.root.querySelectorAll("h1[data-anchor], h2[data-anchor]")];
+const contents = new List({
+    label: root.querySelector(".contents h3"),
+    items: headings.map((heading) => ({ value: heading.dataset.anchor, label: heading.textContent })),
+    onChange: (name) => name && viewer.scrollToAnchor(name),
+});
+root.querySelector(".contents .pk-panel-body").append(contents.mount());`,
         },
     ],
 };

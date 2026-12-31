@@ -14,6 +14,7 @@ before you write it. Each has rules, options, exact types and examples that run.
 |---|---|
 | `@persephone-ui/core` | theme, icons, all components of the [index](#components) |
 | `@persephone-ui/av-grid` | the data grid: **[its own index](../../av-grid/docs/index.md)** |
+| `@persephone-ui/markdown-viewer` | shows Markdown: a document, a help page, a chat, the answer of an agent: **[its own index](../../markdown-viewer/docs/index.md)** |
 | `@persephone-ui/render-grid` | the engine below lists and grid, which draws only the rows in view. You need it only for rows that no list can show: [api](../../render-grid/docs/api.md) |
 
 ## Setup

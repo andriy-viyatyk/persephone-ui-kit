@@ -131,19 +131,22 @@ its colours, and code, tables and images a box with buttons.
 - `BlockDrawer.ts` draws the blocks. A code or table that gets longer keeps its box, so one can press its buttons and scroll in it meanwhile.
 - `blocks.ts` says what a block is and copies it; `table.ts` makes a table into Markdown, CSV and HTML, from what is shown and not from the source, as a
   table may be written in HTML too.
+- It is built twice: `index.js` for who has a build, and `markdown-viewer.js` with its three libraries in it, because a browser can't load `highlight.js` from
+  its package. Their licenses are written beside it.
 - Its tests run in `jsdom`, because `DOMPurify` isn't reliable in `happy-dom`.
 
 ## The pages for agents
 
-Who builds a page with the kit is mostly an agent. It gets [`packages/core/docs`](../packages/core/docs/index.md) and
-[`packages/av-grid/docs`](../packages/av-grid/docs/index.md): an index each, and small pages, so that it reads only what it needs. They are
+Who builds a page with the kit is mostly an agent. It gets [`packages/core/docs`](../packages/core/docs/index.md),
+[`packages/av-grid/docs`](../packages/av-grid/docs/index.md) and [`packages/markdown-viewer/docs`](../packages/markdown-viewer/docs/index.md): an index each, and small pages, so that it reads only what it needs. They are
 published with the packages, and their folders lie beside each other here and in `node_modules/@persephone-ui`, so links between them work in both.
 
-- **Generated** by `npm run docs`: a page for each component from its story and its types, the list in the index, theme, icons, and `api.md` and
-  `api-types.md` of the grid. Never change these by hand; change the story, or the comment in the code. The first sentence of a comment stands in `api.md`.
+- **Generated** by `npm run docs`: a page for each component from its story and its types, the list in the index, theme, icons, `api.md` and
+  `api-types.md` of the grid, and `api.md` of the Markdown viewer. Never change these by hand; change the story, or the comment in the code. The first sentence of a comment stands in `api.md`.
 - **Written by hand**: all others. Say what to write and what goes wrong, not how it works inside, and not what another page says.
 - `scripts/docs/*.test.ts` fails when a generated page is out of date, a link leads nowhere, an export, option or variable is described nowhere, or an example
   of a page doesn't run. In these examples `rows`, `columns`, `element` and `grid` are there already; `root` is the element around the HTML before it.
+  The folders are listed in `examples.ts`; those of the viewer run in a test of their own, in `jsdom`.
 
 ## Add a component
 

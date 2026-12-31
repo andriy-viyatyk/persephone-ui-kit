@@ -1,4 +1,4 @@
-import type { StoryGroup } from "@persephone-ui/core/stories";
+import type { Story, StoryGroup } from "@persephone-ui/core/stories";
 import { inline } from "./componentPage.js";
 import { firstSentence, type Types } from "./types.js";
 
@@ -138,6 +138,35 @@ ${shown.filter((name) => !isType(name)).map((name) => line(types.print(name), fi
 The parts behind \`grid.model\`: ${list(inner)}. They may change.
 
 From [\`@persephone-ui/render-grid\`](../../render-grid/docs/api.md), exported again: ${list(engine)}.
+`;
+}
+
+/** The options of the Markdown viewer from its story, and all of its types. */
+export function viewerApiPage(types: Types, { api }: Story): string {
+    const isType = (name: string) => /^(interface|type|class) /.test(types.print(name));
+    const print = (name: string) => types.print(name, () => true, firstSentence);
+    return `---
+title: "Options, members and types of the Markdown viewer"
+summary: "Every option and member of MarkdownViewer, and every type and value that the package exports."
+---
+
+# Options, members and types
+
+What to do with them is in the pages of the [index](index.md).
+
+${api.map(({ name, description }) => `- \`${name}\`: ${inline(description)}`).join("\n")}
+
+## Types
+
+\`\`\`ts
+${types.names.filter(isType).map(print).join("\n\n")}
+\`\`\`
+
+## Values
+
+\`\`\`ts
+${types.names.filter((name) => !isType(name)).map((name) => line(types.print(name), firstSentence(types.commentFor(name)))).join("\n")}
+\`\`\`
 `;
 }
 

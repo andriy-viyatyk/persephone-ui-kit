@@ -7,9 +7,9 @@ no framework.
 They are made for Persephone itself, for its boards, and for the AI agents that write those boards.
 
 **To build something with the kit, start with [`packages/core/docs/index.md`](packages/core/docs/index.md)**: setup, rules, and an index with one
-page for each component. The data grid has [its own](packages/av-grid/docs/index.md).
+page for each component. The data grid has [its own](packages/av-grid/docs/index.md), and so has the [Markdown viewer](packages/markdown-viewer/docs/index.md).
 
-**Status:** started. The first components exist; nothing is published.
+**Status:** the components, the grid and the Markdown viewer exist; nothing is published.
 
 | Command | |
 |---|---|
