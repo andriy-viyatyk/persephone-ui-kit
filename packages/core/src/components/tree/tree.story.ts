@@ -22,7 +22,7 @@ export const tree: Story = {
     exports: ["Tree", "TreeProps", "TreeItem", "Drop", "moveItem"],
     apiTitle: "Options and members, besides those of a list",
     api: [
-        { name: "items", description: "The items of the first level. value is unique in the whole tree." },
+        { name: "items", description: "The items of the first level. value is unique in the whole tree: of two items with the same one only the first is shown, and the console says so." },
         { name: "Item: items", description: "The items in it, which make it a branch. Those of a heading (section) are always shown below it." },
         { name: "Item: hasItems", description: "true: it is a branch also without items: an empty folder, or one whose items are loaded when it is opened." },
         { name: "Item: openIcon", description: "Instead of icon while the branch is open." },
@@ -36,7 +36,7 @@ export const tree: Story = {
         { name: "draggable", description: "The user can drag the rows, or those for which the function returns true. For a list too." },
         { name: "onDrop({ item, items, target, place, source, event })", description: "Something was dropped before, inside or after the item target, or below all rows: then there is no target. source is the list or tree that the item comes from; for files from outside there is no item, and event.dataTransfer has them. items are all that are dragged together. For a list too." },
         { name: "canDrop(drop)", description: "Whether it may be dropped there. It may set drop.event.dataTransfer.dropEffect, the sign at the mouse. Without it only the own rows may: before and after every item, and inside of a branch. For a list too." },
-        { name: "onDragStart(item, event)", description: "To give data with event.dataTransfer.setData to something that isn't of the kit. For a list too." },
+        { name: "onDragStart(item, event)", description: "To give data with event.dataTransfer.setData to something that isn't of the kit, for example the label as “text/plain” for an editor. Without it only lists and trees of the kit take the row. For a list too." },
         { name: "moveItem(items, drop)", description: "A function of the kit: the items after the drop, as a new array. For lists and trees." },
         { name: "expand(value), collapse(value), expandAll(), collapseAll()", description: "Open and close branches. expandAll leaves out what isn't loaded." },
         { name: "reload(value)", description: "Loads the items of a branch again. The old ones stay until the new ones are there." },

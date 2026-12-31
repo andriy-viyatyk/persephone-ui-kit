@@ -11,6 +11,21 @@ What changes for who uses the kit: a board, a page, Persephone. Newest first, by
   - A function for `items` of a menu isn't asked again with `update({ items })`: call the new `refresh()` of the menu.
   - A class that extends `View`: `onUpdate` gets only what is different, and isn't called for `update({})`. An option that the user changes has to be written into `this.props`, see
     [`extending.md`](packages/core/docs/extending.md). A class that extends a list and has a method `refresh` of its own needs another name for it.
+- **Breaking**: a dragged row brings no text any more, so an input or editor of the page doesn't take its label by mistake. Where it should, write it in `onDragStart`:
+  `event.dataTransfer.setData("text/plain", item.label)`.
+- **Breaking** for a button of your own that opens something: the tooltip of an element with `aria-expanded="true"` is left out only when it has `aria-haspopup` too. The buttons of a menu, popover or
+  select have both. An open branch of a tree has its tooltip now, or its whole name when that is cut off.
+- List and tree:
+  - When the item where the keyboard is goes away or gets another `value`, the arrow keys go on from the next one, and no longer from the top. When a branch is closed around it, from the branch.
+  - A click on a button in a row leaves the keyboard in the list, and an empty or loading list keeps it too. `focus()` works for these as well.
+  - Tree: Enter in a search takes what was found, and not the selected branch that only holds it.
+  - Tree: an item whose `value` is there already is left out, with a message in the console. Before, the whole tree failed.
+  - `keyItem` of a list and `keyItems` of a `MultiTree` say what a key of the page is for, such as Delete. `selectedItems` isn't enough: the arrow keys may have gone to another row.
+  - An element that `trailing` returns each time, instead of a new one, no longer gets lost while scrolling.
+- `hidden` hides everything of the kit, now also lists, trees, inputs, selects, text areas and fields.
+- Splitter: a panel that takes the place of the one that it resizes gets its size.
+- Tooltip: a `title` that the page takes away while the mouse is on it doesn't come back.
+- `toCsv` writes an invalid date as an empty cell, `parseCsv` leaves out a byte order mark.
 - List, tree, category list: a `value` whose item comes later is gone to when the item is there, also in a branch that is still loading, unless the user has scrolled, clicked or used the keys meanwhile.
 - Tree: `itemOf` and `menu` get the branch for its rows “No items” and “Couldn't be loaded”, as a drop on them does. Before, a menu was that of the empty place below the rows.
 - Splitter: a `size` that comes while the user drags doesn't move the panel under the mouse. It is taken at the end, when the user has chosen no other.

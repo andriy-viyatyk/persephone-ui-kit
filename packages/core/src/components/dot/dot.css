@@ -7,10 +7,6 @@
     background: var(--tone, var(--pk-text-muted));
 }
 
-.pk-dot[hidden] {
-    display: none;
-}
-
 .pk-dot[data-size="large"] {
     width: 12px;
     height: 12px;

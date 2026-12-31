@@ -66,9 +66,11 @@ Other methods to override, each with `super` for the usual case:
 | `draggedWith(item)` | What is dragged together with the item, itself included |
 | `staysOpen(branch)` | In a tree: a branch that can't be closed, such as the folder that holds all others. It has no arrow |
 | `expandedChanged()` | In a tree: the user has opened or closed something. `this.isOpen(item)`, `this.isBranch(item)`, `this.isIn(item, branch)` and `this.itemWith(value)` say how it is now |
+| `isMatch(index)` | When `find` also shows rows that don't match themselves, as a tree does with the folders around what it has found: whether this one matches. The keyboard goes to such a row, and Enter takes it |
 | `wordsOf(text)`, `find(words)` | What to mark in the labels, and the items that a search shows. When they depend on something of your own, call `refresh()` after a change of it |
 
 - **Write every state each time, also that it isn't there.** Rows are used again for other items while the list scrolls.
+- The keyboard has a place by itself: when its item is gone, it is at the next one.
 - In a row, `.pk-list-label` is the text, `.pk-list-icon` the icon, `.pk-list-trailing` what is at its right end.
 
 ## What the components are made with

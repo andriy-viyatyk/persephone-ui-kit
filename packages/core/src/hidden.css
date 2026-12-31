@@ -1,0 +1,7 @@
+/*
+ * The attribute `hidden` hides everything of the kit. A class that sets `display`, as most of them do, would win over the browser's own rule for it.
+ * The last one in the stylesheet, so that a component needs no rule of its own.
+ */
+[hidden]:not([hidden="until-found"]):is([class^="pk-"], [class*=" pk-"]) {
+    display: none;
+}

@@ -26,7 +26,10 @@ export interface RowDragProps<Item extends ListItem> {
     canDrop?: ((drop: Drop<Item>) => boolean) | undefined;
     /** Something was dropped. The page changes its items, for example with `moveItem`, and gives the new ones. */
     onDrop?: ((drop: Drop<Item>) => void) | undefined;
-    /** A row begins to be dragged. `event.dataTransfer.setData(…)` makes it known to something that isn't of the kit. */
+    /**
+     * A row begins to be dragged. `event.dataTransfer.setData(…)` makes it known to something that isn't of the kit: with "text/plain" its text can
+     * be dropped into an input or an editor. Without it nothing else takes the row.
+     */
     onDragStart?: ((item: Item, event: DragEvent) => void) | undefined;
 }
 
@@ -119,7 +122,6 @@ export class RowDrag<Item extends ListItem> {
         if (!item || !(event.target instanceof HTMLElement) || !event.target.draggable || !event.dataTransfer) return;
         const items = this.rows.draggedWith?.(item) ?? [item];
         event.dataTransfer.effectAllowed = "copyMove";
-        event.dataTransfer.setData("text/plain", items.map(({ label }) => label).join("\n"));
         if (items.length > 1) showCount(items.length, event.dataTransfer);
         this.rows.props().onDragStart?.(item, event);
         if (event.defaultPrevented) return;

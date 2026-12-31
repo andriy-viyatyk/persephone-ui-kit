@@ -25,7 +25,7 @@ summary: "Items in branches that open and close: folders and files, groups of re
 
 ## Options and members, besides those of a list
 
-- `items`: The items of the first level. value is unique in the whole tree.
+- `items`: The items of the first level. value is unique in the whole tree: of two items with the same one only the first is shown, and the console says so.
 - `Item: items`: The items in it, which make it a branch. Those of a heading (section) are always shown below it.
 - `Item: hasItems`: true: it is a branch also without items: an empty folder, or one whose items are loaded when it is opened.
 - `Item: openIcon`: Instead of icon while the branch is open.
@@ -39,7 +39,7 @@ summary: "Items in branches that open and close: folders and files, groups of re
 - `draggable`: The user can drag the rows, or those for which the function returns true. For a list too.
 - `onDrop({ item, items, target, place, source, event })`: Something was dropped before, inside or after the item target, or below all rows: then there is no target. source is the list or tree that the item comes from; for files from outside there is no item, and event.dataTransfer has them. items are all that are dragged together. For a list too.
 - `canDrop(drop)`: Whether it may be dropped there. It may set drop.event.dataTransfer.dropEffect, the sign at the mouse. Without it only the own rows may: before and after every item, and inside of a branch. For a list too.
-- `onDragStart(item, event)`: To give data with event.dataTransfer.setData to something that isn't of the kit. For a list too.
+- `onDragStart(item, event)`: To give data with event.dataTransfer.setData to something that isn't of the kit, for example the label as “text/plain” for an editor. Without it only lists and trees of the kit take the row. For a list too.
 - `moveItem(items, drop)`: A function of the kit: the items after the drop, as a new array. For lists and trees.
 - `expand(value), collapse(value), expandAll(), collapseAll()`: Open and close branches. expandAll leaves out what isn't loaded.
 - `reload(value)`: Loads the items of a branch again. The old ones stay until the new ones are there.
@@ -62,6 +62,7 @@ class Tree<Item extends TreeItem = TreeItem, Props extends TreeProps<Item> = Tre
     itemOf(event: Event): Item | undefined; // As in a list. In an open branch that has nothing to show, “No items” and “Couldn't be loaded” stand for the branch.
     readonly value: Item["value"] | null;
     focus(): void;
+    readonly keyItem: Item | undefined; // The item where the keyboard is, while the list shows it there with an outline: after an arrow key or a letter, and not after a click. For a key that the list doesn't know, such as Delete: it is for this item, or, when there is none, for what is selected.
 }
 
 interface TreeProps<Item extends TreeItem> {
@@ -75,7 +76,7 @@ interface TreeProps<Item extends TreeItem> {
     selectable?: boolean; // `false`: the user can't select, and one click opens.
     items?: Item[];
     menu?: (item: Item | undefined) => MenuItem[]; // Its context menu. `undefined` stands for the empty place below the rows.
-    label?: HTMLElement | string; // The element with the label, or the name, when none is shown.
+    label?: HTMLElement | string;
     search?: HTMLInputElement | boolean;
     maxRows?: number; // As high as its rows, up to this number. Without it the list is as high as its container.
     size?: "small";

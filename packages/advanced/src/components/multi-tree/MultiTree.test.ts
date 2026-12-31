@@ -147,3 +147,22 @@ describe("MultiTree.update", () => {
         expect(tree.selected).toEqual(["empty"]);
     });
 });
+
+it("a key is for the selected items, or for the outlined one, when the arrows have gone to another", () => {
+    const { tree, send } = show({ items, expanded: ["a"] });
+    const values = () => tree.keyItems.map(({ value }) => value);
+    const press = (key: string) => tree.root.querySelector("[role=tree]")!.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+    const click = (name: string, ctrlKey = false) => {
+        send(name, "pointerdown");
+        send(name, "click", { ctrlKey });
+    };
+    click("a1");
+    click("a2", true);
+    expect(values()).toEqual(["a1", "a2"]);
+    press("ArrowDown");
+    expect(values()).toEqual(["a3"]);
+    press("ArrowUp");
+    expect(values()).toEqual(["a1", "a2"]);
+    click("a2", true); // taken out of the selection, and not outlined
+    expect(values()).toEqual(["a1"]);
+});

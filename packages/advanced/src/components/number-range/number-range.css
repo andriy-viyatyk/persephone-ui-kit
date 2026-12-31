@@ -9,10 +9,6 @@
     font-size: var(--pk-font-size);
 }
 
-.pk-number-range[hidden] {
-    display: none;
-}
-
 .pk-number-range > .pk-segments {
     align-self: center;
 }

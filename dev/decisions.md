@@ -177,3 +177,6 @@ What was decided and why, so that it isn't discussed or undone again. How things
 | 2026-12-31 | `update` compares each option with the present one by `===`, in `View` and not in each component, because then nobody can forget it. Contents of arrays aren't compared: that is slow for long lists, and a new array says clearly that something has changed. | agent |
 | 2026-12-31 | What the user has changed is the present option, for all of them, also `expanded` and `month`. So an old one from the page takes it back, as with `value`. | agent |
 | 2026-12-31 | What the page gives while the user drags a splitter is older than what the user chooses. | agent |
+| 2026-12-31 | When the item where the keyboard is goes away, the keyboard is at the next one, but that isn't selected: selecting is for the user, and shows something in many pages. | agent |
+| 2026-12-31 | The outlined item is public (`keyItem`), and not where the keyboard is in any case: after Ctrl and a click it is on an item that was just taken out of the selection, and no key is for that. | agent |
+| 2026-12-31 | A dragged row brings no text of its own. An editor that the user drops it on by mistake would get it, and most lists had to take it off again. | agent |

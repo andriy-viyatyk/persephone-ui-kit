@@ -44,10 +44,6 @@
     -webkit-app-region: no-drag;
 }
 
-.pk-notification[hidden] {
-    display: none;
-}
-
 /* Icon and buttons are in line with the first line of the text, which is 24 px high with its padding. */
 .pk-notification > svg {
     margin-top: 4px;
@@ -74,8 +70,4 @@
     box-shadow: var(--pk-shadow);
     color: var(--pk-text-muted);
     font-size: var(--pk-font-size-small);
-}
-
-.pk-notifications-more[hidden] {
-    display: none;
 }

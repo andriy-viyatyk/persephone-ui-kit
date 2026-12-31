@@ -53,10 +53,6 @@
     overflow-wrap: anywhere; /* a long path has no space to break at */
 }
 
-.pk-dialog > .pk-panel-body[hidden] {
-    display: none;
-}
-
 /* A text and no elements: its line breaks count. */
 .pk-dialog > .pk-panel-body[data-text] {
     white-space: pre-line;
@@ -69,10 +65,6 @@
     justify-content: end;
     gap: var(--pk-gap);
     padding: 0 var(--pk-padding) var(--pk-padding);
-}
-
-.pk-dialog-buttons[hidden] {
-    display: none;
 }
 
 .pk-dialog-buttons > [data-start] {

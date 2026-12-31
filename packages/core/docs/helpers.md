@@ -17,8 +17,8 @@ toCsv([["North pier", "4,2"]], { delimiter: "\t" }); // "North pier\t4,2\n"
 ```
 
 - For the clipboard take tabs: Excel and the grid divide a pasted text at tabs, not at commas.
-- `toCsv` puts quotes where they are needed. No value is an empty cell, a `Date` is written as ISO, an object as JSON.
-- `parseCsv` gives texts only, and leaves empty lines out; with `keepEmptyLines` each is a row with one empty cell.
+- `toCsv` puts quotes where they are needed. No value, and an invalid number or date, is an empty cell; a `Date` is written as ISO, an object as JSON.
+- `parseCsv` gives texts only, takes no notice of a byte order mark at the beginning, and leaves empty lines out; with `keepEmptyLines` each is a row with one empty cell.
 - What the grid shows, as CSV: `rowsToCsvText`, see [selection](../../av-grid/docs/selection.md).
 
 ## The texts of the kit

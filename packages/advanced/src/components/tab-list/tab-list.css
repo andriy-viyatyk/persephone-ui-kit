@@ -23,10 +23,6 @@
     user-select: none;
 }
 
-.pk-tabs[hidden] {
-    display: none;
-}
-
 @media (hover: hover) {
     .pk-tabs:not(:hover, :active) {
         scrollbar-color: transparent transparent;

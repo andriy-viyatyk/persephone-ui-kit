@@ -22,10 +22,6 @@
     inset: 0 0 0 auto;
 }
 
-.pk-minimap[hidden] {
-    display: none;
-}
-
 /* As wide and high as what is scrolled, so that every line in it breaks in the same place. */
 .pk-minimap-copy {
     position: absolute;
@@ -82,10 +78,6 @@
     inset: 0 0 auto;
     background: var(--pk-control);
     transition: background-color var(--pk-transition);
-}
-
-.pk-minimap-mark[hidden] {
-    display: none;
 }
 
 .pk-minimap:hover > .pk-minimap-mark {

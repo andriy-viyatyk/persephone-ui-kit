@@ -38,9 +38,10 @@
     --pk-radius-small: 4px;
 }
 
-/* Against the engine, which writes the display of a box that grows. */
+/* No room instead of no display: the keyboard is in there, and what isn't displayed loses the focus. Against the engine, which writes both. */
 .pk-list[data-message] > .pk-list-rows {
-    display: none !important;
+    flex: none !important;
+    height: 0 !important;
 }
 
 /* Above the rows: the list's own search, and "Select all" */
@@ -335,8 +336,4 @@
     padding: 4px var(--pk-padding) 8px;
     color: var(--pk-text-muted);
     text-align: center;
-}
-
-.pk-list-message[hidden] {
-    display: none;
 }

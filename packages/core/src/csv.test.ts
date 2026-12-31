@@ -11,6 +11,7 @@ describe("toCsv", () => {
         const date = new Date("2026-08-08T12:00:00.000Z");
         expect(toCsv([[1.5, true, null, undefined, NaN, date, [1, "a"]]])).toBe('1.5,true,,,,2026-08-08T12:00:00.000Z,"[1,""a""]"\n');
     });
+    test("an invalid date is an empty cell, as an invalid number is", () => expect(toCsv([[new Date("never"), 1]])).toBe(",1\n"));
     test("nothing", () => expect(toCsv([])).toBe(""));
 });
 
@@ -23,6 +24,10 @@ describe("parseCsv", () => {
         expect(parseCsv("a\n\nb\r\n")).toEqual([["a"], ["b"]]);
         expect(parseCsv("a\n\nb\r\n", { keepEmptyLines: true })).toEqual([["a"], [""], ["b"]]);
         expect(parseCsv("")).toEqual([]);
+    });
+    test("a byte order mark isn't a part of the first cell", () => {
+        expect(parseCsv('\uFEFF"a,b",c\n\uFEFFd')).toEqual([["a,b", "c"], ["\uFEFFd"]]);
+        expect(parseCsv("\uFEFF")).toEqual([]);
     });
     test("broken quotes", () => {
         expect(parseCsv('5" pipe,"a" b,"open')).toEqual([['5" pipe', "a b", "open"]]);

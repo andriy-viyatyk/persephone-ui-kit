@@ -43,11 +43,14 @@ export class Splitter extends View<SplitterProps> {
     /** The page has given it while the user was dragging. */
     private late: SplitterSize | undefined;
     private readonly defaultSize: SplitterSize | undefined;
-    private container: HTMLElement | undefined;
+    private watched: HTMLElement[] = [];
+    /** The panel on the other side. */
+    private other: HTMLElement | undefined;
     private stopDragging: (() => void) | undefined;
     private releaseLabel: (() => void) | undefined;
-    // Of itself, to learn that it is in the page or seen again; and of its container.
-    private readonly sizes = new ResizeObserver(() => this.fit());
+    // Of itself, to learn that it is in the page or seen again; of its container; and of the panels, to learn that another one has taken the
+    // place of one: that one loses its size, and a new one changes that of the panel on the other side.
+    private readonly sizes = new ResizeObserver((changes) => this.onResize(changes));
 
     constructor(props: SplitterProps = {}) {
         super(document.createElement("div"), props);
@@ -104,15 +107,18 @@ export class Splitter extends View<SplitterProps> {
         };
     }
 
+    private onResize(changes: ResizeObserverEntry[]): void {
+        // Only the other panel: maybe a new one has come. To resize it at once would be a loop for the browser, which reports that as an error.
+        if (changes.every(({ target }) => target === this.other)) requestAnimationFrame(() => !this.isDisposed && this.fit());
+        else this.fit();
+    }
+
     private fit(): void {
         const around = this.look();
         if (!around) return;
-        const { container, target, isColumn } = around;
-        if (container !== this.container) {
-            if (this.container) this.sizes.unobserve(this.container);
-            this.container = container;
-            this.sizes.observe(container);
-        }
+        const { container, target, other, isColumn } = around;
+        this.other = other;
+        this.watch(other ? [container, target, other] : [container, target]);
         const { rowGap, columnGap } = getComputedStyle(container);
         const gap = parseFloat(isColumn ? rowGap : columnGap) || 0;
         const { root } = this;
@@ -123,6 +129,13 @@ export class Splitter extends View<SplitterProps> {
 
         const wanted = this.wanted === undefined ? sizeOf(target, isColumn) : this.toPixels(this.wanted, around);
         this.show(wanted, around);
+    }
+
+    private watch(elements: HTMLElement[]): void {
+        for (const element of this.watched) if (!elements.includes(element)) this.sizes.unobserve(element);
+        // One that is watched already would be reported again.
+        for (const element of elements) if (!this.watched.includes(element)) this.sizes.observe(element);
+        this.watched = elements;
     }
 
     /** Gives the panel this size, as far as there is room, and returns the size that it got. */

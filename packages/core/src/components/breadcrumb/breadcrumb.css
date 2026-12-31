@@ -48,10 +48,6 @@
     flex: none;
 }
 
-.pk-breadcrumb-place[hidden] {
-    display: none;
-}
-
 .pk-breadcrumb-place > .pk-icon {
     width: 12px;
     height: 12px;

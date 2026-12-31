@@ -27,10 +27,6 @@
     font-size: var(--pk-markdown-size, 14px);
 }
 
-.pk-markdown[hidden] {
-    display: none;
-}
-
 .pk-markdown > :first-child {
     margin-top: 0;
 }

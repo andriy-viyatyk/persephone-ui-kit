@@ -20,10 +20,6 @@
     line-height: 1.45;
 }
 
-.pk-find-bar[hidden] {
-    display: none;
-}
-
 :where(:has(> .pk-find-bar)) {
     position: relative;
 }

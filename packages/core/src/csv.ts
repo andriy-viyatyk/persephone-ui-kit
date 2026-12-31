@@ -7,7 +7,7 @@ export interface CsvFormat {
 
 /**
  * Rows of cells as CSV. With `delimiter: "\t"` the text can be pasted into Excel and the grid: they divide a pasted text at
- * tabs, not at commas. A cell without a value is empty, a `Date` is written as ISO, an object as JSON.
+ * tabs, not at commas. A cell without a value is empty, and so is an invalid number or date. A `Date` is written as ISO, an object as JSON.
  */
 export function toCsv(rows: readonly (readonly unknown[])[], { delimiter = ",", lineBreak = "\n" }: CsvFormat = {}): string {
     // Quotes only where they are needed: most texts are read by people too.
@@ -22,7 +22,7 @@ export function toCsv(rows: readonly (readonly unknown[])[], { delimiter = ",", 
 function textOf(value: unknown): string {
     if (value === null || value === undefined) return "";
     if (typeof value === "number") return Number.isFinite(value) ? String(value) : "";
-    if (value instanceof Date) return value.toISOString();
+    if (value instanceof Date) return Number.isNaN(value.getTime()) ? "" : value.toISOString();
     if (typeof value !== "object") return String(value);
     try {
         return JSON.stringify(value);
@@ -61,7 +61,8 @@ export function parseCsv(text: string, { delimiter = ",", keepEmptyLines = false
         row = [];
     };
 
-    for (let at = 0; at < text.length; at++) {
+    // A file may begin with a byte order mark, which isn't a part of the first cell.
+    for (let at = text.startsWith("\uFEFF") ? 1 : 0; at < text.length; at++) {
         const sign = text[at]!;
         if (isInQuotes) {
             if (sign !== '"') cell += sign;

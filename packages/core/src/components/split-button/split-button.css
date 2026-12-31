@@ -5,10 +5,6 @@
     gap: 1px; /* what lies behind is the line between them */
 }
 
-.pk-split-button[hidden] {
-    display: none;
-}
-
 .pk-split-button > :first-child {
     border-start-end-radius: 0;
     border-end-end-radius: 0;

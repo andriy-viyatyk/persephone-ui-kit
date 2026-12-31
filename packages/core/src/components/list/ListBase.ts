@@ -65,10 +65,18 @@ interface Row {
     item?: ListItem;
     icon?: ListItem["icon"];
     trailing?: ListItem["trailing"];
+    /** What `trailing` is, or what it has returned, when that is an element. */
+    trailingElement?: Element | undefined;
     content: HTMLElement;
     iconPlace: HTMLElement;
     label: HTMLElement;
     trailingPlace: HTMLElement;
+}
+
+/** One of these rows, which may be gone by now. */
+interface LastPlace<Item> {
+    rows: Item[];
+    index: number;
 }
 
 /**
@@ -103,6 +111,8 @@ export abstract class ListBase<Item extends ListItem, Props extends ListBaseProp
     protected words: string[] = [];
     /** Where the keyboard is, in `shown`. */
     protected active = -1;
+    /** Where the keyboard was in the last rows, while there are none. */
+    private lastPlace: LastPlace<Item> | undefined;
     private rowHeight = 26;
     /** Of what scrolls, before it changed its size. */
     private lastHeight = 0;
@@ -179,6 +189,11 @@ export abstract class ListBase<Item extends ListItem, Props extends ListBaseProp
         return this.usableFrom(0, 1);
     }
 
+    /** Whether the search has found this row itself. It may also be shown only for what is in it. */
+    protected isMatch(_index: number): boolean {
+        return true;
+    }
+
     /** A key that only the subclass knows, pressed in the list and not in its search. Returns whether it was one. */
     protected pressed(_key: string): boolean {
         return false;
@@ -235,6 +250,14 @@ export abstract class ListBase<Item extends ListItem, Props extends ListBaseProp
         return this.shown[this.rowFor(event)];
     }
 
+    /**
+     * The item where the keyboard is, while the list shows it there with an outline: after an arrow key or a letter, and not after a click. For a key
+     * that the list doesn't know, such as Delete: it is for this item, or, when there is none, for what is selected.
+     */
+    get keyItem(): Item | undefined {
+        return this.root.hasAttribute("data-keys") ? this.shown[this.active] : undefined;
+    }
+
     /** What scrolls. It has the focus, so that the element which a screen reader reads is the one that a click focuses. */
     private get box(): HTMLElement {
         return this.engine?.container;
@@ -262,7 +285,6 @@ export abstract class ListBase<Item extends ListItem, Props extends ListBaseProp
         });
         this.own(() => this.engine.destroy());
         root.append(message);
-        this.box.tabIndex = 0;
         this.box.id = this.id;
         this.box.setAttribute("role", this.roles.box);
 
@@ -273,6 +295,7 @@ export abstract class ListBase<Item extends ListItem, Props extends ListBaseProp
             if (event.target === this.box) this.onKeyDown(event);
         });
         this.listen(this.box, "focus", () => this.onFocus());
+        this.listen(root, "focusin", (event) => this.onFocusIn(event));
         this.own(this.drag.start());
 
         // Its row height is a variable of the theme, which has a value only in the page.
@@ -307,12 +330,38 @@ export abstract class ListBase<Item extends ListItem, Props extends ListBaseProp
     // What is shown
 
     protected filter(): void {
-        const activeValue = this.shown[this.active]?.value;
+        if (this.active >= 0) this.lastPlace = { rows: this.shown, index: this.active };
         const menuValue = this.shown[this.menuRow]?.value;
         this.words = this.wordsOf(this.searchInput?.value ?? "");
         this.shown = this.find(this.words);
-        this.active = activeValue === undefined ? -1 : this.indexOf(activeValue);
+        this.active = this.lastPlace ? this.findPlace(this.lastPlace) : -1;
+        // A list that is empty for a moment, because its items are read again, goes on from there.
+        if (this.shown.length > 0) this.lastPlace = undefined;
         this.menuRow = menuValue === undefined ? -1 : this.indexOf(menuValue);
+    }
+
+    /**
+     * Where the keyboard goes on: at the same item, or, when that is gone, at the one that has its place now. When none of the rows is
+     * left, the list shows something else, and the keyboard begins anew: -1.
+     */
+    protected findPlace({ rows, index }: LastPlace<Item>): number {
+        const item = rows[index];
+        const same = item ? this.indexOf(item.value) : -1;
+        if (same >= 0) return same;
+        const places = new Map(this.shown.map(({ value }, at) => [value, at]));
+        let start: number | undefined;
+        for (let at = index - 1; at >= 0 && start === undefined; at--) {
+            const row = rows[at];
+            const before = row && places.get(row.value);
+            if (before !== undefined) start = before + 1;
+        }
+        for (let at = index + 1; at < rows.length && start === undefined; at++) {
+            const after = places.get(rows[at]!.value);
+            if (after !== undefined) start = Math.max(0, after - 1);
+        }
+        if (start === undefined) return -1;
+        const next = this.usableFrom(start, 1);
+        return next >= 0 ? next : this.usableFrom(start - 1, -1);
     }
 
     /** After `filter`. */
@@ -331,6 +380,8 @@ export abstract class ListBase<Item extends ListItem, Props extends ListBaseProp
         const hasMessage = loading || this.shown.length === 0;
         this.root.toggleAttribute("data-message", hasMessage);
         this.message.hidden = !hasMessage;
+        // Without rows it is no stop for Tab, but it keeps the focus that it has.
+        this.box.tabIndex = hasMessage ? -1 : 0;
         setAttribute(this.box, "aria-busy", loading ? "true" : undefined);
         if (loading) {
             const spinner = document.createElement("span");
@@ -414,10 +465,12 @@ export abstract class ListBase<Item extends ListItem, Props extends ListBaseProp
         if (iconPlace.firstChild) label.before(iconPlace);
         else iconPlace.remove();
 
-        const trailingIsHere = !(item.trailing instanceof Element) || item.trailing.parentNode === trailingPlace;
+        // A function may return the same element each time, so the same holds for it.
+        const trailingIsHere = !row.trailingElement || row.trailingElement.parentNode === trailingPlace;
         if (item.trailing !== row.trailing || !trailingIsHere) {
             row.trailing = item.trailing;
             const trailing = typeof item.trailing === "function" ? item.trailing() : item.trailing;
+            row.trailingElement = trailing instanceof Element ? trailing : undefined;
             trailingPlace.replaceChildren(...(trailing ? [trailing] : []));
             // Tab would go through the buttons of all rows in view. With the keyboard there is the context menu.
             for (const button of trailingPlace.querySelectorAll<HTMLElement>("button, a[href]")) button.tabIndex = -1;
@@ -556,6 +609,16 @@ export abstract class ListBase<Item extends ListItem, Props extends ListBaseProp
         if (this.active < 0) this.moveTo(this.usableFrom(Math.max(0, this.startIndex()), 1));
     }
 
+    /**
+     * A click on a button in a row leaves the keyboard where it was in the list, or brings it there: a key on the button does nothing in the
+     * list, and with the button the focus would be lost as soon as the row is drawn for another item.
+     */
+    private onFocusIn({ target, relatedTarget }: FocusEvent): void {
+        if (!(target instanceof HTMLElement) || !target.matches("button, a[href]") || this.rowOf(target) < 0) return;
+        const isInSearch = relatedTarget instanceof HTMLElement && relatedTarget === this.searchInput;
+        (isInSearch ? relatedTarget : this.box).focus({ preventScroll: true });
+    }
+
     private onKeyDown(event: KeyboardEvent): void {
         if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey || this.props.loading) return;
         if (!(event.altKey ? this.moveByKey(event) : this.handleKey(event))) return;
@@ -669,12 +732,15 @@ export abstract class ListBase<Item extends ListItem, Props extends ListBaseProp
         };
     }
 
-    /** Enter chooses the first one that is found, or the selected one, when that is among them. */
+    /** Enter chooses the first one that is found, or the selected one, when that is found too. */
     private onSearch(): void {
+        this.active = -1; // it doesn't go on from where it was
+        this.lastPlace = undefined;
         this.filter();
         const start = this.startIndex();
         const isSearching = this.words.length > 0;
-        this.active = start >= 0 ? start : isSearching ? this.firstFound() : -1;
+        if (isSearching) this.active = start >= 0 && this.isMatch(start) ? start : this.firstFound();
+        else this.active = start;
         this.root.toggleAttribute("data-keys", isSearching);
         this.showRows();
         this.engine.model.scrollToRowAfterPaint(Math.max(0, this.active), "nearest");

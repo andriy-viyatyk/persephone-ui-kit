@@ -11,10 +11,6 @@
     animation: pk-spin 1.5s steps(10) infinite;
 }
 
-.pk-spinner[hidden] {
-    display: none;
-}
-
 .pk-spinner[data-size="large"] {
     width: 32px;
     height: 32px;

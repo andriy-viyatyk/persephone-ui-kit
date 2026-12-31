@@ -58,6 +58,7 @@ method.dispose(); // when the page takes it away
 - `label`: the element with the text of the label, or a text when none is shown. One of them is always needed.
 - `size: "small"`, `disabled`, `readOnly`, `invalid`, `focus()`, and `open()`, `close()`, `isOpen` mean the same everywhere.
 - A menu, a popover and a dialog have no `mount()`: they have a `button`, or you call `open()`.
+- `hidden = true` hides every component, whatever `display` its class has.
 - A list, a tree, a grid and other things that scroll fill their container, so it needs a height.
 
 ## Rules for every page

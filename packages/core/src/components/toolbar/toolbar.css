@@ -14,10 +14,6 @@
     font-size: var(--pk-font-size);
 }
 
-.pk-toolbar[hidden] {
-    display: none;
-}
-
 /* In a panel a line divides it from what is below, or, at the bottom, from what is above. */
 .pk-panel > .pk-toolbar:not(:last-child) {
     border-bottom: 1px solid var(--pk-divider);

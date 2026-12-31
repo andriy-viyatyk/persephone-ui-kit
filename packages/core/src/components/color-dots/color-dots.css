@@ -16,10 +16,6 @@
     cursor: pointer;
 }
 
-.pk-color-dot[hidden] {
-    display: none;
-}
-
 /* The edge is for a colour that is hardly different from the ground. */
 .pk-color-dot::before {
     width: 14px;

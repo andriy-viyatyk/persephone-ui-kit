@@ -8,7 +8,8 @@ export const multiTree: Story = {
         "Everything that a tree has works here too. See Tree.",
         "A click goes to an item and selects only that: value and onChange, as in a tree. With Ctrl or Shift nothing is gone to; only selected changes.",
         "When the user selects one item at a time, take a Tree. When selecting is the purpose of the list, such as columns to show, take a MultiList: its checkboxes are found without knowing Ctrl and Shift.",
-        "What a key or a button does, it does to tree.selectedItems: they are what the user sees. In menu(item) too: the menu of a selected item is for all selected ones, that of another item selects it first.",
+        "What a button does, it does to tree.selectedItems: they are what the user sees. A key, such as Delete, is for tree.keyItems: after an arrow key the outline may be on a row that isn't selected, and the key is for that one then.",
+        "In menu(item) take selectedItems too: the menu of a selected item is for all selected ones, that of another item selects it first.",
         "What lies in a branch that is closed isn't selected any more. A search only hides.",
         "In onDrop use items, not item. moveItem moves all of them.",
         "Say how many it is for: “Delete 3 files”.",
@@ -20,6 +21,7 @@ export const multiTree: Story = {
         { name: "onSelectedChange(selected, items)", description: "The user has selected or cleared something. Both are in the order of the rows. Not called after update." },
         { name: "value", description: "The item that the page shows, as in a tree. A new one that isn't selected becomes the only selected one." },
         { name: "selectedItems", description: "The selected items that can be seen, in the order of the rows." },
+        { name: "keyItems", description: "What a key of the page is for: the selected items, or, when the arrow keys have gone to another one, only that." },
         { name: "selectAll()", description: "Selects all that can be seen." },
         { name: "onDrop({ items, target, place, … })", description: "items are all that were dragged. An item in a branch that is dragged too isn't among them: it goes along anyway." },
         { name: "Mouse", description: "Ctrl adds an item or takes it out, Shift selects from the last one up to this one." },
@@ -56,8 +58,8 @@ let items = [
 ];
 const result = root.querySelector(".result");
 const without = (all, gone) => all.filter((one) => !gone.includes(one.value)).map((one) => (one.items ? { ...one, items: without(one.items, gone) } : one));
-const remove = () => {
-    const gone = files.selected;
+const remove = (some) => {
+    const gone = some.map((item) => item.value);
     files.update({ items: (items = without(items, gone)), selected: [] });
     result.textContent = "Deleted: " + gone.join(", ");
 };
@@ -68,7 +70,7 @@ const files = new FileTree({
     expanded: ["data"],
     value: "notes.md",
     onSelectedChange: (selected) => (result.textContent = selected.length + " selected"),
-    menu: (item) => (item && item.value !== "weather" ? [{ label: files.selectedItems.length > 1 ? "Delete " + files.selectedItems.length + " files" : "Delete", icon: "delete", onClick: remove }] : []),
+    menu: (item) => (item && item.value !== "weather" ? [{ label: files.selectedItems.length > 1 ? "Delete " + files.selectedItems.length + " files" : "Delete", icon: "delete", onClick: () => remove(files.selectedItems) }] : []),
     draggable: (item) => item.value !== "weather",
     // The order is that of the names, so only into a folder
     canDrop: ({ item, target, place }) => item !== undefined && place === "inside" && target.hasItems === true,
@@ -76,7 +78,7 @@ const files = new FileTree({
 });
 root.querySelector(".pk-panel-body").append(files.mount());
 files.root.addEventListener("keydown", (event) => {
-    if (event.key === "Delete" && files.selected.length > 0 && !files.selected.includes("weather")) remove();
+    if (event.key === "Delete" && files.keyItems.every((item) => item.value !== "weather")) remove(files.keyItems);
 });`,
         },
     ],

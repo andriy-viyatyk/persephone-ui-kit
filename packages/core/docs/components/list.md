@@ -16,6 +16,7 @@ summary: "Items below each other, of which one can be selected: pages, files, re
 - Give every list a label.
 - For more than about 20 items connect an input for searching, with search.
 - Buttons in a row can't be reached with the keyboard, so put the same actions into its context menu.
+- A click on a button in a row leaves the keyboard in the list.
 - Buttons that are in every row are shown only under the mouse, with trailingVisibility: “hover”.
 - A long list makes its elements when they are needed: trailing is a function then.
 - To select several items take a list with checkboxes; for a list that opens from a field, a select.
@@ -40,6 +41,7 @@ summary: "Items below each other, of which one can be selected: pages, files, re
 - `loading`: Shows a spinner instead of the rows.
 - `empty`: A text or an element for a list without items. When a search finds nothing, the list says so itself.
 - `itemOf(event)`: The item that an event in the list is about, for what the list doesn't do itself, such as a middle click; undefined below the rows.
+- `keyItem`: The item with the outline, where the arrow keys or a letter have gone; undefined after a click. For a key of the page, such as Delete: it is for this item, or else for the selected one.
 - `focus(), scrollTo(value)`: Gives it the keyboard; brings an item into view, with a second argument “top”, “center” or “bottom”.
 - `refresh()`: Reads the items again, for a change that list.update doesn't tell: items that were changed in place.
 - `update({ … }), dispose()`: Changes the options that are given; ends it.
@@ -61,6 +63,7 @@ class List<Item extends ListItem = ListItem, Props extends ListProps<Item> = Lis
     refresh(): void;
     scrollTo(value: Item["value"], align?: RowAlign): void;
     itemOf(event: Event): Item | undefined;
+    readonly keyItem: Item | undefined;
 }
 
 interface ListProps<Item extends ListItem> {
@@ -82,7 +85,7 @@ interface ListProps<Item extends ListItem> {
     draggable?: boolean | ((item: Item) => boolean);
     canDrop?: (drop: Drop<Item>) => boolean;
     onDrop?: (drop: Drop<Item>) => void;
-    onDragStart?: (item: Item, event: DragEvent) => void; // A row begins to be dragged. `event.dataTransfer.setData(…)` makes it known to something that isn't of the kit.
+    onDragStart?: (item: Item, event: DragEvent) => void; // A row begins to be dragged. `event.dataTransfer.setData(…)` makes it known to something that isn't of the kit: with "text/plain" its text can be dropped into an input or an editor. Without it nothing else takes the row.
 }
 
 interface ListItem {

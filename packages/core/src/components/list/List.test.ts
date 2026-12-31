@@ -104,3 +104,120 @@ it("a MultiList takes a value that was given before it was mounted", () => {
     const checked = [...list.root.querySelectorAll('[aria-checked="true"]')].map((row) => row.textContent);
     expect(checked).toEqual(["b"]);
 });
+
+describe("where the keyboard is", () => {
+    it("stays at the place of an item that is gone or has another value", () => {
+        const { list, press } = show({ items: named("a", "b", "c", "d") });
+        for (const _ of "abc") press("ArrowDown");
+        list.update({ items: named("a", "b", "c2", "d") });
+        expect(list.at).toBe("c2");
+        list.update({ items: named("a", "b", "d") });
+        expect(list.at).toBe("d");
+        list.update({ items: named("a", "b") });
+        expect(list.at).toBe("b");
+        press("ArrowUp");
+        expect(list.at).toBe("a");
+    });
+
+    it("goes by the rows around it when there are others above too, and past what can't be chosen", () => {
+        const { list, press } = show({ items: named("a", "b", "c") });
+        press("End");
+        list.update({ items: [...named("x", "y", "a", "b"), { value: "s", label: "s", section: true }, ...named("d")] });
+        expect(list.at).toBe("d");
+        press("Home");
+        list.update({ items: named("y", "a") });
+        expect(list.at).toBe("y");
+    });
+
+    it("begins anew when all items are others, and goes on when the list was only empty for a moment", () => {
+        const { list, press } = show({ items: named("a", "b", "c") });
+        press("End");
+        list.update({ items: [] });
+        list.update({ items: named("a", "b", "c") });
+        expect(list.at).toBe("c");
+        list.update({ items: named("x", "y") });
+        expect(list.at).toBeUndefined();
+    });
+
+    it("doesn't touch what is selected", () => {
+        const onChange = vi.fn();
+        const { list, row } = show({ items: named("a", "b", "c"), onChange });
+        row("b")!.click();
+        list.update({ items: named("a", "c") });
+        expect(list.at).toBe("c");
+        expect(list.value).toBe("b");
+        expect(onChange).toHaveBeenCalledTimes(1);
+    });
+
+    it("keyItem is the outlined one: after a key, not after a click", () => {
+        const { list, press, row } = show({ items: named("a", "b") });
+        expect(list.keyItem).toBeUndefined();
+        press("ArrowDown");
+        press("ArrowDown");
+        expect(list.keyItem?.value).toBe("b");
+        row("a")!.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+        row("a")!.click();
+        expect(list.at).toBe("a");
+        expect(list.keyItem).toBeUndefined();
+    });
+});
+
+describe("the focus", () => {
+    const withButtons = (...names: string[]): ListItem[] =>
+        named(...names).map((item) => ({ ...item, trailing: () => Object.assign(document.createElement("button"), { textContent: "x" }) }));
+
+    it("goes to the list when a button in a row gets it, or stays in the search", () => {
+        const { list } = show({ items: withButtons("a", "b"), search: true });
+        const box = list.root.querySelector("[role=listbox]");
+        const search = list.root.querySelector("input")!;
+        const button = list.root.querySelector<HTMLElement>(".pk-list-trailing button")!;
+        button.focus();
+        expect(document.activeElement).toBe(box);
+        search.focus();
+        button.focus();
+        expect(document.activeElement).toBe(search);
+    });
+
+    it("stays while the list is empty or loading, when Tab leaves it out", () => {
+        const { list } = show({ items: named("a") });
+        const box = list.root.querySelector<HTMLElement>("[role=listbox]")!;
+        box.focus();
+        for (const without of [{ items: [] }, { loading: true }]) {
+            list.update(without);
+            expect(box.tabIndex).toBe(-1);
+            expect(document.activeElement).toBe(box);
+            list.update({ items: named("a"), loading: false });
+            expect(box.tabIndex).toBe(0);
+        }
+    });
+});
+
+it("keeps the element that a function returns each time in the row of its item", async () => {
+    const button = document.createElement("button");
+    const board: ListItem = { value: "board", label: "board", trailing: () => button };
+    const { list } = show({ items: [] });
+    const others = named(..."abcdefgh");
+    // Its row element is out of use, gets another item and comes back in all orders that the engine has.
+    for (let step = 0; step < 60; step++) {
+        const items = others.slice(0, (step * 7) % 9);
+        if (step % 5 > 0) items.splice((step * 5) % (items.length + 1), 0, board);
+        list.update({ items });
+        await vi.waitFor(() => expect(list.root.querySelectorAll(".pk-list-item")).toHaveLength(items.length), { interval: 5 });
+        const row = [...list.root.querySelectorAll(".pk-list-item")].find((one) => one.textContent === "board");
+        expect(row?.contains(button) ?? false).toBe(items.includes(board));
+    }
+});
+
+it("a drag has no text of its own, and has what the page gives", () => {
+    const start = (onDragStart?: ListProps<ListItem>["onDragStart"]) => {
+        const { row } = show({ items: named("a"), draggable: true, onDragStart });
+        const event = new DragEvent("dragstart", { bubbles: true, cancelable: true });
+        Object.defineProperty(event, "dataTransfer", { value: new DataTransfer() });
+        row("a")!.dispatchEvent(event);
+        document.dispatchEvent(new PointerEvent("pointermove"));
+        document.body.replaceChildren();
+        return event.dataTransfer!.getData("text/plain");
+    };
+    expect(start()).toBe("");
+    expect(start((item, event) => event.dataTransfer!.setData("text/plain", item.label))).toBe("a");
+});

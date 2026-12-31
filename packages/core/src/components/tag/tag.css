@@ -27,10 +27,6 @@
     transition: background-color var(--pk-transition);
 }
 
-.pk-tag[hidden] {
-    display: none;
-}
-
 /* The tone alone is too weak as a text in light themes. The ground is solid: red text on a green selected row can't be read. */
 .pk-tag[data-tone] {
     background: color-mix(in srgb, var(--tone) var(--ground), var(--pk-surface));

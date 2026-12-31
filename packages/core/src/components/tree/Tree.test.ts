@@ -104,3 +104,69 @@ it("the row “No items” stands for its branch", async () => {
     expect(found?.value).toBe("empty");
     expect(menu).toHaveBeenCalledWith(expect.objectContaining({ value: "empty" }));
 });
+
+describe("where the keyboard is in a tree", () => {
+    const search = (tree: Tree, text: string) => {
+        const input = tree.root.querySelector("input")!;
+        input.value = text;
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        return input;
+    };
+
+    it("a search goes to what it has found, and not to the selected folder around it", () => {
+        const onOpen = vi.fn();
+        const { tree, rows } = show({ items: folders(), value: "a", search: true, onOpen });
+        const input = search(tree, "a2");
+        expect(rows()).toEqual(["a", "a2"]);
+        expect(tree.at).toBe("a2");
+        input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+        expect(onOpen).toHaveBeenCalledWith(expect.objectContaining({ value: "a2" }));
+        // It is found itself.
+        tree.update({ value: "a" });
+        search(tree, "a");
+        expect(tree.at).toBe("a");
+    });
+
+    it("goes to the folder when that is closed around it, by the user or by the page", () => {
+        const { tree, row } = show({ items: folders(), expanded: ["a", "b"] });
+        row("a2").click();
+        tree.collapse("a");
+        expect(tree.at).toBe("a");
+        tree.expand("a");
+        row("a2").click();
+        tree.collapseAll();
+        expect(tree.at).toBe("a");
+        tree.expand("a");
+        row("a2").click();
+        tree.update({ expanded: ["b"] });
+        expect(tree.at).toBe("a");
+    });
+
+    it("stays at the place of a file that is gone", () => {
+        const { tree, row } = show({ items: folders(), expanded: ["a", "b"] });
+        row("a1").click();
+        tree.update({ items: [folder("a", "a2"), folder("b", "b1")] });
+        expect(tree.at).toBe("a2");
+        tree.update({ items: [folder("a"), folder("b", "b1")] });
+        expect(tree.at).toBe("b");
+    });
+});
+
+describe("a value that comes twice", () => {
+    it("is shown once, and the rest of the tree with it", () => {
+        const error = vi.spyOn(console, "error").mockImplementation(() => {});
+        const items = [folder("a", "a1", "a2"), folder("b", "a1", "b1"), folder("a", "c1")];
+        const { tree, row, rows } = show({ items, expanded: "all" });
+        expect(rows()).toEqual(["a", "a1", "a2", "b", "b1"]);
+        expect(row("b1").getAttribute("aria-setsize")).toBe("1");
+        tree.update({ items: [...items] });
+        expect(error.mock.calls.map(([text]) => text.match(/"(.*)"/)[1])).toEqual(["a1", "a"]);
+    });
+
+    it("an item in itself has an end", () => {
+        vi.spyOn(console, "error").mockImplementation(() => {});
+        const item: TreeItem = { value: "a", label: "a" };
+        item.items = [item, { value: "b", label: "b" }];
+        expect(show({ items: [item], expanded: "all" }).rows()).toEqual(["a", "b"]);
+    });
+});

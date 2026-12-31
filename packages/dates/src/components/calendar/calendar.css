@@ -23,10 +23,6 @@
     --day-height: 40px;
 }
 
-.pk-calendar[hidden] {
-    display: none;
-}
-
 /* ‹ March ▾ 2026 ▾ › */
 .pk-calendar-header {
     display: flex;
@@ -91,10 +87,6 @@
 
 .pk-calendar-week {
     display: flex;
-}
-
-.pk-calendar-week[hidden] {
-    display: none;
 }
 
 .pk-calendar-weekday {

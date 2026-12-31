@@ -38,9 +38,10 @@ interface Place<Item> {
     item: Item;
     parent: Item | undefined;
     level: number;
-    /** Among the items with the same parent, from 0. */
+    /** Among `siblings`, from 0. */
     position: number;
-    count: number;
+    /** The items with the same parent, itself included. */
+    siblings: Item[];
 }
 
 /** A row that isn't an item of the page: a branch is empty, or couldn't be loaded. */
@@ -51,6 +52,11 @@ interface Note extends TreeItem {
 /** Items in branches that open and close. Everything else is as in a list. */
 export class Tree<Item extends TreeItem = TreeItem, Props extends TreeProps<Item> = TreeProps<Item>> extends List<Item, Props> {
     private places = new Map<Item["value"], Place<Item>>();
+    /** Those of the first level. */
+    private topItems: Item[] = [];
+    /** The items in a branch or below a heading, when they are there. */
+    private innerItems = new Map<Item["value"], Item[]>();
+    private readonly reportedValues = new Set<Item["value"]>();
     /** Opened (`true`) or closed. */
     private states = new Map<Item["value"], boolean>();
     /** What isn't in `states` is open when it has its items. */
@@ -175,16 +181,26 @@ export class Tree<Item extends TreeItem = TreeItem, Props extends TreeProps<Item
 
     private readItems(): void {
         const places = new Map<Item["value"], Place<Item>>();
-        const read = (items: Item[], parent: Item | undefined, level: number) => {
-            items.forEach((item, position) => {
-                // Below itself it would have no end.
-                if (places.has(item.value)) throw new Error(`Tree: more than one item has the value "${item.value}".`);
-                places.set(item.value, { item, parent, level, position, count: items.length });
-                read(this.itemsOf(item) ?? [], item, item.section ? level : level + 1);
-            });
+        const innerItems = new Map<Item["value"], Item[]>();
+        const read = (items: Item[], parent: Item | undefined, level: number): Item[] => {
+            const siblings: Item[] = [];
+            for (const item of items) {
+                const { value } = item;
+                // An item that lies in itself would have no end.
+                if (places.has(value)) {
+                    this.reportRepeated(value);
+                    continue;
+                }
+                places.set(value, { item, parent, level, position: siblings.length, siblings });
+                siblings.push(item);
+                const inner = (item.items as Item[] | undefined) ?? this.loaded.get(value);
+                if (inner) innerItems.set(value, read(inner, item, item.section ? level : level + 1));
+            }
+            return siblings;
         };
-        read(this.props.items ?? [], undefined, 0);
+        this.topItems = read(this.props.items ?? [], undefined, 0);
         this.places = places;
+        this.innerItems = innerItems;
         for (const map of [this.loaded, this.loading, this.failed]) {
             for (const value of map.keys()) if (!places.has(value)) map.delete(value);
         }
@@ -194,9 +210,16 @@ export class Tree<Item extends TreeItem = TreeItem, Props extends TreeProps<Item
         }
     }
 
+    /** A page that has made a mistake loses one row, and not the whole tree. */
+    private reportRepeated(value: Item["value"]): void {
+        if (this.reportedValues.has(value)) return;
+        this.reportedValues.add(value);
+        console.error(`Tree: more than one item has the value "${value}". Only the first one is shown.`);
+    }
+
     /** `undefined` when they aren't loaded. */
     private itemsOf(item: Item): Item[] | undefined {
-        return (item.items as Item[] | undefined) ?? this.loaded.get(item.value);
+        return this.innerItems.get(item.value);
     }
 
     protected isBranch(item: Item): boolean {
@@ -229,7 +252,7 @@ export class Tree<Item extends TreeItem = TreeItem, Props extends TreeProps<Item
         this.searchedFor = search;
         this.found.clear();
         this.holders.clear();
-        if (isSearching) this.findIn(this.props.items ?? [], words);
+        if (isSearching) this.findIn(this.topItems, words);
 
         const rows: Item[] = [];
         const add = (items: Item[], isAll: boolean) => {
@@ -247,7 +270,7 @@ export class Tree<Item extends TreeItem = TreeItem, Props extends TreeProps<Item
                 }
             }
         };
-        add(this.props.items ?? [], !isSearching);
+        add(this.topItems, !isSearching);
         return rows;
     }
 
@@ -265,8 +288,22 @@ export class Tree<Item extends TreeItem = TreeItem, Props extends TreeProps<Item
 
     /** Not the branch above it, which only holds what was found. */
     protected override firstFound(): number {
-        const index = this.shown.findIndex((item, at) => this.isUsable(at) && hasWords(item.label, this.words));
+        const index = this.shown.findIndex((_, at) => this.isUsable(at) && this.isMatch(at));
         return index >= 0 ? index : super.firstFound();
+    }
+
+    protected override isMatch(index: number): boolean {
+        return hasWords(this.shown[index]!.label, this.words);
+    }
+
+    /** From an item in a branch that is closed now it goes to that branch. */
+    protected override findPlace(before: { rows: Item[]; index: number }): number {
+        const value = before.rows[before.index]?.value;
+        for (let at = value === undefined ? undefined : this.places.get(value); at; at = at.parent && this.places.get(at.parent.value)) {
+            const index = this.indexOf(at.item.value);
+            if (index >= 0) return index;
+        }
+        return super.findPlace(before);
     }
 
     private note(branch: Item, label: string, more: Partial<Note> = {}): Item {
@@ -341,13 +378,10 @@ export class Tree<Item extends TreeItem = TreeItem, Props extends TreeProps<Item
     private setOpen(item: Item, isOpen: boolean): void {
         if (!this.isBranch(item) || this.isOpen(item) === isOpen || (!isOpen && this.staysOpen(item))) return;
         const isSearching = this.words.length > 0;
-        const active = this.shown[this.active];
         (isSearching ? this.searchStates : this.states).set(item.value, isOpen);
         // Opened again, it is tried again.
         if (!isOpen) this.failed.delete(item.value);
         this.showBranches();
-        // The keyboard was in what is closed now.
-        if (this.active < 0 && active && this.isIn(active, item)) this.activate(this.indexOf(item.value));
         if (!isSearching) this.tellExpanded();
     }
 
@@ -360,11 +394,7 @@ export class Tree<Item extends TreeItem = TreeItem, Props extends TreeProps<Item
             if (this.isBranch(item) && (!isOpen || this.itemsOf(item))) states.set(item.value, isOpen);
         }
         this.showBranches();
-        // The nearest one that is still there
-        for (let at: Item | undefined = active; at && this.active < 0; at = this.places.get(at.value)?.parent) {
-            const index = this.indexOf(at.value);
-            if (index >= 0) this.moveTo(index);
-        }
+        if (this.shown[this.active] !== active) this.moveTo(this.active);
         if (!isSearching) this.tellExpanded();
     }
 
@@ -453,7 +483,7 @@ export class Tree<Item extends TreeItem = TreeItem, Props extends TreeProps<Item
         row.toggleAttribute("data-note", isNote);
         setAttribute(row, "aria-level", item.section ? undefined : String(level + 1));
         setAttribute(row, "aria-posinset", item.section ? undefined : String(place!.position + 1));
-        setAttribute(row, "aria-setsize", item.section ? undefined : String(place!.count));
+        setAttribute(row, "aria-setsize", item.section ? undefined : String(place!.siblings.length));
         setAttribute(row, "aria-expanded", isBranch ? String(isOpen) : undefined);
         setAttribute(row, "aria-busy", isLoading ? "true" : undefined);
 
@@ -482,7 +512,7 @@ export class Tree<Item extends TreeItem = TreeItem, Props extends TreeProps<Item
         // Below the last item of a branch is also below the branch. How far to the left the mouse is says which one.
         const row = this.root.querySelector(".pk-list-row")!.getBoundingClientRect();
         const level = Math.floor((x - row.left) / INDENT) - 1;
-        while (at.position === at.count - 1 && at.parent && !at.parent.section && level < at.level) {
+        while (at.position === at.siblings.length - 1 && at.parent && !at.parent.section && level < at.level) {
             at = this.places.get(at.parent.value)!;
         }
         return { target: at.item, place, level: at.level };

@@ -5,6 +5,15 @@ with the same title (`git log --grep "<title>"`).
 
 ## 2026-12-31
 
+### Lists and trees: the keyboard keeps its place
+- Found in the review of Persephone's move to the kit. The place of the keyboard was known only by the value of its item, so after deleting or renaming one it was at the top. Now it goes by the rows that are
+  left around it; when none is, the list shows something else, and it begins anew.
+- A button in a row that gets the focus gives it to the list, by `focusin` and not by `preventDefault` on the press: a link in a row can still be dragged, and a popover gives the focus back to the list too.
+- An empty list has no height instead of `display: none`, which ended its focus. Tab leaves it out, as before.
+- One rule for `hidden`, at the end of `core.css`, instead of one in 24 stylesheets; lists, inputs and fields had none.
+- `keyItem` and `keyItems`: Persephone deleted the selected file while the outline was on another one, and had to read an attribute to know that.
+- 22 new unit tests, of which 20 fail without the changes. Tried with mouse and keyboard in Chrome, in the storybook.
+
 ### "Given" is not "changed"
 - Found in the review of Persephone's move to the kit: every component took an option that was given again for a new wish, and Persephone, like any page that hands over its whole state, gives all each
   time. Lists jumped back to the selected item, closed branches opened, a splitter moved under the mouse.

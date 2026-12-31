@@ -38,6 +38,7 @@ class CategoryList {
     focus(): void;
     refresh(): void; // Reads the items again and shows the rows as they are now, for a change that no option tells: the items were changed in place, or a class that extends the list finds others.
     itemOf(event: Event): Item | undefined; // The item that an event in the list is about, for what the list doesn't do itself: that of the row under the mouse, or, when a context menu is asked for with a key, that where the keyboard is. `undefined` for the place below the rows.
+    readonly keyItem: CategoryItem | undefined; // The item where the keyboard is, while the list shows it there with an outline: after an arrow key or a letter, and not after a click. For a key that the list doesn't know, such as Delete: it is for this item, or, when there is none, for what is selected.
 }
 
 interface CategoryListProps {
@@ -63,7 +64,7 @@ interface CategoryListProps {
     draggable?: boolean | ((item: CategoryItem) => boolean); // The user can drag the rows, or those for which it returns `true`.
     canDrop?: (drop: Drop<CategoryItem>) => boolean; // Whether this may be dropped there. Without it only the own rows may: a list between its rows, a tree also in a branch.
     onDrop?: (drop: Drop<CategoryItem>) => void; // Something was dropped. The page changes its items, for example with `moveItem`, and gives the new ones.
-    onDragStart?: (item: CategoryItem, event: DragEvent) => void; // A row begins to be dragged. `event.dataTransfer.setData(…)` makes it known to something that isn't of the kit.
+    onDragStart?: (item: CategoryItem, event: DragEvent) => void; // A row begins to be dragged. `event.dataTransfer.setData(…)` makes it known to something that isn't of the kit: with "text/plain" its text can be dropped into an input or an editor. Without it nothing else takes the row.
 }
 
 interface CategoryItem {

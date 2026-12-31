@@ -16,10 +16,6 @@
     line-height: 1;
 }
 
-.pk-segments[hidden] {
-    display: none;
-}
-
 .pk-segments > label {
     position: relative;
     display: inline-flex;

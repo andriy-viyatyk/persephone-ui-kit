@@ -60,11 +60,6 @@
     padding: 6px var(--pk-padding) 0;
 }
 
-.pk-grid-filter-body[hidden],
-.pk-grid-filter-empty[hidden] {
-    display: none;
-}
-
 .pk-grid-filter-empty {
     flex: none;
     margin: 6px var(--pk-padding) 0;
@@ -165,10 +160,6 @@
     font-size: var(--pk-font-size-small);
 }
 
-.pk-grid-filter-more[hidden] {
-    display: none;
-}
-
 /* Two months are wider than everything else in a filter. */
 .pk-grid-filter:has(.pk-grid-filter-dates) {
     max-width: none;
@@ -197,10 +188,6 @@
     padding: 6px var(--pk-grid-cell-padding, 8px);
     color: var(--pk-text);
     font-family: var(--pk-font);
-}
-
-.pk-grid-filter-bar[hidden] {
-    display: none;
 }
 
 .pk-grid-filter-bar > .pk-push {

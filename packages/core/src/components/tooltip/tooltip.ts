@@ -49,7 +49,7 @@ class Tooltips {
     private readonly root = document.createElement("div");
     /** What the mouse or the focus is on. */
     private target: Element | undefined;
-    /** The titles that are taken off, so that the browser doesn't show them too. */
+    /** The titles that are taken off, so that the browser doesn't show them too. The elements have an empty one meanwhile. */
     private readonly titles = new Map<Element, string>();
     private readonly titleChanges = new MutationObserver((changes) => this.onTitleChange(changes));
     private stopFollowing: (() => void) | undefined;
@@ -162,7 +162,9 @@ class Tooltips {
     }
 
     private show(target: Element): void {
-        if (!target.isConnected || isBehindLayers(target) || target.getAttribute("aria-expanded") === "true") return;
+        // The button of something that is open. An open branch of a tree is "expanded" too, but nothing opens over it.
+        const isOpener = target.matches('[aria-haspopup][aria-expanded="true"]');
+        if (!target.isConnected || isBehindLayers(target) || isOpener) return;
         const title = this.titles.get(target) ?? target.getAttribute("title") ?? undefined;
         const { hideCount } = this;
         const content = contents.get(target)?.();
@@ -221,27 +223,28 @@ class Tooltips {
         const title = element.getAttribute("title");
         if (!title) return;
         this.titles.set(element, title);
-        element.removeAttribute("title");
+        element.setAttribute("title", ""); // when the page takes it off meanwhile, that is a change
         this.titleChanges.observe(element, { attributeFilter: ["title"] });
         this.titleChanges.takeRecords();
     }
 
     private giveTitlesBack(): void {
+        this.onTitleChange(this.titleChanges.takeRecords());
         this.titleChanges.disconnect();
-        for (const [element, title] of this.titles) {
-            if (!element.hasAttribute("title")) element.setAttribute("title", title);
-        }
+        for (const [element, title] of this.titles) element.setAttribute("title", title);
         this.titles.clear();
     }
 
-    /** The page has written a new one meanwhile, for example "Copied". */
+    /** The page has written another one meanwhile, for example "Copied", or has taken it away. */
     private onTitleChange(changes: MutationRecord[]): void {
-        for (const { target } of changes) {
-            if (!(target instanceof Element) || !target.getAttribute("title")) continue;
-            this.takeTitle(target);
-            if (target === this.target && this.isShown && !contents.has(target)) {
-                this.showContent(target, this.titles.get(target));
-            }
+        for (const target of new Set(changes.map((change) => change.target))) {
+            if (!(target instanceof Element)) continue;
+            if (target.getAttribute("title")) this.takeTitle(target);
+            else this.titles.delete(target);
+            if (target !== this.target || !this.isShown || contents.has(target)) continue;
+            const title = this.titles.get(target);
+            if (title) this.showContent(target, title);
+            else this.hide();
         }
     }
 }

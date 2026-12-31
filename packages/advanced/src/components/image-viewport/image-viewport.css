@@ -34,10 +34,6 @@
     user-select: none;
 }
 
-.pk-image-viewport[hidden] {
-    display: none;
-}
-
 .pk-image-viewport[data-state="ready"] {
     cursor: grab;
     touch-action: none;
@@ -112,10 +108,6 @@
     border-radius: calc(var(--pk-radius-small) + 3px);
     background: var(--pk-surface-raised);
     cursor: default;
-}
-
-.pk-image-viewport-bar[hidden] {
-    display: none;
 }
 
 .pk-image-viewport-bar > .pk-button {

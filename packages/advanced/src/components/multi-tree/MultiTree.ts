@@ -29,9 +29,18 @@ export class MultiTree<Item extends TreeItem = TreeItem, Props extends MultiTree
         return [...this.marked];
     }
 
-    /** The selected items that the user sees: what a menu or a key is for. */
+    /** The selected items that the user sees: what a menu is for. */
     get selectedItems(): Item[] {
         return this.shown.filter((item) => !item.section && this.marked.has(item.value));
+    }
+
+    /**
+     * What a key of the page is for, such as Delete: the selected items that the user sees, or, when the arrow keys have gone to another one, which has
+     * the outline then, only that.
+     */
+    get keyItems(): Item[] {
+        const { keyItem } = this;
+        return keyItem && !this.marked.has(keyItem.value) ? [keyItem] : this.selectedItems;
     }
 
     /** Selects all that can be seen. */

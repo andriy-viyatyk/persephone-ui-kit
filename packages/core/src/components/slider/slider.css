@@ -32,10 +32,6 @@
     timeline-scope: --pk-slider;
 }
 
-.pk-slider[hidden] {
-    display: none;
-}
-
 /* At its end the thumb would just come into view, so there the timeline begins. */
 @keyframes pk-slider {
     from {

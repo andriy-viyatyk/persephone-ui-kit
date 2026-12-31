@@ -16,6 +16,7 @@ summary: "Lies in the gap between two panels, and the user drags it to give one 
 - When the window gets too small, the panel gets smaller too, and has its size again later.
 - For two parts that matter the same, such as two editors, give the size in percent.
 - A panel that is hidden with the attribute hidden takes its splitter with it.
+- The panel may be replaced by another one: that gets its size.
 
 ## Options and members
 

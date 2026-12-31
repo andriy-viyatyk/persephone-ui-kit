@@ -14,10 +14,6 @@
     background: var(--track);
 }
 
-.pk-progress[hidden] {
-    display: none;
-}
-
 .pk-progress::-webkit-progress-bar {
     background: transparent;
 }

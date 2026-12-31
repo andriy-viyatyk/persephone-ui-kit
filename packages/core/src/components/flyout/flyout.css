@@ -11,10 +11,6 @@
     font-size: var(--pk-font-size);
 }
 
-.pk-flyout[hidden] {
-    display: none;
-}
-
 .pk-flyout:is([data-direction="bottom"], [data-direction="top"]):not([data-disabled]) {
     height: var(--compact, var(--pk-height-bar));
 }

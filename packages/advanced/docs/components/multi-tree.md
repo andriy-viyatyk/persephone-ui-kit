@@ -12,7 +12,8 @@ summary: "A tree as in a file manager: several items are selected with Ctrl and 
 - Everything that a tree has works here too. See Tree.
 - A click goes to an item and selects only that: value and onChange, as in a tree. With Ctrl or Shift nothing is gone to; only selected changes.
 - When the user selects one item at a time, take a Tree. When selecting is the purpose of the list, such as columns to show, take a MultiList: its checkboxes are found without knowing Ctrl and Shift.
-- What a key or a button does, it does to tree.selectedItems: they are what the user sees. In menu(item) too: the menu of a selected item is for all selected ones, that of another item selects it first.
+- What a button does, it does to tree.selectedItems: they are what the user sees. A key, such as Delete, is for tree.keyItems: after an arrow key the outline may be on a row that isn't selected, and the key is for that one then.
+- In menu(item) take selectedItems too: the menu of a selected item is for all selected ones, that of another item selects it first.
 - What lies in a branch that is closed isn't selected any more. A search only hides.
 - In onDrop use items, not item. moveItem moves all of them.
 - Say how many it is for: “Delete 3 files”.
@@ -23,6 +24,7 @@ summary: "A tree as in a file manager: several items are selected with Ctrl and 
 - `onSelectedChange(selected, items)`: The user has selected or cleared something. Both are in the order of the rows. Not called after update.
 - `value`: The item that the page shows, as in a tree. A new one that isn't selected becomes the only selected one.
 - `selectedItems`: The selected items that can be seen, in the order of the rows.
+- `keyItems`: What a key of the page is for: the selected items, or, when the arrow keys have gone to another one, only that.
 - `selectAll()`: Selects all that can be seen.
 - `onDrop({ items, target, place, … })`: items are all that were dragged. An item in a branch that is dragged too isn't among them: it goes along anyway.
 - `Mouse`: Ctrl adds an item or takes it out, Shift selects from the last one up to this one.
@@ -35,6 +37,7 @@ class MultiTree<Item extends TreeItem = TreeItem, Props extends MultiTreeProps<I
     constructor(props?: MultiTreeProps<Item>);
     readonly selected: Item["value"][];
     readonly selectedItems: Item[];
+    readonly keyItems: Item[];
     selectAll(): void;
     readonly expanded: Item["value"][]; // The values of the open branches, also of those that aren't loaded yet.
     expand(value: Item["value"]): void; // Opens a branch.
@@ -47,6 +50,7 @@ class MultiTree<Item extends TreeItem = TreeItem, Props extends MultiTreeProps<I
     itemOf(event: Event): Item | undefined; // As in a list. In an open branch that has nothing to show, “No items” and “Couldn't be loaded” stand for the branch.
     readonly value: Item["value"] | null;
     focus(): void;
+    readonly keyItem: Item | undefined; // The item where the keyboard is, while the list shows it there with an outline: after an arrow key or a letter, and not after a click. For a key that the list doesn't know, such as Delete: it is for this item, or, when there is none, for what is selected.
 }
 
 interface MultiTreeProps<Item extends TreeItem> {
@@ -74,7 +78,7 @@ interface MultiTreeProps<Item extends TreeItem> {
     draggable?: boolean | ((item: Item) => boolean); // The user can drag the rows, or those for which it returns `true`.
     canDrop?: (drop: Drop<Item>) => boolean; // Whether this may be dropped there. Without it only the own rows may: a list between its rows, a tree also in a branch.
     onDrop?: (drop: Drop<Item>) => void;
-    onDragStart?: (item: Item, event: DragEvent) => void; // A row begins to be dragged. `event.dataTransfer.setData(…)` makes it known to something that isn't of the kit.
+    onDragStart?: (item: Item, event: DragEvent) => void; // A row begins to be dragged. `event.dataTransfer.setData(…)` makes it known to something that isn't of the kit: with "text/plain" its text can be dropped into an input or an editor. Without it nothing else takes the row.
 }
 ```
 
@@ -114,8 +118,8 @@ let items = [
 ];
 const result = root.querySelector(".result");
 const without = (all, gone) => all.filter((one) => !gone.includes(one.value)).map((one) => (one.items ? { ...one, items: without(one.items, gone) } : one));
-const remove = () => {
-    const gone = files.selected;
+const remove = (some) => {
+    const gone = some.map((item) => item.value);
     files.update({ items: (items = without(items, gone)), selected: [] });
     result.textContent = "Deleted: " + gone.join(", ");
 };
@@ -126,7 +130,7 @@ const files = new FileTree({
     expanded: ["data"],
     value: "notes.md",
     onSelectedChange: (selected) => (result.textContent = selected.length + " selected"),
-    menu: (item) => (item && item.value !== "weather" ? [{ label: files.selectedItems.length > 1 ? "Delete " + files.selectedItems.length + " files" : "Delete", icon: "delete", onClick: remove }] : []),
+    menu: (item) => (item && item.value !== "weather" ? [{ label: files.selectedItems.length > 1 ? "Delete " + files.selectedItems.length + " files" : "Delete", icon: "delete", onClick: () => remove(files.selectedItems) }] : []),
     draggable: (item) => item.value !== "weather",
     // The order is that of the names, so only into a folder
     canDrop: ({ item, target, place }) => item !== undefined && place === "inside" && target.hasItems === true,
@@ -134,6 +138,6 @@ const files = new FileTree({
 });
 root.querySelector(".pk-panel-body").append(files.mount());
 files.root.addEventListener("keydown", (event) => {
-    if (event.key === "Delete" && files.selected.length > 0 && !files.selected.includes("weather")) remove();
+    if (event.key === "Delete" && files.keyItems.every((item) => item.value !== "weather")) remove(files.keyItems);
 });
 ```
