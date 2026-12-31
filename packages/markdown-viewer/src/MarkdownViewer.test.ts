@@ -299,6 +299,10 @@ describe("buttons", () => {
         expect(report).toHaveBeenCalledTimes(2);
         vi.unstubAllGlobals();
     });
+    test("a button has the name that the page gives it", () => {
+        const [copy, other] = buttons(show("```\na\n```", { blockButtons: () => [{ icon: "edit", title: "Edit", name: "edit-code", onClick: () => {} }] }));
+        expect([copy!.dataset.name, other!.dataset.name]).toEqual([undefined, "edit-code"]);
+    });
     test("onCopy can change without a new drawing, the buttons can't", () => {
         const viewer = new MarkdownViewer({ text: "```\na\n```" });
         const pre = viewer.mount().querySelector("pre");

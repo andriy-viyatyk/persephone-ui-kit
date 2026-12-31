@@ -93,8 +93,11 @@ highlighter.configure({ classPrefix: "pk-code-" });
 for (const [name, language] of Object.entries(LANGUAGES)) highlighter.registerLanguage(name, language);
 for (const [alias, languageName] of Object.entries(ALIASES)) highlighter.registerAliases(alias, { languageName });
 
+/** Whether the viewer colours a code in this language by itself, by its name or a short one: `typescript`, `ts`. */
+export const knowsLanguage = (language: string): boolean => highlighter.getLanguage(language) !== undefined;
+
 export const highlight: Highlighter = (code, language) => {
-    if (code.length > MAX_LENGTH || !highlighter.getLanguage(language)) return undefined;
+    if (code.length > MAX_LENGTH || !knowsLanguage(language)) return undefined;
     const template = document.createElement("template");
     // Safe: everything of the code itself is escaped in it.
     template.innerHTML = highlighter.highlight(code, { language, ignoreIllegals: true }).value;

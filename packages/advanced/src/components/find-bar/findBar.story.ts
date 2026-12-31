@@ -20,9 +20,12 @@ export const findBar: Story = {
         { name: "open(text?)", description: "Shows it. Without a text it takes what is selected in the content, or its last text." },
         { name: "close(), isOpen", description: "Hides it and all marks; the focus goes back to where it was." },
         { name: "next(), previous()", description: "Goes to the next place or the one before it. After the last one comes the first." },
+        { name: "find(text)", description: "Looks for another text, as if the user had typed it. While the bar is closed, it only remembers the text." },
+        { name: "text, count, place", description: "What the user looks for, how often it was found, and at which of the places the user is, from 0; -1 when there is none." },
         { name: "update({ … }), dispose()", description: "Changes the options that are given; ends it." },
         { name: "What is found", description: "The words as they stand there one after another, in capital or small letters, also when a part of them is bold or a link, but not from one paragraph into the next." },
         { name: "Keys", description: "In the field Enter and F3 go on, with Shift back; Escape closes it." },
+        { name: ".pk-find-bar-previous, .pk-find-bar-next, .pk-find-bar-close, .pk-find-bar-count", description: "Its parts, for CSS and tests; the field is .pk-input." },
         { name: "::highlight(pk-found), ::highlight(pk-found-current)", description: "The colours of the places, for CSS." },
     ],
     examples: [

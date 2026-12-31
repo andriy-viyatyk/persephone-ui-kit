@@ -6,6 +6,8 @@ export interface BlockButton {
     icon: IconName | Element;
     /** What it does, as its tooltip: "Open in the editor". */
     title: string;
+    /** Written as `data-name`, for CSS and tests. */
+    name?: string | undefined;
     /** `event.currentTarget` is the button, for example to open a menu there. */
     onClick: (event: MouseEvent) => void | Promise<void>;
 }
@@ -46,10 +48,11 @@ export class BlockButtons {
 /** What one sees of them. An icon that is an element may be a new one each time, so it doesn't count. */
 const nameOf = (buttons: BlockButton[]) => JSON.stringify(buttons.map(({ icon, title }) => [title, typeof icon === "string" && icon]));
 
-function makeButton({ icon: picture, title, onClick }: BlockButton, failure: string, success?: string): HTMLButtonElement {
+function makeButton({ icon: picture, title, name, onClick }: BlockButton, failure: string, success?: string): HTMLButtonElement {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "pk-icon-button";
+    if (name) button.dataset.name = name;
     const show = (content: IconName | Element, text: string) => {
         button.replaceChildren(typeof content === "string" ? icon(content) : content);
         button.title = text;

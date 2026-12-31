@@ -154,6 +154,20 @@ describe("FindBar", () => {
         bar.open("one");
         expect(input.value).toBe("one");
     });
+    test("a page can look for a text and ask what was found", () => {
+        const { bar, input } = start("<p>one two one</p>");
+        bar.find("one");
+        expect([bar.isOpen, bar.text, bar.count, bar.place]).toEqual([false, "one", 0, -1]);
+        bar.open();
+        bar.next();
+        expect([bar.count, bar.place]).toEqual([2, 1]);
+        bar.find("two");
+        expect([input.value, bar.count, bar.place]).toEqual(["two", 1, 0]);
+        bar.find("three");
+        expect([bar.count, bar.place]).toEqual([0, -1]);
+        bar.find("");
+        expect([bar.text, bar.count]).toEqual(["", 0]);
+    });
     test("opens the details around a place", () => {
         const { target, bar } = start("<details><summary>a</summary><details><summary>two</summary>one</details></details>");
         const [outer, inner] = target.querySelectorAll("details");

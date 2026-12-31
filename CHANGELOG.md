@@ -38,4 +38,8 @@ What changes for who uses the kit: a board, a page, Persephone. Newest first, by
 - Tree: when the page gives the items of a branch with `update` while `loadItems` runs or after it has failed, they are shown at once.
 - For a class that extends a tree: `staysOpen(branch)`, a branch that can't be closed; `draggedWith(item)`; `expandedChanged()`. See `extending.md`.
 
+- Find bar: `find(text)` looks for a text without opening it, and `text`, `count` and `place` say what was found. Its buttons have classes of their own. Ctrl+F also works on a keyboard with other letters, such as a
+  Ukrainian one, for which `core` exports `isCtrlKey`.
+- Markdown viewer: `knowsLanguage(name)` says whether the kit colours a language itself, for a page that has another highlighter for the rest. A button of `blockButtons` can have a `name`, written as `data-name`.
+
 This is the first version that can be copied. Changes before it aren't listed.

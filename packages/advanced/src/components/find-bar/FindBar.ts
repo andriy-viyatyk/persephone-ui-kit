@@ -1,4 +1,4 @@
-import { icon, type IconName, isBehindLayers, restoreFocus, texts, View } from "@persephone-ui/core";
+import { icon, type IconName, isBehindLayers, isCtrlKey, restoreFocus, texts, View } from "@persephone-ui/core";
 import { advancedTexts } from "../../texts.js";
 import { findText, type Found } from "./findText.js";
 import { reveal, visibleTop } from "./reveal.js";
@@ -18,8 +18,8 @@ const PART = 1 / 5;
 /** Finds a text in a part of the page, marks all places, and goes from one to the next. What it searches isn't changed by it. */
 export class FindBar extends View<FindBarProps> {
     private readonly input = document.createElement("input");
-    private readonly count = document.createElement("span");
-    private readonly steps = [makeButton("chevron-up", advancedTexts.previousMatch, () => this.previous()), makeButton("chevron-down", advancedTexts.nextMatch, () => this.next())];
+    private readonly counter = document.createElement("span");
+    private readonly steps = [makeButton("previous", "chevron-up", advancedTexts.previousMatch, () => this.previous()), makeButton("next", "chevron-down", advancedTexts.nextMatch, () => this.next())];
     private readonly marks = new Marks();
     private found: Found[] = [];
     private index = -1;
@@ -38,6 +38,27 @@ export class FindBar extends View<FindBarProps> {
 
     get isOpen(): boolean {
         return !this.root.hidden;
+    }
+
+    /** What the user looks for. */
+    get text(): string {
+        return this.input.value;
+    }
+
+    /** How often it was found; 0 while it is closed. */
+    get count(): number {
+        return this.found.length;
+    }
+
+    /** At which of the places the user is, from 0; -1 when there is none. */
+    get place(): number {
+        return this.index;
+    }
+
+    /** Looks for another text, as if the user had typed it. While it is closed, it only remembers the text. */
+    find(text: string): void {
+        this.input.value = text;
+        if (this.isOpen) this.search(true);
     }
 
     /** Shows it, with the text that is given, or that is selected in the content, or that it had before. */
@@ -70,7 +91,7 @@ export class FindBar extends View<FindBarProps> {
     }
 
     protected override onMount(): void {
-        const { root, input, count, steps } = this;
+        const { root, input, counter, steps } = this;
         root.className = "pk-find-bar";
         root.setAttribute("role", "search");
         input.className = "pk-input";
@@ -79,9 +100,9 @@ export class FindBar extends View<FindBarProps> {
         input.placeholder = advancedTexts.find;
         input.spellcheck = false;
         input.setAttribute("aria-label", advancedTexts.find);
-        count.className = "pk-find-bar-count";
-        count.setAttribute("role", "status");
-        root.append(input, count, ...steps, makeButton("close", texts.close, () => this.close()));
+        counter.className = "pk-find-bar-count";
+        counter.setAttribute("role", "status");
+        root.append(input, counter, ...steps, makeButton("close", "close", texts.close, () => this.close()));
 
         this.listen(input, "input", () => this.search(true));
         this.listen(root, "keydown", (event) => this.onKeyDown(event));
@@ -109,8 +130,7 @@ export class FindBar extends View<FindBarProps> {
     private onShortcut(event: KeyboardEvent): void {
         // It may have been taken out of the page without a dispose.
         if (event.defaultPrevented || !this.root.isConnected || isBehindLayers(this.root)) return;
-        const isFind = event.key.toLowerCase() === "f" && (event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey;
-        if (isFind) this.open();
+        if (isCtrlKey(event, "f")) this.open();
         else if (event.key === "F3" && this.isOpen) this.step(event.shiftKey ? -1 : 1);
         else return;
         event.preventDefault();
@@ -166,12 +186,12 @@ export class FindBar extends View<FindBarProps> {
     }
 
     private showPlace(): void {
-        const { found, index, count, steps } = this;
+        const { found, index, counter, steps } = this;
         const place = found[index];
         if (place) this.current = rangeOf(place); // when nothing is found, a longer or shorter text goes on from the last one
         this.marks.showCurrent(place);
         const isEmpty = !this.input.value.trim();
-        count.textContent = isEmpty ? "" : place ? advancedTexts.foundOf.replace("{number}", String(index + 1)).replace("{all}", String(found.length)) : texts.nothingFound;
+        counter.textContent = isEmpty ? "" : place ? advancedTexts.foundOf.replace("{number}", String(index + 1)).replace("{all}", String(found.length)) : texts.nothingFound;
         for (const button of steps) button.disabled = !place;
     }
 
@@ -217,10 +237,10 @@ function rangeOf({ startContainer, startOffset, endContainer, endOffset }: Found
     return range;
 }
 
-function makeButton(name: IconName, title: string, onClick: () => void): HTMLButtonElement {
+function makeButton(part: string, name: IconName, title: string, onClick: () => void): HTMLButtonElement {
     const button = document.createElement("button");
     button.type = "button";
-    button.className = "pk-icon-button";
+    button.className = `pk-icon-button pk-find-bar-${part}`;
     button.dataset.size = "small";
     button.title = title;
     button.setAttribute("aria-label", title);

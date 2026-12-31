@@ -100,7 +100,7 @@ const blocks = {
 ## Another highlighter
 
 The one of the kit knows about 40 languages, among them `ts`, `js`, `json`, `css`, `html`, `bash`, `powershell`, `python`, `csharp`, `sql`, `yaml` and `diff`. For another
-one give `highlight`. It returns an element or a fragment, or `undefined` to use the kit's own:
+one give `highlight`. It returns an element or a fragment, or `undefined` to use the kit's own. `knowsLanguage("ts")` says whether that knows a language:
 
 ```js
 const viewer = new MarkdownViewer({

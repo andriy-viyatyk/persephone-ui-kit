@@ -23,9 +23,12 @@ summary: "Finds a text in a part of the page, says how often it is there, and go
 - `open(text?)`: Shows it. Without a text it takes what is selected in the content, or its last text.
 - `close(), isOpen`: Hides it and all marks; the focus goes back to where it was.
 - `next(), previous()`: Goes to the next place or the one before it. After the last one comes the first.
+- `find(text)`: Looks for another text, as if the user had typed it. While the bar is closed, it only remembers the text.
+- `text, count, place`: What the user looks for, how often it was found, and at which of the places the user is, from 0; -1 when there is none.
 - `update({ … }), dispose()`: Changes the options that are given; ends it.
 - `What is found`: The words as they stand there one after another, in capital or small letters, also when a part of them is bold or a link, but not from one paragraph into the next.
 - `Keys`: In the field Enter and F3 go on, with Shift back; Escape closes it.
+- `.pk-find-bar-previous, .pk-find-bar-next, .pk-find-bar-close, .pk-find-bar-count`: Its parts, for CSS and tests; the field is .pk-input.
 - `::highlight(pk-found), ::highlight(pk-found-current)`: The colours of the places, for CSS.
 
 ## Types
@@ -34,6 +37,10 @@ summary: "Finds a text in a part of the page, says how often it is there, and go
 class FindBar {
     constructor(props: FindBarProps);
     readonly isOpen: boolean;
+    readonly text: string;
+    readonly count: number;
+    readonly place: number;
+    find(text: string): void;
     open(text?: string): void;
     close(): void;
     next(): void;

@@ -1,4 +1,4 @@
-import { setAttribute, Tree, type TreeItem, type TreeProps } from "@persephone-ui/core";
+import { isCtrlKey, setAttribute, Tree, type TreeItem, type TreeProps } from "@persephone-ui/core";
 
 export interface MultiTreeProps<Item extends TreeItem> extends TreeProps<Item> {
     /** The values of the selected items. `value` is the one of them that the user went to last, and what the page shows. */
@@ -43,9 +43,8 @@ export class MultiTree<Item extends TreeItem = TreeItem, Props extends MultiTree
         const { root } = this;
         root.querySelector("[role=tree]")!.setAttribute("aria-multiselectable", "true");
         this.listen(root, "keydown", (event) => {
-            const isAll = (event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && (event.key.toLowerCase() === "a" || event.code === "KeyA");
             // In a search field it is for the text.
-            if (!isAll || event.defaultPrevented || event.target instanceof HTMLInputElement) return;
+            if (!isCtrlKey(event, "a") || event.defaultPrevented || event.target instanceof HTMLInputElement) return;
             event.preventDefault();
             this.selectAll();
         });

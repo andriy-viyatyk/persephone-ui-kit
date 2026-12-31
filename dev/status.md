@@ -9,7 +9,8 @@ Read this first. It says where the work stands today; keep it to one screen.
 Persephone moves over: its epic is `doc/epics/EPIC-293.md` in the branch `ui-kit` of Persephone. The submodule, the button and the icon
 button are done and approved. What Persephone misses goes through [`docs/principles.md`](../docs/principles.md) first.
 
-The small controls, what lies above the page (popover, menu, tooltip, dialog, notification, progress, split button), the lists with their fields, the frame, and the trees with the Explorer are done and approved.
+The small controls, what lies above the page (popover, menu, tooltip, dialog, notification, progress, split button), the lists with their fields, the frame, the trees with the Explorer, the data grid, and Markdown
+with its search, minimap and pictures are done and approved.
 The hooks that they needed are in the changelog.
 
 ## Waiting for the user
@@ -19,6 +20,6 @@ The hooks that they needed are in the changelog.
 
 ## Next
 
-1. The data grid in Persephone. The order is in [`tasks/persephone.md`](tasks/persephone.md).
+1. Cleaning up in Persephone, then the review of the whole epic. The order is in [`tasks/persephone.md`](tasks/persephone.md).
 
 Boards come after Persephone: [plan](plan.md), section 5.

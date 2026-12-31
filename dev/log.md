@@ -5,6 +5,12 @@ with the same title (`git log --grep "<title>"`).
 
 ## 2026-12-31
 
+### Find bar and markdown viewer: hooks for Persephone
+- Found while Persephone's Markdown, search, minimap and pictures moved over. A page can look for a text and ask what was found (`find`, `text`, `count`, `place`); the buttons of the find bar have classes.
+- Ctrl+F and Ctrl+A work on a keyboard with other letters, such as a Ukrainian one: `isCtrlKey` in `core`.
+- The viewer says which languages it colours itself (`knowsLanguage`); a button of a block can have a `name`.
+- 2,617 unit tests; viewer, find bar, minimap and image viewport were tried in Persephone, in two themes.
+
 ### MultiTree, and the tree: hooks for Persephone
 - Found while Persephone's Explorer and its other trees moved over. `MultiTree` in `advanced`, made from the tree: several items selected with Ctrl and Shift, and dragged together.
 - The tree got methods to override (`staysOpen`, `draggedWith`, `expandedChanged`), and `onDrop` gets all dragged items. No new options.
