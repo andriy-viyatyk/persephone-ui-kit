@@ -5,6 +5,13 @@ What changes for who uses the kit: a board, a page, Persephone. Newest first, by
 
 ## 2026-12-31
 
+- What the kit draws by itself has a fixed `data-name`, for tests and agents: the x and the title of a dialog, the x of a notification, the progress overlay and its button, “+” of a tab list, the zoom of an
+  image, the filter and the list of columns of a grid. A submenu has the name of its item and `-menu`. The rule and all names: [`testing.md`](packages/core/docs/testing.md).
+- **Breaking** only for a test that went into the filter or the list of columns of a grid: their buttons had `data-action`, which was never described. `condition`, `clear`, `apply` and `reset` are now
+  `data-name="filter-condition"`, `"filter-clear"`, `"filter-apply"` and `"reset-columns"`.
+- Grid: a column may have an empty `key`. Rows such as `{"": 1}`, which is valid JSON, no longer end with an error.
+- Lists and trees: the accessible name of a row is its label alone. Before, a screen reader also read the buttons in the row, and all that a page had added. A text in `trailing` is read after it, as a description.
+
 - **Breaking**: names, made equal before boards get a copy. Nothing else has changed with them. Old → new:
 
   | Where | Old | New |

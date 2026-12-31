@@ -127,6 +127,7 @@ export class ShownNotification extends View<NotificationProps> {
         close.type = "button";
         close.className = "pk-icon-button";
         close.dataset.size = "small";
+        close.dataset.name = "notification-close";
         close.title = texts.close;
         close.setAttribute("aria-label", texts.close);
         close.append(icon("close"));
@@ -155,6 +156,7 @@ class Corner {
         const { root, more } = this;
         root.className = "pk-notifications";
         more.className = "pk-notifications-more";
+        more.dataset.name = "notifications-more";
         root.append(more);
         root.addEventListener("pointerenter", () => {
             this.isHovered = true;

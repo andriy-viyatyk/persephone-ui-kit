@@ -423,7 +423,7 @@ describe("editing from a chip", () => {
             ),
         ).find((r) => r.querySelector(".pk-list-label")?.textContent === "done");
         click(row!);
-        click(document.body.querySelector('[data-action="apply"]')!);
+        click(document.body.querySelector('[data-name="filter-apply"]')!);
         await settle();
 
         expect(grid.getFilters()[0].value.values.map((o: any) => o.value)).toEqual([
@@ -584,7 +584,7 @@ describe("the chip of a column that is not in the grid", () => {
     };
     const ticked = () =>
         Array.from(document.querySelectorAll('.pk-grid-filter-popover [aria-checked="true"] > .pk-list-label')).map((e) => e.textContent);
-    const press = (action: string) => click(document.querySelector(`.pk-grid-filter-popover [data-action="${action}"]`)!);
+    const press = (action: string) => click(document.querySelector(`.pk-grid-filter-popover [data-name="filter-${action}"]`)!);
 
     it("stays, also when the filters are set again", () => {
         const grid = orphaned();

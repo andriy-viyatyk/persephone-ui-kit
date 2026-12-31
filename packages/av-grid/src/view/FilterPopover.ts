@@ -126,6 +126,7 @@ export function showFilterPopover<R>(
     });
     const close = () => popover.close();
     popover!.root.classList.add("pk-grid-filter-popover");
+    popover!.root.dataset.name = "grid-filter";
     if (content instanceof ConditionFilter) showInput(content.input);
 
     // The funnel is lit while its filter is open.

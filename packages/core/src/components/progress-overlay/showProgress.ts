@@ -93,6 +93,7 @@ class Row implements Progress {
             button.type = "button";
             button.className = "pk-button";
             button.dataset.size = "small";
+            button.dataset.name = "progress-cancel";
             button.textContent = texts.cancel;
             button.onclick = () => this.cancel();
             this.cancelButton = button;
@@ -167,6 +168,7 @@ class Cover implements Layer {
         covers.set(over, this);
         this.root = document.createElement(over ? "div" : "dialog");
         this.root.className = "pk-progress-cover";
+        this.root.dataset.name = "progress-cover";
         this.root.tabIndex = -1;
         this.uncover = over ? this.coverElement(over) : this.coverPage(this.root as HTMLDialogElement);
     }

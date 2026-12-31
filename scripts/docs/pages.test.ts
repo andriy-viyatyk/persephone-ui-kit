@@ -73,6 +73,16 @@ describe("nothing is left out", () => {
             expect(names.filter(([name]) => name.startsWith("--_pk-") && isIn(name))).toEqual([]);
         });
     });
+    test("fixed names of parts, in testing.md", () => {
+        const names = [CORE, DATES, ADVANCED, GRID, VIEWER].flatMap((root) => {
+            const folder = root.replace(/docs$/, "src");
+            const files = readdirSync(folder, { recursive: true, encoding: "utf8" }).filter((path) => /(?<!\.(test|story))\.ts$/.test(path));
+            return files.flatMap((file) => [...read(`${folder}/${file}`).matchAll(/dataset\.name = "([\w-]+)"/g)].map(([, name]) => name!));
+        });
+        const described = read(`${CORE}/testing.md`);
+        expect(names.length).toBeGreaterThan(10);
+        expect(names.filter((name) => !described.includes(`\`${name}\``))).toEqual([]);
+    });
     test("options and columns of the grid are in a page with an example, not only in api.md", () => {
         const written = pages.filter((page) => page.startsWith(GRID) && !/\/api/.test(page)).map(read).join("\n");
         const api = read(`${GRID}/api.md`);

@@ -32,7 +32,7 @@ function openList(grid: AVGrid) {
         press("Home");
         for (let i = 0; i < index; i++) press("ArrowDown");
     };
-    return { button, popover, press, goTo, reset: popover.querySelector<HTMLButtonElement>("[data-action=reset]")! };
+    return { button, popover, press, goTo, reset: popover.querySelector<HTMLButtonElement>("[data-name=reset-columns]")! };
 }
 
 const shown = (grid: AVGrid) => grid.getColumnState().filter((c) => !c.hidden).map((c) => c.key).join(" ");

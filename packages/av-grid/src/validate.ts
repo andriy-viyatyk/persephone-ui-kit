@@ -472,7 +472,8 @@ export function validateColumns<R>(
             );
         }
         const key = (column as Column<R>).key;
-        if (typeof key !== "string" || !key.length) {
+        // An empty key is a property like any other: `{"": 1}` is valid JSON.
+        if (typeof key !== "string") {
             fail(
                 `columns[${index}] has no \`key\`. Every column needs one: { key: "name", name: "Name" }. ` +
                     `The key is the property read from each row, and the column's identity everywhere in the API.`,
@@ -763,7 +764,7 @@ function validateOneSort<R>(
     }
 
     const { key, direction } = sort as SortColumn;
-    if (typeof key !== "string" || !key.length) {
+    if (typeof key !== "string") {
         fail(`\`${label}.key\` must be a column key, but was ${describe(key)}.`);
     }
     if (!keys.has(key)) failUnknownColumn(key, columns, `\`${label}\``);
@@ -814,7 +815,7 @@ export function validateFilters<R>(
 
         const f = filter as AnyFilter;
         const columnKey = f.columnKey;
-        if (typeof columnKey !== "string" || !columnKey.length) {
+        if (typeof columnKey !== "string") {
             fail(
                 `\`filters[${index}].columnKey\` must be a column key, but was ${describe(columnKey)}.`,
             );
@@ -926,7 +927,7 @@ export function validateTreeColumn<R>(
         fail(`\`treeColumn\` must be an object, but was ${describe(tree)}. ${example}`);
     }
     const t = tree as Record<string, unknown>;
-    if (typeof t.key !== "string" || !t.key.length) {
+    if (typeof t.key !== "string") {
         fail(`\`treeColumn.key\` must name a column, but was ${describe(t.key)}. ${example}`);
     }
     const column = columns.find((c) => String(c.key) === t.key);

@@ -744,7 +744,7 @@ export class GridInteractions<R> {
                 // A second click on the funnel of the popover already open closes it, rather
                 // than reopening it — `Popover` exempts its own anchor from outside-dismissal
                 // precisely so this decision is made here.
-                if (columnKey) {
+                if (columnKey !== null) {
                     if (this.model.flags.filterPopover?.columnKey === columnKey) {
                         this.model.flags.filterPopover.close();
                     } else {
@@ -756,7 +756,7 @@ export class GridInteractions<R> {
                 return;
             }
             const key = header.el.getAttribute("data-column-key");
-            if (key) {
+            if (key !== null) {
                 // Ctrl+click appends to the sort in `multiSort` mode; Cmd+click means the same
                 // on macOS, where Ctrl+click is the context-menu gesture and never gets here.
                 this.model.events.onSortColumn.send({
@@ -978,7 +978,7 @@ export class GridInteractions<R> {
             return;
         }
         const key = header.el.getAttribute("data-column-key");
-        if (!key) return;
+        if (key === null) return;
 
         e.dataTransfer?.setData(DRAG_MIME, key);
         if (e.dataTransfer) e.dataTransfer.effectAllowed = "move";
@@ -1009,7 +1009,7 @@ export class GridInteractions<R> {
 
     private onDragOver = (e: DragEvent): void => {
         const sourceKey = this.model.flags.dragColumnKey;
-        if (!sourceKey) return;
+        if (sourceKey === undefined) return;
         const header = this.headerAt(e.target);
         const key = header?.el.getAttribute("data-column-key") ?? undefined;
         const allowed = key === undefined || this.reorderAllowed(sourceKey, key);
@@ -1038,8 +1038,8 @@ export class GridInteractions<R> {
         this.clearDragState();
 
         if (
-            sourceKey &&
-            targetKey &&
+            sourceKey !== undefined &&
+            typeof targetKey === "string" &&
             sourceKey !== targetKey &&
             this.reorderAllowed(sourceKey, targetKey)
         ) {

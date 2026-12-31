@@ -237,6 +237,7 @@ export class Menu extends Floating<MenuProps> {
                     if (this.submenu?.menu === menu) this.submenu = undefined;
                 },
             });
+            if (row.item.name) menu.root.dataset.name = `${row.item.name}-menu`;
             menu.parent = this;
             menu.gap = 2;
             menu.shift = -5; // its first row is level with this one

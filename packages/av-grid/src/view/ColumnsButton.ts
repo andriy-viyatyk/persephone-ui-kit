@@ -49,7 +49,7 @@ export class ColumnsButton<R = any> {
         resetButton.type = "button";
         resetButton.className = "pk-button";
         resetButton.dataset.variant = "quiet";
-        resetButton.dataset.action = "reset";
+        resetButton.dataset.name = "reset-columns";
         resetButton.textContent = gridTexts.resetColumns;
         resetButton.addEventListener("click", () => {
             this.model.models.columns.reset();
@@ -68,6 +68,7 @@ export class ColumnsButton<R = any> {
             onClose: () => this.onClose(),
         });
         this.popover.root.classList.add("pk-grid-columns-popover");
+        this.popover.root.dataset.name = "grid-columns-list";
         this.subscription = model.events.onColumnsChanged.subscribe(() => this.refresh());
     }
 

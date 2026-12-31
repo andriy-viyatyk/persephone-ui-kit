@@ -17,7 +17,7 @@ export function filterFrame(content: readonly Node[], actions: { apply(): void; 
         const button = document.createElement("button");
         button.type = "button";
         button.className = "pk-button";
-        button.dataset.action = name;
+        button.dataset.name = `filter-${name}`;
         button.textContent = text;
         button.addEventListener("click", () => actions[name]());
         buttons.append(button);

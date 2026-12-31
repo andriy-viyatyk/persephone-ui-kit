@@ -431,7 +431,7 @@ export class StructureModel<R> {
         const taken = new Set(existing.map((c) => String(c.key)));
         for (const column of columns) {
             const key = column?.key;
-            if (typeof key !== "string" || !key || taken.has(key)) {
+            if (typeof key !== "string" || taken.has(key)) {
                 throw new AVGridError(
                     `Cannot add a column with the key ${JSON.stringify(key)}: ` +
                         `a column needs a key that no other column has. ` +

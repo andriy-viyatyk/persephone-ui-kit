@@ -13,7 +13,7 @@ The small controls, what lies above the page (popover, menu, tooltip, dialog, no
 with its search, minimap and pictures are done and approved.
 The hooks that they needed are in the changelog.
 
-The move was reviewed (`doc/epics/EPIC-294.md` in Persephone); its repairs are being made. Done in the kit: `update` does nothing for an option that is the same; lists and trees; what lies above the page; grid, filters and dates; Markdown viewer, minimap and image viewport; trees whose page loads the items, and types for the texts; equal names, private variables and what was missing in the API, before boards get it.
+The move was reviewed (`doc/epics/EPIC-294.md` in Persephone); its repairs are being made. Done in the kit: `update` does nothing for an option that is the same; lists and trees; what lies above the page; grid, filters and dates; Markdown viewer, minimap and image viewport; trees whose page loads the items, and types for the texts; equal names, private variables and what was missing in the API, before boards get it; fixed names for tests and agents.
 
 ## Waiting for the user
 

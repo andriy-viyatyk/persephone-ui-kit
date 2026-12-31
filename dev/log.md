@@ -5,6 +5,14 @@ with the same title (`git log --grep "<title>"`).
 
 ## 2026-12-31
 
+### Names for tests and agents
+- The UI tests of Persephone had to go by classes for what the kit draws by itself. It has fixed names now, one rule for all, in `testing.md`; a test finds a name that isn't described there.
+- A row was called “Mail 12 Edit Delete”: by role, everything in it is its name. Its label names it now, and a text at its end describes it.
+- 7 new unit tests, and one for the page with the names.
+
+### Grid: a column with an empty key
+- `[{"": 1}]` ended the page in Persephone: the check of the columns, and also the header, took an empty key for a missing one. Two new unit tests.
+
 ### The filter of a grid column without a name
 - Left over from the repairs of the grid: the list of columns called such a column by its key in brackets, its filter called it nothing. One function for both now, `shownName`. One new unit test, which fails without it.
 

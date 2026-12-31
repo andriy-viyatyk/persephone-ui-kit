@@ -99,7 +99,7 @@ const optionRow = (label: string): HTMLElement => {
 
 const button = (action: string): HTMLButtonElement => {
     const el = document.body.querySelector<HTMLButtonElement>(
-        `.pk-grid-filter-popover [data-action="${action}"]`,
+        `.pk-grid-filter-popover [data-name="filter-${action}"]`,
     );
     if (!el) throw new Error(`no "${action}" button`);
     return el;

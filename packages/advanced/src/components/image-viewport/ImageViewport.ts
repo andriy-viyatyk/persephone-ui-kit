@@ -206,22 +206,24 @@ export class ImageViewport extends View<ImageViewportProps> {
     private makeBar(): HTMLElement {
         const { bar, percent } = this;
         bar.className = "pk-image-viewport-bar";
-        const button = (name: "minus" | "plus", title: string, onClick: () => void) => {
+        const button = (name: "zoom-out" | "zoom-in", title: string, onClick: () => void) => {
             const made = document.createElement("button");
             made.className = "pk-icon-button";
-            made.append(icon(name));
+            made.dataset.name = name;
+            made.append(icon(name === "zoom-out" ? "minus" : "plus"));
             made.title = title;
             made.setAttribute("aria-label", title);
             made.addEventListener("click", onClick);
             return made;
         };
         percent.className = "pk-button";
+        percent.dataset.name = "zoom-level";
         percent.dataset.variant = "quiet";
         percent.addEventListener("click", () => this.toggle(0, 0));
         bar.append(
-            button("minus", advancedTexts.zoomOut, () => this.zoomOut()),
+            button("zoom-out", advancedTexts.zoomOut, () => this.zoomOut()),
             percent,
-            button("plus", advancedTexts.zoomIn, () => this.zoomIn()),
+            button("zoom-in", advancedTexts.zoomIn, () => this.zoomIn()),
         );
         for (const each of bar.querySelectorAll("button")) {
             each.type = "button";

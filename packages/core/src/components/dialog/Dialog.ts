@@ -121,6 +121,7 @@ export class Dialog extends View<DialogProps> implements Layer {
         header.className = "pk-panel-header";
         titleElement.className = "pk-panel-title";
         titleElement.id = `pk-dialog-title-${++lastId}`;
+        titleElement.dataset.name = "dialog-title";
         root.setAttribute("aria-labelledby", titleElement.id);
         body.className = "pk-panel-body";
         footer.className = "pk-dialog-buttons";
@@ -164,6 +165,7 @@ export class Dialog extends View<DialogProps> implements Layer {
         const close = document.createElement("button");
         close.type = "button";
         close.className = "pk-icon-button pk-push";
+        close.dataset.name = "dialog-close";
         close.title = texts.close;
         close.setAttribute("aria-label", texts.close);
         close.append(icon("close"));

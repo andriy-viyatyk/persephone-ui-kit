@@ -18,7 +18,7 @@ AVGrid.create(element, {
 });
 ```
 
-`key` is the property of the row, and the name of the column everywhere in the API. A column whose key isn't in the rows needs a `render` or `formatValue`. The rest is optional.
+`key` is the property of the row, and the name of the column everywhere in the API. It may be empty, as in `{"": 1}`: then give a `name`. A column whose key isn't in the rows needs a `render` or `formatValue`. The rest is optional.
 
 | Property | |
 |---|---|

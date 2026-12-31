@@ -52,7 +52,7 @@ async function open(grid: AVGrid<any>, columnKey = "name"): Promise<void> {
     await frame();
 }
 const find = <E extends HTMLElement>(selector: string) => document.querySelector<E>(`.pk-grid-filter-popover ${selector}`);
-const button = (action: string) => find<HTMLButtonElement>(`[data-action="${action}"]`)!;
+const button = (action: string) => find<HTMLButtonElement>(`[data-name="filter-${action}"]`)!;
 const field = () => find<HTMLInputElement>("input[type=text]")!;
 const lines = () => find("[role=textbox]")!;
 const emptyBox = () => find<HTMLInputElement>(".pk-grid-filter-empty > input")!;

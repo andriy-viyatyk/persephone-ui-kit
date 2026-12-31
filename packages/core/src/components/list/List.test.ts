@@ -236,3 +236,38 @@ it("with maxRows: Infinity it is as high as its rows", () => {
     list.update({ maxRows: 2 });
     expect(list.root.querySelector<HTMLElement>(".pk-list-rows")!.style.maxHeight).toBe("56px");
 });
+
+describe("what a screen reader says for a row", () => {
+    const by = (row: HTMLElement, attribute: string) => row.ownerDocument.getElementById(row.getAttribute(attribute) ?? "")?.textContent;
+    const buttons = () => {
+        const element = document.createElement("span");
+        element.innerHTML = "<button>Edit</button><button>Delete</button>";
+        return element;
+    };
+
+    it.each([(props: { items: ListItem[] }) => new List(props), (props: { items: ListItem[] }) => new MultiList(props)])("is its label, then a text at its end, and not its buttons", (make) => {
+        const icon = document.createElement("i");
+        icon.textContent = "*";
+        const items = [
+            { value: "group", label: "Group", section: true, trailing: "2" },
+            { value: "a", label: "Mail", icon, trailing: "12" },
+            { value: "b", label: "Notes", trailing: buttons },
+            { value: "c", label: "Trash" },
+        ];
+        const list = make({ items });
+        document.body.append(list.mount());
+        const [group, mail, notes, trash] = [...list.root.querySelectorAll<HTMLElement>(".pk-list-section, .pk-list-item")];
+        expect([mail, notes, trash].map((row) => by(row!, "aria-labelledby"))).toEqual(["Mail", "Notes", "Trash"]);
+        expect(by(mail!, "aria-describedby")).toBe("12");
+        for (const row of [notes, trash, group]) expect(row!.hasAttribute("aria-describedby")).toBe(false);
+        expect(group!.hasAttribute("aria-labelledby")).toBe(false);
+    });
+
+    it("follows when a row gets another item", async () => {
+        const { list } = show({ items: [{ value: "a", label: "Mail", trailing: "12" }] });
+        list.update({ items: [{ value: "a", label: "Post", trailing: buttons }] });
+        const post = list.root.querySelector<HTMLElement>(".pk-list-item")!;
+        await vi.waitFor(() => expect(by(post, "aria-labelledby")).toBe("Post"));
+        expect(post.hasAttribute("aria-describedby")).toBe(false);
+    });
+});

@@ -57,7 +57,8 @@ method.dispose(); // when the page takes it away
 - `onChange` is a finished change, `onInput` each key where there is one.
 - `label`: the element with the text of the label, or a text when none is shown. One of them is always needed.
 - Something with items has them as `items`, each with a `value`, which tells it from the others, and a `label`; also `icon`, `tooltip` (a text, or a function that makes it when it is shown), and
-  `name`, which is written as `data-name`, for tests and agents. For a whole component write `root.dataset.name` yourself.
+  `name`, which is written as `data-name`, for tests and agents. For a whole component write `root.dataset.name` yourself. What the kit draws by itself
+  has fixed names: [testing.md](testing.md).
 - `null` is “nothing selected”, in `value` and in what you give. The second argument of `onChange` is the item.
 - `onOpen` and `onClose` say that a popover, a menu or a dialog has opened or closed. What the user wants to do with an item has it in its name: `onOpenItem`, `onCloseItem`.
 - `size: "small"`, `disabled`, `readOnly`, `invalid`, `focus()`, and `open()`, `close()`, `isOpen` mean the same everywhere.
@@ -166,4 +167,5 @@ All packages but the grid and the Markdown viewer. The first line of a page has 
 | [theme.md](theme.md) | All variables: colours, text, heights, corners, distances |
 | [icons.md](icons.md) | The names of all icons |
 | [helpers.md](helpers.md) | CSV, texts for another language |
+| [testing.md](testing.md) | Finding a component, an item or a button in the page: for tests and agents |
 | [extending.md](extending.md) | Your own components: from the beginning, or by extending one of the kit |

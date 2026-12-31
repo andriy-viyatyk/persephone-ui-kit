@@ -84,10 +84,11 @@ export class ConditionFilter<R> implements FilterContent {
             button.type = "button";
             button.className = "pk-button";
             button.dataset.variant = "quiet";
-            button.dataset.action = "condition";
+            button.dataset.name = "filter-condition";
             button.append(opText, icon("chevron-down"));
             head.append(name, button);
             this.menu = new Menu({ button, label: gridTexts.filterCondition, items: () => this.menuItems(ops) });
+            this.menu.root.dataset.name = "filter-condition-menu";
         } else {
             head.append(name, opText);
         }
@@ -139,6 +140,7 @@ export class ConditionFilter<R> implements FilterContent {
     private menuItems(ops: readonly FilterOp[]) {
         return ops.map((op, index) => ({
             label: filterOpLabel(op),
+            name: op,
             selected: op === this.op,
             startGroup: startsGroup(op, ops[index - 1]),
             onClick: () => this.choose(op),
@@ -240,6 +242,7 @@ export class ConditionFilter<R> implements FilterContent {
         const element = document.createElement("input");
         element.type = "text";
         element.className = "pk-input";
+        element.dataset.name = "filter-text";
         element.spellcheck = false;
         element.placeholder = gridTexts.filterText;
         element.setAttribute("aria-label", gridTexts.filterText);

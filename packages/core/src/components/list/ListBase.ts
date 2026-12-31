@@ -69,6 +69,8 @@ interface Row {
     trailing?: ListItem["trailing"];
     /** What `trailing` is, or what it has returned, when that is an element. */
     trailingElement?: Element | undefined;
+    /** It is something to read, and has no buttons. */
+    trailingSays?: boolean;
     content: HTMLElement;
     iconPlace: HTMLElement;
     label: HTMLElement;
@@ -457,6 +459,9 @@ export abstract class ListBase<Item extends ListItem, Props extends ListBaseProp
         content.toggleAttribute("data-menu", index === this.menuRow);
         this.drag.showRow(content, item, index);
         showMatches(label, item.label, isSection ? [] : this.words);
+        // Without it the name would be all that stands in the row, also its buttons and what the page has added.
+        label.id = `${content.id}-label`;
+        setAttribute(content, "aria-labelledby", isSection ? undefined : label.id);
 
         // An element of the page can be in one row only. When another row has taken it, it comes back here.
         const itemIcon = this.iconOf(item);
@@ -476,8 +481,14 @@ export abstract class ListBase<Item extends ListItem, Props extends ListBaseProp
             row.trailingElement = trailing instanceof Element ? trailing : undefined;
             trailingPlace.replaceChildren(...(trailing ? [trailing] : []));
             // Tab would go through the buttons of all rows in view. With the keyboard there is the context menu.
-            for (const button of trailingPlace.querySelectorAll<HTMLElement>("button, a[href]")) button.tabIndex = -1;
+            const buttons = trailingPlace.querySelectorAll<HTMLElement>("button, a[href]");
+            for (const button of buttons) button.tabIndex = -1;
+            row.trailingSays = buttons.length === 0;
         }
+        // A count or a day is read after the name; the buttons can't be reached there.
+        trailingPlace.id = `${content.id}-trailing`;
+        const says = !isSection && row.trailingSays && trailingPlace.firstChild !== null;
+        setAttribute(content, "aria-describedby", says ? trailingPlace.id : undefined);
         if (trailingPlace.firstChild) label.after(trailingPlace);
         else trailingPlace.remove();
         this.showItem(content, item);

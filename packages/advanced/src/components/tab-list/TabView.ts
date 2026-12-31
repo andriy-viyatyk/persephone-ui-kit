@@ -113,6 +113,7 @@ export class TabView extends TabRow {
         image.onload = () => this.showPicture();
         image.onerror = () => this.showPicture();
         close.classList.add("pk-tab-close");
+        close.dataset.name = "close-tab";
         close.append(icon("close"));
         close.onclick = () => onClose(this.item);
         setTooltip(name, () => tooltipOf(this.item.tooltip) ?? (this.isLabelCutOff ? this.item.label : undefined));
@@ -200,8 +201,10 @@ export class AddRow extends TabRow {
 
     constructor() {
         super();
-        const { tab, iconPlace, more } = this;
+        const { tab, name, iconPlace, more } = this;
         tab.classList.add("pk-tab-add");
+        name.dataset.name = "add-tab";
+        more.dataset.name = "add-tab-more";
         iconPlace.append(icon("plus"));
         more.append(icon("chevron-down"));
     }

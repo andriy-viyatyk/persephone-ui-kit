@@ -37,6 +37,7 @@ Only these are for you. How the elements lie in each other can change.
 | `data-type="cell-editor"` | The open editor |
 | `.pk-grid-filter-bar`, `.pk-grid-filter-chip`, `.pk-grid-filter-popover` | The filters |
 | `data-type="columns-button"`, `.pk-grid-columns` | The button for the columns, and its list |
+| `data-name="grid-filter"`, `"grid-columns-list"` | What opens for a filter and for the columns, for tests. The names of the buttons in them: [testing.md](../../core/docs/testing.md#names) |
 | `.pk-render-viewport`, `.pk-render-sticky-top` | What scrolls; the whole header |
 
 Never change `position`, `overflow`, `transform`, `width` or `height` of them.
