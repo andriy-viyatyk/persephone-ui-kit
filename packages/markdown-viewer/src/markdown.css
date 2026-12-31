@@ -212,6 +212,91 @@
     font-size: inherit;
 }
 
+/* A block with buttons. The box has the distance, so that the buttons stay where they are while the block scrolls. */
+.pk-markdown-block {
+    position: relative;
+    margin: 0 0 var(--below);
+}
+
+.pk-markdown .pk-markdown-block > * {
+    margin: 0;
+}
+
+.pk-markdown-block:has(> .pk-markdown-table) {
+    width: fit-content;
+    max-width: 100%;
+}
+
+.pk-markdown-image {
+    position: relative;
+    display: inline-block;
+    max-width: 100%;
+    vertical-align: middle;
+}
+
+.pk-markdown-image > img {
+    display: block;
+}
+
+.pk-markdown-image-over {
+    position: absolute;
+    inset: 0;
+    container-type: size;
+    pointer-events: none;
+}
+
+/* Half over the upper edge, so that they hide little of the block. */
+.pk-markdown-buttons {
+    --pk-height: 20px;
+    --pk-icon: 14px;
+    --pk-radius-control: 3px;
+
+    position: absolute;
+    z-index: 1;
+    top: -12px;
+    right: 8px;
+    display: flex;
+    gap: 1px;
+    padding: 1px;
+    border: 1px solid var(--pk-border);
+    border-radius: var(--pk-radius-mark);
+    background: var(--pk-surface-raised);
+    opacity: 0;
+    pointer-events: none;
+    user-select: none;
+}
+
+.pk-markdown-buttons > .pk-icon-button {
+    width: 22px;
+}
+
+/* Also while a menu of a button is open. */
+:is(.pk-markdown-block:hover, .pk-markdown-image:hover > .pk-markdown-image-over) > .pk-markdown-buttons,
+.pk-markdown-buttons:has(:focus-visible, [aria-expanded="true"]) {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+@media (hover: none) {
+    .pk-markdown-buttons {
+        opacity: 1;
+        pointer-events: auto;
+    }
+}
+
+/* A small picture in a line of text would disappear below them. */
+@container (width < 100px) or (height < 48px) {
+    .pk-markdown-image-over > .pk-markdown-buttons {
+        display: none;
+    }
+}
+
+@media print {
+    .pk-markdown-buttons {
+        display: none;
+    }
+}
+
 /* Tables. The box has the edge, because it is round and scrolls; the table hides its own there. */
 .pk-markdown-table {
     overflow: auto;

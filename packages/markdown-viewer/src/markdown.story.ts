@@ -63,6 +63,28 @@ Heights are given without the waves.
 [^1]: The mean of the lowest water of each day, over nineteen years.
 `;
 
+const PICTURE = `data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="120"><rect width="240" height="120" fill="#16324f"/><circle cx="185" cy="35" r="14" fill="#f4d58d"/><path d="M95 95 101 38h18l6 57z" fill="#e8e8e8"/><path d="M99 60h22l2 15H97zM103 38v-12h14v12z" fill="#c8453b"/><path d="M0 95q30-10 60 0t60 0 60 0 60 0v25H0z" fill="#2a6f97"/></svg>`,
+)}`;
+
+const BLOCKS = `The tide at the lighthouse, hour by hour:
+
+${fence}tide
+0.4 1.1 2.3 3.4 4.2 4.0 3.1 2.0 1.0 0.5 0.9 1.9 3.2 4.1
+${fence}
+
+| Station | Level | State |
+|---|--:|:-:|
+| North pier | 4.20 m | answers |
+| Old bridge | 1.10 m | **silent** |
+
+![The lighthouse](${PICTURE})
+
+${fence}powershell
+Get-ChildItem *.csv | Where-Object Length -gt 1MB | Sort-Object Name
+${fence}
+`;
+
 export const markdown: Story = {
     id: "markdown",
     name: "Markdown viewer",
@@ -75,9 +97,13 @@ export const markdown: Story = {
         "Relative addresses are relative to your page, not to the document. Change them in resolveUrl.",
         "An image from the web tells its server that the text was read, and its address can carry data away. For the text of an agent or a stranger return undefined for images; then a link stands in its place.",
         "What resolveUrl returns is used as it is. Without it, images come from the web, from the place of the page or from a data: address, never from a disk or a network share.",
+        "Code, tables and images have a button “Copy” by themselves, shown while the mouse is on them. Add what your page can do with a block in blockButtons, such as “Open in the editor”.",
+        "“Copy” puts a table into the clipboard as cells for Excel and Word, and as Markdown for a text editor. An image goes there as a picture, if its server allows to read it.",
+        "The buttons stand half over the upper edge of a block. Leave 12px of room above the text, as a pk-panel-body does.",
+        "A diagram or a chart is a block of code that your page draws: give a function for its language in blocks. The code comes from the text, so never write it into innerHTML.",
         "The class pk-markdown alone gives the look to HTML that you make yourself. There is no highlighting and no cleaning then.",
     ],
-    exports: ["MarkdownViewer", "MarkdownViewerProps", "ResolveUrl", "UrlKind", "Highlighter"],
+    exports: ["MarkdownViewer", "MarkdownViewerProps", "ResolveUrl", "UrlKind", "Highlighter", "MarkdownBlock", "BlockButton", "OwnBlock", "OwnBlockView"],
     apiTitle: "Options and members",
     api: [
         { name: "text", description: "The Markdown, as on GitHub: tables, tasks, footnotes, bare addresses. HTML in it is shown as far as it is harmless. Data at the beginning (---) is shown as a block of code." },
@@ -85,6 +111,9 @@ export const markdown: Story = {
         { name: "onLink(url, event)", description: "The user has clicked on a link, also with the middle button. Links to a heading (#first-steps) scroll by themselves, and only come here when there is no such heading." },
         { name: "resolveUrl(url, kind)", description: "Returns the address to use for a “link” or an “image”, or undefined to leave it out." },
         { name: "highlight(code, language)", description: "Another highlighter: returns an element, or undefined to use the kit’s own. That knows about 40 languages, among them ts, js, json, css, html, bash, powershell, python, csharp, sql, yaml and diff." },
+        { name: "blockButtons(block)", description: "Returns more buttons for a block: icon, title, onClick(event). block has kind (“code”, “table”, “image”, “own”), language, element, and text: the code, the table as Markdown, or the address of the image. A table has csv and html too, an image toPng()." },
+        { name: "blocks", description: "Functions by language, in small letters: { mermaid: (code) => element }. Instead of an element it may be a View, which is mounted and disposed by the viewer. With undefined the block stays code. An element that needs time is returned at once and filled later. Its box is as wide as the text; for a narrow diagram: [data-block=“mermaid”] { width: fit-content; }" },
+        { name: "onCopy(block)", description: "Copies a block instead of the viewer. When it throws an error, the button says that it didn’t work." },
         { name: "scrollToAnchor(name)", description: "Scrolls to the heading with this name, such as “first-steps”. Returns whether it exists." },
         { name: "update({ … }), dispose()", description: "Changes the options that are given; ends it." },
         { name: "--pk-markdown-font, --pk-markdown-size", description: "Font and size of the text; everything else follows. Code has the font of the kit." },
@@ -134,6 +163,48 @@ const viewer = new MarkdownViewer({
         return /^[a-z]+:/i.test(url) ? url : "C:/work/" + url;
     },
     onLink: (url) => (root.querySelector(".result").textContent = decodeURIComponent(url)),
+});
+root.querySelector(".viewer").append(viewer.mount());`,
+        },
+        {
+            title: "Buttons, and a block that the page draws",
+            note: "Move the mouse over the diagram, the table, the picture and the code",
+            layout: "page",
+            html: `
+<section class="pk-panel">
+    <div class="pk-panel-body viewer"></div>
+</section>
+<p class="pk-field-hint result">Open one of the blocks</p>
+<script type="text/markdown">
+${BLOCKS}</script>`,
+            script: `
+// Draws "0 1.1 3 4.2 …" as a line.
+const drawTide = (code) => {
+    const numbers = code.split(/\\s+/).map(Number);
+    if (numbers.some(Number.isNaN)) return undefined; // stays code
+    const points = numbers.map((level, index) => (index * 300) / (numbers.length - 1) + "," + (55 - level * 10)).join(" ");
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 300 60");
+    svg.setAttribute("preserveAspectRatio", "none");
+    svg.style.cssText = "display: block; width: 100%; height: 70px; fill: none; stroke: var(--pk-info); stroke-width: 2";
+    svg.append(document.createElementNS("http://www.w3.org/2000/svg", "polyline"));
+    svg.firstChild.setAttribute("points", points);
+    svg.firstChild.setAttribute("vector-effect", "non-scaling-stroke");
+    return svg;
+};
+
+const result = root.querySelector(".result");
+const open = (where, text) => (result.textContent = "Opened in the " + where + ": " + text.slice(0, 60) + "…");
+
+const viewer = new MarkdownViewer({
+    compact: true,
+    text: root.querySelector("script").textContent,
+    blocks: { tide: drawTide },
+    blockButtons: (block) => {
+        if (block.kind === "table") return [{ icon: "open-link", title: "Open in the grid", onClick: () => open("grid", block.csv) }];
+        if (block.kind === "image") return [{ icon: "open-link", title: "Open the picture", onClick: () => open("viewer", block.text) }];
+        return [{ icon: "open-link", title: "Open in the editor", onClick: () => open("editor", block.text) }];
+    },
 });
 root.querySelector(".viewer").append(viewer.mount());`,
         },

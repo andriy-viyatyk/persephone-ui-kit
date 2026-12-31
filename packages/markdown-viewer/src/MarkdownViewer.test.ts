@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // jsdom and not happy-dom: DOMPurify needs a page that reads HTML exactly as a browser does.
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { MarkdownViewer, type MarkdownViewerProps } from "./index.js";
+import { MarkdownViewer, markdownTexts, type MarkdownBlock, type MarkdownViewerProps } from "./index.js";
 
 const show = (text: string, props: MarkdownViewerProps = {}) => {
     const root = new MarkdownViewer({ text, ...props }).mount();
@@ -97,7 +97,8 @@ describe("code", () => {
         expect(root.querySelector("code")!.innerHTML.endsWith("\n")).toBe(false); // it was drawn
     });
     test("without a language, or with one that isn't known, it stays as it is", () => {
-        expect(html("```\nif a\n```")).toBe("<pre><code>if a\n</code></pre>");
+        expect(show("```\nif a\n```").querySelector("pre")!.outerHTML).toBe("<pre><code>if a\n</code></pre>");
+        expect(show("<pre class=x>a <code class=language-js>let</code> <code>b</code></pre>").querySelector("pre")!.textContent).toBe("a let b");
         expect(show("```nonsense\nif a\n```").querySelector("code")?.children).toHaveLength(0);
         expect(show("```constructor\nif a\n```").querySelector("code")?.children).toHaveLength(0);
     });
@@ -131,6 +132,7 @@ describe("unsafe HTML", () => {
         "<noscript><p title='</noscript><img src=x onerror=alert(1)>'></noscript>",
     ])("%s", (text) => {
         const root = show(text);
+        for (const buttons of root.querySelectorAll(".pk-markdown-buttons")) buttons.remove(); // those of the viewer
         expect(root.querySelectorAll("script, iframe, object, embed, form, button, style, link, base, meta, svg, math, video, source, my-element, template")).toHaveLength(0);
         for (const element of root.querySelectorAll("*")) {
             expect(element.getAttributeNames().filter((name) => /^on|srcset|poster|background|action/.test(name))).toEqual([]);
@@ -236,5 +238,167 @@ describe("headings", () => {
         headings.forEach((heading, at) => (heading.scrollIntoView = () => void scrolled.push(at)));
         expect(viewer.scrollToAnchor(name)).toBe(index !== undefined);
         expect(scrolled).toEqual(index === undefined ? [] : [index]);
+    });
+});
+
+describe("buttons", () => {
+    const buttons = (root: Element) => [...root.querySelectorAll<HTMLButtonElement>(".pk-markdown-buttons button")];
+    const settle = () => new Promise((resolve) => setTimeout(resolve));
+    const all = "```ts\nlet a = 1;\n```\n\n| a |\n|---|\n| 1 |\n\n![A map](a.png) [![In a link](b.png)](c.md)\n\n```own\nx\n```";
+
+    test("each block says what it is", () => {
+        const asked: MarkdownBlock[] = [];
+        const own = document.createElement("i");
+        const root = show(all, { blocks: { own: () => own }, blockButtons: (block) => void asked.push(block) });
+        expect(asked.map(({ kind, text, language }) => [kind, text, language])).toEqual([
+            ["table", "| a   |\n| --- |\n| 1   |", undefined],
+            ["image", "a.png", undefined],
+            ["code", "let a = 1;", "ts"],
+            ["own", "x", "own"],
+        ]);
+        expect(asked.map(({ element }) => element)).toEqual([root.querySelector("table"), root.querySelector("img"), root.querySelector("pre"), own]);
+        expect(buttons(root).map((button) => button.title)).toEqual(Array(4).fill("Copy"));
+    });
+    test("those of the page come behind, and get the event", async () => {
+        const opened: unknown[] = [];
+        const picture = document.createElement("b");
+        const root = show("```ts\na\n```\n\n```js\nb\n```", {
+            blockButtons: ({ language, text }) =>
+                language === "ts" ? [{ icon: "new-window", title: "Open", onClick: ({ currentTarget }) => void opened.push(text, currentTarget) }, { icon: picture, title: "More", onClick: () => {} }] : [],
+        });
+        expect(buttons(root).map((button) => button.getAttribute("aria-label"))).toEqual(["Copy", "Open", "More", "Copy"]);
+        buttons(root)[1]!.click();
+        await settle();
+        expect(opened).toEqual(["a", buttons(root)[1]]);
+        expect(buttons(root)[1]!.title).toBe("Open"); // only a copy is answered
+        expect(picture.parentElement).toBe(buttons(root)[2]);
+    });
+    test("a copy says that it has worked, for a moment", async () => {
+        vi.useFakeTimers();
+        const onCopy = vi.fn();
+        const [button] = buttons(show("```ts\nlet a;\n```", { onCopy }));
+        button!.click();
+        await vi.advanceTimersByTimeAsync(100);
+        expect(onCopy.mock.calls[0]![0].text).toBe("let a;");
+        expect(button!.title).toBe("Copied");
+        await vi.advanceTimersByTimeAsync(2000);
+        expect(button!.title).toBe("Copy");
+        vi.useRealTimers();
+    });
+    test("what fails says so, and is reported", async () => {
+        const report = vi.fn();
+        vi.stubGlobal("reportError", report);
+        const fail = async () => Promise.reject(new Error("no"));
+        const [copy, other] = buttons(show("```\na\n```", { onCopy: fail, blockButtons: () => [{ icon: "edit", title: "Edit", onClick: fail }] }));
+        copy!.click();
+        other!.click();
+        await settle();
+        expect([copy!.title, other!.title]).toEqual([markdownTexts.notCopied, markdownTexts.failed]);
+        expect(report).toHaveBeenCalledTimes(2);
+        vi.unstubAllGlobals();
+    });
+    test("onCopy can change without a new drawing, the buttons can't", () => {
+        const viewer = new MarkdownViewer({ text: "```\na\n```" });
+        const pre = viewer.mount().querySelector("pre");
+        const onCopy = vi.fn();
+        viewer.update({ onCopy, compact: true, onLink: () => {} });
+        expect(viewer.root.querySelector("pre")).toBe(pre);
+        buttons(viewer.root)[0]!.click();
+        expect(onCopy).toHaveBeenCalledOnce();
+        viewer.update({ blockButtons: () => [{ icon: "edit", title: "Edit", onClick: () => {} }] });
+        expect(buttons(viewer.root)).toHaveLength(2);
+    });
+    test("the box of an image takes over its place and its part of the width", () => {
+        const box = (text: string) => show(text).querySelector<HTMLElement>(".pk-markdown-image")!;
+        expect(box('<img src="a.png" width="50%">').style.width).toBe("50%");
+        expect(box('<img src="a.png" align="right">').style.float).toBe("right");
+        expect(box('<img src="a.png" style="float: left; max-width: 30%">').style.cssText).toBe("float: left; max-width: 30%;");
+        expect(box('<img src="a.png" width="50">').style.cssText).toBe("");
+    });
+});
+
+describe("own blocks", () => {
+    const view = (log: string[], name: string) => {
+        const root = document.createElement("section");
+        return { root, mount: () => log.push(`${name} mounted ${root.isConnected}`), dispose: () => log.push(`${name} ended`) };
+    };
+
+    test("an element, by the language in any case", () => {
+        const root = show("```Chart\na <b>\n```", {
+            blocks: { chart: (code) => Object.assign(document.createElement("figure"), { textContent: code }) },
+        });
+        expect(root.querySelector("[data-block=chart] > figure")!.textContent).toBe("a <b>");
+        expect(root.querySelector("pre")).toBeNull();
+    });
+    test("a view lives as long as its text", () => {
+        const log: string[] = [];
+        const viewer = new MarkdownViewer({ text: "```a\n1\n```\n\n```a\n2\n```", blocks: { a: (code) => view(log, code) } });
+        document.body.append(viewer.root);
+        viewer.mount();
+        expect(log).toEqual(["1 mounted true", "2 mounted true"]);
+        viewer.update({ text: "```a\n3\n```" });
+        expect(log.slice(2)).toEqual(["1 ended", "2 ended", "3 mounted true"]);
+        viewer.dispose();
+        expect(log.slice(5)).toEqual(["3 ended"]);
+    });
+    test("without a result, or with an error, it stays code", () => {
+        const report = vi.fn();
+        vi.stubGlobal("reportError", report);
+        const root = show("```a\n1\n```\n\n```js\nlet b\n```\n\n```constructor\n1\n```", {
+            blocks: {
+                a: () => undefined,
+                js: () => {
+                    throw new Error("broken");
+                },
+            },
+        });
+        expect(root.querySelectorAll("pre")).toHaveLength(3);
+        expect(root.querySelector(".pk-code-keyword")!.textContent).toBe("let");
+        expect(report).toHaveBeenCalledOnce();
+        vi.unstubAllGlobals();
+    });
+    test("their links are their own", () => {
+        const onLink = vi.fn();
+        const link = Object.assign(document.createElement("a"), { href: "#x" });
+        show("```a\n1\n```", { onLink, blocks: { a: () => link } });
+        link.click();
+        expect(onLink).not.toHaveBeenCalled();
+    });
+});
+
+describe("tables to copy", () => {
+    const block = (text: string) => {
+        let found: MarkdownBlock | undefined;
+        show(text, { blockButtons: (one) => void (one.kind === "table" && (found = one)) });
+        return found!;
+    };
+    const cell = (text: string) => block(`| a |\n|---|\n| ${text} |`).text.split("\n")[2]!.slice(2, -2).trim();
+
+    test("as Markdown", () => {
+        expect(block("| Station | Level | State |\n|:--|--:|:-:|\n| North pier | 4.2 | on |\n| x | |").text).toBe(
+            ["| Station    | Level | State |", "| :--------- | ----: | :---: |", "| North pier | 4.2   | on    |", "| x          |       |       |"].join("\n"),
+        );
+    });
+    test.for(["**bold** and *thin*", "~~old~~", "`code`", "``a ` b``", "[a link](b.md)", "[a](<b c.md>)", "https://example.com/a", "![map](a.png)", "a \\| b", "`a \\| b`", "one<br>two", "a\\*b\\*", "snake_case", "C:\\work", "2 \\* 3", "\\<b>", "&amp;lt;"])("keeps %s", (text) => {
+        const again = cell(text);
+        expect(cell(again)).toBe(again);
+        const shown = (one: string) => show(`| a |\n|---|\n| ${one} |`).querySelector("td")!.innerHTML;
+        expect(shown(again)).toBe(shown(text));
+    });
+    test("as CSV", () => {
+        expect(block('| a, b | "c" |\n|---|---|\n| **x** | one<br>two |').csv).toBe('"a, b","""c"""\r\nx,one two');
+    });
+    test("cells over several rows and columns; no header", () => {
+        const { csv, text } = block("<table><tr><td rowspan=2>1</td><td colspan=2>2</td></tr><tr><td>3</td><td><p>4</p><p>5</p></td></tr></table>");
+        expect(csv).toBe("1,2,\r\n,3,4 5");
+        expect(text.split("\n").map((line) => line.replace(/ +/g, " "))).toEqual(["| | | |", "| --- | --- | --- |", "| 1 | 2 | |", "| | 3 | 4 5 |"]);
+        expect(block("<table></table>")).toMatchObject({ csv: "", text: "" });
+    });
+    test("as HTML, without what only this page knows", () => {
+        const { html } = block("| a | b |\n|--:|---|\n| [x](https://example.com) | `<i>` |");
+        expect(html).toMatch(/^<table style="border-collapse:collapse">\s*<thead>\s*<tr>\s*<th style="border:1px solid #999;[^"]*;text-align:right">a<\/th>/);
+        expect(html).toContain('<a href="https://example.com">x</a>');
+        expect(html).toContain("&lt;i&gt;");
+        expect(html).not.toMatch(/class|target|data-/);
     });
 });

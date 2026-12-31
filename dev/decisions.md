@@ -155,3 +155,5 @@ What was decided and why, so that it isn't discussed or undone again. How things
 | 2026-12-31 | The page decides with `resolveUrl` which addresses are used. By itself the viewer loads images from the web, but none from a disk or a network share. An image that is left out becomes a link. | agent, approved |
 | 2026-12-31 | Long lines of code scroll, as in Agent Chat; in Persephone they wrap. The normal look is the compact one, larger. | agent, approved |
 | 2026-12-31 | The colours of code are made from the theme: violet and turquoise are its link colour with another hue. | agent, approved |
+| 2026-12-31 | "Copy" is on every code, table and image by itself; the page adds "Open in…" with `blockButtons`, and draws own kinds of blocks with `blocks`. | agent, approved |
+| 2026-12-31 | A table is copied as HTML for Excel and Word, and as Markdown for a text editor, not as lines with tabs. The grid shall learn to read the HTML. | agent, approved |

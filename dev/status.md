@@ -16,6 +16,6 @@ Nothing.
 
 ## Next
 
-1. The markdown viewer, step 2, blocks: [`tasks/markdown-viewer.md`](tasks/markdown-viewer.md).
+1. The markdown viewer, step 3, changing text and search: [`tasks/markdown-viewer.md`](tasks/markdown-viewer.md).
 
 See the [plan](plan.md), section 3.

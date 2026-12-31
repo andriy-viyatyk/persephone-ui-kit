@@ -5,6 +5,12 @@ with the same title (`git log --grep "<title>"`).
 
 ## 2026-12-31
 
+### The markdown viewer, step 2: blocks
+- Buttons on code, tables and images: "Copy" by itself, others from the page (`blockButtons`); `onCopy` for another clipboard.
+- A table is copied as HTML and as Markdown, an image as a PNG. A block also gives a table as CSV.
+- `blocks`: the page draws a block of code by its language, for example Mermaid in Persephone.
+- 2,491 unit tests; tested in Edge in three themes. Not tested: pasting into Excel or Word, a board, touch, an image of another server.
+
 ### The markdown viewer, step 1: text
 - New package `@persephone-ui/markdown-viewer` with `MarkdownViewer`: normal and compact, footnotes, highlighted code, links, cleaning.
 - `marked` makes the HTML, `DOMPurify` cleans it in a document of its own where nothing loads, `highlight.js` colours the code.

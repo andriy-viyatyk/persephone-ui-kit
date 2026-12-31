@@ -115,11 +115,15 @@ Engine and grid have a page of their own, with the rules that keep them fast: [`
 ## The Markdown viewer
 
 A text goes through `toHtml.ts` (`marked`, with footnotes and the data at the beginning), then `clean.ts`, then headings get names, code
-its colours, and tables their box.
+its colours, and code, tables and images a box with buttons.
 
 - **Everything up to `clean.ts` is unsafe.** It works in a document of its own, where nothing loads, and only what it returns gets into the page. `DOMPurify`
   has a list of what is allowed; addresses, styles, classes and ids are decided after it. What is added later may not take HTML from the text again.
 - A text has no ids and classes in the page: a chat has many texts with the same headings. A place that a link leads to is in `data-anchor`.
+- Only then come the parts of the viewer itself: the boxes with buttons (`buttons.ts`) around code, tables and images, and the blocks that the page draws.
+  These are put in when the text is already in the page, so that they can measure themselves, and are disposed with the text.
+- `blocks.ts` says what a block is and copies it; `table.ts` makes a table into Markdown, CSV and HTML, from what is shown and not from the source, as a
+  table may be written in HTML too.
 - Its tests run in `jsdom`, because `DOMPurify` isn't reliable in `happy-dom`.
 
 ## The pages for agents
