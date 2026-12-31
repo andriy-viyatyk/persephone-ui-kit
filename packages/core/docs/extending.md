@@ -49,6 +49,16 @@ const files = new FileList({ label: "Files", items: [{ value: "a", label: "tides
 element.append(files.mount());
 ```
 
+Other methods to override, each with `super` for the usual case:
+
+| | |
+|---|---|
+| `pick(index, event)` | A click or Space on the item `this.shown[index]`. `event.ctrlKey` and `event.shiftKey` say what was held |
+| `open(item)` | A double click or Enter |
+| `handleKey(event)` | A key in the list. Returns whether it means something. `this.active` is where the keyboard is: when it is another one after `super`, an arrow or a letter has moved it |
+| `iconOf(item)` | The icon, asked for when the row is drawn. For a long list with icons that are elements; return the same element for the same item |
+| `wordsOf(text)`, `find(words)` | What to mark in the labels, and the items that a search shows |
+
 - **Write every state each time, also that it isn't there.** Rows are used again for other items while the list scrolls.
 - In a row, `.pk-list-label` is the text, `.pk-list-icon` the icon, `.pk-list-trailing` what is at its right end.
 

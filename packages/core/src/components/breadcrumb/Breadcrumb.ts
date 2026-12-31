@@ -12,8 +12,8 @@ export interface BreadcrumbProps {
     rootLabel?: string | undefined;
     /** The user has gone to another place. */
     onChange?: ((value: string) => void) | undefined;
-    /** What divides the parts of the path. Without it "/" and "\". */
-    separator?: string | undefined;
+    /** What divides the parts of the path, one or several. Without it "/" and "\". */
+    separator?: string | string[] | undefined;
     /** A path that is chosen ends with its separator, as a category of a category list does. */
     keepSeparator?: boolean | undefined;
     size?: "small" | undefined;
@@ -164,8 +164,8 @@ function partButton(content: string | Element): HTMLButtonElement {
 }
 
 /** Every part has the beginning of the path as its value, exactly as it was written. */
-function pathParts(path: string, separator: string | undefined, keepSeparator: boolean): Part[] {
-    const separators = separator ? [separator] : ["/", "\\"];
+function pathParts(path: string, separator: string | string[] | undefined, keepSeparator: boolean): Part[] {
+    const separators = separator?.length ? [separator].flat() : ["/", "\\"];
     const parts: Part[] = [];
     let start = 0;
     let at = 0;
@@ -179,7 +179,7 @@ function pathParts(path: string, separator: string | undefined, keepSeparator: b
         if (at > start) {
             const label = path.slice(start, at);
             // "C:" alone isn't the drive, but the folder that a program is in at the moment.
-            const isDrive = !separator && start === 0 && /^[a-z]:$/i.test(label);
+            const isDrive = !separator?.length && start === 0 && /^[a-z]:$/i.test(label);
             parts.push({ label, value: path.slice(0, keepSeparator || isDrive ? after : at) });
         }
         if (at === path.length) break;

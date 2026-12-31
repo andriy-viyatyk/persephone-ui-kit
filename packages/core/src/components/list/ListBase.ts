@@ -6,7 +6,7 @@ import { texts } from "../../texts.js";
 import { TypeAhead } from "../../typeAhead.js";
 import { View } from "../../view.js";
 import { Menu, type MenuItem } from "../menu/Menu.js";
-import { setTooltip } from "../tooltip/tooltip.js";
+import { setTooltip, type TooltipContent } from "../tooltip/tooltip.js";
 import { RowDrag, type Drop, type DropSpot, type RowDragProps } from "./rowDrag.js";
 
 export interface ListItem {
@@ -19,8 +19,8 @@ export interface ListItem {
     trailing?: string | Element | (() => string | Element) | undefined;
     /** "hover": only while the mouse is on the row. For buttons. */
     trailingVisibility?: "always" | "hover" | undefined;
-    /** More than the label says. A label that is cut off is shown as a tooltip anyway. */
-    tooltip?: string | undefined;
+    /** More than the label says, or, as for `setTooltip`, a function that makes it when it is shown. A label that is cut off is shown as a tooltip anyway. */
+    tooltip?: string | (() => TooltipContent | Promise<TooltipContent>) | undefined;
     disabled?: boolean | undefined;
     /** A heading above the items that follow. It can't be chosen. */
     section?: boolean | undefined;
@@ -124,12 +124,12 @@ export abstract class ListBase<Item extends ListItem, Props extends ListBaseProp
     /** In a row that is drawn: whether the item is chosen, which a heading can't be, and what else the subclass shows. */
     protected abstract showItem(row: HTMLElement, item: Item): void;
 
-    /** A click or Space on an item that can be chosen. */
-    protected abstract pick(index: number, withShift: boolean): void;
+    /** A click or Space on an item that can be chosen. The event says whether Ctrl or Shift was held. */
+    protected abstract pick(index: number, event: MouseEvent | KeyboardEvent): void;
 
     /** Enter. */
-    protected enter(index: number): void {
-        this.pick(index, false);
+    protected enter(index: number, event: MouseEvent | KeyboardEvent): void {
+        this.pick(index, event);
     }
 
     /** Where the keyboard begins, or -1. */
@@ -209,6 +209,14 @@ export abstract class ListBase<Item extends ListItem, Props extends ListBaseProp
     scrollTo(value: Item["value"], align: RowAlign = "nearest"): void {
         const index = this.indexOf(value);
         if (index >= 0) this.engine?.model.scrollToRowAfterPaint(index, align);
+    }
+
+    /**
+     * The item that an event in the list is about, for what the list doesn't do itself: that of the row under the mouse, or, when a context
+     * menu is asked for with a key, that where the keyboard is. `undefined` for the place below the rows.
+     */
+    itemOf(event: Event): Item | undefined {
+        return this.shown[this.rowFor(event)];
     }
 
     /** What scrolls. It has the focus, so that the element which a screen reader reads is the one that a click focuses. */
@@ -419,7 +427,8 @@ export abstract class ListBase<Item extends ListItem, Props extends ListBaseProp
         this.rows.set(element, row);
         setTooltip(row.content, () => {
             const isCutOff = row.label.scrollWidth > row.label.clientWidth;
-            return row.item?.tooltip ?? (isCutOff ? row.item?.label : undefined);
+            const { tooltip } = row.item ?? {};
+            return (typeof tooltip === "function" ? tooltip() : tooltip) ?? (isCutOff ? row.item?.label : undefined);
         });
         return element;
     }
@@ -488,15 +497,13 @@ export abstract class ListBase<Item extends ListItem, Props extends ListBaseProp
         if (!this.itemAt(event)) return;
         const index = this.rowOf(event.target);
         this.activate(index);
-        this.pick(index, event.shiftKey);
+        this.pick(index, event);
     }
 
     private onContextMenu(event: MouseEvent): void {
         if (!this.props.menu || event.defaultPrevented || this.head.contains(event.target as Node)) return;
-        const clicked = this.rowOf(event.target);
-        // With a key it is for the row where the keyboard is, whatever the mouse is on.
-        const isByKeyboard = clicked < 0 && event.button !== 2;
-        const index = isByKeyboard ? this.active : clicked;
+        const isByKeyboard = this.isByKeyboard(event);
+        const index = this.rowFor(event);
         const item = this.shown[index]?.section ? undefined : this.shown[index];
         const items = this.props.menu(item);
         event.preventDefault();
@@ -507,6 +514,15 @@ export abstract class ListBase<Item extends ListItem, Props extends ListBaseProp
         this.markMenuRow(item ? index : -1);
         const row = isByKeyboard ? this.root.querySelector(".pk-list-item[data-active]") : null;
         this.contextMenu.open(row ?? event);
+    }
+
+    /** A context menu that was asked for with a key: it is for the row where the keyboard is, whatever the mouse is on. */
+    private isByKeyboard(event: Event): boolean {
+        return event.type === "contextmenu" && (event as MouseEvent).button !== 2 && this.rowOf(event.target) < 0;
+    }
+
+    private rowFor(event: Event): number {
+        return this.isByKeyboard(event) ? this.active : this.rowOf(event.target);
     }
 
     private markMenuRow(index: number): void {
@@ -550,7 +566,8 @@ export abstract class ListBase<Item extends ListItem, Props extends ListBaseProp
     }
 
     /** Does what a key means in a list. Returns whether it means something. */
-    protected handleKey({ key, repeat, target }: KeyboardEvent): boolean {
+    protected handleKey(event: KeyboardEvent): boolean {
+        const { key, repeat, target } = event;
         const { active } = this;
         const last = this.shown.length - 1;
         const page = Math.max(1, this.engine.model.visibleRowCount - 1);
@@ -568,7 +585,7 @@ export abstract class ListBase<Item extends ListItem, Props extends ListBaseProp
                 this.movePage(Math.max(0, active - page), 1);
                 return true;
             case "Enter":
-                if (this.isUsable(active) && !repeat) this.enter(active);
+                if (this.isUsable(active) && !repeat) this.enter(active, event);
                 return true;
         }
         if (target === this.searchInput) return false;
@@ -579,7 +596,7 @@ export abstract class ListBase<Item extends ListItem, Props extends ListBaseProp
         }
         if (key.length !== 1) return false;
         if (key === " " && !this.typeAhead.isTyping) {
-            if (this.isUsable(active)) this.pick(active, false);
+            if (this.isUsable(active)) this.pick(active, event);
             return true;
         }
         const labelOf = (index: number) => (this.isUsable(index) ? this.shown[index]!.label : undefined);

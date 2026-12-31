@@ -17,7 +17,7 @@ export const breadcrumb: Story = {
         { name: "value", description: "The path of the place where the user is, for example “reports/2026”. breadcrumb.value is always the current one." },
         { name: "rootLabel", description: "The first part, for example “Files”. It stands for the empty path. Without it the path begins with its own first part, as for “D:\\weather\\reports”." },
         { name: "onChange(value)", description: "The user has clicked on a part. value is the path up to there, or an empty text for the first part. Not called after update." },
-        { name: "separator", description: "What divides the parts of the path. Without it both slashes." },
+        { name: "separator", description: "What divides the parts of the path, a text or an array of them. Without it both slashes." },
         { name: "keepSeparator", description: "true: the path that onChange brings ends with the separator, as a category does: “release:”." },
         { name: "size", description: "“small” for smaller text. In a small toolbar it is small by itself." },
         { name: "disabled", description: "true: it only shows the place." },

@@ -56,7 +56,8 @@ export class Select<Item extends ListItem = ListItem> extends SelectBase<Item, S
         this.own(() => this.releaseLabel?.());
         setTooltip(root, () => {
             const item = this.value === null ? undefined : this.itemOf(this.value);
-            return item?.tooltip ?? (input.scrollWidth > input.clientWidth ? input.value : undefined);
+            const tooltip = typeof item?.tooltip === "function" ? item.tooltip() : item?.tooltip;
+            return tooltip ?? (input.scrollWidth > input.clientWidth ? input.value : undefined);
         });
         super.onMount();
         this.showName();

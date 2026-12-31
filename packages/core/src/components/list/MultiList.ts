@@ -80,12 +80,12 @@ export class MultiList<Item extends MultiListItem = MultiListItem> extends ListB
         row.setAttribute("aria-checked", String(box.checked));
     }
 
-    protected override pick(index: number, withShift: boolean): void {
+    protected override pick(index: number, { shiftKey }: MouseEvent | KeyboardEvent): void {
         if (this.props.readOnly) return;
         const { value, locked } = this.shown[index]!;
         if (locked) return;
         const isOn = !this.selected.has(value);
-        const start = withShift ? this.indexOf(this.rangeStart) : -1;
+        const start = shiftKey ? this.indexOf(this.rangeStart) : -1;
         const from = start < 0 ? index : start;
         for (let at = Math.min(from, index); at <= Math.max(from, index); at++) this.set(at, isOn);
         this.rangeStart = value;

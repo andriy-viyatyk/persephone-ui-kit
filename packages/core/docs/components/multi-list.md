@@ -35,6 +35,7 @@ class MultiList<Item extends MultiListItem = MultiListItem> {
     readonly value: Item["value"][];
     focus(): void;
     scrollTo(value: Item["value"], align?: RowAlign): void; // Brings an item into view.
+    itemOf(event: Event): Item | undefined; // The item that an event in the list is about, for what the list doesn't do itself: that of the row under the mouse, or, when a context menu is asked for with a key, that where the keyboard is. `undefined` for the place below the rows.
 }
 
 interface MultiListProps<Item extends MultiListItem> {
@@ -66,13 +67,13 @@ interface MultiListItem {
     icon?: IconName | Element; // The name of an icon, or an element.
     trailing?: string | Element | (() => string | Element); // Stands at the right end: a text, an element, or, in a long list, a function that makes it when the row is drawn.
     trailingVisibility?: "always" | "hover"; // "hover": only while the mouse is on the row. For buttons.
-    tooltip?: string; // More than the label says. A label that is cut off is shown as a tooltip anyway.
+    tooltip?: string | (() => TooltipContent | Promise<TooltipContent>); // More than the label says, or, as for `setTooltip`, a function that makes it when it is shown. A label that is cut off is shown as a tooltip anyway.
     disabled?: boolean;
     section?: boolean; // A heading above the items that follow. It can't be chosen.
 }
 ```
 
-Elsewhere: `moveItem` in [List](list.md), `Drop` in [List](list.md), `MenuItem` in [Menu](menu.md), `RowAlign` in [List](list.md).
+Elsewhere: `moveItem` in [List](list.md), `Drop` in [List](list.md), `MenuItem` in [Menu](menu.md), `setTooltip` in [Tooltip](tooltip.md), `TooltipContent` in [Tooltip](tooltip.md), `RowAlign` in [List](list.md).
 
 ## Examples
 

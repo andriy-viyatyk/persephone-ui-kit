@@ -20,7 +20,7 @@ summary: "Where the user is, in folders or groups in each other, and the way bac
 - `value`: The path of the place where the user is, for example “reports/2026”. breadcrumb.value is always the current one.
 - `rootLabel`: The first part, for example “Files”. It stands for the empty path. Without it the path begins with its own first part, as for “D:\weather\reports”.
 - `onChange(value)`: The user has clicked on a part. value is the path up to there, or an empty text for the first part. Not called after update.
-- `separator`: What divides the parts of the path. Without it both slashes.
+- `separator`: What divides the parts of the path, a text or an array of them. Without it both slashes.
 - `keepSeparator`: true: the path that onChange brings ends with the separator, as a category does: “release:”.
 - `size`: “small” for smaller text. In a small toolbar it is small by itself.
 - `disabled`: true: it only shows the place.
@@ -39,7 +39,7 @@ interface BreadcrumbProps {
     value?: string;
     rootLabel?: string;
     onChange?: (value: string) => void;
-    separator?: string;
+    separator?: string | string[];
     keepSeparator?: boolean;
     size?: "small";
     disabled?: boolean;

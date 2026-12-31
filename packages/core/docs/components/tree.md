@@ -59,6 +59,7 @@ class Tree<Item extends TreeItem = TreeItem> {
     scrollTo(value: Item["value"], align?: RowAlign): void;
     readonly value: Item["value"] | null;
     focus(): void;
+    itemOf(event: Event): Item | undefined; // The item that an event in the list is about, for what the list doesn't do itself: that of the row under the mouse, or, when a context menu is asked for with a key, that where the keyboard is. `undefined` for the place below the rows.
 }
 
 interface TreeProps<Item extends TreeItem> {
@@ -96,7 +97,7 @@ interface TreeItem {
     icon?: IconName | Element;
     trailing?: string | Element | (() => string | Element); // Stands at the right end: a text, an element, or, in a long list, a function that makes it when the row is drawn.
     trailingVisibility?: "always" | "hover"; // "hover": only while the mouse is on the row. For buttons.
-    tooltip?: string; // More than the label says. A label that is cut off is shown as a tooltip anyway.
+    tooltip?: string | (() => TooltipContent | Promise<TooltipContent>); // More than the label says, or, as for `setTooltip`, a function that makes it when it is shown. A label that is cut off is shown as a tooltip anyway.
     disabled?: boolean;
     section?: boolean;
 }
@@ -117,7 +118,7 @@ interface Movable {
 }
 ```
 
-Elsewhere: `ListItem` in [List](list.md), `MenuItem` in [Menu](menu.md), `RowAlign` in [List](list.md).
+Elsewhere: `ListItem` in [List](list.md), `MenuItem` in [Menu](menu.md), `setTooltip` in [Tooltip](tooltip.md), `TooltipContent` in [Tooltip](tooltip.md), `RowAlign` in [List](list.md).
 
 ## Examples
 

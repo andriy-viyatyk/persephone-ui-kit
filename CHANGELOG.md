@@ -26,4 +26,8 @@ What changes for who uses the kit: a board, a page, Persephone. Newest first, by
 - New exports: `addLayer`, `removeLayer`, `isRestoringFocus`, `keepOnTop`.
 - Icon button: `data-tone` colours the icon for a state, with the new tone `accent`.
 
+- List: `itemOf(event)` says which item an event in the list is about, for a context menu, a middle click or a drop of the page's own. `tooltip` may be a function that makes it when it is shown.
+- **Breaking** for a class that extends a list: `pick(index, event)` gets the event instead of whether Shift was held.
+- Breadcrumb: `separator` may be several.
+
 This is the first version that can be copied. Changes before it aren't listed.

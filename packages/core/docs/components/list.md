@@ -39,13 +39,14 @@ summary: "Items below each other, of which one can be selected: pages, files, re
 - `rowHeight`: In pixels, when rows of the normal height don't fit.
 - `loading`: Shows a spinner instead of the rows.
 - `empty`: A text or an element for a list without items. When a search finds nothing, the list says so itself.
+- `itemOf(event)`: The item that an event in the list is about, for what the list doesn't do itself, such as a middle click; undefined below the rows.
 - `focus(), scrollTo(value)`: Gives it the keyboard; brings an item into view, with a second argument “top”, “center” or “bottom”.
 - `update({ … }), dispose()`: Changes the options that are given; ends it.
 - `Item: value, label`: What tells it from the others, a text or a number; and what is shown.
 - `Item: icon`: The name of an icon, or an element.
 - `Item: trailing`: At the right end: a text, an element, or a function that returns one when the row is drawn.
 - `Item: trailingVisibility`: “hover”: only under the mouse.
-- `Item: tooltip`: More than the label says. A label that is cut off has a tooltip anyway. Needs startTooltips().
+- `Item: tooltip`: More than the label says: a text, or a function that returns a text or an element, or a promise of one, when it is shown. A label that is cut off has a tooltip anyway. Needs startTooltips().
 - `Item: disabled, section`: Can't be chosen; is a heading above the items that follow.
 - `Keys`: Arrows, Page up and down, Home and End, or the first letters go to an item. Space selects it, Enter selects and opens it.
 
@@ -57,6 +58,7 @@ class List<Item extends ListItem = ListItem, Props extends ListProps<Item> = Lis
     readonly value: Item["value"] | null;
     focus(): void;
     scrollTo(value: Item["value"], align?: RowAlign): void;
+    itemOf(event: Event): Item | undefined;
 }
 
 interface ListProps<Item extends ListItem> {
@@ -87,7 +89,7 @@ interface ListItem {
     icon?: IconName | Element;
     trailing?: string | Element | (() => string | Element);
     trailingVisibility?: "always" | "hover";
-    tooltip?: string;
+    tooltip?: string | (() => TooltipContent | Promise<TooltipContent>);
     disabled?: boolean;
     section?: boolean;
 }
@@ -97,7 +99,7 @@ interface Drop<Item extends ListItem> {
     source: object | undefined; // The list or tree that the item comes from.
     target: Item | undefined; // The item it is dropped at. `undefined` for the place below all rows.
     place: "before" | "inside" | "after";
-    event: DragEvent | KeyboardEvent; // Of the mouse, or of the key, when the user has moved it with Alt and an arrow.
+    event: DragEvent | KeyboardEvent;
 }
 
 function moveItem<Item extends Movable>(items: Item[], { item, target, place }: Pick<Drop<Item & ListItem>, "item" | "target" | "place">): Item[];
@@ -110,7 +112,7 @@ interface Movable {
 }
 ```
 
-Elsewhere: `MenuItem` in [Menu](menu.md).
+Elsewhere: `MenuItem` in [Menu](menu.md), `TooltipContent` in [Tooltip](tooltip.md).
 
 ## Examples
 

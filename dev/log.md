@@ -5,6 +5,12 @@ with the same title (`git log --grep "<title>"`).
 
 ## 2026-12-31
 
+### Lists: hooks for Persephone
+- Found while Persephone's lists, selects, breadcrumbs, path, tags and date fields moved over. A list says which item an event is about (`itemOf`), an item's
+  tooltip may be made when it is shown, `pick` of a class that extends a list gets the event, a breadcrumb takes several separators.
+- `extending.md` names the methods of a list that a class may override.
+- 2,596 unit tests; the lists were tried by mouse and keyboard in Persephone.
+
 ### What lies above the page: hooks for Persephone, order of dialog buttons
 - Found while Persephone's popovers, menus, tooltips, dialogs, notifications and progress moved over. `onCancel` keeps a dialog or popover open,
   the focus goes back to the text the user was writing in, buttons and menu items have a `name`; `addLayer` and others are exported.

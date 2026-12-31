@@ -66,11 +66,13 @@ interface ListItem {
     icon?: IconName | Element;
     trailing?: string | Element | (() => string | Element);
     trailingVisibility?: "always" | "hover"; // "hover": only while the mouse is on the row. For buttons.
-    tooltip?: string;
+    tooltip?: string | (() => TooltipContent | Promise<TooltipContent>);
     disabled?: boolean;
     section?: boolean;
 }
 ```
+
+Elsewhere: `TooltipContent` in [Tooltip](tooltip.md).
 
 ## Examples
 
