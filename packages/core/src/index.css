@@ -36,6 +36,7 @@
 @import "./components/time-input/time-input.css";
 @import "./components/number-range/number-range.css";
 @import "./components/image-viewport/image-viewport.css";
+@import "./components/minimap/minimap.css";
 @import "./components/dialog/dialog.css";
 @import "./components/notification/notification.css";
 @import "./components/progress-overlay/progress-overlay.css";

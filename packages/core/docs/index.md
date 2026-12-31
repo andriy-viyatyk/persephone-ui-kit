@@ -129,9 +129,10 @@ method.dispose(); // when the page takes it away
 - [Tree](components/tree.md): Items in branches that open and close: folders and files, groups of requests, the parts of a document.
 - [Category list](components/category-list.md): Names by which something beside it is filtered, with the number of what each one holds: tags, senders, kinds.
 
-**Media.** Pictures and drawings.
+**Media.** Pictures and drawings, and the overview of a long page.
 
 - [Image viewport](components/image-viewport.md): Shows a picture or a drawing that the user can zoom and move: a photo, a map, a diagram.
+- [Minimap](components/minimap.md): A small picture of a long page beside it, with a mark on what is in view: for a report, an article, a log.
 
 **Overlays.** What opens above the page.
 

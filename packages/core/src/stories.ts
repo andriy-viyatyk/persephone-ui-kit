@@ -21,6 +21,7 @@ import { multiList } from "./components/list/multiList.story.js";
 import { multiSelect } from "./components/select/multiSelect.story.js";
 import { select } from "./components/select/select.story.js";
 import { menu } from "./components/menu/menu.story.js";
+import { minimap } from "./components/minimap/minimap.story.js";
 import { numberRange } from "./components/number-range/numberRange.story.js";
 import { panel } from "./components/panel/panel.story.js";
 import { dot } from "./components/dot/dot.story.js";
@@ -80,8 +81,8 @@ export const storyGroups: StoryGroup[] = [
     {
         id: "media",
         name: "Media",
-        summary: "Pictures and drawings.",
-        stories: [imageViewport],
+        summary: "Pictures and drawings, and the overview of a long page.",
+        stories: [imageViewport, minimap],
     },
     {
         id: "overlays",

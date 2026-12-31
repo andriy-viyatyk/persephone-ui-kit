@@ -86,6 +86,7 @@ Colours come from the theme of Persephone and change with it, while the page is 
 - `--pk-gap` (6px): between controls
 - `--pk-gap-small` (4px): between things that belong together
 - `--pk-padding` (12px): inside a panel
+- `--pk-minimap-width` (120px): minimap; a page that is scrolled as a whole leaves so much room at its right
 - `--pk-transition`: change of colour under the mouse
 
 For a canvas read them when you draw: `getComputedStyle(element).color` of an element that has the colour, because many are calculated.

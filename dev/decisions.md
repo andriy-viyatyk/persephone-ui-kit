@@ -146,3 +146,7 @@ What was decided and why, so that it isn't discussed or undone again. How things
 | 2026-12-31 | It lies in `docs` of each package and is published with it, so it always belongs to the version that is used. `docs` at the top is for who changes the kit. | agent, approved |
 | 2026-12-31 | The pages of the components are generated from the storybook and the types. The pages of the grid are written by hand, one for each task; only the list of all options is generated. | agent, approved |
 | 2026-12-31 | Tests check the pages: links, examples, and that no export, option or variable is left out. | agent, approved |
+| 2026-12-31 | The minimap is a component of its own in `core` and knows nothing of the markdown viewer. It is for other pages too, for example a generated report. | user |
+| 2026-12-31 | The markdown viewer is a package for boards and Persephone, with highlighted code and buttons on blocks. It has no Mermaid; who uses it can add own kinds of blocks. | user |
+| 2026-12-31 | Its compact mode looks like the text of the board Agent Chat, not like Persephone's compact mode of today. | user |
+| 2026-12-31 | The copy in the minimap is as wide as the content, not always 800 pixels, so lines break in the same places. | agent, approved |

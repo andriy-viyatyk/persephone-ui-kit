@@ -46,7 +46,8 @@ The order is a proposal: the user names the next component. The names in bracket
 - [x] `av-grid` is copied and becomes `@persephone-ui/av-grid`, which uses `core`. With it `render-grid` gets its tests back
       and is changed here, and its two bugs are repaired. Its steps: [`tasks/av-grid.md`](tasks/av-grid.md)
 - [ ] The old packages `av-grid` and `av-render-grid` are deprecated, when the new ones are published
-- [ ] `markdown-viewer`, with the minimap (`Minimap`), which only Persephone's markdown view uses
+- [x] Minimap (`Minimap`), a component of `core` for any long content, for example a report
+- [ ] `markdown-viewer`, for boards and Persephone. Its steps: [`tasks/markdown-viewer.md`](tasks/markdown-viewer.md)
 
 ## 4. Boards
 

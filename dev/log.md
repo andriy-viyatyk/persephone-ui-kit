@@ -5,6 +5,12 @@ with the same title (`git log --grep "<title>"`).
 
 ## 2026-12-31
 
+### Minimap
+- `Minimap` in `core`: a small copy of a scrolled element, or of the whole page, with a mark on what is in view. It follows
+  changes, also canvases and what is typed.
+- The plan of the markdown viewer: `dev/tasks/markdown-viewer.md`.
+- 2,332 unit tests; tested in Edge in three themes, not in Persephone's own browser or with touch.
+
 ### The data grid, step 5: the reference for agents
 - For the whole kit: `packages/core/docs` and `packages/av-grid/docs`, each with an `index.md` that leads to small pages, one
   for each component or task. They are published with the packages. The one long page of the grid is gone.
