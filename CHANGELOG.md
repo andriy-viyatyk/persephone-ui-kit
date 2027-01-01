@@ -5,6 +5,7 @@ What changes for who uses the kit: a board, a page, Persephone. Newest first, by
 
 ## 2027-01-02
 
+- Tab list: the selected tab has an edge in the accent, a thicker one in a narrow list. There only its ground told it from the others, which is hard to see when all have the same icon.
 - Image viewport with `canPan`: on Linux and macOS the right button can move the picture. The menu that these systems open with the press comes with the release, and only after a click.
 
 ## 2027-01-01

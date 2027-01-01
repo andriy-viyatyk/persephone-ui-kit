@@ -3,6 +3,13 @@
 What was done and when, newest first. One entry for each step that the user has approved; the details are in the commit
 with the same title (`git log --grep "<title>"`).
 
+## 2027-01-02
+
+### The selected tab of a tab list has an edge
+- The user couldn't find the active tab of a browser page among six with the same icon. A green dot was the first idea; the user chose a border in the accent.
+- It is an overlay, `::after`. A shadow on the tab itself lost its right side in a narrow list, where the tab is as wide as when it has grown and is cut off.
+- 2px in a narrow list and 1px in a wide one, where the title helps. With the keyboard it becomes the focus ring, which was cut off there too. The tab bar keeps its line.
+
 ## 2027-01-01
 
 ### The packages are on npm

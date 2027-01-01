@@ -56,6 +56,23 @@
     background: var(--pk-selected-rest);
 }
 
+/*
+ * The edge of the selected tab: it is found also where only icons are seen, and they are all the same. It lies above the tab,
+ * so nothing moves. A tab bar has a line instead.
+ */
+.pk-tabs .pk-tab[data-selected] {
+    position: relative;
+}
+
+.pk-tabs .pk-tab[data-selected]::after {
+    position: absolute;
+    inset: 0;
+    border: 1px solid var(--pk-accent-edge);
+    border-radius: inherit;
+    content: "";
+    pointer-events: none;
+}
+
 /* All of the tab is the ground, also below the x. */
 .pk-tab > .pk-tab-name {
     --_pk-ground: transparent;
@@ -77,6 +94,11 @@
 .pk-tab:has(> .pk-tab-name:focus-visible) {
     outline: 2px solid var(--pk-focus);
     outline-offset: -2px;
+}
+
+/* The edge of the selected tab lies above the ring, so it becomes the ring. In a narrow list it isn't cut off. */
+.pk-tabs .pk-tab:has(> .pk-tab-name:focus-visible)::after {
+    border: 2px solid var(--pk-focus);
 }
 
 .pk-tab[data-selected] > .pk-tab-name {
@@ -202,6 +224,22 @@
 .pk-tabs[data-narrow][data-direction="left"] .pk-icon-button:last-child {
     margin-right: 0;
     margin-left: 2px;
+}
+
+/* The tab is as wide as when it has grown, and cut off; its edge goes around what is seen of it. */
+.pk-tabs[data-narrow] .pk-tab[data-selected]::after {
+    border-width: 2px;
+}
+
+.pk-tabs[data-narrow] .pk-tab-row:not([data-expanded]) .pk-tab[data-selected]::after {
+    right: auto;
+    width: calc(var(--_pk-width) - 2 * var(--_pk-edge-distance));
+    box-sizing: border-box;
+}
+
+.pk-tabs[data-narrow][data-direction="left"] .pk-tab-row:not([data-expanded]) .pk-tab[data-selected]::after {
+    right: 0;
+    left: auto;
 }
 
 .pk-tabs[data-narrow] .pk-tab-row:not([data-expanded]) :is(.pk-tab-label, .pk-icon-button) {
