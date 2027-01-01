@@ -65,6 +65,8 @@ export class ImageViewport extends View<ImageViewportProps> {
     /** The last press has moved the picture, so it isn't a click. */
     private hasPanned = false;
     private stopPanning: (() => void) | undefined;
+    /** Came with the press, before one knows whether it moves the picture. */
+    private heldMenu: { event: MouseEvent; target: EventTarget } | undefined;
 
     constructor(props: ImageViewportProps = {}) {
         super(document.createElement("div"), props);
@@ -165,11 +167,14 @@ export class ImageViewport extends View<ImageViewportProps> {
             event.preventDefault();
             event.stopPropagation();
         };
+        const onMenu = (event: MouseEvent) => this.holdMenu(event);
         const onWheel = (event: WheelEvent) => this.onWheel(event);
         root.addEventListener("click", onClick, { capture: true });
+        root.addEventListener("contextmenu", onMenu, { capture: true });
         root.addEventListener("wheel", onWheel, { passive: false });
         this.own(() => {
             root.removeEventListener("click", onClick, { capture: true });
+            root.removeEventListener("contextmenu", onMenu, { capture: true });
             root.removeEventListener("wheel", onWheel);
         });
         this.own(() => this.stopPanning?.());
@@ -413,12 +418,18 @@ export class ImageViewport extends View<ImageViewportProps> {
         const { signal } = ended;
         this.stopPanning = () => {
             this.stopPanning = undefined;
+            this.heldMenu = undefined;
             ended.abort();
             root.removeAttribute("data-dragging");
             if (root.hasPointerCapture(start.pointerId)) root.releasePointerCapture(start.pointerId);
         };
         const stop = (event: PointerEvent) => {
             if (event.pointerId === start.pointerId) this.stopPanning?.();
+        };
+        const release = (event: PointerEvent) => {
+            const menu = this.hasPanned ? undefined : this.heldMenu;
+            stop(event);
+            if (menu && !this.stopPanning) menu.target.dispatchEvent(new PointerEvent("contextmenu", menu.event));
         };
         window.addEventListener(
             "pointermove",
@@ -437,9 +448,20 @@ export class ImageViewport extends View<ImageViewportProps> {
             },
             { signal },
         );
-        window.addEventListener("pointerup", stop, { signal });
+        window.addEventListener("pointerup", release, { signal });
         window.addEventListener("pointercancel", stop, { signal });
         root.addEventListener("lostpointercapture", stop, { signal });
+    }
+
+    /**
+     * Linux and macOS open the menu with the press, where Windows waits for the release. With `canPan` the right button may be the one that moves the
+     * picture, so the menu waits there too. Without it the left one does, and the browser's own menu, which a page can't open later, stays.
+     */
+    private holdMenu(event: MouseEvent): void {
+        if (!this.stopPanning || !this.props.canPan || event.button !== 2 || !event.target) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        this.heldMenu = { event, target: event.target };
     }
 
     private onDoubleClick(event: MouseEvent): void {

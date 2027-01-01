@@ -3,6 +3,10 @@
 What changes for who uses the kit: a board, a page, Persephone. Newest first, by date, because a board copies the files of a commit: `VERSION.txt` beside them has its date.
 **Breaking** is what a page has to be changed for when it updates; the entry says how. How the kit works inside, and its development, isn't here but in [`dev/log.md`](dev/log.md).
 
+## 2027-01-02
+
+- Image viewport with `canPan`: on Linux and macOS the right button can move the picture. The menu that these systems open with the press comes with the release, and only after a click.
+
 ## 2027-01-01
 
 - The packages can be installed from npm, all in the same version: `npm install @persephone-ui/core`. The first version is 0.1.0; 0.1.1 has the same content without a file of the build, `dist/.tsbuildinfo`. Nothing changes for a board, which has its own copy.

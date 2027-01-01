@@ -72,6 +72,39 @@ describe("a new version of the picture", () => {
     });
 });
 
+describe("the menu of the right button", () => {
+    /** `menuWith` is when the system opens it: with the press, as Linux, or after the release, as Windows. */
+    function rightButton(props: ImageViewportProps, menuWith: "press" | "release", to: number) {
+        const { viewport, come } = create({ src: "1.png", ...props });
+        come(800, 600);
+        const image = viewport.root.querySelector("img")!;
+        const opened: boolean[] = [];
+        const onMenu = (event: MouseEvent) => opened.push(event.defaultPrevented);
+        document.body.addEventListener("contextmenu", onMenu);
+        const before = viewport.pointAt({ clientX: 0, clientY: 0 }).x;
+        const send = (type: string, clientX: number) =>
+            image.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 1, button: 2, clientX, clientY: 100 }));
+        send("pointerdown", 100);
+        if (menuWith === "press") send("contextmenu", 100);
+        const withPress = opened.length;
+        send("pointermove", to);
+        send("pointerup", to);
+        if (menuWith === "release") send("contextmenu", to);
+        document.body.removeEventListener("contextmenu", onMenu);
+        return { withPress, shown: opened.filter((isPrevented) => !isPrevented).length, hasMoved: viewport.pointAt({ clientX: 0, clientY: 0 }).x !== before };
+    }
+    const canPan = (event: MouseEvent) => event.button !== 0;
+
+    it.each(["press", "release"] as const)("doesn't come when the button moves the picture, and comes once for a click (menu with the %s)", (menuWith) => {
+        expect(rightButton({ canPan }, menuWith, 160)).toEqual({ withPress: 0, shown: 0, hasMoved: true });
+        expect(rightButton({ canPan }, menuWith, 100)).toEqual({ withPress: 0, shown: 1, hasMoved: false });
+    });
+
+    it("comes at once where the left button moves the picture", () => {
+        expect(rightButton({}, "press", 100)).toEqual({ withPress: 1, shown: 1, hasMoved: false });
+    });
+});
+
 describe("Ctrl+C", () => {
     const press = (target: Element, init: KeyboardEventInit = {}) => {
         const event = new KeyboardEvent("keydown", { key: "c", code: "KeyC", ctrlKey: true, bubbles: true, cancelable: true, ...init });
