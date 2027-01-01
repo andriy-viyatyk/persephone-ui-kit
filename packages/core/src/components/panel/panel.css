@@ -3,7 +3,7 @@
     flex-direction: column;
     gap: var(--pk-gap-panels);
     box-sizing: border-box;
-    padding: var(--pk-gap-panels);
+    padding: var(--pk-page-padding);
     background: var(--pk-page);
     color: var(--pk-text);
     font-family: var(--pk-font);

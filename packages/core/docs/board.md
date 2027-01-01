@@ -98,6 +98,11 @@ document.querySelector("#add").onclick = () => {
 Larger layouts, forms, loading and errors: [page.md](page.md). **The colours come by themselves**: Persephone and the VS Code extension set `--p-*` in every board, also when the
 user changes the theme, and the kit follows. Elsewhere the page has Persephone's default theme.
 
+## No frame around the page
+
+Persephone draws a panel around a board. A board with a `.pk-page` has panels of its own, so it says `"ownPanels": true` in `board-manifest.json`: its panels then lie beside those of Persephone.
+Nothing else is needed. `.pk-page` leaves out its padding there, and keeps it in an older Persephone and in VS Code.
+
 ## An old copy
 
 `VERSION.txt` has the commit that the files were made from. The documentation of another version may be wrong for them, so before you change a board that has an old copy:

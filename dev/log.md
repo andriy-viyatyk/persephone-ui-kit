@@ -5,6 +5,10 @@ with the same title (`git log --grep "<title>"`).
 
 ## 2027-01-01
 
+### A page without room around its panels
+- A board with panels lay in the frame that Persephone draws around every board: panels in a panel. Persephone leaves the frame out now when the manifest says `ownPanels`, and has the room around the panels itself.
+  So the padding of `.pk-page` is a variable that a host can set, and a board needs no rule of its own for it. In VS Code and an older Persephone nothing changes.
+
 ### Repairs after a second review, before boards get copies
 - A review of all that had changed since the first one, as a library for strangers: 14 findings, and one more from the review of Persephone. Most came from two repairs that met: the keyboard goes on at the next row, but
   the outline that says so was only for the arrow keys.

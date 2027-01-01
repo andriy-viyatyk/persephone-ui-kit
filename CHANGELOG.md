@@ -5,6 +5,7 @@ What changes for who uses the kit: a board, a page, Persephone. Newest first, by
 
 ## 2027-01-01
 
+- `--pk-page-padding`: the room around the panels of a `.pk-page`, 6px as before. A host that leaves this room itself sets `--p-page-padding` to `0px`; Persephone does it for a board with `"ownPanels": true` in its manifest.
 - **Breaking**: the grid has the names of all other components, and a menu the word that columns have too. Old → new:
 
   | Where | Old | New |

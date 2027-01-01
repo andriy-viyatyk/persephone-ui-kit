@@ -84,6 +84,7 @@ Colours come from the theme of Persephone and change with it, while the page is 
 ## Distances
 
 - `--pk-gap-panels` (6px): between panels, and around them
+- `--pk-page-padding`: around the panels of a page; a host that leaves this room itself sets --p-page-padding to 0px
 - `--pk-gap` (6px): between controls
 - `--pk-gap-small` (4px): between things that belong together
 - `--pk-padding` (12px): inside a panel
