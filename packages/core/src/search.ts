@@ -9,6 +9,11 @@ export function hasWords(text: string, words: string[]): boolean {
     return words.every((word) => lower.includes(word));
 }
 
+/** A row has one line, also when the name of something is a text of many, such as a message or a log entry. */
+export function inOneLine(text: string): string {
+    return /[\r\n]/.test(text) ? text.replace(/\s*[\r\n]\s*/g, " ").trim() : text;
+}
+
 /** Writes `text` into the element, with what was found in it as `.pk-match`. */
 export function showMatches(element: HTMLElement, text: string, words: string[]): void {
     if (words.length === 0) {

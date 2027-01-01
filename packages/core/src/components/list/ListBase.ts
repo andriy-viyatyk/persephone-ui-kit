@@ -1,7 +1,7 @@
 import { applyCellStyle, RenderGrid, type RenderCellParams, type RerenderInfo, type RowAlign } from "@persephone-ui/render-grid";
 import { icon, type IconName } from "../../icons/icon.js";
 import { setAttribute, showLabel } from "../../label.js";
-import { hasWords, searchWords, showMatches } from "../../search.js";
+import { hasWords, inOneLine, searchWords, showMatches } from "../../search.js";
 import { texts } from "../../texts.js";
 import { TypeAhead } from "../../typeAhead.js";
 import { View } from "../../view.js";
@@ -482,7 +482,7 @@ export abstract class ListBase<Item extends ListItem, Props extends ListBaseProp
         content.toggleAttribute("data-active", index === this.active);
         content.toggleAttribute("data-menu", index === this.menuRow);
         this.drag.showRow(content, item, index);
-        showMatches(label, item.label, isSection ? [] : this.words);
+        showMatches(label, inOneLine(item.label), isSection ? [] : this.words);
         // Without it the name would be all that stands in the row, also its buttons and what the page has added.
         label.id = `${content.id}-label`;
         setAttribute(content, "aria-labelledby", isSection ? undefined : label.id);

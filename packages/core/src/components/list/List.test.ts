@@ -42,6 +42,14 @@ function show(props: ListProps<ListItem>) {
     return { list, press, row };
 }
 
+describe("The label of a row", () => {
+    it("is one line, also when the text has many", () => {
+        const { row } = show({ items: [{ value: 1, label: "First line\r\n\n  - second\n" }, { value: 2, label: "two  spaces" }] });
+        expect(row("First line - second")).toBeDefined();
+        expect(row("two  spaces")).toBeDefined();
+    });
+});
+
 describe("List.update", () => {
     it("stays where the user is, when the value is the same", () => {
         const { list, press } = show({ items: named("a", "b", "c", "d"), value: "a" });

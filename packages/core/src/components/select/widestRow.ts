@@ -1,3 +1,4 @@
+import { inOneLine } from "../../search.js";
 import type { ListItem } from "../list/ListBase.js";
 
 /**
@@ -5,7 +6,7 @@ import type { ListItem } from "../list/ListBase.js";
  * only the rows in view.
  */
 export function widestRow(items: ListItem[], hasCheckbox = false): HTMLElement {
-    const textOf = ({ label, trailing }: ListItem) => [label, typeof trailing === "string" ? trailing : ""] as const;
+    const textOf = ({ label, trailing }: ListItem) => [inOneLine(label), typeof trailing === "string" ? trailing : ""] as const;
     let longest: readonly [string, string] = ["", ""];
     let hasIcon = false;
     for (const item of items) {

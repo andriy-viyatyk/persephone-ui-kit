@@ -31,6 +31,7 @@ What changes for who uses the kit: a board, a page, Persephone. Newest first, by
   went into the other one. A press on a button still gives the focus back to where the user was writing.
 - `showProgress`: a question that the work asks before its first `await` is no longer covered, so it can be answered. For that give the work as a function.
 - Lists and trees:
+  - A label with line breaks is shown in one line. Before, its lines lay above the rows around it.
   - When the item that was clicked is gone, the next one is outlined, and is the `keyItem`. Before, Enter opened it without a sign.
   - List with checkboxes, `MultiTree`: when the focus comes back, for example after a menu, the outline is at a selected item, and not at one that Ctrl and a click have just taken out. Delete was for that one. A row to which
     the arrow keys have gone keeps it. A class with a selection of its own overrides `isSelectedAt(index)`.

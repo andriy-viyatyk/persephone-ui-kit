@@ -45,7 +45,7 @@ summary: "Items below each other, of which one can be selected: pages, files, re
 - `focus(), scrollTo(value)`: Gives it the keyboard, in its own search if it has one; brings an item into view, with a second argument “top”, “center” or “bottom”.
 - `refresh()`: Reads the items again, for a change that list.update doesn't tell: items that were changed in place.
 - `update({ … }), dispose()`: Changes the options that are given; ends it.
-- `Item: value, label`: What tells it from the others, a text or a number; and what is shown.
+- `Item: value, label`: What tells it from the others, a text or a number; and what is shown, in one line: a line break in it is a space.
 - `Item: name`: Written as data-name on the row, for tests and agents: only rows in view are in the page.
 - `Item: icon`: The name of an icon, or an element.
 - `Item: trailing`: At the right end: a text, an element, or a function that returns one when the row is drawn.

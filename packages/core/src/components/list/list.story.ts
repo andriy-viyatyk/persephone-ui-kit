@@ -42,7 +42,7 @@ export const list: Story = {
         { name: "focus(), scrollTo(value)", description: "Gives it the keyboard, in its own search if it has one; brings an item into view, with a second argument “top”, “center” or “bottom”." },
         { name: "refresh()", description: "Reads the items again, for a change that list.update doesn't tell: items that were changed in place." },
         { name: "update({ … }), dispose()", description: "Changes the options that are given; ends it." },
-        { name: "Item: value, label", description: "What tells it from the others, a text or a number; and what is shown." },
+        { name: "Item: value, label", description: "What tells it from the others, a text or a number; and what is shown, in one line: a line break in it is a space." },
         { name: "Item: name", description: "Written as data-name on the row, for tests and agents: only rows in view are in the page." },
         { name: "Item: icon", description: "The name of an icon, or an element." },
         { name: "Item: trailing", description: "At the right end: a text, an element, or a function that returns one when the row is drawn." },

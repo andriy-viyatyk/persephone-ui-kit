@@ -16,7 +16,7 @@ function readVersion() {
     const { version } = JSON.parse(readFileSync(join(root, "packages/core/package.json"), "utf8"));
     const [commit, date] = git("log", "-1", "--format=%H %cs").split(" ");
     // Only what the files are made from; a changed page of the docs makes no other file.
-    const isChanged = git("status", "--porcelain", "--", "packages/*/src", "scripts/board", "package-lock.json") !== "";
+    const isChanged = git("status", "--porcelain", "--", ":(glob)packages/*/src/**", "scripts/board", "package-lock.json") !== "";
     return { version, commit, date, isChanged, repository: REPOSITORY };
 }
 
