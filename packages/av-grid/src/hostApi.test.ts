@@ -37,7 +37,7 @@ function create<R>(options: AVGridOptions<R>): AVGrid<R> {
 }
 
 const cell = (g: AVGrid<any>, row: number, columnKey: string): HTMLElement =>
-    g.element.querySelector<HTMLElement>(
+    g.root.querySelector<HTMLElement>(
         `[data-type="data-cell"][data-row="${row}"][data-column-key="${columnKey}"]`,
     )!;
 
@@ -45,7 +45,7 @@ const settle = () =>
     new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 
 afterEach(() => {
-    while (grids.length) grids.pop()?.destroy();
+    while (grids.length) grids.pop()?.dispose();
     document.body.textContent = "";
     vi.restoreAllMocks();
 });
@@ -188,11 +188,11 @@ describe("getColumnState / applyColumnState", () => {
 describe("onColumnResizeEnd", () => {
     /** happy-dom has no pointer capture and no layout: the header is 100 px wide, at 0. */
     function grip(g: AVGrid<any>, columnKey: string) {
-        const header = g.element.querySelector<HTMLElement>(
+        const header = g.root.querySelector<HTMLElement>(
             `[data-type="header-cell"][data-column-key="${columnKey}"]`,
         )!;
         header.getBoundingClientRect = () => ({ left: 0, right: 100, width: 100 }) as DOMRect;
-        g.element.setPointerCapture = () => {};
+        g.root.setPointerCapture = () => {};
         const send = (target: HTMLElement, type: string, clientX: number) => {
             const e = new MouseEvent(type, { bubbles: true, cancelable: true, clientX, buttons: 1 });
             Object.defineProperties(e, { pointerId: { value: 1 }, pointerType: { value: "mouse" } });
@@ -200,8 +200,8 @@ describe("onColumnResizeEnd", () => {
         };
         return {
             press: () => send(header, "pointerdown", 98),
-            move: (x: number) => send(g.element, "pointermove", x),
-            release: (type = "pointerup") => send(g.element, type, 0),
+            move: (x: number) => send(g.root, "pointermove", x),
+            release: (type = "pointerup") => send(g.root, type, 0),
         };
     }
 
@@ -266,7 +266,7 @@ describe("onColumnResizeEnd", () => {
         const t = setup();
         t.press();
         t.move(118);
-        t.g.destroy();
+        t.g.dispose();
         expect(t.log).toEqual(["a 120"]);
     });
 });
@@ -320,7 +320,7 @@ describe("setCellValueByKey / focusCellByKey", () => {
         expect(g.setCellValueByKey("x", "id", "w")).toBe(false);
         expect(g.setCellValueByKey("x", "score", 3)).toBe(false);
         expect(g.setCellValueByKey("nobody", "score", 3)).toBe(false);
-        g.setOptions({ editable: false });
+        g.update({ editable: false });
         expect(g.setCellValueByKey("x", "score", 4)).toBe(false);
         expect(g.getRows()[0]).toEqual({ id: "x", name: "Ada", score: 3 });
     });
@@ -357,10 +357,10 @@ describe("setCellValueByKey / focusCellByKey", () => {
         expect(scrollTo).toHaveBeenCalledWith(3, 0);
     });
 
-    it("does nothing after destroy()", () => {
+    it("does nothing after dispose()", () => {
         const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
         const g = make();
-        g.destroy();
+        g.dispose();
         expect(g.setCellValueByKey("x", "nmae", 1)).toBe(false);
         expect(g.focusCellByKey("x", "name")).toBe(false);
         g.applyColumnState([]);
@@ -424,11 +424,11 @@ describe("getCellAt", () => {
     it("has no answer for anything that is not a data cell of this grid", () => {
         const g = make();
         const other = make();
-        const at = (selector: string) => g.getCellAt(g.element.querySelector(selector));
+        const at = (selector: string) => g.getCellAt(g.root.querySelector(selector));
         expect(at('[data-type="header-cell"]')).toBeUndefined();
         expect(at('[data-type="footer-cell"]')).toBeUndefined();
-        expect(g.getCellAt(g.element.querySelector('[data-type="data-cell"][data-col="0"]'))).toBeUndefined();
-        expect(g.getCellAt(g.element)).toBeUndefined();
+        expect(g.getCellAt(g.root.querySelector('[data-type="data-cell"][data-col="0"]'))).toBeUndefined();
+        expect(g.getCellAt(g.root)).toBeUndefined();
         expect(g.getCellAt(cell(other, 0, "plain"))).toBeUndefined();
         expect(g.getCellAt(document)).toBeUndefined();
         expect(g.getCellAt(null)).toBeUndefined();
@@ -495,7 +495,7 @@ describe("menuIcons", () => {
         open();
         expect(mine.closest(".pk-menu")).not.toBeNull();
 
-        g.setOptions({ menuIcons: { "pk-grid-copy": "star" }, onGridContextMenu });
+        g.update({ menuIcons: { "pk-grid-copy": "star" }, onGridContextMenu });
         open();
         expect(icon(onGridContextMenu.mock.calls[0][1], "pk-grid-copy")).toBe("star");
     });

@@ -122,7 +122,7 @@ function captureDirty(g: AVGrid<Row>, fn: () => void): RerenderInfo[] {
 }
 
 afterEach(() => {
-    while (grids.length) grids.pop()?.destroy();
+    while (grids.length) grids.pop()?.dispose();
     document.body.textContent = "";
 });
 
@@ -259,7 +259,7 @@ describe("copying", () => {
     it("leaves the checkbox column out", () => {
         const g = grid(3, { selectColumn: true });
         // ctrl+A selects every column, the grid's own included.
-        g.element.dispatchEvent(
+        g.root.dispatchEvent(
             new KeyboardEvent("keydown", { bubbles: true, code: "KeyA", ctrlKey: true }),
         );
         expect(g.getSelectionText()).toBe(
@@ -429,11 +429,11 @@ describe("what a cell copies, in order", () => {
         expect(g.model.models.copyPaste.selectionHtml()).toContain("#10");
 
         const e = clipboardEvent("copy");
-        g.element.dispatchEvent(e);
+        g.root.dispatchEvent(e);
         expect(e.written.get("text/plain")).toBe("Row 1\t#10\n");
 
         const cut = clipboardEvent("cut");
-        g.element.dispatchEvent(cut);
+        g.root.dispatchEvent(cut);
         expect(cut.written.get("text/plain")).toBe("Row 1\t#10\n");
     });
 
@@ -461,7 +461,7 @@ describe("the native clipboard events", () => {
         g.selectRange(0, 0, 1, 1);
 
         const e = clipboardEvent("copy");
-        g.element.dispatchEvent(e);
+        g.root.dispatchEvent(e);
 
         expect(e.written.get("text/plain")).toBe("Row 1\t10\nRow 2\t20\n");
         expect(e.defaultPrevented).toBe(true);
@@ -470,7 +470,7 @@ describe("the native clipboard events", () => {
     it("leaves a copy event alone when nothing is selected", () => {
         const g = grid();
         const e = clipboardEvent("copy");
-        g.element.dispatchEvent(e);
+        g.root.dispatchEvent(e);
         expect(e.defaultPrevented).toBe(false);
     });
 
@@ -481,7 +481,7 @@ describe("the native clipboard events", () => {
         g.render.model.updateRenderInfo();
         await new Promise((r) => requestAnimationFrame(r));
 
-        const input = g.element.querySelector('input[data-type="cell-editor"]');
+        const input = g.root.querySelector('input[data-type="cell-editor"]');
         expect(input).not.toBeNull();
 
         const e = clipboardEvent("copy");
@@ -494,7 +494,7 @@ describe("the native clipboard events", () => {
     it("pastes from a paste event", () => {
         const g = grid();
         g.selectRange(0, 0, 1, 1);
-        g.element.dispatchEvent(clipboardEvent("paste", "Ada\t36\nGrace\t45\n"));
+        g.root.dispatchEvent(clipboardEvent("paste", "Ada\t36\nGrace\t45\n"));
 
         expect(g.getRows()[0].name).toBe("Ada");
         expect(g.getRows()[0].score).toBe(36);
@@ -507,7 +507,7 @@ describe("the native clipboard events", () => {
         g.selectRange(0, 0, 0, 0);
 
         const e = clipboardEvent("cut");
-        g.element.dispatchEvent(e);
+        g.root.dispatchEvent(e);
 
         expect(e.written.get("text/plain")).toBe("Row 1");
         expect(g.getRows()[0].name).toBe(undefined);
@@ -518,10 +518,10 @@ describe("the native clipboard events", () => {
         g.selectRange(0, 0, 1, 1);
 
         const copy = clipboardEvent("copy");
-        g.element.dispatchEvent(copy);
+        g.root.dispatchEvent(copy);
         expect(copy.defaultPrevented).toBe(false);
 
-        g.element.dispatchEvent(clipboardEvent("paste", "Ada\t36\n"));
+        g.root.dispatchEvent(clipboardEvent("paste", "Ada\t36\n"));
         expect(g.getRows()[0].name).toBe("Row 1");
     });
 });
@@ -728,7 +728,7 @@ describe("the round trip", () => {
     it("changes nothing when everything is copied and pasted onto itself", () => {
         const onEdit = vi.fn();
         const g = grid(3, { selectColumn: true, onEdit });
-        g.element.dispatchEvent(
+        g.root.dispatchEvent(
             new KeyboardEvent("keydown", { bubbles: true, code: "KeyA", ctrlKey: true }),
         );
         // The checkbox column is not data, so the selection starts after it.
@@ -860,13 +860,13 @@ describe("copy and paste between grids", () => {
     /** ctrl+C on the selection, and ctrl+V on another cell, of this grid or of another one. */
     function copy(g: AVGrid<any>) {
         const e = clipboardEvent("copy");
-        g.element.dispatchEvent(e);
+        g.root.dispatchEvent(e);
         expect(e.defaultPrevented).toBe(true);
         return e.written;
     }
     function paste(g: AVGrid<any>, from: Map<string, string>, text = from.get("text/plain")) {
         const e = clipboardEvent("paste", text, from.get(GRID_CLIPBOARD_TYPE));
-        g.element.dispatchEvent(e);
+        g.root.dispatchEvent(e);
         return e;
     }
     function copyCell(g: AVGrid<any>, row: number, from: string, to = from, toRow = 1): void {
@@ -1020,7 +1020,7 @@ describe("copy and paste between grids", () => {
         const g = mixed(COLUMNS, { onEdit });
         g.focusCell(0, col("until"));
         const e = clipboardEvent("cut");
-        g.element.dispatchEvent(e);
+        g.root.dispatchEvent(e);
         expect(e.written.get("text/plain")).toBe("\n");
         expect(onEdit).not.toHaveBeenCalled();
     });
@@ -1041,7 +1041,7 @@ describe("copy and paste between grids", () => {
             (values) => {
                 const g = mixed();
                 g.focusCell(1, col("amount"));
-                g.element.dispatchEvent(clipboardEvent("paste", "8", values));
+                g.root.dispatchEvent(clipboardEvent("paste", "8", values));
                 expect(g.getRows()[1].amount).toBe(8);
             },
         );
@@ -1096,7 +1096,7 @@ describe("copy and paste between grids", () => {
             });
 
             g.focusCell(2, col("amount"));
-            g.element.dispatchEvent(clipboardEvent("paste", system));
+            g.root.dispatchEvent(clipboardEvent("paste", system));
             expect(g.getRows()[2].amount).toBeNull();
         });
 
@@ -1137,7 +1137,7 @@ describe("copy and paste between grids", () => {
                 await g.copySelection();
                 await later();
                 g.focusCell(0, col("budget"));
-                g.element.dispatchEvent(clipboardEvent("paste", "500 %"));
+                g.root.dispatchEvent(clipboardEvent("paste", "500 %"));
                 expect(g.getRows()[0].budget).toBe(0);
             }
         });

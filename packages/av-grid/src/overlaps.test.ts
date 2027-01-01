@@ -75,7 +75,7 @@ function grid(extra: Partial<AVGridOptions<Row>> = {}): AVGrid<Row> {
 function typeInto(g: AVGrid<Row>, row: number, col: number, text: string): void {
     g.focusCell(row, col);
     g.model.models.editing.openEdit(row, col, text);
-    // Built by the paint normally; asked for here so that a custom editor exists to be destroyed.
+    // Built by the paint normally; asked for here so that a custom editor exists to be disposed.
     g.model.models.editing.editorElement();
 }
 
@@ -83,7 +83,7 @@ const names = (g: AVGrid<Row>) => g.getRows().map((r) => r.name);
 const shown = (g: AVGrid<Row>) => g.getVisibleRows().map((r) => r.score);
 
 afterEach(() => {
-    while (grids.length) grids.pop()?.destroy();
+    while (grids.length) grids.pop()?.dispose();
     document.body.textContent = "";
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
@@ -150,7 +150,7 @@ describe("an open editor × host code that throws once", () => {
         },
         {
             // Nothing was wrong with the value, so the value is not what is lost.
-            what: "a custom editor's destroy",
+            what: "a custom editor's dispose",
             written: "a",
             options: (throwOnce) => ({
                 columns: [
@@ -159,7 +159,7 @@ describe("an open editor × host code that throws once", () => {
                         width: 120,
                         editor: () => ({
                             element: document.createElement("input"),
-                            destroy: () => throwOnce(),
+                            dispose: () => throwOnce(),
                         }),
                     },
                     { key: "score", width: 80 },
@@ -181,7 +181,7 @@ describe("an open editor × host code that throws once", () => {
         typeInto(g, 0, NAME, "a");
         expect(() => g.commitEdit()).toThrow("host");
         expect(g.model.models.editing.isEditing).toBe(false);
-        expect(g.element.querySelector(".pk-grid-cell-editor")).toBeNull();
+        expect(g.root.querySelector(".pk-grid-cell-editor")).toBeNull();
         expect(names(g)).toEqual([written, "Row 2", "Row 3", "Row 4"]);
 
         typeInto(g, 1, NAME, "b");
@@ -364,7 +364,7 @@ describe("an open editor × the rows and columns change", () => {
             change(g);
 
             expect(g.isEditing()).toBe(false);
-            expect(g.element.querySelector(".pk-grid-cell-editor")).toBeNull();
+            expect(g.root.querySelector(".pk-grid-cell-editor")).toBeNull();
             expect(onEdit).not.toHaveBeenCalled();
             expect(written(g)).toEqual([]);
             expect(onInvalidEdit).toHaveBeenCalledTimes(1);
@@ -438,7 +438,7 @@ describe("an open editor × the rows and columns change", () => {
         g.startEdit(1, NAME);
         await frame();
         await frame();
-        const input = g.element.querySelector<HTMLInputElement>("input.pk-grid-cell-editor")!;
+        const input = g.root.querySelector<HTMLInputElement>("input.pk-grid-cell-editor")!;
         input.value = "typed";
         input.dispatchEvent(new Event("input"));
         input.setSelectionRange(2, 3);
@@ -464,26 +464,26 @@ describe("an open editor × the rows and columns change", () => {
             expect([input.selectionStart, input.selectionEnd]).toEqual([2, 3]);
         }
         expect(blurred).not.toHaveBeenCalled();
-        expect(g.element.querySelectorAll(".pk-grid-cell-editor")).toHaveLength(1);
+        expect(g.root.querySelectorAll(".pk-grid-cell-editor")).toHaveLength(1);
 
         input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
         expect(written(g)).toEqual(["2:typed"]);
     });
 
-    it("the grid destroyed: nothing is written or reported", () => {
+    it("the grid disposed: nothing is written or reported", () => {
         vi.spyOn(console, "warn").mockImplementation(() => {});
         const told = vi.fn();
         const g = grid({ onEdit: told, onInvalidEdit: told });
         typeInto(g, 2, NAME, "typed");
-        g.destroy();
+        g.dispose();
         g.commitEdit();
 
         expect(written(g)).toEqual([]);
         expect(told).not.toHaveBeenCalled();
     });
 
-    it("the grid destroyed by onEdit: the accepted value is still the row's", () => {
-        const g = grid({ onEdit: () => g.destroy() });
+    it("the grid disposed by onEdit: the accepted value is still the row's", () => {
+        const g = grid({ onEdit: () => g.dispose() });
         typeInto(g, 2, NAME, "typed");
         g.commitEdit();
         expect(written(g)).toEqual(["3:typed"]);
@@ -818,8 +818,8 @@ describe("a write over several cells × a host that answers inside onEdit", () =
         expect(names(g)[1]).toBe("b");
     });
 
-    it("a grid destroyed in there gets no further values", () => {
-        const onEdit = vi.fn(() => g.destroy());
+    it("a grid disposed in there gets no further values", () => {
+        const onEdit = vi.fn(() => g.dispose());
         const g: AVGrid<Row> = grid({ onEdit });
         g.selectRange(0, NAME, 3, NAME);
         g.pasteText("x");
@@ -903,7 +903,7 @@ describe("a write the host makes itself × the untouched blank row", () => {
             },
         });
         g.focusCell(3, NAME);
-        g.element.dispatchEvent(down());
+        g.root.dispatchEvent(down());
         expect(g.getRows()).toHaveLength(5);
 
         g.setCellValue(4, NAME, "typed");
@@ -915,7 +915,7 @@ describe("a write the host makes itself × the untouched blank row", () => {
     it("a value the host refused does not keep the row", () => {
         const g = grid({ canAddRows: true, onEdit: () => false });
         g.focusCell(3, NAME);
-        g.element.dispatchEvent(down());
+        g.root.dispatchEvent(down());
         g.setCellValue(4, NAME, "typed");
         g.focusCell(0, NAME);
         expect(g.getRows()).toHaveLength(4);
@@ -1030,13 +1030,13 @@ describe("the clipboard has not answered yet × something changes", () => {
     it.each<[string, (g: AVGrid<Row>) => Promise<boolean>]>([
         ["a cut", (g) => g.cut()],
         ["a paste", (g) => g.paste()],
-    ])("%s × destroy: the host's rows are left alone", async (_what, start) => {
+    ])("%s × dispose: the host's rows are left alone", async (_what, start) => {
         const answer = prompt("x\ny\nz");
         const told = vi.fn();
         const g = grid({ onEdit: told, onAddRows: told, canAddRows: true });
         g.focusCell(3, NAME);
         const done = start(g);
-        g.destroy();
+        g.dispose();
         await answer();
         await done;
 
@@ -1078,10 +1078,10 @@ describe("an open filter popover × something changes", () => {
         expect(g.getVisibleRows().map((r) => r.id)).toEqual([2]);
     });
 
-    it("destroy: it closes with the grid", () => {
+    it("dispose: it closes with the grid", () => {
         const g = grid({ columns: columns() });
         openFilter(g);
-        g.destroy();
+        g.dispose();
         expect(document.querySelector(".pk-grid-filter-popover")).toBeNull();
     });
 });
@@ -1129,7 +1129,7 @@ describe("a focused row × new rows that repeat its id", () => {
         ]);
         g.focusCell(1, NAME);
 
-        g.element.dispatchEvent(
+        g.root.dispatchEvent(
             new KeyboardEvent("keydown", { bubbles: true, code: "Delete", ctrlKey: true }),
         );
 
@@ -1150,7 +1150,7 @@ describe("a focused row × new rows that repeat its id", () => {
 
 describe("rows changed in place × rows the grid adds or deletes", () => {
     const press = (g: AVGrid<any>, code: string, init: KeyboardEventInit = {}) =>
-        g.element.dispatchEvent(
+        g.root.dispatchEvent(
             new KeyboardEvent("keydown", {
                 bubbles: true,
                 cancelable: true,

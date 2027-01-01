@@ -10,7 +10,7 @@
  *
  * 1. holds the row order (`RowsModel.holdOrder`), so a filter or a sort does not pull rows out
  *    from under it;
- * 2. skips a row that has meanwhile been removed, and stops when the grid is destroyed;
+ * 2. skips a row that has meanwhile been removed, and stops when the grid is disposed;
  * 3. marks what it touched once at the end, not once per cell — also when a callback threw, or
  *    the cells already written would keep showing their old values;
  * 4. reports each cell exactly as typing does: `validate`, then `onInvalidEdit` or `onEdit`. What has

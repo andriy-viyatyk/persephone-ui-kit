@@ -193,7 +193,7 @@ describe("a column change that does", () => {
     it("takes the rows that come with columns that did not change", () => {
         const { grid, onVisibleRowsChange } = counted({ filters: undefined, sort: undefined });
         const next = makeRows(5);
-        grid.setOptions({ rows: next, columns: grid.getColumns() });
+        grid.update({ rows: next, columns: grid.getColumns() });
         expect(grid.getVisibleRows()).toEqual(next);
         expect(onVisibleRowsChange).toHaveBeenCalledTimes(1);
         onVisibleRowsChange.mockClear();
@@ -247,8 +247,8 @@ it("shows what a new grid with these columns shows, after any changes", () => {
                 columns: columns.map((c) => ({ ...c })),
             } as AVGridOptions<Row>);
             expect(grid.getVisibleRows()).toEqual(other.getVisibleRows());
-            other.destroy();
+            other.dispose();
         }
-        grid.destroy();
+        grid.dispose();
     }
 });

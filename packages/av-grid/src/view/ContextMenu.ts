@@ -89,7 +89,7 @@ export function gridContextMenuItems<R>(
                 label: gridTexts.insertColumn,
                 icon: "plus",
                 startGroup: custom.length > 0,
-                invisible: !structure.canAddColumns || isChromeColumn(e.column),
+                hidden: !structure.canAddColumns || isChromeColumn(e.column),
                 // By key, not by the header's display index: `addColumns` indexes the host's
                 // own column list, which the checkbox column is not in.
                 onClick: () => {
@@ -104,16 +104,16 @@ export function gridContextMenuItems<R>(
                 label: gridTexts.deleteColumn,
                 icon: "delete",
             danger: true,
-                invisible: !structure.canDeleteColumns || isChromeColumn(e.column),
+                hidden: !structure.canDeleteColumns || isChromeColumn(e.column),
                 onClick: () => structure.deleteColumns([columnKey]),
             },
         );
         setIcons(items.slice(custom.length), options.menuIcons);
-        return items.filter((i) => !i.invisible);
+        return items.filter((i) => !i.hidden);
     }
 
     if (e.target !== "cell" || rows === 0) {
-        return items.filter((i) => !i.invisible);
+        return items.filter((i) => !i.hidden);
     }
 
     items.push(
@@ -123,14 +123,14 @@ export function gridContextMenuItems<R>(
             icon: "copy",
             hotKey: "Ctrl+C",
             startGroup: custom.length > 0,
-            invisible: !copyPaste.enabled,
+            hidden: !copyPaste.enabled,
             onClick: () => void copyPaste.copySelection(),
         },
         {
             id: "pk-grid-copy-as",
             label: gridTexts.copyAs,
             icon: "copy",
-            invisible: !copyPaste.enabled,
+            hidden: !copyPaste.enabled,
             items: [
                 {
                     id: "pk-grid-copy-as-headers",
@@ -157,7 +157,7 @@ export function gridContextMenuItems<R>(
             hotKey: "Ctrl+V",
             // The clipboard read needs a permission the async API only grants from a user
             // gesture, and a menu click is one — see `CopyPasteModel.paste`.
-            invisible: !copyPaste.enabled || !options.editable,
+            hidden: !copyPaste.enabled || !options.editable,
             onClick: () => void copyPaste.paste(),
         },
         {
@@ -166,7 +166,7 @@ export function gridContextMenuItems<R>(
             icon: "plus",
             hotKey: "Ctrl+Insert",
             startGroup: true,
-            invisible: !structure.canAddRows,
+            hidden: !structure.canAddRows,
             onClick: () => structure.insertRowsAtSelection(),
         },
         {
@@ -174,7 +174,7 @@ export function gridContextMenuItems<R>(
             label: gridTexts.addRows(rows, noun),
             icon: "plus",
             hotKey: rows === 1 ? gridTexts.onLastRow : undefined,
-            invisible: !structure.canAddRows,
+            hidden: !structure.canAddRows,
             onClick: () => structure.addBlankRows(rows),
         },
         {
@@ -183,7 +183,7 @@ export function gridContextMenuItems<R>(
             icon: "delete",
             danger: true,
             hotKey: "Ctrl+Delete",
-            invisible: !structure.canDeleteRows,
+            hidden: !structure.canDeleteRows,
             onClick: () => structure.deleteSelectedRows(),
         },
         {
@@ -192,14 +192,14 @@ export function gridContextMenuItems<R>(
             icon: "plus",
             hotKey: "Ctrl+Shift+Insert",
             startGroup: true,
-            invisible: !structure.canAddColumns,
+            hidden: !structure.canAddColumns,
             onClick: () => structure.insertColumnsAtSelection(),
         },
         {
             id: "pk-grid-add-columns",
             label: gridTexts.addColumns(columns),
             icon: "plus",
-            invisible: !structure.canAddColumns,
+            hidden: !structure.canAddColumns,
             onClick: () => structure.addBlankColumns(columns),
         },
         {
@@ -208,7 +208,7 @@ export function gridContextMenuItems<R>(
             icon: "delete",
             danger: true,
             hotKey: "Ctrl+Shift+Delete",
-            invisible: !structure.canDeleteColumns,
+            hidden: !structure.canDeleteColumns,
             onClick: () => structure.deleteSelectedColumns(),
         },
     );
@@ -216,8 +216,8 @@ export function gridContextMenuItems<R>(
     setIcons(items.slice(custom.length), options.menuIcons);
 
     // Filtered here rather than left to the menu, because these are also what a host's own menu
-    // receives — and a host should not have to know what `invisible` means to draw them.
-    return items.filter((i) => !i.invisible);
+    // receives — and a host should not have to know what `hidden` means to draw them.
+    return items.filter((i) => !i.hidden);
 }
 
 /**
@@ -290,7 +290,7 @@ export function showGridContextMenu<R>(
 
     if (!items.length) return false;
 
-    // One at a time, and closed on `destroy()`: the menu isn't in the grid. Not by its type, so that the models don't
+    // One at a time, and closed on `dispose()`: the menu isn't in the grid. Not by its type, so that the models don't
     // know the views.
     model.flags.contextMenu?.close();
     // After the menu the keyboard is in the grid.

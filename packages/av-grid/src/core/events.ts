@@ -40,7 +40,7 @@ export class Subscription<D = void> {
         };
     };
 
-    /** Drop every listener. Called from `grid.destroy()`. */
+    /** Drop every listener. Called from `grid.dispose()`. */
     clear = (): void => {
         this.listeners = [];
     };

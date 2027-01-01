@@ -5,7 +5,7 @@ import type { AVGridOptions } from "./options.js";
 import { AVGridError } from "./errors.js";
 
 /**
- * `create()` and `setOptions()` read one table, so what one of them does with an option the other
+ * `create()` and `update()` read one table, so what one of them does with an option the other
  * does too. These check that from outside: the same refusals with the same words, the same
  * defaults, and a refused call that leaves the grid as it was.
  *
@@ -32,7 +32,7 @@ function create(options: Partial<AVGridOptions<any>> = {}): AVGrid<any> {
 }
 
 afterEach(() => {
-    while (grids.length) grids.pop()?.destroy();
+    while (grids.length) grids.pop()?.dispose();
     document.body.textContent = "";
     vi.restoreAllMocks();
 });
@@ -50,7 +50,7 @@ function refusal(call: () => unknown): AVGridError {
 
 const tree = { key: "name", depth: () => 0, hasChildren: () => false, expanded: () => false };
 
-describe("the same check at create() and at setOptions()", () => {
+describe("the same check at create() and at update()", () => {
     it.each<[keyof AVGridOptions, unknown]>([
         ["rows", undefined],
         ["rows", null],
@@ -82,7 +82,7 @@ describe("the same check at create() and at setOptions()", () => {
     ])("%s: %o", (option, value) => {
         const atCreate = refusal(() => create({ [option]: value }));
         const grid = create();
-        const live = refusal(() => grid.setOptions({ [option]: value }));
+        const live = refusal(() => grid.update({ [option]: value }));
 
         expect(live.message).toBe(atCreate.message);
         expect(live.message).toContain(option);
@@ -92,7 +92,7 @@ describe("the same check at create() and at setOptions()", () => {
     it("accepts what create() accepts, also a null that means nothing", () => {
         const grid = create();
         expect(() =>
-            grid.setOptions({ sort: null, focus: null, extraElement: null, filters: undefined }),
+            grid.update({ sort: null, focus: null, extraElement: null, filters: undefined }),
         ).not.toThrow();
     });
 });
@@ -110,7 +110,7 @@ describe("a refused call changes nothing", () => {
         const reported = vi.fn();
 
         refusal(() =>
-            grid.setOptions({
+            grid.update({
                 rows: [{ id: 9, city: "Paris" }],
                 columns: [{ key: "id" }, { key: "city" }],
                 searchString: "Paris",
@@ -134,7 +134,7 @@ describe("a refused call changes nothing", () => {
 describe("everything in one call is checked against what comes with it", () => {
     it("a sort, a filter and a tree on a column that is new, in rows that are new", () => {
         const grid = create({ columns: [{ key: "id" }, { key: "name" }] });
-        grid.setOptions({
+        grid.update({
             focus: { rowKey: "Rome", columnKey: "city", isDragging: false },
             selected: ["Oslo"],
             sort: { key: "city", direction: "desc" },
@@ -153,27 +153,27 @@ describe("everything in one call is checked against what comes with it", () => {
     it("reports to the callbacks that came with the change", () => {
         const [old, own] = [vi.fn(), vi.fn()];
         const grid = create({ onVisibleRowsChange: old });
-        grid.setOptions({ rows: rows(2), onVisibleRowsChange: own });
+        grid.update({ rows: rows(2), onVisibleRowsChange: own });
         expect(old).not.toHaveBeenCalled();
         expect(own).toHaveBeenCalledTimes(1);
     });
 
     it("infers the row key from the rows that came with it", () => {
         const grid = create({ getRowKey: (r) => `mine-${r.id}` });
-        grid.setOptions({ getRowKey: undefined, rows: [{ uuid: "a" }, { uuid: "b" }] });
+        grid.update({ getRowKey: undefined, rows: [{ uuid: "a" }, { uuid: "b" }] });
         expect(grid.model.cellContext(1, 0)!.rowKey).toBe("b");
     });
 
-    it("stops when a callback destroys the grid", () => {
+    it("stops when a callback disposes the grid", () => {
         const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
         const grid = create();
-        grid.setOptions({
+        grid.update({
             rows: rows(2),
-            onVisibleRowsChange: () => grid.destroy(),
+            onVisibleRowsChange: () => grid.dispose(),
             searchString: "Row 1",
             rowHeight: 30,
         });
-        expect(grid.isDestroyed()).toBe(true);
+        expect(grid.isDisposed).toBe(true);
         expect(warn).not.toHaveBeenCalled();
     });
 });
@@ -181,38 +181,38 @@ describe("everything in one call is checked against what comes with it", () => {
 describe("options that were for create() alone", () => {
     it("name", () => {
         const grid = create({ name: "one" });
-        grid.setOptions({ name: "two" });
-        expect(grid.element.getAttribute("data-name")).toBe("two");
+        grid.update({ name: "two" });
+        expect(grid.root.getAttribute("data-name")).toBe("two");
         expect(grid.getState().name).toBe("two");
-        grid.setOptions({ name: undefined });
-        expect(grid.element.hasAttribute("data-name")).toBe(false);
+        grid.update({ name: undefined });
+        expect(grid.root.hasAttribute("data-name")).toBe(false);
     });
 
     it("columns: undefined infers them again, from the rows of the call", () => {
         const grid = create({ columns: [{ key: "id" }] });
-        grid.setOptions({ columns: undefined });
+        grid.update({ columns: undefined });
         expect(grid.getColumns().map((c) => c.key)).toEqual(["id", "name"]);
 
-        grid.setOptions({ columns: undefined, rows: [{ city: "Rome" }] });
+        grid.update({ columns: undefined, rows: [{ city: "Rome" }] });
         expect(grid.getColumns().map((c) => c.key)).toEqual(["city"]);
     });
 
     it("growToHeight and growToWidth, on and off", () => {
         for (const filterBar of [false, true]) {
             const grid = create({ filterBar });
-            const outer = grid.element.parentElement!;
-            const initial = grid.element.style.height;
+            const outer = grid.root.parentElement!;
+            const initial = grid.root.style.height;
             expect(initial).toBe(filterBar ? "auto" : "400px");
 
-            grid.setOptions({ growToHeight: "200px", growToWidth: "300px" });
-            expect(grid.element.style.maxHeight).toBe("200px");
-            expect(grid.element.style.height).toBe("unset");
+            grid.update({ growToHeight: "200px", growToWidth: "300px" });
+            expect(grid.root.style.maxHeight).toBe("200px");
+            expect(grid.root.style.height).toBe("unset");
             expect(grid.render.container.style.maxWidth).toBe("300px");
             if (filterBar) expect(outer.style.height).toBe("");
 
-            grid.setOptions({ growToHeight: undefined, growToWidth: undefined });
-            expect(grid.element.style.maxHeight).toBe("unset");
-            expect(grid.element.style.height).toBe(initial);
+            grid.update({ growToHeight: undefined, growToWidth: undefined });
+            expect(grid.root.style.maxHeight).toBe("unset");
+            expect(grid.root.style.height).toBe(initial);
             expect(grid.render.container.style.maxWidth).toBe("unset");
             if (filterBar) expect(outer.style.height).toBe("400px");
         }
@@ -220,10 +220,10 @@ describe("options that were for create() alone", () => {
 
     it("a host that is shown later does not end growToHeight", async () => {
         const grid = create(); // measures 0, so the grid will look again in a frame
-        grid.setOptions({ growToHeight: "200px" });
-        Object.defineProperty(grid.element.parentElement!, "clientHeight", { value: 500 });
+        grid.update({ growToHeight: "200px" });
+        Object.defineProperty(grid.root.parentElement!, "clientHeight", { value: 500 });
         await new Promise((resolve) => requestAnimationFrame(resolve));
-        expect(grid.element.style.height).toBe("unset");
+        expect(grid.root.style.height).toBe("unset");
     });
 
     it("persistFilters: the next filter is stored under the new name", () => {
@@ -233,14 +233,14 @@ describe("options that were for create() alone", () => {
             setItem: (key: string, value: string) => void stored.set(key, value),
         };
         const grid = create();
-        grid.setOptions({ persistFilters: { name: "late", storage } as any });
+        grid.update({ persistFilters: { name: "late", storage } as any });
         grid.applyFilter({ columnKey: "name", value: ["Row 1"] } as any);
         expect([...stored.keys()]).toEqual(["Filters-late"]);
     });
 
     it("initialScroll stays for create() alone", () => {
         const grid = create();
-        grid.setOptions({ initialScroll: { top: 100, left: 0 } });
+        grid.update({ initialScroll: { top: 100, left: 0 } });
         expect(grid.model.options.initialScroll).toBeUndefined();
     });
 });
@@ -253,7 +253,7 @@ describe("an option that did not change", () => {
             sort: { key: "name", direction: "asc" },
         });
         grid.setCellValue(0, 1, "Z");
-        grid.setOptions({ externalFilter: undefined, externalSort: false, rowHeight: 30 });
+        grid.update({ externalFilter: undefined, externalSort: false, rowHeight: 30 });
         expect(grid.getVisibleRows()[0].name).toBe("Z");
     });
 });
@@ -263,9 +263,9 @@ describe("an option changed in place and passed again", () => {
         const footerRows = [{ id: 0, name: "Total" }];
         const grid = create({ footerRows });
         footerRows.push({ id: 0, name: "Average" });
-        grid.setOptions({ footerRows });
+        grid.update({ footerRows });
         expect(grid.render.model.getOptions().stickyBottom).toBe(2);
-        expect(grid.element.getAttribute("aria-rowcount")).toBe("7");
+        expect(grid.root.getAttribute("aria-rowcount")).toBe("7");
     });
 });
 
@@ -274,11 +274,11 @@ describe("multiSort switched on a live grid", () => {
         const order = (g: AVGrid<any>) => g.getVisibleRows().map((r) => r.id);
         const grid = create({ sort: { key: "id", direction: "desc" } });
 
-        grid.setOptions({ multiSort: true });
+        grid.update({ multiSort: true });
         grid.setRows(rows(3));
         expect(order(grid)).toEqual([3, 2, 1]);
 
-        grid.setOptions({ multiSort: false });
+        grid.update({ multiSort: false });
         grid.setRows(rows(4));
         expect(order(grid)).toEqual([4, 3, 2, 1]);
     });

@@ -126,7 +126,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-    for (const g of grids) g.destroy();
+    for (const g of grids) g.dispose();
     document.body.innerHTML = "";
 });
 
@@ -269,13 +269,13 @@ describe("re-admission of a retained cell", () => {
     });
 });
 
-describe("setOptions", () => {
+describe("update", () => {
     it("keeps rowHeight and renderCell identity, so a policy change is not a geometry change", () => {
         const { grid } = track(createGrid());
         const rowHeight = grid.model.getOptions().rowHeight;
         const renderCell = grid.model.getOptions().renderCell;
 
-        grid.setOptions({ maxRowHeight: 400, minRowHeight: 12 });
+        grid.update({ maxRowHeight: 400, minRowHeight: 12 });
 
         expect(grid.model.getOptions().rowHeight).toBe(rowHeight);
         expect(grid.model.getOptions().renderCell).toBe(renderCell);
@@ -286,7 +286,7 @@ describe("setOptions", () => {
         const renderCell = grid.model.getOptions().renderCell;
         let calls = 0;
 
-        grid.setOptions({
+        grid.update({
             renderCell: (p) => {
                 calls++;
                 const cell = p.previous ?? document.createElement("div");
@@ -305,29 +305,29 @@ describe("setOptions", () => {
 
     it("still lets a shell layout field through to the engine", () => {
         const { grid } = track(createGrid());
-        grid.setOptions({ growToHeight: "150px" });
+        grid.update({ growToHeight: "150px" });
         expect(grid.root.style.maxHeight).toBe("150px");
     });
 });
 
 describe("disposal", () => {
-    it("destroys the engine, disposes the policy and cancels pending frames", () => {
+    it("disposes the engine and the policy and cancels pending frames", () => {
         const cancel = vi.spyOn(globalThis, "cancelAnimationFrame");
         const { grid, host } = createGrid();
-        grid.destroy();
+        grid.dispose();
 
         expect(grid.heights.disposed).toBe(true);
         expect(host.querySelector('[data-type="render-grid"]')).toBeNull();
         expect(cancel).toHaveBeenCalled();
-        // Idempotent, like every other destroy in the library.
-        expect(() => grid.destroy()).not.toThrow();
+        // Idempotent, like every other dispose in the library.
+        expect(() => grid.dispose()).not.toThrow();
         cancel.mockRestore();
     });
 
     it("commits nothing after disposal", async () => {
         const { grid, setRowContentHeight } = createGrid();
         setRowContentHeight(0, 300);
-        grid.destroy();
+        grid.dispose();
         await settle();
         expect(grid.heights.heightOf(0)).toBeUndefined();
     });
@@ -466,9 +466,9 @@ describe("invalidate", () => {
         expect(grid.heights.rowHeight(5)).not.toBe(20);
     });
 
-    it("does nothing after destroy", () => {
+    it("does nothing after dispose", () => {
         const { grid } = createGrid();
-        grid.destroy();
+        grid.dispose();
         expect(() => grid.invalidate()).not.toThrow();
     });
 });
@@ -634,17 +634,17 @@ describe("followTail", () => {
     it("can be switched off and on", async () => {
         const { grid, el, max, append } = await tail(100);
         const at = el.scrollTop;
-        grid.setOptions({ followTail: false });
+        grid.update({ followTail: false });
         append(5);
         await settle();
         expect(el.scrollTop).toBe(at);
-        grid.setOptions({ followTail: true });
+        grid.update({ followTail: true });
         await settle();
         expect(el.scrollTop).toBe(max());
         // Another option does not bring a user back who has left.
         el.scrollTop = 40;
         el.dispatchEvent(new Event("scroll"));
-        grid.setOptions({ maxRowHeight: 500 });
+        grid.update({ maxRowHeight: 500 });
         append(5);
         await settle();
         expect(el.scrollTop).toBe(40);

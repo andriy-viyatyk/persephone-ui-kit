@@ -206,7 +206,7 @@ $("[data-action=add]").onclick = async () => {
     list.update({ items: stations, value: name });
     show(name);
 };
-$("input").oninput = (event) => grid.setOptions({ searchString: event.target.value });
+$("input").oninput = (event) => grid.update({ searchString: event.target.value });
 
 list.update({ value: "Harbour" });
 show("Harbour");

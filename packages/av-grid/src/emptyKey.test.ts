@@ -17,7 +17,7 @@ const create = () => {
     const rows: Record<string, number>[] = [{ "": 1, a: 10 }, { "": 2, a: 20 }];
     return AVGrid.create(document.body, { rows, editable: true, getRowKey: (row) => String(row.a) });
 };
-const header = (grid: AVGrid<any>, key: string) => grid.element.querySelector<HTMLElement>(`[data-type="header-cell"][data-column-key="${key}"]`)!;
+const header = (grid: AVGrid<any>, key: string) => grid.root.querySelector<HTMLElement>(`[data-type="header-cell"][data-column-key="${key}"]`)!;
 const order = (grid: AVGrid<any>) => grid.getColumnState().map(({ key }) => key);
 
 it("a column with an empty key is shown, edited, sorted and filtered", async () => {
@@ -32,7 +32,7 @@ it("a column with an empty key is shown, edited, sorted and filtered", async () 
     grid.setFilters([]);
     grid.addColumns([{ key: "b" }]);
     expect(() => grid.addColumns([{ key: "" }])).toThrow(/no other column has/);
-    grid.destroy();
+    grid.dispose();
 });
 
 it("its header can be dragged, and others to it", () => {
@@ -52,5 +52,5 @@ it("its header can be dragged, and others to it", () => {
     expect(order(grid)).toEqual(["a", ""]);
     drag("a", "");
     expect(order(grid)).toEqual(["", "a"]);
-    grid.destroy();
+    grid.dispose();
 });

@@ -115,9 +115,9 @@ export function showFilterPopover<R>(
                     model.update({ rows: [0] });
                 }
                 try {
-                    content.destroy();
+                    content.dispose();
                 } catch (error) {
-                    console.warn(`av-grid: the filter body of column "${columnKey}" threw in destroy:`, error);
+                    console.warn(`av-grid: the filter body of column "${columnKey}" threw in dispose:`, error);
                 }
                 popover.dispose();
                 resolve(applied);

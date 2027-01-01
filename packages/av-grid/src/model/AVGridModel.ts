@@ -90,7 +90,7 @@ export class AVGridModels<R> {
 export class AVGridModel<R = any> extends Model<AVGridState<R>> {
     options: ResolvedOptions<R>;
     renderModel: RenderGridModel | null = null;
-    /** Set by `destroy()`. What outlives it — a clipboard answer, a late callback — asks this. */
+    /** Set by `dispose()`. What outlives it — a clipboard answer, a late callback — asks this. */
     disposed = false;
 
     readonly data: AVGridData<R>;
@@ -108,7 +108,7 @@ export class AVGridModel<R = any> extends Model<AVGridState<R>> {
         /**
          * The open filter popover, if there is one. Structural rather than typed as `Popover`
          * so the model layer keeps not importing the view layer — what the model needs is to
-         * light the right funnel and to be able to close it on `destroy()`.
+         * light the right funnel and to be able to close it on `dispose()`.
          */
         filterPopover?: { columnKey: string; close: () => void };
         /** The open list of the columns button. */
@@ -248,7 +248,7 @@ export class AVGridModel<R = any> extends Model<AVGridState<R>> {
      * Recompute the words cells highlight, from the two options that decide them.
      *
      * Called from `RowsModel.updateRows` — every path that changes the search string runs it —
-     * and from `setOptions` when `highlightSearch` or `highlightString` is set on its own, which
+     * and from `update` when `highlightSearch` or `highlightString` is set on its own, which
      * changes what is painted without changing which rows survive.
      *
      * Two sources, and the marked set is their union: `searchString`, which also filtered the

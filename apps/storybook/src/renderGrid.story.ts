@@ -22,7 +22,7 @@ export const renderGridStories: Story[] = [
             { name: "stickyTop, stickyBottom, stickyLeft, stickyRight", description: "So many rows or columns stay in view." },
             { name: "model.update({ all: true })", description: "Draws again, after the data have changed. { rows: [3, 4] } draws only these." },
             { name: "model.scrollToRow(row)", description: "Brings a row into view." },
-            { name: "destroy()", description: "Ends it." },
+            { name: "dispose()", description: "Ends it." },
             { name: "Everything else", description: "In packages/render-grid/docs/api.md." },
         ],
         examples: [

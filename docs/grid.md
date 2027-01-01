@@ -32,7 +32,7 @@ When the content gets shorter, the browser moves the strip itself; `pulledBack()
 | Where | |
 |---|---|
 | `AVGrid.ts` | The class for the page: only wiring |
-| `optionTable.ts` | One entry for each option: how it is checked, and what happens when it changes. `create()` and `setOptions()` both read it. A new option without an entry doesn't compile |
+| `optionTable.ts` | One entry for each option: how it is checked, and what happens when it changes. `create()` and `update()` both read it. A new option without an entry doesn't compile |
 | `validate.ts` | Checks, with messages that say what to write, and what is found in the rows: columns, widths, key |
 | `model/` | The state. `AVGridModel` holds the parts; no DOM, except the clipboard |
 | `view/` | What is drawn. `DataCell.ts` runs for each cell of each repaint: no allocation without need |

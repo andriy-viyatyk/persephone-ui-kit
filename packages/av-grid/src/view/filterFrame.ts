@@ -4,7 +4,7 @@ import { gridTexts } from "../texts.js";
 export interface FilterContent {
     readonly element: HTMLElement;
     focus(): void;
-    destroy(): void;
+    dispose(): void;
 }
 
 /** Around every filter: its content, and below it "Clear" and "Apply". */

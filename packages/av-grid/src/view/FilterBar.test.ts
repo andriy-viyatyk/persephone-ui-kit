@@ -84,7 +84,7 @@ const popover = (): HTMLElement | null =>
     document.body.querySelector(".pk-grid-filter-popover");
 
 afterEach(() => {
-    grids.splice(0).forEach((g) => g.destroy());
+    grids.splice(0).forEach((g) => g.dispose());
     document.body.innerHTML = "";
     vi.restoreAllMocks();
 });
@@ -97,15 +97,15 @@ describe("mounting", () => {
 
     it("mounts above the grid with filterBar: true", () => {
         const grid = create({ rows, filterBar: true });
-        const wrap = grid.element.parentElement!;
+        const wrap = grid.root.parentElement!;
         expect(wrap.className).toBe("pk-grid-wrap");
-        expect(wrap.firstElementChild).toBe(grid.getFilterBar()!.element);
-        expect(wrap.children[1]).toBe(grid.element);
+        expect(wrap.firstElementChild).toBe(grid.getFilterBar()!.root);
+        expect(wrap.children[1]).toBe(grid.root);
     });
 
     it("takes no space until something is filtered", () => {
         const grid = create({ rows, filterBar: true });
-        const el = grid.getFilterBar()!.element;
+        const el = grid.getFilterBar()!.root;
         expect(el.hidden).toBe(true);
 
         grid.applyFilter({ columnKey: "status", value: ["open"] });
@@ -121,7 +121,7 @@ describe("mounting", () => {
             filterBar: true,
             filters: [{ columnKey: "status", value: ["open"] }],
         });
-        expect(chipTexts(grid.getFilterBar()!.element)).toEqual(["Status: open"]);
+        expect(chipTexts(grid.getFilterBar()!.root)).toEqual(["Status: open"]);
     });
 
     it("mounts anywhere through createFilterBar", () => {
@@ -132,10 +132,10 @@ describe("mounting", () => {
         const standalone = AVGrid.createFilterBar(host, { grid, name: "toolbar" });
         grid.applyFilter({ columnKey: "team", value: ["data"] });
 
-        expect(host.firstElementChild).toBe(standalone.element);
-        expect(standalone.element.getAttribute("data-name")).toBe("toolbar");
-        expect(chipTexts(standalone.element)).toEqual(["Team: data"]);
-        standalone.destroy();
+        expect(host.firstElementChild).toBe(standalone.root);
+        expect(standalone.root.getAttribute("data-name")).toBe("toolbar");
+        expect(chipTexts(standalone.root)).toEqual(["Team: data"]);
+        standalone.dispose();
     });
 
     it("refuses a bar with no grid", () => {
@@ -150,8 +150,8 @@ describe("mounting", () => {
         a.applyFilter({ columnKey: "status", value: ["open"] });
         b.applyFilter({ columnKey: "team", value: ["data"] });
 
-        expect(chipTexts(a.getFilterBar()!.element)).toEqual(["Status: open"]);
-        expect(chipTexts(b.getFilterBar()!.element)).toEqual(["Team: data"]);
+        expect(chipTexts(a.getFilterBar()!.root)).toEqual(["Status: open"]);
+        expect(chipTexts(b.getFilterBar()!.root)).toEqual(["Team: data"]);
     });
 
     it("lets one grid have two bars, both live", () => {
@@ -161,37 +161,37 @@ describe("mounting", () => {
         const second = AVGrid.createFilterBar(host, { grid });
 
         grid.applyFilter({ columnKey: "status", value: ["open"] });
-        expect(chipTexts(grid.getFilterBar()!.element)).toEqual(["Status: open"]);
-        expect(chipTexts(second.element)).toEqual(["Status: open"]);
+        expect(chipTexts(grid.getFilterBar()!.root)).toEqual(["Status: open"]);
+        expect(chipTexts(second.root)).toEqual(["Status: open"]);
 
         // And either of them can edit: removing from the second updates the first.
-        click(second.element.querySelector('[data-action="remove"]')!);
-        expect(chipTexts(grid.getFilterBar()!.element)).toEqual([]);
-        second.destroy();
+        click(second.root.querySelector('[data-action="remove"]')!);
+        expect(chipTexts(grid.getFilterBar()!.root)).toEqual([]);
+        second.dispose();
     });
 
     it("goes away with the grid", () => {
         const grid = create({ rows, filterBar: true });
-        const el = grid.getFilterBar()!.element;
+        const el = grid.getFilterBar()!.root;
         grids.splice(grids.indexOf(grid), 1);
-        grid.destroy();
+        grid.dispose();
         expect(el.isConnected).toBe(false);
         expect(document.body.querySelector(".pk-grid-wrap")).toBeNull();
     });
 
     it("can be turned off later, and back on", () => {
         const grid = create({ rows, filterBar: true });
-        grid.setOptions({ filterBar: false });
+        grid.update({ filterBar: false });
         expect(bars()).toHaveLength(0);
 
-        grid.setOptions({ filterBar: true });
+        grid.update({ filterBar: true });
         expect(bars()).toHaveLength(1);
     });
 
     it("says where to get a bar for a grid created without one", () => {
         const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
         const grid = create({ rows });
-        grid.setOptions({ filterBar: true });
+        grid.update({ filterBar: true });
 
         expect(bars()).toHaveLength(0);
         expect(warn.mock.calls[0][0]).toMatch(/createFilterBar/);
@@ -206,13 +206,13 @@ describe("a bar of your own", () => {
         const detached = AVGrid.createFilterBar(host, { grid, clearButton: false });
         grid.applyFilter({ columnKey: "status", value: ["open"] });
 
-        expect(chipTexts(detached.element)).toEqual(["Status: open"]);
-        expect(detached.element.querySelector("[data-action=clear-all]")).toBeNull();
+        expect(chipTexts(detached.root)).toEqual(["Status: open"]);
+        expect(detached.root.querySelector("[data-action=clear-all]")).toBeNull();
         // The built-in bar still has one by default.
         const withButton = AVGrid.createFilterBar(host, { grid });
-        expect(withButton.element.querySelector("[data-action=clear-all]")).not.toBeNull();
-        detached.destroy();
-        withButton.destroy();
+        expect(withButton.root.querySelector("[data-action=clear-all]")).not.toBeNull();
+        detached.dispose();
+        withButton.dispose();
     });
 
     it("describeFilter hands out the strings the built-in chip shows", () => {
@@ -448,16 +448,16 @@ describe("editing from a chip", () => {
         expect(chipTexts()).toEqual([]);
     });
 
-    it("closes its popover when the bar is destroyed under it", async () => {
+    it("closes its popover when the bar is disposed under it", async () => {
         const grid = create({ rows });
         const host = document.createElement("div");
         document.body.append(host);
         const standalone = AVGrid.createFilterBar(host, { grid });
         grid.applyFilter({ columnKey: "status", value: ["open"] });
 
-        withLayout(() => click(chipBody("status", standalone.element)));
+        withLayout(() => click(chipBody("status", standalone.root)));
         await settle();
-        standalone.destroy();
+        standalone.dispose();
         await settle();
 
         expect(popover()).toBeNull();
@@ -469,17 +469,17 @@ describe("pinned chips", () => {
     it("keeps configured chips first while inactive and hides remove-all with no filters", () => {
         const grid = create({ rows, columns: [{ key: "status", name: "Status" }, { key: "team", name: "Team" }] });
         const bar = AVGrid.createFilterBar(document.createElement("div"), { grid, pinned: ["team", "status"] });
-        const chips = Array.from(bar.element.querySelectorAll<HTMLElement>(".pk-grid-filter-chip"));
+        const chips = Array.from(bar.root.querySelectorAll<HTMLElement>(".pk-grid-filter-chip"));
         expect(chips.map((chip) => chip.dataset.columnKey)).toEqual(["team", "status"]);
         expect(chips[0].hasAttribute("data-set")).toBe(false);
         expect(chips[0].querySelector(".pk-tag-remove")).toBeNull();
-        expect(bar.element.querySelector<HTMLElement>("[data-action=clear-all]")?.hidden).toBe(true);
+        expect(bar.root.querySelector<HTMLElement>("[data-action=clear-all]")?.hidden).toBe(true);
         grid.setFilters([{ columnKey: "status", value: ["open"] }]);
-        expect(bar.element.querySelector(".pk-grid-filter-chip[data-column-key='status']")?.hasAttribute("data-set")).toBe(true);
+        expect(bar.root.querySelector(".pk-grid-filter-chip[data-column-key='status']")?.hasAttribute("data-set")).toBe(true);
         grid.clearFilters();
-        expect(bar.element.querySelectorAll(".pk-grid-filter-chip")).toHaveLength(2);
-        expect(bar.element.querySelector(".pk-grid-filter-chip[data-column-key='status']")?.hasAttribute("data-set")).toBe(false);
-        bar.destroy();
+        expect(bar.root.querySelectorAll(".pk-grid-filter-chip")).toHaveLength(2);
+        expect(bar.root.querySelector(".pk-grid-filter-chip[data-column-key='status']")?.hasAttribute("data-set")).toBe(false);
+        bar.dispose();
     });
 });
 
@@ -529,7 +529,7 @@ describe("the bar from the keyboard", () => {
         click(chip("status", "remove"));
         expect(document.activeElement).toBe(chip("team", "remove"));
         click(chip("team", "remove"));
-        expect(document.activeElement).toBe(grid.element);
+        expect(document.activeElement).toBe(grid.root);
     });
 
     it("goes to the grid when all are removed", () => {
@@ -537,7 +537,7 @@ describe("the bar from the keyboard", () => {
         const clear = bar().querySelector<HTMLElement>('[data-action="clear-all"]')!;
         clear.focus();
         click(clear);
-        expect(document.activeElement).toBe(grid.element);
+        expect(document.activeElement).toBe(grid.root);
     });
 
     it("keeps the focus on a chip when another filter changes", () => {
@@ -591,7 +591,7 @@ describe("the chip of a column that is not in the grid", () => {
         const texts = ["Status: open", "Team: contains \"dat\"", "Id: Q1"];
         expect(chipTexts()).toEqual(texts);
         grid.setFilters(grid.getFilters());
-        grid.setOptions({ filters: grid.getFilters() });
+        grid.update({ filters: grid.getFilters() });
         expect(chipTexts()).toEqual(texts);
         // Its definition went with the column, so nobody can say `Q1` any more when it is drawn again.
         grid.applyFilter({ columnKey: "name", value: ["Ada"] });

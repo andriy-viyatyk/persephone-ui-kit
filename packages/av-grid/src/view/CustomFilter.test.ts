@@ -62,7 +62,7 @@ interface RangeValue {
 /** Calls recorded by the definition below, so a test can assert on what the grid did to it. */
 const calls = {
     create: 0,
-    destroy: 0,
+    dispose: 0,
     focus: 0,
     match: 0,
     contexts: [] as any[],
@@ -103,8 +103,8 @@ function makeRangeFilter(
                     calls.focus++;
                     from.focus();
                 },
-                destroy: () => {
-                    calls.destroy++;
+                dispose: () => {
+                    calls.dispose++;
                 },
             };
         },
@@ -208,14 +208,14 @@ const names = (grid: AVGrid<Row>): string[] =>
 
 beforeEach(() => {
     calls.create = 0;
-    calls.destroy = 0;
+    calls.dispose = 0;
     calls.focus = 0;
     calls.match = 0;
     calls.contexts = [];
 });
 
 afterEach(() => {
-    grids.splice(0).forEach((g) => g.destroy());
+    grids.splice(0).forEach((g) => g.dispose());
     document.body.innerHTML = "";
     vi.restoreAllMocks();
 });
@@ -375,7 +375,7 @@ describe("applying", () => {
         expect(input("from").value).toBe("2024-02-01");
     });
 
-    it("destroys the body on every way out", async () => {
+    it("disposes the body on every way out", async () => {
         const grid = rangeGrid();
 
         // `await` after each ending, not for the DOM: teardown hangs off the popover's promise,
@@ -384,20 +384,20 @@ describe("applying", () => {
         await settle();
         applyRange("2024-02-01", "2024-03-31");
         await settle();
-        expect(calls.destroy).toBe(1);
+        expect(calls.dispose).toBe(1);
 
         void open(grid, "created");
         await settle();
         click(button("clear"));
         await settle();
-        expect(calls.destroy).toBe(2);
+        expect(calls.dispose).toBe(2);
 
         void open(grid, "created");
         await settle();
         // Dismissed by a pointerdown outside it, which is neither of the buttons.
         document.body.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true }));
         await settle();
-        expect(calls.destroy).toBe(3);
+        expect(calls.dispose).toBe(3);
         expect(body()).toBeNull();
     });
 });
@@ -658,7 +658,7 @@ describe("the funnel", () => {
     it("appears on a custom-filtered column", () => {
         const grid = rangeGrid();
         const cell = Array.from(
-            grid.element.querySelectorAll<HTMLElement>('[data-type="header-cell"]'),
+            grid.root.querySelectorAll<HTMLElement>('[data-type="header-cell"]'),
         ).find((c) => c.getAttribute("data-column-key") === "created");
 
         const funnel = cell?.querySelector<HTMLElement>('[data-type="filter-button"]');
@@ -676,7 +676,7 @@ describe("the funnel", () => {
             ],
         });
         const cell = Array.from(
-            grid.element.querySelectorAll<HTMLElement>('[data-type="header-cell"]'),
+            grid.root.querySelectorAll<HTMLElement>('[data-type="header-cell"]'),
         ).find((c) => c.getAttribute("data-column-key") === "created");
 
         // The element is pooled, so it is hidden rather than removed — the same thing the

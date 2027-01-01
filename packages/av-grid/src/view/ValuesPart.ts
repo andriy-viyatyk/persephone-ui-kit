@@ -91,7 +91,7 @@ export class ValuesPart<R> {
         this.input.focus({ preventScroll: true });
     }
 
-    destroy(): void {
+    dispose(): void {
         this.request++;
         this.list.dispose();
     }

@@ -73,7 +73,7 @@ function grid(count = 20, extra: Partial<AVGridOptions<Row>> = {}): AVGrid<Row> 
 }
 
 function cellAt(g: AVGrid<Row>, row: number, col: number): HTMLElement | null {
-    return g.element.querySelector(
+    return g.root.querySelector(
         `[data-type="data-cell"][data-row="${row}"][data-col="${col}"]`,
     );
 }
@@ -84,7 +84,7 @@ function classesAt(g: AVGrid<Row>, row: number, col: number): string[] {
 }
 
 function key(g: AVGrid<Row>, k: string, init: KeyboardEventInit = {}): void {
-    g.element.dispatchEvent(
+    g.root.dispatchEvent(
         new KeyboardEvent("keydown", { key: k, bubbles: true, ...init }),
     );
 }
@@ -119,7 +119,7 @@ function releasePointer(): void {
 
 /** happy-dom reports every rect as 0×0; give the scroll container a believable one. */
 function stubViewportRect(g: AVGrid<Row>): void {
-    const container = g.element.querySelector(
+    const container = g.root.querySelector(
         '[data-type="render-grid-scroll"]',
     ) as HTMLElement;
     container.getBoundingClientRect = () =>
@@ -166,7 +166,7 @@ function captureDirty(g: AVGrid<Row>, fn: () => void): RerenderInfo[] {
 }
 
 afterEach(() => {
-    while (grids.length) grids.pop()?.destroy();
+    while (grids.length) grids.pop()?.dispose();
     document.body.textContent = "";
 });
 
@@ -267,11 +267,11 @@ describe("the focus option", () => {
         expect(onFocusChange).not.toHaveBeenCalled();
     });
 
-    it("moves the focus through setOptions", async () => {
+    it("moves the focus through update", async () => {
         const onFocusChange = vi.fn();
         const g = grid(20, { onFocusChange });
 
-        g.setOptions({ focus: { rowKey: "5", columnKey: "score", isDragging: false } });
+        g.update({ focus: { rowKey: "5", columnKey: "score", isDragging: false } });
         await paint(g);
 
         expect(g.getFocus()?.rowKey).toBe("5");
@@ -282,7 +282,7 @@ describe("the focus option", () => {
     it("clears the focus when the option is set to undefined", () => {
         const g = grid();
         g.focusCell(2, 1);
-        g.setOptions({ focus: undefined });
+        g.update({ focus: undefined });
         expect(g.getFocus()).toBeUndefined();
     });
 
@@ -303,7 +303,7 @@ describe("the focus option", () => {
         expect(g.getFocus()?.isDragging).toBe(false);
 
         const stale = { ...structuredClone(g.getFocus())!, isDragging: true };
-        g.setOptions({ focus: stale });
+        g.update({ focus: stale });
 
         expect(g.getFocus()?.isDragging).toBe(false);
     });
@@ -323,7 +323,7 @@ describe("the focus option", () => {
         expect(g.getFocus()?.isDragging).toBe(true);
 
         // What a controlled binding does on the commit after `pointerdown`.
-        g.setOptions({ focus: structuredClone(g.getFocus()) });
+        g.update({ focus: structuredClone(g.getFocus()) });
         expect(g.getFocus()?.isDragging).toBe(true);
 
         window.dispatchEvent(new MouseEvent("pointerup", { bubbles: true }));
@@ -339,8 +339,8 @@ describe("the focus option", () => {
         const echoed = structuredClone(g.getFocus());
         expect(echoed).not.toBe(g.getFocus());
 
-        g.setOptions({ focus: echoed });
-        g.setOptions({ focus: structuredClone(echoed) });
+        g.update({ focus: echoed });
+        g.update({ focus: structuredClone(echoed) });
 
         expect(onFocusChange).toHaveBeenCalledTimes(1);
         expect(g.getFocus()?.rowKey).toBe("3");
@@ -356,7 +356,7 @@ describe("the focus option", () => {
         wider.selection!.rowEnd = 4;
         wider.selection!.rowKeyEnd = "5";
         wider.rowKey = "5";
-        g.setOptions({ focus: wider });
+        g.update({ focus: wider });
 
         expect(onFocusChange).toHaveBeenCalledTimes(1);
         expect(g.getSelection()?.rowRange).toEqual([1, 4]);
@@ -565,7 +565,7 @@ describe("keyboard navigation", () => {
         const g = grid();
         g.focusCell(1, 1);
         const e = new KeyboardEvent("keydown", { key: "F2", bubbles: true, cancelable: true });
-        g.element.dispatchEvent(e);
+        g.root.dispatchEvent(e);
         expect(e.defaultPrevented).toBe(false);
     });
 });
@@ -632,7 +632,7 @@ describe("pointer drag", () => {
     it("focuses the grid root, never a pooled cell", () => {
         const g = grid();
         pointer(cellAt(g, 1, 0)!, "pointerdown");
-        expect(document.activeElement).toBe(g.element);
+        expect(document.activeElement).toBe(g.root);
     });
 });
 
@@ -886,7 +886,7 @@ describe("who scrolls", () => {
         ["a row above it deleted", (g) => g.model.models.structure.deleteRows(["1"])],
         ["a column resized", (g) => g.model.events.onColumnResize.send({ columnKey: "name", width: 200 })],
         ["a column moved", (g) => g.model.events.onColumnsReorder.send({ sourceKey: "name", targetKey: "id" })],
-        ["rows and columns replaced", (g) => g.setOptions({ rows: rows(50), columns: [{ key: "name" }] })],
+        ["rows and columns replaced", (g) => g.update({ rows: rows(50), columns: [{ key: "name" }] })],
     ])("%s: the view stays", (_, change) => {
         const g = grid(100, { editable: true });
         g.focusCell(4, 1);
@@ -905,7 +905,7 @@ describe("who scrolls", () => {
         expect(selection!.colKeyStart).toBe("score");
 
         const onFocusChange = vi.fn();
-        g.setOptions({ onFocusChange });
+        g.update({ onFocusChange });
         expect(scrolled(g, () => g.setRows([...g.getRows()]))).toEqual([]);
         expect(onFocusChange).not.toHaveBeenCalled();
     });
@@ -966,7 +966,7 @@ describe("isDragging does not latch", () => {
 
     it("clears after a boolean checkbox press, which never arms a drag", () => {
         const g = boolGrid();
-        const cell = g.element.querySelector(
+        const cell = g.root.querySelector(
             '[data-type="data-cell"][data-row="0"][data-col="0"]',
         )!;
         const toggle = cell.querySelector('[data-type="bool-toggle"]');
@@ -986,7 +986,7 @@ describe("isDragging does not latch", () => {
         g.startEdit(0, 1);
         expect(g.isEditing()).toBe(true);
 
-        const cell = g.element.querySelector(
+        const cell = g.root.querySelector(
             '[data-type="data-cell"][data-row="0"][data-col="1"]',
         )!;
         pointer(cell, "pointerdown");
@@ -996,7 +996,7 @@ describe("isDragging does not latch", () => {
 
     it("stays true for the press that really does start a drag, until the release", () => {
         const g = boolGrid();
-        const cell = g.element.querySelector(
+        const cell = g.root.querySelector(
             '[data-type="data-cell"][data-row="1"][data-col="1"]',
         )!;
 

@@ -287,7 +287,7 @@ export abstract class ListBase<Item extends ListItem, Props extends ListBaseProp
             renderCell: (cell) => this.drawRow(cell),
             ...this.engineOptions(),
         });
-        this.own(() => this.engine.destroy());
+        this.own(() => this.engine.dispose());
         root.append(message);
         this.box.id = this.id;
         this.box.setAttribute("role", this.roles.box);
@@ -324,7 +324,7 @@ export abstract class ListBase<Item extends ListItem, Props extends ListBaseProp
         if ("label" in changes) this.showName();
         this.filter();
         this.showState();
-        this.engine.setOptions(this.engineOptions());
+        this.engine.update(this.engineOptions());
         this.readRowHeight();
         this.redraw();
         // Typed before the items were there
@@ -371,7 +371,7 @@ export abstract class ListBase<Item extends ListItem, Props extends ListBaseProp
     /** After `filter`. */
     protected showRows(): void {
         this.showState();
-        this.engine.setOptions(this.engineOptions());
+        this.engine.update(this.engineOptions());
         this.redraw();
     }
 
@@ -416,7 +416,7 @@ export abstract class ListBase<Item extends ListItem, Props extends ListBaseProp
         const height = this.props.rowHeight ?? (fromTheme || this.rowHeight);
         if (height === this.rowHeight) return;
         this.rowHeight = height;
-        this.engine.setOptions({ rowHeight: height, ...this.engineOptions() });
+        this.engine.update({ rowHeight: height, ...this.engineOptions() });
         this.redraw();
     }
 

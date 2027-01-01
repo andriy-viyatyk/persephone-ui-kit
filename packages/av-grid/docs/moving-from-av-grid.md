@@ -5,10 +5,10 @@ summary: "What to change in code that uses the old package av-grid 2.x: imports,
 
 # Moving from `av-grid` 2.x
 
-`AVGrid`, its options, methods and callbacks have the same names and do the same, where nothing is written here. A wrong option throws and says what to write.
+`AVGrid`, its options, methods and callbacks have the same names and do the same, where nothing is written here. A wrong option throws and says what to write. A method with an old name is missing: `grid.destroy is not a function`.
 
 1. Change the imports, and load the stylesheets.
-2. Rename what is in the tables below. Search for `avg-`, `textFilter`, `showMenu`, `Popover`, `injectStyles`, `menuIcons`, and for code that reads `filter.value`.
+2. Rename what is in the tables below. Search for `destroy`, `setOptions`, `.element`, `invisible`, `avg-`, `textFilter`, `showMenu`, `Popover`, `injectStyles`, `menuIcons`, and for code that reads `filter.value`.
 3. Delete the stylesheet that made the old grid look like the page.
 4. Open the page: sort, filter, edit, copy, context menu, and one filter stored by the old version.
 
@@ -19,7 +19,7 @@ summary: "What to change in code that uses the old package av-grid 2.x: imports,
 | `import { AVGrid } from "av-grid"` | `from "@persephone-ui/av-grid"` |
 | the script `av-grid.umd.js` with the global `avGrid` | modules; a single file for boards is planned |
 | styles come by themselves; `injectStyles`, `avGridCss`, `AVGRID_STYLE_ID` | `core.css` and `av-grid.css`, loaded by the page. The three are gone |
-| `av-grid/react` | gone. Create the grid in an effect, and destroy it at its end |
+| `av-grid/react` | gone. Create the grid in an effect, and call `grid.dispose()` at its end |
 | `showMenu`, `Menu`, `Popover` | `Menu`, `Popover` of `@persephone-ui/core`, with other options |
 | `VirtualList` | `List`, `MultiList` of `@persephone-ui/core` |
 | `createButton`, `createIconButton` | `<button class="pk-button">`, `<button class="pk-icon-button">` |
@@ -27,6 +27,23 @@ summary: "What to change in code that uses the old package av-grid 2.x: imports,
 | `TEXT_FILTER_OPS`, `textFilterOpLabel(op)` | `FILTER_OPS`, `filterOpLabel(op)`, now for all conditions |
 | `optionsFilterValues(filter, …)` | `grid.describeFilter(filter).values` |
 | `av-render-grid` | `@persephone-ui/render-grid` |
+| `RenderGrid` and the other parts of the engine, from `av-grid` | from `@persephone-ui/render-grid` |
+| `recordsToCsv`, `csvToRecords` | `toCsv`, `parseCsv` of `@persephone-ui/core`: rows of cells, a header is a row. What the grid shows: `rowsToCsvText` |
+| `AVGridModel`, `FiltersModel` and the other models | gone; use the methods of `AVGrid` |
+
+## Names
+
+As in all components of the kit:
+
+| Before | Now |
+|---|---|
+| `grid.destroy()`, `grid.isDestroyed()` | `grid.dispose()`, `grid.isDisposed`, without brackets |
+| `grid.setOptions({ … })` | `grid.update({ … })` |
+| `grid.element` | `grid.root` |
+| The same of a `FilterBar` and a `ColumnsButton`; `setOptions` and `destroy` of a `RenderGrid` and a `MeasuredRowGrid` | `root`, `dispose()`, `update({ … })` |
+| `destroy` in what an `editor` of a column, or the body of a filter, returns | `dispose`; `element` stays |
+| `invisible` of an item of the context menu | `hidden` |
+| `destroyed` in `grid.getState()` | `isDisposed` |
 
 ## Filters: `value` is always a condition
 

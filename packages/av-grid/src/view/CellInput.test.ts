@@ -69,7 +69,7 @@ function installMetrics(): () => void {
 }
 
 afterEach(() => {
-    editors.splice(0).forEach((e) => e.destroy?.());
+    editors.splice(0).forEach((e) => e.dispose?.());
     document.body.innerHTML = "";
 });
 

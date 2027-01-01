@@ -64,7 +64,7 @@ const popover = (): HTMLElement | null =>
 
 const funnel = (grid: AVGrid<any>, columnKey: string): HTMLElement => {
     const cell = Array.from(
-        grid.element.querySelectorAll<HTMLElement>('[data-type="header-cell"]'),
+        grid.root.querySelectorAll<HTMLElement>('[data-type="header-cell"]'),
     ).find((c) => c.getAttribute("data-column-key") === columnKey);
     const button = cell?.querySelector<HTMLElement>('[data-type="filter-button"]');
     if (!button) throw new Error(`no funnel for column "${columnKey}"`);
@@ -111,7 +111,7 @@ function open(grid: AVGrid<any>, columnKey: string): Promise<any> {
 }
 
 afterEach(() => {
-    grids.splice(0).forEach((g) => g.destroy());
+    grids.splice(0).forEach((g) => g.dispose());
     document.body.innerHTML = "";
     vi.restoreAllMocks();
 });
@@ -198,7 +198,7 @@ describe("opening", () => {
         void open(grid, "status");
         await settle();
 
-        grid.destroy();
+        grid.dispose();
         grids.length = 0;
         expect(popover()).toBeNull();
     });
@@ -388,9 +388,9 @@ describe("options", () => {
         warn.mockRestore();
     });
 
-    it("opens again after a body of the host threw in destroy", async () => {
+    it("opens again after a body of the host threw in dispose", async () => {
         const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-        const destroy = vi.fn().mockImplementationOnce(() => {
+        const dispose = vi.fn().mockImplementationOnce(() => {
             throw new Error("nope");
         });
         const grid = create({
@@ -403,7 +403,7 @@ describe("options", () => {
                         create: () => ({
                             element: document.createElement("div"),
                             getValue: () => undefined,
-                            destroy,
+                            dispose,
                         }),
                         match: () => true,
                         label: () => "",

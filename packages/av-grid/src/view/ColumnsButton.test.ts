@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { AVGrid, columnsStorageKey, type AVGridOptions, type Column, type FilterStorage } from "../index.js";
+import { AVGrid, type AVGridOptions, type Column, type FilterStorage } from "../index.js";
+import { columnsStorageKey } from "../model/ColumnArrangement.js";
 
 const rows = [{ id: 1, name: "Ada", team: "Editor", hours: 4, note: "" }];
 const columns = (): Column[] => [
@@ -22,7 +23,7 @@ function make(options: Partial<AVGridOptions> = {}) {
 
 function openList(grid: AVGrid) {
     const button = AVGrid.createColumnsButton(document.body, { grid });
-    button.element.click();
+    button.root.click();
     const popover = document.querySelector<HTMLElement>(".pk-grid-columns-popover")!;
     const list = popover.querySelector<HTMLElement>("[role=listbox]")!;
     const press = (key: string, init: KeyboardEventInit = {}) =>
@@ -50,7 +51,7 @@ function memory(): FilterStorage & { data: Map<string, string> } {
 
 beforeEach(() => vi.spyOn(console, "warn").mockImplementation(() => {}));
 afterEach(() => {
-    for (const grid of grids.splice(0)) grid.destroy();
+    for (const grid of grids.splice(0)) grid.dispose();
     document.body.replaceChildren();
     vi.restoreAllMocks();
 });
@@ -91,14 +92,14 @@ describe("the columns button", () => {
         first.goTo(0);
         first.press("ArrowDown", { altKey: true });
         expect(order(pinned)).toBe("id name team hours note");
-        first.button.destroy();
+        first.button.dispose();
 
         const fixed = make({ disableColumnReorder: true });
         const second = openList(fixed);
         second.goTo(1);
         second.press("ArrowDown", { altKey: true });
         expect(order(fixed)).toBe("id name team hours note");
-        second.button.destroy();
+        second.button.dispose();
 
         const grouped = make({ columns: [{ key: "name", group: "Who" }, { key: "team", group: "Who" }, { key: "hours" }] });
         const third = openList(grouped);
@@ -113,7 +114,7 @@ describe("the columns button", () => {
         goTo(0);
         press(" ");
         expect(shown(grid)).toBe("name team");
-        button.destroy();
+        button.dispose();
 
         const other = make({ columns: [{ key: "name" }, { key: "team" }] });
         const list = openList(other);
@@ -165,21 +166,21 @@ describe("the columns button", () => {
     it("closes with the grid, and doesn't open afterwards", () => {
         const grid = make();
         const { button } = openList(grid);
-        grid.destroy();
+        grid.dispose();
         expect(document.querySelector(".pk-grid-columns-popover")).toBeNull();
-        button.element.click();
+        button.root.click();
         expect(document.querySelector(".pk-grid-columns-popover")).toBeNull();
     });
 
     it("stands in the filter bar, which is always there then", () => {
         const grid = make({ filterBar: { columnsButton: true } });
-        const bar = grid.getFilterBar()!.element;
+        const bar = grid.getFilterBar()!.root;
         expect(bar.hidden).toBe(false);
         expect(bar.lastElementChild!.getAttribute("data-type")).toBe("columns-button");
-        grid.setOptions({ filterBar: { columnsButton: true } });
-        expect(grid.getFilterBar()!.element).toBe(bar);
-        grid.setOptions({ filterBar: true });
-        expect(grid.getFilterBar()!.element.hidden).toBe(true);
+        grid.update({ filterBar: { columnsButton: true } });
+        expect(grid.getFilterBar()!.root).toBe(bar);
+        grid.update({ filterBar: true });
+        expect(grid.getFilterBar()!.root.hidden).toBe(true);
     });
 });
 
@@ -266,7 +267,7 @@ describe("persistColumns", () => {
         const persistColumns = { name: "test", storage: memory() };
         drag(make({ persistColumns }), "hours", "name");
         const late = make({ persistColumns, rows: [], columns: [] });
-        late.setOptions({ rows, columns: columns() });
+        late.update({ rows, columns: columns() });
         expect(order(late)).toBe("id hours name team note");
     });
 

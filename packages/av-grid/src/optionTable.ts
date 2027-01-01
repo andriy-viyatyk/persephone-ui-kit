@@ -2,7 +2,7 @@
  * What each option is: how it is checked, what the grid keeps for it, and what has to happen when
  * it changes.
  *
- * `create()` and `setOptions()` both read this table, so an option cannot be checked by one and
+ * `create()` and `update()` both read this table, so an option cannot be checked by one and
  * accepted by the other, or work in one and be ignored in the other. The type of `OPTION_TABLE`
  * asks for an entry per option: a new one that is not listed here does not compile.
  *
@@ -90,7 +90,7 @@ interface OptionRule<V> {
     apply?: (target: OptionTarget<any>) => void;
     /** What the engine is given for it, at `create()` and when it changed. */
     engine?: (target: OptionTarget<any>) => Partial<RenderGridShellOptions>;
-    /** Read once. `setOptions()` ignores it. */
+    /** Read once. `update()` ignores it. */
     createOnly?: true;
 }
 
@@ -329,7 +329,7 @@ export function applyOptions<R>(
             applied.add(apply);
             apply(target);
         }
-        // Both may run host code, which may have destroyed the grid.
+        // Both may run host code, which may have disposed the grid.
         if (model.disposed) return {};
     }
 

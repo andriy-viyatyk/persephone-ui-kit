@@ -47,7 +47,7 @@ load();
 
 ```js
 let isLoading = false;
-grid.setOptions({
+grid.update({
     onScrollChange: async () => {
         const { viewport, rowCount } = grid.getState();
         if (isLoading || viewport.lastRow < rowCount - 20) return;

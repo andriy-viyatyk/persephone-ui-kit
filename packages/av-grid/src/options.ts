@@ -2,7 +2,7 @@
  * The options object — the surface an agent writes by hand.
  *
  * Everything except `rows` is optional, and there is no required call order: an option can be
- * supplied at `create()` or later through `setOptions()`, and the two paths run the same code.
+ * supplied at `create()` or later through `update()`, and the two paths run the same code.
  *
  * The reference had no equivalent of this type. `AVGridProps` was a React props interface in
  * which the host owned all the state — columns, sort, selection and focus were passed *down*
@@ -88,7 +88,7 @@ export interface AVGridOptions<R = any> {
      *
      * ```js
      * AVGrid.create(el, { rows, focus: { rowKey: "42", columnKey: "name", isDragging: false } });
-     * grid.setOptions({ focus });     // or grid.setFocus(focus) — the same call
+     * grid.update({ focus });     // or grid.setFocus(focus) — the same call
      * ```
      *
      * The counterpart of `onFocusChange`, and the last piece of grid state to become an option:
@@ -198,7 +198,7 @@ export interface AVGridOptions<R = any> {
      *
      * `e.reason` says what was done, `e.source` whether the user did it or your code, and the lists
      * say what is different now. It is for what the grid changes. Rows and columns *you* hand over,
-     * with `setRows()`, `setColumns()` or `setOptions()`, are not reported back to you. Neither is a
+     * with `setRows()`, `setColumns()` or `update()`, are not reported back to you. Neither is a
      * repaint, a sort, a filter, or a change that was refused.
      *
      * `onEdit`, `onAddRows`, `onDeleteRows` and the column ones come before the change and can refuse
@@ -369,13 +369,13 @@ export interface AVGridOptions<R = any> {
      * const footer = document.createElement("div");
      * footer.textContent = "Load more";
      * const grid = AVGrid.create(el, { rows, extraElement: footer, whiteSpaceY: 24 });
-     * grid.setOptions({ extraElement: null });   // and it goes away
+     * grid.update({ extraElement: null });   // and it goes away
      * ```
      *
      * For the one thing a grid needs after its rows that is not a row: a "Load more" footer, an
      * empty-state line, a total. It scrolls with the content, and the grid **parents it and
      * nothing else** — it is never inspected, cleared, restyled beyond the `pk-render-extra`
-     * class, or destroyed. `destroy()` takes it out of the DOM and leaves it intact and
+     * class, or disposed. `dispose()` takes it out of the DOM and leaves it intact and
      * reusable, because the host made it.
      *
      * The stylesheet positions it as a full-width band at the bottom of the content. Override
@@ -522,7 +522,7 @@ export interface AVGridOptions<R = any> {
      *
      * ```js
      * AVGrid.create(el, { rows, highlightString: "connection refused" });
-     * grid.setOptions({ highlightString: term });
+     * grid.update({ highlightString: term });
      * ```
      *
      * `searchString` does two things — it narrows the rows *and* marks the words that kept
@@ -557,7 +557,7 @@ export interface AVGridOptions<R = any> {
      *
      * Passing this is the consent to write — nothing is stored otherwise. Stored filters take
      * precedence over `filters` above, which stays the default for a first visit. They are read at
-     * `create()`; given to `setOptions()`, this says where the next change is stored.
+     * `create()`; given to `update()`, this says where the next change is stored.
      */
     persistFilters?: PersistFiltersOptions | undefined;
     /**
@@ -656,7 +656,7 @@ export interface AVGridOptions<R = any> {
      * Governs the *gesture* only: sort, filter, resize and `hidden` keep working,
      * `onColumnsReorder` simply never fires, and `setColumns()` from the host still reorders.
      * Reordering is already off while column groups are shown and for pinned columns; this
-     * makes that state the host's choice too. Flips live through `setOptions()`.
+     * makes that state the host's choice too. Flips live through `update()`.
      */
     disableColumnReorder?: boolean | undefined;
     /**
@@ -706,7 +706,7 @@ export interface AVGridOptions<R = any> {
      * the list of columns stands at its right end, and the bar is always there.
      *
      * Read at `create()`: the grid wraps itself in a flex column to make room, which is not
-     * something to do to a page later. `setOptions({ filterBar: false })` still takes the bar
+     * something to do to a page later. `update({ filterBar: false })` still takes the bar
      * away, and `true` puts it back on a grid that was created with one.
      */
     filterBar?: boolean | FilterBarParts | undefined;
@@ -747,7 +747,7 @@ export interface AVGridOptions<R = any> {
      * current ones is not a change, so an echo cannot loop.
      *
      * `source` says who made it: `"user"` for a resize, a reorder or a column added in the grid,
-     * `"api"` for your own `setColumns()`, `setOptions()`, `addColumns()` or `applyColumnState()`.
+     * `"api"` for your own `setColumns()`, `update()`, `addColumns()` or `applyColumnState()`.
      */
     onColumnsChange?: ((columns: Column<R>[], source: ChangeSource) => void) | undefined;
     /** Initial viewport offset, applied after the first measured paint. Read at `create()` alone. */
@@ -885,9 +885,9 @@ type FunctionOptionKeys = {
  *
  * That equivalence is the whole point of the list. A host adapter — `av-grid/react` is the first
  * — can install one stable proxy per key at `create()` time and forward to whatever function the
- * host holds *now*, without ever calling `setOptions()` again for a callback. That is what lets a
+ * host holds *now*, without ever calling `update()` again for a callback. That is what lets a
  * React consumer write `onEdit={(e) => …}` inline, re-created on every render, with neither
- * `setOptions` churn nor a stale closure.
+ * `update` churn nor a stale closure.
  *
  * **Deliberately not here** — six function options whose mere *presence* changes behaviour, so a
  * proxy standing in for an absent one would change the grid:

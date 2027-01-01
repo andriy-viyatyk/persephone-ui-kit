@@ -21,7 +21,7 @@
  *
  * grid.setRows(nextRows);
  * grid.scrollToRow(50_000);
- * grid.destroy();
+ * grid.dispose();
  * ```
  *
  * This class is a *façade*: it owns the wiring between the model layer (`src/model/`) and the
@@ -165,7 +165,7 @@ export interface AVGridStateSnapshot<R = any> {
     version: string;
     /** The `name` option, if one was given. Which grid this is, when a page has several. */
     name?: string;
-    destroyed: boolean;
+    isDisposed: boolean;
     /** Rows currently displayed — after filtering and sorting. */
     rowCount: number;
     /** Rows given to the grid, before filtering. */
@@ -212,7 +212,7 @@ export class AVGrid<R = any> {
     /** The cached per-row height function for the two-row header — see `engineRowHeight`. */
     private rowHeightFn?: LengthFunc;
     private rowHeightFnKey?: string;
-    private destroyed = false;
+    private disposed = false;
     /** Warn once per grid, not once per stale call — a dead timer can fire a lot. */
     private warnedAfterDestroy = false;
     /** The deferred re-measure of a host that is not laid out yet — see `fillHostWhenShown`. */
@@ -257,7 +257,7 @@ export class AVGrid<R = any> {
      * ```js
      * const grid = AVGrid.create("#grid", { rows });
      * const bar = AVGrid.createFilterBar("#toolbar", { grid });
-     * bar.destroy();   // or leave it — grid.destroy() does not own this one
+     * bar.dispose();   // or leave it — grid.dispose() does not own this one
      * ```
      *
      * The alternative to `filterBar: true`, which puts one directly above the grid. Both make
@@ -292,7 +292,7 @@ export class AVGrid<R = any> {
             pinned: options.pinned,
             columnsButton: options.columnsButton,
         });
-        host.appendChild(bar.element);
+        host.appendChild(bar.root);
         return bar;
     }
 
@@ -318,7 +318,7 @@ export class AVGrid<R = any> {
         }
         const { grid, label, className, name } = options;
         const button = new ColumnsButton<R>({ model: grid.model, label, className, name });
-        host.append(button.element);
+        host.append(button.root);
         return button;
     }
 
@@ -363,7 +363,7 @@ export class AVGrid<R = any> {
                   : renderDataCell(this.model, p);
 
         this.render = new RenderGrid(this.wrapper ?? host, {
-            // Everything that follows from an option — the same answers `setOptions` gives.
+            // Everything that follows from an option — the same answers `update` gives.
             ...engineOptions(this.optionTarget),
             // Functions, not numbers: the counts change with every sort, filter and
             // `setRows`, and reading them lazily means none of those has to re-set an option.
@@ -429,7 +429,7 @@ export class AVGrid<R = any> {
     // -----------------------------------------------------------------------
 
     /** The grid's root element. Style it, or read `data-*` off its cells in a test. */
-    get element(): HTMLElement {
+    get root(): HTMLElement {
         return this.render.root;
     }
 
@@ -1022,12 +1022,12 @@ export class AVGrid<R = any> {
      * An option set to `undefined` goes back to its default. What each option does is written down
      * in one place, `optionTable.ts`.
      */
-    setOptions(options: Partial<AVGridOptions<R>>): void {
-        if (!this.alive("grid.setOptions()")) return;
+    update(options: Partial<AVGridOptions<R>>): void {
+        if (!this.alive("grid.update()")) return;
 
         const engine = this.asApi(() => applyOptions<R>(this.optionTarget, options));
-        if (this.destroyed) return;
-        if (Object.keys(engine).length) this.render.setOptions(engine);
+        if (this.disposed) return;
+        if (Object.keys(engine).length) this.render.update(engine);
         if ("height" in engine) this.fillHostWhenShown();
         this.refresh();
     }
@@ -1036,9 +1036,9 @@ export class AVGrid<R = any> {
     // Introspection
     // -----------------------------------------------------------------------
 
-    /** Has `destroy()` been called? */
-    isDestroyed(): boolean {
-        return this.destroyed;
+    /** Has `dispose()` been called? */
+    get isDisposed(): boolean {
+        return this.disposed;
     }
 
     /**
@@ -1049,7 +1049,7 @@ export class AVGrid<R = any> {
      * JSON.stringify(grid.getState());    // and it survives this
      * ```
      *
-     * Safe to call on a destroyed grid: it answers `destroyed: true` and reports the last
+     * Safe to call on a disposed grid: it answers `isDisposed: true` and reports the last
      * state the grid held, which is usually what a post-mortem wants.
      */
     getState(): AVGridStateSnapshot<R> {
@@ -1061,7 +1061,7 @@ export class AVGrid<R = any> {
         return {
             version: AVGrid.version,
             name: this.model.options.name,
-            destroyed: this.destroyed,
+            isDisposed: this.disposed,
             rowCount: this.model.data.rows.length,
             sourceRowCount: this.model.options.rows.length,
             columnCount: this.model.data.columns.length,
@@ -1129,7 +1129,7 @@ export class AVGrid<R = any> {
      * The data cell an element is in: what is under the pointer, for a tooltip or a menu of your own.
      *
      * ```js
-     * grid.element.addEventListener("pointermove", (e) => {
+     * grid.root.addEventListener("pointermove", (e) => {
      *     const cell = grid.getCellAt(e.target);
      *     tooltip.show(cell?.truncated ? cell.text : undefined);
      * });
@@ -1226,8 +1226,8 @@ export class AVGrid<R = any> {
      * Release everything: listeners, observers, pooled DOM, timers. Safe to call twice.
      *
      * ```js
-     * grid.destroy();          // the host element is empty again
-     * grid.isDestroyed();      // true
+     * grid.dispose();          // the host element is empty again
+     * grid.isDisposed;      // true
      * ```
      *
      * Nothing outside the grid holds a reference to it afterwards — no module-level registry,
@@ -1240,26 +1240,26 @@ export class AVGrid<R = any> {
      * unmount with it. Reads still answer — `getState()` and the getters report the last
      * state the grid held, which is usually what a post-mortem wants.
      */
-    destroy(): void {
-        if (this.destroyed) return;
+    dispose(): void {
+        if (this.disposed) return;
         // Before the flag: an open editor commits on blur, and tearing the DOM down under it
         // would fire that blur with nothing left to write into.
         this.model.models.editing.cancelEdit();
-        // A popover lives outside everything `render.destroy()` reaches — on `document.body`, or
+        // A popover lives outside everything `render.dispose()` reaches — on `document.body`, or
         // inside the open `<dialog>` the grid is in — so it would outlive the grid it filters.
         this.model.flags.filterPopover?.close();
         this.model.flags.contextMenu?.close();
         this.model.flags.columnsPopover?.close();
-        this.destroyed = true;
+        this.disposed = true;
 
         this.stopWatchingHost();
 
         this.dataSubscription.unsubscribe();
-        this.groupHeader.destroy();
-        this.interactions.destroy();
+        this.groupHeader.dispose();
+        this.interactions.dispose();
         this.model.setRenderModel(null);
-        this.render.destroy();
-        this.filterBar?.destroy();
+        this.render.dispose();
+        this.filterBar?.dispose();
         this.filterBar = undefined;
         this.wrapper?.remove();
         this.addRowButton?.remove();
@@ -1273,18 +1273,18 @@ export class AVGrid<R = any> {
     }
 
     /**
-     * Guard for anything that changes the grid. `false` means "destroyed — do nothing".
+     * Guard for anything that changes the grid. `false` means "disposed — do nothing".
      *
      * The model already ignores updates once disposed, so an unguarded call is harmless; what
      * it is not is *visible*. This makes the no-op say so, once.
      */
     private alive(method: string): boolean {
-        if (!this.destroyed) return true;
+        if (!this.disposed) return true;
         if (!this.warnedAfterDestroy) {
             this.warnedAfterDestroy = true;
             console.warn(
-                `av-grid: ${method} was called on a grid that has been destroyed. ` +
-                    `It did nothing. Create a new grid with AVGrid.create() — a destroyed ` +
+                `av-grid: ${method} was called on a grid that has been disposed. ` +
+                    `It did nothing. Create a new grid with AVGrid.create() — a disposed ` +
                     `one cannot be revived.`,
             );
         }
@@ -1417,12 +1417,12 @@ export class AVGrid<R = any> {
         if (parts === this.filterBarParts) return;
         // A page may write the same object anew with each call.
         this.filterBarParts = undefined;
-        this.filterBar?.destroy();
+        this.filterBar?.dispose();
         this.filterBar = undefined;
         if (!wanted) return;
         if (!this.wrapper) {
             console.warn(
-                `av-grid: setOptions({ filterBar: true }) — this grid was created without one, ` +
+                `av-grid: update({ filterBar: true }) — this grid was created without one, ` +
                     `so there is nowhere above it to put a bar. Pass filterBar at create(), or ` +
                     `mount one yourself with AVGrid.createFilterBar(el, { grid }).`,
             );
@@ -1431,7 +1431,7 @@ export class AVGrid<R = any> {
         }
         this.filterBarParts = parts;
         this.filterBar = new FilterBar<R>({ ...(wanted === true ? undefined : wanted), model: this.model });
-        this.wrapper.insertBefore(this.filterBar.element, this.render.root);
+        this.wrapper.insertBefore(this.filterBar.root, this.render.root);
     }
 
     /**
@@ -1555,17 +1555,17 @@ export class AVGrid<R = any> {
     }
 
     private onDataChange = (e: AVGridDataChangeEvent): void => {
-        if (this.destroyed) return;
+        if (this.disposed) return;
         if (e.rows || e.columns) this.syncAria();
         // How many columns are pinned follows from the column set. It is the one engine input the
         // models cannot hand over as a lazily read function, because the engine compares it.
         if (e.lastIsStatusIndex) {
-            this.render.setOptions({
+            this.render.update({
                 stickyLeft: this.model.data.lastIsStatusIndex + 1,
             });
         }
         if (e.stickyRightCount) {
-            this.render.setOptions({
+            this.render.update({
                 stickyRight: this.model.data.stickyRightCount,
             });
         }
@@ -1573,7 +1573,7 @@ export class AVGrid<R = any> {
             // Row 0 doubles (or halves back) with the group band; identity-cached, so a
             // column change that does not toggle groups re-sets the same value and costs
             // nothing.
-            this.render.setOptions({ rowHeight: this.engineRowHeight() });
+            this.render.update({ rowHeight: this.engineRowHeight() });
         }
     };
 }

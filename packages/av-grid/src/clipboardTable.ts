@@ -16,7 +16,7 @@
  * evidence there is: a text copied elsewhere that is the same to the letter is taken for the copy.
  */
 
-import { clipboardToRecords } from "./core/csv.js";
+import { parseCsv } from "@persephone-ui/core";
 import { packValue, sameValue, strictOptions, unpackValue } from "./cellValue.js";
 import { isNullOrUndefined } from "./core/utils.js";
 import type { Column, DataType } from "./types.js";
@@ -116,6 +116,16 @@ export function readClipboard(text: string, written?: string): ClipboardTable {
         (lastCopy ? copiedTable(text, lastCopy) : undefined) ??
         textTable(text)
     );
+}
+
+/**
+ * The cells of a tab-separated clipboard text, one array per line.
+ *
+ * A blank line is a row here: it is how a copied column writes its blank cell, and dropping it
+ * would move every value below it up.
+ */
+export function clipboardToRecords(text: string): string[][] {
+    return parseCsv(text, { delimiter: "\t", keepEmptyLines: true });
 }
 
 /**

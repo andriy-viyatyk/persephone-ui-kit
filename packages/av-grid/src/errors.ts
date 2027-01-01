@@ -1,7 +1,7 @@
 /** A mistake in what the page has given to the grid. Its message says the wrong value and what to write. */
 export class AVGridError extends Error {
     override readonly name = "AVGridError";
-    /** The option that was refused, when `create()` or `setOptions()` refused one. */
+    /** The option that was refused, when `create()` or `update()` refused one. */
     option?: string;
 }
 

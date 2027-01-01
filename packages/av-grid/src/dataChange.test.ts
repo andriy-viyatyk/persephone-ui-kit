@@ -91,7 +91,7 @@ function told(events: DataChangeEvent<Row>[]): string[] {
 }
 
 const key = (g: AVGrid<any>, code: string, init: KeyboardEventInit = {}): void => {
-    g.element.dispatchEvent(
+    g.root.dispatchEvent(
         new KeyboardEvent("keydown", { bubbles: true, cancelable: true, code, key: code, ...init }),
     );
 };
@@ -100,7 +100,7 @@ function clipboard(g: AVGrid<any>, type: "copy" | "cut" | "paste", text = ""): v
     const e = new Event(type, { bubbles: true, cancelable: true });
     const data = { getData: (t: string) => (t === "text/plain" ? text : ""), setData: () => {} };
     Object.defineProperty(e, "clipboardData", { value: data });
-    g.element.dispatchEvent(e);
+    g.root.dispatchEvent(e);
 }
 
 function type(g: AVGrid<any>, row: number, col: number, text: string): void {
@@ -112,7 +112,7 @@ const settle = () =>
     new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 
 afterEach(() => {
-    while (grids.length) grids.pop()?.destroy();
+    while (grids.length) grids.pop()?.dispose();
     document.body.textContent = "";
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
@@ -209,7 +209,7 @@ describe("what counts as a change", () => {
         g.deleteRows(["1"]);
         g.addColumn();
         g.deleteColumns(["name"]);
-        g.setOptions({ onEdit: undefined });
+        g.update({ onEdit: undefined });
         g.setCellValue(0, 0, "Row 1");
         g.setCellValueByKey("nobody", "name", "A");
         g.setColumns([{ key: "name", options: ["a", "b"] }]);
@@ -277,7 +277,7 @@ describe("what counts as a change", () => {
         const { g, events } = grid();
         g.setRows(rows(5));
         g.setColumns(columns().slice(0, 2));
-        g.setOptions({ rows: rows(4), columns: columns(), rowHeight: 30 });
+        g.update({ rows: rows(4), columns: columns(), rowHeight: 30 });
         g.applyColumnState([{ key: "score", width: 200 }]);
         g.setSort({ key: "name", direction: "desc" });
         g.setFilters([{ columnKey: "name", value: ["Row 1"] }]);
@@ -285,7 +285,7 @@ describe("what counts as a change", () => {
         g.focusCell(0, 0);
         g.refresh();
         await settle();
-        g.element.dispatchEvent(new Event("pointermove", { bubbles: true }));
+        g.root.dispatchEvent(new Event("pointermove", { bubbles: true }));
         await settle();
         expect(events).toEqual([]);
     });
@@ -382,8 +382,8 @@ describe("host code in between", () => {
         expect(told(events)[1]).toBe("edit api | 3.name=C");
     });
 
-    it("says nothing after destroy()", () => {
-        const { g, events } = grid({ onEdit: (e) => void (e.value === "B" && g.destroy()) });
+    it("says nothing after dispose()", () => {
+        const { g, events } = grid({ onEdit: (e) => void (e.value === "B" && g.dispose()) });
         g.focusCell(0, 0);
         g.pasteText("A\nB\nC");
         expect(events).toEqual([]);
@@ -392,9 +392,9 @@ describe("host code in between", () => {
     it("can be given and taken away later", () => {
         const { g, events } = grid({ onDataChange: undefined });
         g.setCellValue(0, 0, "A");
-        g.setOptions({ onDataChange: (e) => events.push(e) });
+        g.update({ onDataChange: (e) => events.push(e) });
         g.setCellValue(0, 0, "B");
-        g.setOptions({ onDataChange: undefined });
+        g.update({ onDataChange: undefined });
         g.setCellValue(0, 0, "C");
         expect(told(events)).toEqual(["edit api | 1.name=B"]);
     });
@@ -495,7 +495,7 @@ describe("onColumnsChange says who", () => {
         g.focusCell(0, 0);
         clipboard(g, "paste", "1\t2\t3\t4");
         g.setColumns(columns());
-        g.setOptions({ columns: columns().slice(0, 2) });
+        g.update({ columns: columns().slice(0, 2) });
         g.applyColumnState([{ key: "score" }, { key: "name" }]);
         g.addColumn();
         g.deleteColumns(["score"]);

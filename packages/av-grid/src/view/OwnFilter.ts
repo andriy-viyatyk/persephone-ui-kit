@@ -45,8 +45,8 @@ export class OwnFilter<R> implements FilterContent {
         (element.querySelector<HTMLElement>("input, select, textarea, button, [tabindex]") ?? element).focus();
     }
 
-    destroy(): void {
-        this.body.destroy?.();
+    dispose(): void {
+        this.body.dispose?.();
         this.element.remove();
     }
 }

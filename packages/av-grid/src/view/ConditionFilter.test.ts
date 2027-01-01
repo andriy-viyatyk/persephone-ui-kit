@@ -48,7 +48,7 @@ const textGrid = (options: Partial<AVGridOptions<Row>> = {}, name: Partial<Colum
 
 const frame = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 async function open(grid: AVGrid<any>, columnKey = "name"): Promise<void> {
-    void withLayout(() => grid.showFilterPopover(columnKey, { anchor: grid.element }));
+    void withLayout(() => grid.showFilterPopover(columnKey, { anchor: grid.root }));
     await frame();
 }
 const find = <E extends HTMLElement>(selector: string) => document.querySelector<E>(`.pk-grid-filter-popover ${selector}`);
@@ -79,7 +79,7 @@ const chipText = (columnKey: string) => {
 };
 
 afterEach(() => {
-    grids.splice(0).forEach((grid) => grid.destroy());
+    grids.splice(0).forEach((grid) => grid.dispose());
     document.body.innerHTML = "";
     dateDefaults.today = undefined;
     vi.restoreAllMocks();
@@ -558,10 +558,10 @@ describe("filterLabel", () => {
         expect(chipText("name")).toBe("Name: second");
     });
 
-    it("can be set later through setOptions", () => {
+    it("can be set later through update", () => {
         const grid = textGrid({ filters: [{ columnKey: "name", value: "smith" }] });
         expect(chipText("name")).toBe("Name: contains \"smith\"");
-        grid.setOptions({ filterLabel: () => "later" });
+        grid.update({ filterLabel: () => "later" });
         grid.setFilters([{ columnKey: "name", value: "smith" }, { columnKey: "status", value: ["open"] }]);
         expect(chipText("name")).toBe("Name: later");
     });

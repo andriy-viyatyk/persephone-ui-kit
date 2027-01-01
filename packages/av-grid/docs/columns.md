@@ -38,7 +38,7 @@ Editing (`readonly`, `options`, `validate`, `editor`) is in [editing.md](editing
 - `dataType` doesn't change how it is sorted: numbers that are texts sort as texts. Give a `sortValue`.
 - Without `columns` there is one per key of the first rows: `firstName` gets the name "First Name", and booleans, numbers and `Date` are
   recognised. `inferColumns(rows)` gives this list, to change it before you use it.
-- `grid.setColumns(columns)` replaces them. For other data give both in one call: `grid.setOptions({ columns, rows })`.
+- `grid.setColumns(columns)` replaces them. For other data give both in one call: `grid.update({ columns, rows })`.
 
 ## Pinned
 
@@ -102,7 +102,7 @@ To store the layout yourself:
 
 ```js
 const save = () => sessionStorage.setItem("layout", JSON.stringify(grid.getColumnState()));
-grid.setOptions({ onColumnResizeEnd: save, onColumnsReorder: save });
+grid.update({ onColumnResizeEnd: save, onColumnsReorder: save });
 save();
 grid.applyColumnState(JSON.parse(sessionStorage.getItem("layout") ?? "[]"));
 ```

@@ -14,7 +14,7 @@ summary: "A list of actions behind a button, or at the mouse as a context menu."
 - Every action of a context menu can be reached without it too, for example with a button.
 - Items that belong together are a group: startGroup is on the first of them. What deletes something has danger and is the last group.
 - Give an icon only to the items that need one. When one has an icon, the texts of all are moved in line.
-- An item that can't be used now is disabled. One that never makes sense here is left out, with invisible.
+- An item that can't be used now is disabled. One that never makes sense here is left out, with hidden.
 - Not more than one level of submenus.
 - hotKey is only shown. The page has to listen for the key itself.
 - A menu that can get longer than 20 items needs the option search, so that it has a search field.
@@ -38,7 +38,7 @@ summary: "A list of actions behind a button, or at the mouse as a context menu."
 - `Item: name`: Written as data-name on the item, for tests and agents.
 - `Item: disabled, danger`: Can't be used now; deletes something.
 - `Item: selected`: true: has a check mark. false: could have one.
-- `Item: startGroup, invisible`: Has a line above it; is left out.
+- `Item: startGroup, hidden`: Has a line above it; is left out.
 - `Item: items`: The items of a menu beside it.
 
 ## Types
@@ -75,7 +75,7 @@ interface MenuItem {
     danger?: boolean;
     selected?: boolean;
     startGroup?: boolean;
-    invisible?: boolean;
+    hidden?: boolean;
     items?: MenuItem[];
 }
 ```

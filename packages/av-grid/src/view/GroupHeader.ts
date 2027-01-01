@@ -57,7 +57,7 @@ export class GroupHeader<R> {
         });
     }
 
-    /** Force a content rewrite — a group hook changed through `setOptions`. */
+    /** Force a content rewrite — a group hook changed through `update`. */
     markDirty = (): void => {
         this.contentDirty = true;
         this.sync();
@@ -172,7 +172,7 @@ export class GroupHeader<R> {
         this.contentDirty = false;
     };
 
-    destroy = (): void => {
+    dispose = (): void => {
         this.unsubscribeRender();
         this.dataHandle.unsubscribe();
         this.band?.remove();

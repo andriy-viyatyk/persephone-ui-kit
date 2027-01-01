@@ -58,7 +58,7 @@ function create<R>(
 /** Text of every rendered cell in a column, keyed by data row. */
 function columnText(grid: AVGrid<any>, columnKey: string): string[] {
     return Array.from(
-        grid.element.querySelectorAll(
+        grid.root.querySelectorAll(
             `[data-type="data-cell"][data-column-key="${columnKey}"]`,
         ),
     )
@@ -75,14 +75,14 @@ function columnText(grid: AVGrid<any>, columnKey: string): string[] {
  * `data-row="0"` too, so a selector without the type matches it first.
  */
 function dataCell(grid: AVGrid<any>, row: number): HTMLElement | null {
-    return grid.element.querySelector(
+    return grid.root.querySelector(
         `[data-type="data-cell"][data-row="${row}"]`,
     );
 }
 
 function headerText(grid: AVGrid<any>): string[] {
     return Array.from(
-        grid.element.querySelectorAll('[data-type="header-cell"]'),
+        grid.root.querySelectorAll('[data-type="header-cell"]'),
     )
         .sort(
             (a, b) =>
@@ -101,7 +101,7 @@ async function settle(): Promise<void> {
 }
 
 afterEach(() => {
-    while (grids.length) grids.pop()?.destroy();
+    while (grids.length) grids.pop()?.dispose();
     document.body.textContent = "";
 });
 
@@ -109,8 +109,8 @@ describe("AVGrid.create — the minimum call", () => {
     it("renders a grid with a header from rows alone", () => {
         const grid = create({ rows: people });
 
-        expect(grid.element.getAttribute("data-type")).toBe("render-grid");
-        expect(grid.element.classList.contains("pk-grid")).toBe(true);
+        expect(grid.root.getAttribute("data-type")).toBe("render-grid");
+        expect(grid.root.classList.contains("pk-grid")).toBe(true);
         expect(headerText(grid)).toEqual(["ID", "Name", "Active"]);
         expect(columnText(grid, "name")).toEqual(["Ada", "Alan", "Grace"]);
     });
@@ -123,13 +123,13 @@ describe("AVGrid.create — the minimum call", () => {
         const grid = withLayout(() => AVGrid.create("#grid-host", { rows: people }));
         grids.push(grid);
 
-        expect(host.contains(grid.element)).toBe(true);
+        expect(host.contains(grid.root)).toBe(true);
     });
 
     it("renders an empty grid without complaint", () => {
         const grid = create({ rows: [] });
         expect(grid.getState().rowCount).toBe(0);
-        expect(grid.element.querySelectorAll('[data-type="data-cell"]')).toHaveLength(
+        expect(grid.root.querySelectorAll('[data-type="data-cell"]')).toHaveLength(
             0,
         );
     });
@@ -167,7 +167,7 @@ describe("AVGrid.create — bad input", () => {
 describe("cells", () => {
     it("carries the data attributes selectors and tests rely on", () => {
         const grid = create({ rows: people });
-        const cell = grid.element.querySelector(
+        const cell = grid.root.querySelector(
             '[data-type="data-cell"][data-row="1"][data-column-key="name"]',
         );
         expect(cell?.textContent).toBe("Alan");
@@ -175,13 +175,13 @@ describe("cells", () => {
 
     it("renders a boolean column as an icon, never as the word false", () => {
         const grid = create({ rows: people });
-        const cells = grid.element.querySelectorAll(
+        const cells = grid.root.querySelectorAll(
             '[data-type="data-cell"][data-column-key="active"]',
         );
         const texts = Array.from(cells).map((c) => c.textContent);
         expect(texts.join("")).toBe("");
         expect(
-            grid.element.querySelectorAll(
+            grid.root.querySelectorAll(
                 '[data-column-key="active"] .pk-grid-check-icon',
             ).length,
         ).toBe(2);
@@ -189,10 +189,10 @@ describe("cells", () => {
 
     it("right-aligns numbers and centres booleans by default", () => {
         const grid = create({ rows: people });
-        const idCell = grid.element.querySelector(
+        const idCell = grid.root.querySelector(
             '[data-type="data-cell"][data-column-key="id"]',
         );
-        const activeCell = grid.element.querySelector(
+        const activeCell = grid.root.querySelector(
             '[data-type="data-cell"][data-column-key="active"]',
         );
         expect(idCell?.classList.contains("pk-grid-align-right")).toBe(true);
@@ -204,7 +204,7 @@ describe("cells", () => {
             rows: people,
             columns: [{ key: "id", align: "left" }],
         });
-        const cell = grid.element.querySelector('[data-type="data-cell"]');
+        const cell = grid.root.querySelector('[data-type="data-cell"]');
         expect(cell?.classList.contains("pk-grid-align-right")).toBe(false);
     });
 
@@ -282,7 +282,7 @@ describe("class hooks", () => {
     /** Every rendered cell of one column, by data row. */
     function cells(grid: AVGrid<any>, columnKey: string): HTMLElement[] {
         return Array.from(
-            grid.element.querySelectorAll<HTMLElement>(
+            grid.root.querySelectorAll<HTMLElement>(
                 `[data-type="data-cell"][data-column-key="${columnKey}"]`,
             ),
         ).sort(
@@ -401,7 +401,7 @@ describe("class hooks", () => {
             ],
         });
         const headers = Array.from(
-            grid.element.querySelectorAll('[data-type="header-cell"]'),
+            grid.root.querySelectorAll('[data-type="header-cell"]'),
         );
         expect(headers[0].classList.contains("wrap")).toBe(true);
         expect(headers[1].classList.contains("col-1")).toBe(true);
@@ -419,7 +419,7 @@ describe("headers", () => {
         const grid = create({ rows: people, sort: { key: "name", direction: "asc" } });
         await settle();
 
-        const sorted = grid.element.querySelectorAll("[data-sort]");
+        const sorted = grid.root.querySelectorAll("[data-sort]");
         expect(sorted).toHaveLength(1);
         expect(sorted[0].getAttribute("data-column-key")).toBe("name");
         expect(sorted[0].getAttribute("data-sort")).toBe("asc");
@@ -429,18 +429,18 @@ describe("headers", () => {
         // The keyboard only works while the root holds focus, and a header press used to
         // leave it wherever it was — so sorting by clicking killed the arrow keys.
         const grid = create({ rows: people });
-        const header = grid.element.querySelector(
+        const header = grid.root.querySelector(
             '[data-type="header-cell"][data-column-key="name"]',
         ) as HTMLElement;
 
         document.body.focus();
         header.dispatchEvent(new Event("pointerdown", { bubbles: true }));
-        expect(document.activeElement).toBe(grid.element);
+        expect(document.activeElement).toBe(grid.root);
     });
 
     it("cycles the sort when its header is clicked", async () => {
         const grid = create({ rows: people });
-        const header = grid.element.querySelector(
+        const header = grid.root.querySelector(
             '[data-type="header-cell"][data-column-key="name"]',
         ) as HTMLElement;
 
@@ -457,7 +457,7 @@ describe("headers", () => {
     it("Ctrl+click appends to the sort in multiSort mode", () => {
         const grid = create({ rows: people, multiSort: true });
         const clickHeader = (key: string, ctrlKey = false) =>
-            grid.element
+            grid.root
                 .querySelector(
                     `[data-type="header-cell"][data-column-key="${key}"]`,
                 )!
@@ -473,7 +473,7 @@ describe("headers", () => {
         ]);
 
         // Cmd+click means the same — Ctrl+click is the macOS context-menu gesture.
-        grid.element
+        grid.root
             .querySelector('[data-type="header-cell"][data-column-key="active"]')!
             .dispatchEvent(
                 new MouseEvent("click", { bubbles: true, metaKey: true }),
@@ -495,7 +495,7 @@ describe("headers", () => {
             sort: [{ key: "name", direction: "asc" }],
         });
         const header = (key: string) =>
-            grid.element.querySelector(
+            grid.root.querySelector(
                 `[data-type="header-cell"][data-column-key="${key}"]`,
             ) as HTMLElement;
 
@@ -517,7 +517,7 @@ describe("headers", () => {
         expect(header("active").getAttribute("data-sort")).toBe("desc");
     });
 
-    it("re-normalizes the sort arity when multiSort flips through setOptions", () => {
+    it("re-normalizes the sort arity when multiSort flips through update", () => {
         const grid = create({
             rows: people,
             multiSort: true,
@@ -527,11 +527,11 @@ describe("headers", () => {
             ],
         });
 
-        grid.setOptions({ multiSort: false });
+        grid.update({ multiSort: false });
         // Single mode holds one column — the primary survives the flip.
         expect(grid.getSort()).toEqual({ key: "name", direction: "asc" });
 
-        grid.setOptions({ multiSort: true });
+        grid.update({ multiSort: true });
         expect(grid.getSort()).toEqual([{ key: "name", direction: "asc" }]);
     });
 
@@ -559,7 +559,7 @@ describe("headers", () => {
             ],
         });
         const resizable = Array.from(
-            grid.element.querySelectorAll('[data-type="header-cell"]'),
+            grid.root.querySelectorAll('[data-type="header-cell"]'),
         ).map((el) => el.getAttribute("data-resizable"));
         expect(resizable).toEqual(["false", "true", "false"]);
     });
@@ -570,7 +570,7 @@ describe("headers", () => {
             columns: [{ key: "name", headerRender: () => "<i>Name</i>" }],
         });
         expect(
-            grid.element.querySelector(".pk-grid-header-title")?.innerHTML,
+            grid.root.querySelector(".pk-grid-header-title")?.innerHTML,
         ).toBe("<i>Name</i>");
     });
 
@@ -586,7 +586,7 @@ describe("headers", () => {
             columns: [{ key: "name", headerRender: () => icon }],
         });
 
-        const title = grid.element.querySelector(".pk-grid-header-title");
+        const title = grid.root.querySelector(".pk-grid-header-title");
         expect(title?.firstElementChild).toBe(icon);
         expect(title?.firstElementChild?.namespaceURI).toBe("http://www.w3.org/2000/svg");
     });
@@ -615,7 +615,7 @@ describe("pinned columns", () => {
         // The engine received the count…
         expect((grid.render.model as any).options.stickyRight).toBe(1);
         // …and the pinned column's cells landed in the sticky-right band, not the canvas.
-        const band = grid.element.querySelector(".pk-render-sticky-right")!;
+        const band = grid.root.querySelector(".pk-render-sticky-right")!;
         const cell = band.querySelector('[data-column-key="total"]');
         expect(cell).not.toBeNull();
         // data-col is the real index into the visible columns — never renumbered in the band.
@@ -634,7 +634,7 @@ describe("pinned columns", () => {
         await settle();
 
         const header = (key: string) =>
-            grid.element.querySelector(
+            grid.root.querySelector(
                 `[data-type="header-cell"][data-column-key="${key}"]`,
             ) as HTMLElement;
 
@@ -693,7 +693,7 @@ describe("pinned columns", () => {
         // The keyboard landing (nothing focused yet) skips the checkbox (chrome) but stops
         // ON the pinned data column, and ArrowLeft/Ctrl+Home stop there too.
         const key = (k: string, init: KeyboardEventInit = {}) =>
-            grid.element.dispatchEvent(
+            grid.root.dispatchEvent(
                 new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true, ...init }),
             );
         key("ArrowDown");
@@ -714,7 +714,7 @@ describe("pinned columns", () => {
 
         // It keeps its filter funnel; the checkbox does not have one.
         const funnel = (key: string) =>
-            grid.element.querySelector<HTMLElement>(
+            grid.root.querySelector<HTMLElement>(
                 `[data-type="header-cell"][data-column-key="${key}"] [data-type="filter-button"]`,
             );
         expect(funnel("id")?.style.display).not.toBe("none");
@@ -773,7 +773,7 @@ describe("footerRows", () => {
     }
 
     const footerCell = (grid: AVGrid<any>, key: string) =>
-        grid.element.querySelector(
+        grid.root.querySelector(
             `[data-type="footer-cell"][data-column-key="${key}"]`,
         ) as HTMLElement | null;
 
@@ -835,7 +835,7 @@ describe("footerRows", () => {
     it("row selection cannot reach it: no checkbox, and select-all never names it", async () => {
         const grid = footerGrid({ selectColumn: true });
         await settle();
-        const checkboxCol = grid.element.querySelector(
+        const checkboxCol = grid.root.querySelector(
             '[data-type="footer-cell"][data-col="0"]',
         )!;
         expect(checkboxCol.querySelector("input, .pk-grid-bool-box")).toBeNull();
@@ -847,7 +847,7 @@ describe("footerRows", () => {
     it("has no checkbox to select it by", async () => {
         const grid = footerGrid({ selectColumn: true });
         await settle();
-        const cell = grid.element.querySelector('.pk-grid-footer-cell[data-column-key="--select-column--"]');
+        const cell = grid.root.querySelector('.pk-grid-footer-cell[data-column-key="--select-column--"]');
         expect(cell).not.toBeNull();
         expect(cell?.querySelector("input")).toBeNull();
     });
@@ -897,17 +897,17 @@ describe("footerRows", () => {
         expect(getRowKey.mock.calls.every(([r]) => r !== total)).toBe(true);
     });
 
-    it("setOptions grows and collapses the band", async () => {
+    it("update grows and collapses the band", async () => {
         const grid = footerGrid();
         await settle();
         expect((grid.render.model as any).options.stickyBottom).toBe(1);
-        grid.setOptions({ footerRows: [total, { label: "Subtotal", score: 40 }] });
+        grid.update({ footerRows: [total, { label: "Subtotal", score: 40 }] });
         await settle();
         expect((grid.render.model as any).options.stickyBottom).toBe(2);
         expect(
-            grid.element.querySelectorAll('[data-type="footer-cell"][data-column-key="name"]').length,
+            grid.root.querySelectorAll('[data-type="footer-cell"][data-column-key="name"]').length,
         ).toBe(2);
-        grid.setOptions({ footerRows: undefined });
+        grid.update({ footerRows: undefined });
         await settle();
         expect((grid.render.model as any).options.stickyBottom).toBe(0);
         expect(footerCell(grid, "name")).toBeNull();
@@ -916,7 +916,7 @@ describe("footerRows", () => {
     it("publishes the band height, so extraElement and the add-row button sit above it", async () => {
         const grid = footerGrid();
         await settle();
-        const area = grid.element.querySelector('[data-type="render-grid-area"]') as HTMLElement;
+        const area = grid.root.querySelector('[data-type="render-grid-area"]') as HTMLElement;
         expect(area.style.getPropertyValue("--_pk-render-sticky-bottom")).not.toBe("");
         expect(area.style.getPropertyValue("--_pk-render-sticky-bottom")).not.toBe("0px");
     });
@@ -926,7 +926,7 @@ describe("accessibility", () => {
     it("carries grid semantics on the root, with live row and column counts", async () => {
         const grid = create({ rows: people });
         await settle();
-        const root = grid.element;
+        const root = grid.root;
         expect(root.getAttribute("role")).toBe("grid");
         expect(root.getAttribute("aria-multiselectable")).toBe("true");
         expect(root.getAttribute("aria-colcount")).toBe("3");
@@ -938,7 +938,7 @@ describe("accessibility", () => {
         grid.setSearchString(undefined);
         await settle();
 
-        grid.setOptions({ footerRows: [{ id: 0, name: "Total", active: true }] });
+        grid.update({ footerRows: [{ id: 0, name: "Total", active: true }] });
         await settle();
         expect(root.getAttribute("aria-rowcount")).toBe("5");
     });
@@ -947,7 +947,7 @@ describe("accessibility", () => {
         const grid = create({ rows: people, sort: { key: "name", direction: "asc" } });
         await settle();
         const header = () =>
-            grid.element.querySelector('[data-type="header-cell"][data-column-key="name"]')!;
+            grid.root.querySelector('[data-type="header-cell"][data-column-key="name"]')!;
         expect(header().getAttribute("role")).toBe("columnheader");
         expect(header().getAttribute("aria-sort")).toBe("ascending");
         grid.setSort({ key: "name", direction: "desc" });
@@ -965,13 +965,13 @@ describe("accessibility", () => {
             footerRows: [{ id: 0, name: "Total", active: true }],
         });
         await settle();
-        const cell = grid.element.querySelector(
+        const cell = grid.root.querySelector(
             '[data-type="data-cell"][data-row="1"][data-column-key="name"]',
         )!;
         expect(cell.getAttribute("role")).toBe("gridcell");
         expect(cell.getAttribute("aria-rowindex")).toBe("3"); // header 1, data row 0 is 2
         expect(cell.getAttribute("aria-colindex")).toBe("2");
-        const footer = grid.element.querySelector(
+        const footer = grid.root.querySelector(
             '[data-type="footer-cell"][data-column-key="name"]',
         )!;
         expect(footer.getAttribute("role")).toBe("gridcell");
@@ -981,7 +981,7 @@ describe("accessibility", () => {
 
     it("keeps the root in the tab order, so the keyboard can reach it", () => {
         const grid = create({ rows: people });
-        expect(grid.element.tabIndex).toBe(0);
+        expect(grid.root.tabIndex).toBe(0);
     });
 });
 
@@ -990,7 +990,7 @@ describe("keyboard reach", () => {
         const grid = create({ rows: people });
         await settle();
         grid.focusCell(0, 1); // the name column
-        grid.element.dispatchEvent(
+        grid.root.dispatchEvent(
             new KeyboardEvent("keydown", { key: "ArrowDown", altKey: true, bubbles: true }),
         );
         await settle();
@@ -1003,7 +1003,7 @@ describe("keyboard reach", () => {
     it("keyboard focus never lands on pinned-left chrome", async () => {
         const grid = create({ rows: people, selectColumn: true });
         await settle();
-        const root = grid.element;
+        const root = grid.root;
         const key = (k: string, init: KeyboardEventInit = {}) =>
             root.dispatchEvent(
                 new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true, ...init }),
@@ -1024,7 +1024,7 @@ describe("keyboard reach", () => {
         grid.focusCell(1, 1);
         // The keyboard gesture: a contextmenu event dispatched at the focused element (the
         // root), with no cell under any pointer.
-        grid.element.dispatchEvent(
+        grid.root.dispatchEvent(
             new MouseEvent("contextmenu", { bubbles: true, cancelable: true }),
         );
         await settle();
@@ -1079,12 +1079,12 @@ describe("updates", () => {
         expect(headerText(grid)).toEqual(["Who"]);
     });
 
-    it("toggles the borderless variant through setOptions", () => {
+    it("toggles the borderless variant through update", () => {
         const grid = create({ rows: people });
-        grid.setOptions({ cellBorders: false });
-        expect(grid.element.getAttribute("data-cell-borders")).toBe("off");
-        grid.setOptions({ cellBorders: true });
-        expect(grid.element.hasAttribute("data-cell-borders")).toBe(false);
+        grid.update({ cellBorders: false });
+        expect(grid.root.getAttribute("data-cell-borders")).toBe("off");
+        grid.update({ cellBorders: true });
+        expect(grid.root.hasAttribute("data-cell-borders")).toBe(false);
     });
 });
 
@@ -1130,7 +1130,7 @@ describe("getState", () => {
 
         expect(grid.getState()).toMatchObject({
             version: AVGrid.version,
-            destroyed: false,
+            isDisposed: false,
             rowCount: 3,
             sourceRowCount: 3,
             columnCount: 1,
@@ -1313,9 +1313,9 @@ describe("filters", () => {
         expect(grid.getState().filters).toHaveLength(1);
     });
 
-    it("takes filters through setOptions too", async () => {
+    it("takes filters through update too", async () => {
         const grid = create({ rows: people, columns: [{ key: "name" }] });
-        grid.setOptions({ filters: [{ columnKey: "name", value: ["Grace"] }] });
+        grid.update({ filters: [{ columnKey: "name", value: ["Grace"] }] });
         await settle();
         expect(columnText(grid, "name")).toEqual(["Grace"]);
     });
@@ -1356,12 +1356,12 @@ describe("a filter or a sort on a hidden column survives the column being hidden
         expect(columnText(grid, "name")).toEqual(["Ada", "Grace"]);
     });
 
-    it("the echo: one setOptions carrying the newly hidden column and the unchanged filters", async () => {
+    it("the echo: one update carrying the newly hidden column and the unchanged filters", async () => {
         const grid = create({ rows: people, columns: shown(), filters: onlyYes });
-        expect(() => grid.setOptions({ columns: hidden(), filters: onlyYes })).not.toThrow();
+        expect(() => grid.update({ columns: hidden(), filters: onlyYes })).not.toThrow();
         // And the same filters again — the value guard has to be reachable, not thrown past.
         const changes: any[] = [];
-        grid.setOptions({ onFiltersChange: (f) => changes.push(f) });
+        grid.update({ onFiltersChange: (f) => changes.push(f) });
         expect(() => grid.setFilters(onlyYes)).not.toThrow();
         expect(changes).toHaveLength(0);
         await settle();
@@ -1400,9 +1400,9 @@ describe("a filter or a sort on a hidden column survives the column being hidden
         expect(grid.describeFilter(grid.getFilters()[0]!).values).toBe("≥ 2");
     });
 
-    it("the sort twin: setOptions({ columns, sort }) and setSort() on a hidden column", async () => {
+    it("the sort twin: update({ columns, sort }) and setSort() on a hidden column", async () => {
         const grid = create({ rows: people, columns: shown(), sort: { key: "active", direction: "asc" } });
-        expect(() => grid.setOptions({ columns: hidden(), sort: { key: "active", direction: "asc" } })).not.toThrow();
+        expect(() => grid.update({ columns: hidden(), sort: { key: "active", direction: "asc" } })).not.toThrow();
         expect(grid.getSort()).toEqual({ key: "active", direction: "asc" });
         expect(() => grid.setSort({ key: "active", direction: "desc" })).not.toThrow();
         await settle();
@@ -1455,8 +1455,8 @@ describe("a sort whose column is not in the grid", () => {
         const { grid, onSortChange } = orphaned({ sort: { key: "id", direction: "desc" } });
         expect(shown(grid)).toEqual(["Grace", "Alan", "Ada"]);
         grid.setSort(grid.getSort());
-        grid.setOptions({ sort: grid.getSort() });
-        grid.setOptions({ columns: [...names], sort: grid.getSort() });
+        grid.update({ sort: grid.getSort() });
+        grid.update({ columns: [...names], sort: grid.getSort() });
         expect(onSortChange).not.toHaveBeenCalled();
         grid.setSort({ key: "id", direction: "asc" });
         expect(shown(grid)).toEqual(["Ada", "Alan", "Grace"]);
@@ -1469,9 +1469,9 @@ describe("a sort whose column is not in the grid", () => {
         grid.setColumns([...names, { key: "active" }]);
         grid.setSort({ key: "active", direction: "desc" });
         grid.setColumns(names);
-        grid.setOptions({ sort: grid.getSort() });
+        grid.update({ sort: grid.getSort() });
         grid.setSort({ key: "name", direction: "asc" });
-        expect(() => grid.setOptions({ sort: { key: "active", direction: "desc" } })).toThrow(
+        expect(() => grid.update({ sort: { key: "active", direction: "desc" } })).toThrow(
             'Unknown column "active" in `sort`. Available columns: name.',
         );
         expect(grid.getSort()).toEqual({ key: "name", direction: "asc" });
@@ -1497,9 +1497,9 @@ describe("disableColumnReorder", () => {
     // already turn it off by the library's.
     const columns = [{ key: "id" }, { key: "name" }, { key: "active" }];
     const headers = (grid: AVGrid<any>) =>
-        Array.from(grid.element.querySelectorAll('[data-type="header-cell"]')) as HTMLElement[];
+        Array.from(grid.root.querySelectorAll('[data-type="header-cell"]')) as HTMLElement[];
     const header = (grid: AVGrid<any>, key: string) =>
-        grid.element.querySelector(
+        grid.root.querySelector(
             `[data-type="header-cell"][data-column-key="${key}"]`,
         ) as HTMLElement;
     const fire = (el: Element, type: string) => {
@@ -1545,7 +1545,7 @@ describe("disableColumnReorder", () => {
             onColumnsReorder: (s, t) => reordered.push([s, t]),
         });
         fire(header(grid, "id"), "dragstart");
-        grid.setOptions({ disableColumnReorder: true });
+        grid.update({ disableColumnReorder: true });
         fire(header(grid, "active"), "drop");
         expect(reordered).toEqual([]);
     });
@@ -1562,24 +1562,24 @@ describe("disableColumnReorder", () => {
         expect(header(grid, "name").getAttribute("data-resizable")).toBe("true");
     });
 
-    it("flips live through setOptions — the headers repaint on the next paint", async () => {
-        // `setOptions` ends in `refresh()`, which marks every cell; the paint itself is
+    it("flips live through update — the headers repaint on the next paint", async () => {
+        // `update` ends in `refresh()`, which marks every cell; the paint itself is
         // deferred to the frame, as every paint in this grid is. No dedicated repaint path
         // is needed, and the same `refresh()` carries `disableFiltering` (the funnel).
         const grid = create({ rows: people, columns });
-        grid.setOptions({ disableColumnReorder: true });
+        grid.update({ disableColumnReorder: true });
         await settle();
         expect(headers(grid).map((h) => h.draggable)).toEqual([false, false, false]);
-        grid.setOptions({ disableColumnReorder: false });
+        grid.update({ disableColumnReorder: false });
         await settle();
         expect(headers(grid).map((h) => h.draggable)).toEqual([true, true, true]);
         const funnel = () =>
-            (grid.element.querySelector('[data-type="filter-button"]') as HTMLElement).style
+            (grid.root.querySelector('[data-type="filter-button"]') as HTMLElement).style
                 .display;
-        grid.setOptions({ disableFiltering: true });
+        grid.update({ disableFiltering: true });
         await settle();
         expect(funnel()).toBe("none");
-        grid.setOptions({ disableFiltering: false });
+        grid.update({ disableFiltering: false });
         await settle();
         expect(funnel()).not.toBe("none");
     });
@@ -1615,7 +1615,7 @@ describe("treeColumn — the tree gutter on one column", () => {
         ...extra,
     });
     const labelCell = (grid: AVGrid<any>, row: number) =>
-        grid.element.querySelector(
+        grid.root.querySelector(
             `[data-type="data-cell"][data-row="${row}"][data-column-key="label"]`,
         ) as HTMLElement;
     const parts = (cell: HTMLElement) =>
@@ -1623,7 +1623,7 @@ describe("treeColumn — the tree gutter on one column", () => {
     const press = (target: Element, type = "pointerdown") =>
         target.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, button: 0 }));
     const key = (grid: AVGrid<any>, k: string) =>
-        grid.element.dispatchEvent(
+        grid.root.dispatchEvent(
             new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true }),
         );
 
@@ -1669,7 +1669,7 @@ describe("treeColumn — the tree gutter on one column", () => {
         expect(parts(labelCell(none, 0))).toEqual(["pk-grid-tree-content"]);
         expect(parts(labelCell(none, 2))).toEqual(["pk-grid-tree-indent", "pk-grid-tree-indent", "pk-grid-tree-content"]);
         expect((labelCell(none, 2).children[0] as HTMLElement).style.width).toBe("24px");
-        none.setOptions({ treeColumn: treeOf({ m1: true }, { chevrons: false }) });
+        none.update({ treeColumn: treeOf({ m1: true }, { chevrons: false }) });
         await settle();
         expect((labelCell(none, 2).children[0] as HTMLElement).style.width).toBe("");
 
@@ -2019,7 +2019,7 @@ describe("treeColumn — the tree gutter on one column", () => {
             // Not the roots (no slot), not the leaf (a stub cannot be waiting for children it
             // does not have) — only the two folders that could be loading.
             expect([...new Set(asked)].sort()).toEqual(["p1", "p2"]);
-            expect(grid.element.querySelector(".pk-grid-tree-busy")).toBeNull();
+            expect(grid.root.querySelector(".pk-grid-tree-busy")).toBeNull();
         });
 
         it("draws the host's spinner when it gives one, on entry only, and falls back on null", async () => {
@@ -2074,7 +2074,7 @@ describe("treeColumn — the tree gutter on one column", () => {
         });
     });
 
-    it("validates at create() and at setOptions(), and leaves the grid as it was on a bad update", async () => {
+    it("validates at create() and at update(), and leaves the grid as it was on a bad update", async () => {
         expect(() =>
             create({ rows: nodes(), columns, treeColumn: { ...treeOf({}), key: "nope" } }),
         ).toThrow(/Unknown column "nope" in `treeColumn\.key`\. Available columns: id, label, kids\./);
@@ -2093,15 +2093,15 @@ describe("treeColumn — the tree gutter on one column", () => {
 
         const grid = create({ rows: nodes(), columns, treeColumn: treeOf({ m1: true }) });
         await settle();
-        expect(() => grid.setOptions({ treeColumn: { ...treeOf({}), key: "nope" } })).toThrow(/Unknown column "nope"/);
+        expect(() => grid.update({ treeColumn: { ...treeOf({}), key: "nope" } })).toThrow(/Unknown column "nope"/);
         expect((grid as any).model.options.treeColumn?.key).toBe("label");
 
         // A hidden tree column is legal and draws nothing.
         expect(() =>
-            grid.setOptions({ columns: [{ key: "id" }, { key: "label", hidden: true }], treeColumn: treeOf({}) }),
+            grid.update({ columns: [{ key: "id" }, { key: "label", hidden: true }], treeColumn: treeOf({}) }),
         ).not.toThrow();
         // And the option comes off again.
-        grid.setOptions({ columns, treeColumn: undefined });
+        grid.update({ columns, treeColumn: undefined });
         await settle();
         expect(labelCell(grid, 0).classList.contains("pk-grid-tree-cell")).toBe(false);
         expect(labelCell(grid, 0).hasAttribute("aria-expanded")).toBe(false);
@@ -2118,7 +2118,7 @@ describe("search highlighting", () => {
      */
     function marks(grid: AVGrid<any>, columnKey: string): string[] {
         return Array.from(
-            grid.element.querySelectorAll(
+            grid.root.querySelectorAll(
                 `[data-type="data-cell"][data-column-key="${columnKey}"]`,
             ),
         )
@@ -2169,7 +2169,7 @@ describe("search highlighting", () => {
     });
 
     it("repaints when highlightSearch is toggled on its own", async () => {
-        // The row set does not change, so the pipeline would not have run: `setOptions` has to
+        // The row set does not change, so the pipeline would not have run: `update` has to
         // resync the words and ask for a paint itself.
         const grid = create({
             rows: people,
@@ -2177,11 +2177,11 @@ describe("search highlighting", () => {
             highlightSearch: false,
         });
         await settle();
-        grid.setOptions({ highlightSearch: true });
+        grid.update({ highlightSearch: true });
         await settle();
         expect(marks(grid, "name")).toEqual(["A|a", "A|a", "a"]);
 
-        grid.setOptions({ highlightSearch: false });
+        grid.update({ highlightSearch: false });
         await settle();
         expect(marks(grid, "name")).toEqual(["", "", ""]);
     });
@@ -2195,12 +2195,12 @@ describe("search highlighting", () => {
             highlightSearch: "both",
         });
         await settle();
-        expect(grid.element.getAttribute("data-search-highlight")).toBe("both");
+        expect(grid.root.getAttribute("data-search-highlight")).toBe("both");
         expect(marks(grid, "name")).toEqual(["A|a", "A|a", "a"]);
 
-        grid.setOptions({ highlightSearch: "background" });
+        grid.update({ highlightSearch: "background" });
         await settle();
-        expect(grid.element.getAttribute("data-search-highlight")).toBe(
+        expect(grid.root.getAttribute("data-search-highlight")).toBe(
             "background",
         );
         expect(marks(grid, "name")).toEqual(["A|a", "A|a", "a"]);
@@ -2209,11 +2209,11 @@ describe("search highlighting", () => {
     it("leaves the attribute off for the default shape", async () => {
         const grid = create({ rows: people, searchString: "a" });
         await settle();
-        expect(grid.element.hasAttribute("data-search-highlight")).toBe(false);
+        expect(grid.root.hasAttribute("data-search-highlight")).toBe(false);
 
-        grid.setOptions({ highlightSearch: "text" });
+        grid.update({ highlightSearch: "text" });
         await settle();
-        expect(grid.element.hasAttribute("data-search-highlight")).toBe(false);
+        expect(grid.root.hasAttribute("data-search-highlight")).toBe(false);
     });
 
     it("takes the attribute back off when highlighting is turned off", async () => {
@@ -2223,9 +2223,9 @@ describe("search highlighting", () => {
             highlightSearch: "both",
         });
         await settle();
-        grid.setOptions({ highlightSearch: false });
+        grid.update({ highlightSearch: false });
         await settle();
-        expect(grid.element.hasAttribute("data-search-highlight")).toBe(false);
+        expect(grid.root.hasAttribute("data-search-highlight")).toBe(false);
         expect(marks(grid, "name")).toEqual(["", "", ""]);
     });
 
@@ -2278,7 +2278,7 @@ describe("search highlighting", () => {
         expect(marks(grid, "full")).toEqual(["Ala"]);
         // Escaped by the same call — the angle brackets are text, not a tag.
         expect(columnText(grid, "full")).toEqual(["Alan <2>"]);
-        expect(grid.element.querySelector('[data-column-key="full"] alan')).toBeNull();
+        expect(grid.root.querySelector('[data-column-key="full"] alan')).toBeNull();
     });
 
     it("c.highlight is the plain text when nothing is searched", async () => {
@@ -2337,14 +2337,14 @@ describe("search highlighting", () => {
     });
 
     it("repaints when highlightString is set on its own", async () => {
-        // No row moves, so the pipeline never runs — `setOptions` has to resync and repaint.
+        // No row moves, so the pipeline never runs — `update` has to resync and repaint.
         const grid = create({ rows: people });
         await settle();
-        grid.setOptions({ highlightString: "ala" });
+        grid.update({ highlightString: "ala" });
         await settle();
         expect(marks(grid, "name")).toEqual(["", "Ala", ""]);
 
-        grid.setOptions({ highlightString: undefined });
+        grid.update({ highlightString: undefined });
         await settle();
         expect(marks(grid, "name")).toEqual(["", "", ""]);
     });
@@ -2389,7 +2389,7 @@ describe("search highlighting", () => {
         expect(marks(grid, "name")).toEqual(["ada"]);
         expect(columnText(grid, "name")).toEqual(["<b>ada</b>"]);
         expect(
-            grid.element.querySelector('[data-column-key="name"] b'),
+            grid.root.querySelector('[data-column-key="name"] b'),
         ).toBeNull();
     });
 });
@@ -2408,9 +2408,9 @@ describe("whiteSpaceY", () => {
         expect(engineWhiteSpaceY(create({ rows: people, whiteSpaceY: 24 }))).toBe(24);
     });
 
-    it("reaches the engine from setOptions()", () => {
+    it("reaches the engine from update()", () => {
         const grid = create({ rows: people });
-        grid.setOptions({ whiteSpaceY: 40 });
+        grid.update({ whiteSpaceY: 40 });
         expect(engineWhiteSpaceY(grid)).toBe(40);
     });
 
@@ -2418,7 +2418,7 @@ describe("whiteSpaceY", () => {
         // `whiteSpaceY: 0` is the "no slack at all" case, and the engine reads it with `??`,
         // so a truthiness check anywhere on the way would silently mean "default".
         const grid = create({ rows: people });
-        grid.setOptions({ whiteSpaceY: 0 });
+        grid.update({ whiteSpaceY: 0 });
         expect(engineWhiteSpaceY(grid)).toBe(0);
     });
 
@@ -2442,7 +2442,7 @@ describe("column groups", () => {
 
     const groupCells = (grid: AVGrid<any>) =>
         Array.from(
-            grid.element.querySelectorAll('[data-type="group-cell"]'),
+            grid.root.querySelectorAll('[data-type="group-cell"]'),
         ) as HTMLElement[];
 
     it("draws one band cell per group, positioned over its columns", async () => {
@@ -2471,7 +2471,7 @@ describe("column groups", () => {
         expect(rowHeight(1)).toBe(24);
 
         const header = (key: string) =>
-            grid.element.querySelector(
+            grid.root.querySelector(
                 `[data-type="header-cell"][data-column-key="${key}"]`,
             ) as HTMLElement;
         // Grouped: lower half. Ungrouped: the whole doubled slot, one tall cell.
@@ -2498,7 +2498,7 @@ describe("column groups", () => {
         ]);
         expect(
             Array.from(
-                grid.element.querySelectorAll('[data-type="header-cell"]'),
+                grid.root.querySelectorAll('[data-type="header-cell"]'),
             ).map((el) => el.getAttribute("data-column-key")),
         ).toEqual(["name", "active", "id"]);
     });
@@ -2506,7 +2506,7 @@ describe("column groups", () => {
     it("turns drag-reorder off while groups are shown", () => {
         const grid = create({ rows: people, columns: groupedColumns });
         const draggable = Array.from(
-            grid.element.querySelectorAll('[data-type="header-cell"]'),
+            grid.root.querySelectorAll('[data-type="header-cell"]'),
         ).map((el) => (el as HTMLElement).draggable);
         expect(draggable).toEqual([false, false, false]);
     });
@@ -2526,7 +2526,7 @@ describe("column groups", () => {
         grid.setColumns([{ key: "id", name: "ID", width: 50 }]);
         await settle();
         expect(groupCells(grid)).toHaveLength(0);
-        expect(grid.element.querySelector('[data-type="group-row"]')).toBeNull();
+        expect(grid.root.querySelector('[data-type="group-row"]')).toBeNull();
         // And row 0 is back to a single height.
         expect(typeof grid.render.model.getOptions().rowHeight).toBe("number");
     });
@@ -2586,32 +2586,32 @@ describe("extraElement", () => {
         const el = footer();
         const grid = create({ rows: people, extraElement: el });
 
-        expect(grid.element.contains(el)).toBe(true);
+        expect(grid.root.contains(el)).toBe(true);
         expect(el.classList.contains("pk-render-extra")).toBe(true);
         expect(el.getAttribute("data-pk-grid-slot")).toBe("content-end");
     });
 
-    it("swaps one element for another through setOptions", () => {
+    it("swaps one element for another through update", () => {
         const first = footer("first");
         const second = footer("second");
         const grid = create({ rows: people, extraElement: first });
 
-        grid.setOptions({ extraElement: second });
-        expect(grid.element.contains(first)).toBe(false);
-        expect(grid.element.contains(second)).toBe(true);
+        grid.update({ extraElement: second });
+        expect(grid.root.contains(first)).toBe(false);
+        expect(grid.root.contains(second)).toBe(true);
     });
 
     it("removes it for null and for undefined", () => {
         const el = footer();
         const grid = create({ rows: people, extraElement: el });
 
-        grid.setOptions({ extraElement: null });
-        expect(grid.element.contains(el)).toBe(false);
+        grid.update({ extraElement: null });
+        expect(grid.root.contains(el)).toBe(false);
 
-        grid.setOptions({ extraElement: el });
-        expect(grid.element.contains(el)).toBe(true);
-        grid.setOptions({ extraElement: undefined });
-        expect(grid.element.contains(el)).toBe(false);
+        grid.update({ extraElement: el });
+        expect(grid.root.contains(el)).toBe(true);
+        grid.update({ extraElement: undefined });
+        expect(grid.root.contains(el)).toBe(false);
     });
 
     it("leaves the same element alone when it is passed again", () => {
@@ -2623,7 +2623,7 @@ describe("extraElement", () => {
         const grid = create({ rows: people, extraElement: el });
         const parent = el.parentElement;
 
-        grid.setOptions({ extraElement: el, rowHeight: 26 });
+        grid.update({ extraElement: el, rowHeight: 26 });
         expect(el.parentElement).toBe(parent);
     });
 
@@ -2654,15 +2654,15 @@ describe("extraElement", () => {
         grid.refresh();
         await settle();
 
-        expect(grid.element.contains(el)).toBe(true);
+        expect(grid.root.contains(el)).toBe(true);
         el.dispatchEvent(new MouseEvent("click", { bubbles: true }));
         expect(clicked).toBe(1);
     });
 
-    it("destroy() detaches it and leaves it reusable", () => {
+    it("dispose() detaches it and leaves it reusable", () => {
         const el = footer();
         const grid = create({ rows: people, extraElement: el });
-        grid.destroy();
+        grid.dispose();
 
         expect(el.isConnected).toBe(false);
         expect(el.textContent).toBe("Load more");
@@ -2690,36 +2690,36 @@ describe("two grids on one page", () => {
     });
 });
 
-describe("destroy", () => {
+describe("dispose", () => {
     it("removes the grid from the page and is safe to call twice", () => {
         const host = document.createElement("div");
         const grid = create({ rows: people }, host);
 
-        grid.destroy();
+        grid.dispose();
         expect(host.children).toHaveLength(0);
-        expect(() => grid.destroy()).not.toThrow();
+        expect(() => grid.dispose()).not.toThrow();
     });
 
-    it("stops responding to clicks once destroyed", () => {
+    it("stops responding to clicks once disposed", () => {
         const onCellClick = vi.fn();
         const grid = create({ rows: people, columns: [{ key: "name" }], onCellClick });
         const cell = dataCell(grid, 0) as HTMLElement;
 
-        grid.destroy();
+        grid.dispose();
         cell.dispatchEvent(new MouseEvent("click", { bubbles: true }));
 
         expect(onCellClick).not.toHaveBeenCalled();
     });
 
-    it("says it is destroyed, and still answers getState()", () => {
+    it("says it is disposed, and still answers getState()", () => {
         const grid = create({ rows: people, columns: [{ key: "name" }] });
 
-        expect(grid.isDestroyed()).toBe(false);
-        grid.destroy();
+        expect(grid.isDisposed).toBe(false);
+        grid.dispose();
 
-        expect(grid.isDestroyed()).toBe(true);
+        expect(grid.isDisposed).toBe(true);
         // A post-mortem is exactly when this gets called, so it must not throw.
-        expect(grid.getState()).toMatchObject({ destroyed: true, sourceRowCount: 3 });
+        expect(grid.getState()).toMatchObject({ isDisposed: true, sourceRowCount: 3 });
     });
 
     it("warns once and does nothing when a stale callback writes to it", () => {
@@ -2727,7 +2727,7 @@ describe("destroy", () => {
         const onEdit = vi.fn();
         const rows = [...people];
         const grid = create({ rows, editable: true, columns: [{ key: "name" }], onEdit });
-        grid.destroy();
+        grid.dispose();
 
         grid.setRows([]);
         grid.setSort({ key: "name", direction: "asc" });
@@ -2738,7 +2738,7 @@ describe("destroy", () => {
         expect(rows).toHaveLength(3);
         expect(onEdit).not.toHaveBeenCalled();
         expect(warn).toHaveBeenCalledTimes(1);
-        expect(String(warn.mock.calls[0]?.[0])).toContain("has been destroyed");
+        expect(String(warn.mock.calls[0]?.[0])).toContain("has been disposed");
         warn.mockRestore();
     });
 
@@ -2752,7 +2752,7 @@ describe("destroy", () => {
         grid.startEdit(0, 0);
         await settle();
 
-        grid.destroy();
+        grid.dispose();
 
         expect(grid.isEditing()).toBe(false);
         expect(document.querySelector(".pk-grid-filter-popover")).toBeNull();
@@ -2760,14 +2760,14 @@ describe("destroy", () => {
     });
 
     /**
-     * The plan's gate: create and destroy a grid 100 times and watch memory stay flat.
+     * The plan's gate: create and dispose a grid 100 times and watch memory stay flat.
      *
      * A DOM emulator cannot weigh a heap, so what is checked here is the thing that would
      * *make* it climb — something outside the grid still pointing at it. Every listener and
      * every node the library adds is counted, and after 100 cycles both must be back where
      * they started. The heap measurement itself is a board job: `window.avg.measureTeardown()`.
      */
-    it("leaves nothing behind after 100 create/destroy cycles", async () => {
+    it("leaves nothing behind after 100 create/dispose cycles", async () => {
         const listeners = new Map<string, number>();
         const count = (target: string, delta: number) => (e: string) =>
             listeners.set(`${target}:${e}`, (listeners.get(`${target}:${e}`) ?? 0) + delta);
@@ -2795,7 +2795,7 @@ describe("destroy", () => {
         // them, so it is put in place before the baseline rather than counted as a leak.
         const baselineNodes = (() => {
             const first = create({ rows: people, columns: [{ key: "name" }] });
-            first.destroy();
+            first.dispose();
             grids.pop();
             return document.querySelectorAll("*").length;
         })();
@@ -2815,7 +2815,7 @@ describe("destroy", () => {
             );
             grid.applyFilter({ columnKey: "name", value: ["Ada"] });
             grid.focusCell(0, 0);
-            grid.destroy();
+            grid.dispose();
             host.remove();
         }
         await settle();
@@ -2830,7 +2830,7 @@ describe("destroy", () => {
  * Task 60 — `headerHeight`: the header band sized on its own, not by the rows. What a test can
  * pin: the per-row function the engine receives (row 0 against the data rows and a footer row),
  * the two-row split reading the band rather than `rowHeight` (the regression net for the whole
- * task), the identity cache, the live paths through `setOptions`, and the validation. Alignment
+ * task), the identity cache, the live paths through `update`, and the validation. Alignment
  * at every zoom is the board's question (`measureGroups`).
  */
 describe("headerHeight — a header that does not grow with the rows", () => {
@@ -2847,11 +2847,11 @@ describe("headerHeight — a header that does not grow with the rows", () => {
     const engineRowHeight = (grid: AVGrid<any>) =>
         grid.render.model.getOptions().rowHeight as number | ((r: number) => number);
     const header = (grid: AVGrid<any>, key: string) =>
-        grid.element.querySelector(
+        grid.root.querySelector(
             `[data-type="header-cell"][data-column-key="${key}"]`,
         ) as HTMLElement;
     const band = (grid: AVGrid<any>) =>
-        grid.element.querySelector('[data-type="group-cell"]') as HTMLElement;
+        grid.root.querySelector('[data-type="group-cell"]') as HTMLElement;
 
     it("no groups: row 0 is the header height, data rows and a footer row keep rowHeight", async () => {
         const grid = create({
@@ -2902,25 +2902,25 @@ describe("headerHeight — a header that does not grow with the rows", () => {
         expect(grid.getState().headerHeight).toBe(30);
 
         // A later rowHeight moves the header too — the default is live, not frozen at create.
-        grid.setOptions({ rowHeight: 40 });
+        grid.update({ rowHeight: 40 });
         await settle();
         expect(engineRowHeight(grid)).toBe(40);
         expect(header(grid, "name").style.height).toBe("40px");
         expect(grid.getState().headerHeight).toBe(40);
     });
 
-    it("setOptions({ headerHeight }) re-lays out the band; undefined puts it back on rowHeight", async () => {
+    it("update({ headerHeight }) re-lays out the band; undefined puts it back on rowHeight", async () => {
         const grid = create({ rows: people, columns, rowHeight: 40 });
         await settle();
-        grid.setOptions({ headerHeight: 24 });
+        grid.update({ headerHeight: 24 });
         // Unlike a header *repaint* (task 58 item 5), a row-height change is *geometry*: the
-        // engine's `setOptions` re-lays out synchronously, so the new band is visible at once.
+        // engine's `update` re-lays out synchronously, so the new band is visible at once.
         expect(header(grid, "name").style.height).toBe("24px");
         await settle();
         expect(header(grid, "name").style.height).toBe("24px");
         expect((engineRowHeight(grid) as (r: number) => number)(0)).toBe(24);
 
-        grid.setOptions({ headerHeight: undefined });
+        grid.update({ headerHeight: undefined });
         await settle();
         expect(engineRowHeight(grid)).toBe(40);
         expect(header(grid, "name").style.height).toBe("40px");
@@ -2938,9 +2938,9 @@ describe("headerHeight — a header that does not grow with the rows", () => {
         expect(model.renderInfo.current).not.toBe(frame);
         expect(layout()).toBe(first);
 
-        grid.setOptions({ rowHeight: 50 });
+        grid.update({ rowHeight: 50 });
         expect(layout()).toEqual([24, ...people.map(() => 50)]);
-        grid.setOptions({ headerHeight: 30, footerRows: [{ id: 0 }] as any });
+        grid.update({ headerHeight: 30, footerRows: [{ id: 0 }] as any });
         expect(layout()).toEqual([30, ...people.map(() => 50), 50]);
         grid.setColumns(groupedColumns);
         expect(layout()[0]).toBe(60);
@@ -2955,11 +2955,11 @@ describe("headerHeight — a header that does not grow with the rows", () => {
         const before = engineRowHeight(grid);
         // A data change that touches neither height is not a geometry change.
         grid.setRows(people.slice(0, 2));
-        grid.setOptions({ searchString: "a" });
+        grid.update({ searchString: "a" });
         await settle();
         expect(engineRowHeight(grid)).toBe(before);
         // A height change is.
-        grid.setOptions({ headerHeight: 28 });
+        grid.update({ headerHeight: 28 });
         await settle();
         expect(engineRowHeight(grid)).not.toBe(before);
     });
@@ -2982,14 +2982,14 @@ describe("headerHeight — a header that does not grow with the rows", () => {
                 create({ rows: people, columns, headerHeight: bad as any }),
             ).toThrow(/`headerHeight` must be a positive number of pixels/);
         }
-        // At create time only — `setOptions` does not validate `rowHeight` either; parity.
+        // At create time only — `update` does not validate `rowHeight` either; parity.
     });
 });
 
 describe("another data set in one call", () => {
     it("checks and measures the new columns against the rows they came with", () => {
         const grid = create<any>({ rows: people });
-        grid.setOptions({
+        grid.update({
             columns: [{ key: "city" }, { key: "size", dataType: "number" }],
             rows: [{ city: "Llanfairpwllgwyngyll", size: 3 }],
         });
@@ -3002,7 +3002,7 @@ describe("another data set in one call", () => {
     it("tells the new rows apart when they have none of the ids the old ones had", () => {
         const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
         const grid = create<any>({ rows: people });
-        grid.setOptions({
+        grid.update({
             columns: [{ key: "city" }],
             rows: [{ city: "Paris" }, { city: "Rome" }],
         });
@@ -3015,10 +3015,10 @@ describe("another data set in one call", () => {
         const seen: any[] = [];
         const grid = create<any>({ rows: people, searchString: "a" });
         const visible = vi.fn();
-        grid.setOptions({ onVisibleRowsChange: visible });
+        grid.update({ onVisibleRowsChange: visible });
         const next = [{ city: "Paris" }, { city: "Rome" }];
 
-        grid.setOptions({
+        grid.update({
             columns: [
                 {
                     key: "city",
@@ -3039,7 +3039,7 @@ describe("another data set in one call", () => {
     it("keys the new rows by the getRowKey that came with them", () => {
         const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
         const grid = create<any>({ rows: people });
-        grid.setOptions({
+        grid.update({
             rows: [
                 { id: 1, line: 1 },
                 { id: 1, line: 2 },
@@ -3055,7 +3055,7 @@ describe("another data set in one call", () => {
     it("still names a column that neither the old rows nor the new ones have", () => {
         const grid = create<any>({ rows: people });
         expect(() =>
-            grid.setOptions({ columns: [{ key: "ctiy" }], rows: [{ city: "Paris" }] }),
+            grid.update({ columns: [{ key: "ctiy" }], rows: [{ city: "Paris" }] }),
         ).toThrow(/Unknown column "ctiy"\. Available columns: city\./);
         // Nothing was applied: the grid still shows what it had.
         expect(grid.getRows()).toBe(people);
@@ -3065,7 +3065,7 @@ describe("another data set in one call", () => {
         const grid = create<any>({ rows: people });
         const before = grid.getColumns();
         expect(() =>
-            grid.setOptions({ columns: [{ key: "name" }], rows: {} as any }),
+            grid.update({ columns: [{ key: "name" }], rows: {} as any }),
         ).toThrow(/`rows` must be an array/);
         expect(grid.getColumns()).toBe(before);
     });
@@ -3113,11 +3113,11 @@ describe("a null among the rows", () => {
         expect(() => AVGrid.create(host, { rows: [{ a: 1 }, null] })).toThrow(refused);
         const g = AVGrid.create<any>(host, { rows: [{ a: 1 }] });
         expect(() => g.setRows([{ a: 2 }, null])).toThrow(refused);
-        expect(() => g.setOptions({ rows: [{ a: 2 }, null] })).toThrow(refused);
+        expect(() => g.update({ rows: [{ a: 2 }, null] })).toThrow(refused);
         expect(() => g.addRows([{ a: 2 }, null])).toThrow(refused);
-        expect(() => g.setOptions({ footerRows: [null] })).toThrow(/`footerRows\[0\]` is null/);
+        expect(() => g.update({ footerRows: [null] })).toThrow(/`footerRows\[0\]` is null/);
         expect(g.getRows()).toEqual([{ a: 1 }]);
-        g.destroy();
+        g.dispose();
         host.remove();
     });
 });

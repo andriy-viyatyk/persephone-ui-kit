@@ -124,7 +124,7 @@ export class SortColumnModel<R> {
     }
 
     /**
-     * Re-normalize the stored arity after a `setOptions({ multiSort })` flip. The comparator with
+     * Re-normalize the stored arity after a `update({ multiSort })` flip. The comparator with
      * it: a single sort is turned round by `RowsModel` when it descends, a list has its directions
      * inside, and one read as the other would sort the wrong way.
      */

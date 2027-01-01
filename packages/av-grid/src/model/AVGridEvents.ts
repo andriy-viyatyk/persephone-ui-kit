@@ -90,7 +90,7 @@ export class AVGridEvents<R> {
     /** The columns are others, or in another order, wider or hidden. For the list of the columns button. */
     readonly onColumnsChanged = new Subscription<void>();
 
-    /** Drop every listener. Called from `grid.destroy()`. */
+    /** Drop every listener. Called from `grid.dispose()`. */
     clear(): void {
         for (const group of [this.cell, this.content] as unknown as Array<
             Record<string, { clear: () => void }>

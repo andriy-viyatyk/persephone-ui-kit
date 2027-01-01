@@ -101,7 +101,7 @@ later, and a listener bound to it goes along.
 
 | Option | Type | Default | |
 |---|---|---|---|
-| `rowCount`, `columnCount` | `number \| () => number` | required | A function is read on every recompute, so a changed count needs no `setOptions`, only an `update({})`. |
+| `rowCount`, `columnCount` | `number \| () => number` | required | A function is read on every recompute, so a changed count needs no `update`, only `model.update({})`. |
 | `renderCell` | `(p) => HTMLElement \| undefined` | required | [Above](#how-a-cell-is-drawn). `undefined` leaves the slot empty. |
 | `columnWidth` | `number \| (col) => number \| "N%"` | required | A percentage is of the width that the fixed columns leave, and never less than 20 px (`minColumnWidth`). |
 | `rowHeight` | `number \| (row) => number` | `24` | See [Rows of different heights](#rows-of-different-heights--rowheight-as-a-function). |
@@ -124,19 +124,19 @@ later, and a listener bound to it goes along.
 `recycle`, `setReuseKey` and `scrollBarSize` are in the type for a host that drives `RenderGridModel`
 without the shell. `RenderGrid` sets them itself.
 
-All of them can be changed with `setOptions`, except `watchHost`, which belongs to the constructor. After
+All of them can be changed with `update`, except `watchHost`, which belongs to the constructor. After
 `whiteSpaceX`, `whiteSpaceY` or `onAdjustRenderRange` call `model.update({})`.
 
 ```js
 // A popup that resizes with its list.
-engine.setOptions({ height: undefined, growToHeight: `${Math.min(rows.length * 24, 300)}px` });
+engine.update({ height: undefined, growToHeight: `${Math.min(rows.length * 24, 300)}px` });
 ```
 
 ### Members
 
 | `engine` | |
 |---|---|
-| `setOptions(partial)` | Change options. |
+| `update(partial)` | Change options. |
 | `model` | The `RenderGridModel`: repainting and scrolling, below. |
 | `root`, `container`, `area` | The outer element, the scrolling one, and the sized one the cells are in. |
 | `addOverlay(el, region?)` | Put an element of your own among the cells, which the engine never recycles: in the scrolling `"content"` (default) or in the `"header"` band. Position it yourself. |
@@ -144,7 +144,7 @@ engine.setOptions({ height: undefined, growToHeight: `${Math.min(rows.length * 2
 | `flush(what?)`, `revealCell(row, col)`, `scrollNow(x, y)` | Draw what is pending, bring a cell into view, or go to an offset, **before the call returns**. For a layer over the engine that needs the elements at once. Each costs a paint; `model` has what the next frame can do. |
 | `stats`, `resetStats()` | `paints`, `syncPaints`, `cellsAppended`, `cellsRemoved`, `lastPaintMs`, `totalPaintMs`, and the hits and misses of the pool: how a change to a renderer is judged. |
 | `pool` | The `CellPool`. |
-| `destroy()` | Remove the root, the listeners and the observers. |
+| `dispose()` | Remove the root, the listeners and the observers. |
 
 | `engine.model` | |
 |---|---|
@@ -329,7 +329,7 @@ const grid = new MeasuredRowGrid(host, {
 });
 
 grid.model.scrollToRow(entries.length - 1, "bottom");
-grid.destroy();
+grid.dispose();
 ```
 
 A list that is to stay at its end, a log for example, sets [`followTail`](#following-the-end--followtail)
@@ -351,7 +351,7 @@ left unsized, and a harmless no-op for one it sized.
 | `followTail` | Keep the end of the list in view while it grows. Default `false`. [Below](#following-the-end--followtail). |
 
 The other options are those of `RenderGrid`. The members forwarded from the shell are `model`, `root`, `scrollElement`, `stats`,
-`addOverlay()`, `revalidate()`, `setOptions()` and `destroy()`; `grid.grid` is the `RenderGrid`
+`addOverlay()`, `revalidate()`, `update()` and `dispose()`; `grid.grid` is the `RenderGrid`
 itself and `grid.heights` is the policy, whose `heightOf(row)` is how a host caches a measurement
 to feed back through `getInitialRowHeight` next time.
 
@@ -394,7 +394,7 @@ and when the viewport changes size. The new end is on screen in the same frame a
 - **Your code counts the same.** `scrollToRow(20)` leaves the end, and
   `grid.model.scrollToRow(last, "bottom")` is how a *to the end* button comes back to it.
 - **While everything fits in the viewport**, the end is in view, so it follows.
-- **`setOptions({ followTail: true })`** later goes to the end; `false` leaves the view where it is.
+- **`update({ followTail: true })`** later goes to the end; `false` leaves the view where it is.
 
 Give `preferMinHeightForNewRows` with it, or a `getInitialRowHeight`. By default a row that has not been
 drawn is taken to be as high as the last one measured, so the end of a long list moves with every row,

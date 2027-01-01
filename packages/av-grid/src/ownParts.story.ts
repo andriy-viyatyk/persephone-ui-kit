@@ -31,7 +31,7 @@ export const ownParts: Story = {
         { name: "render(cell)", description: "HTML or an element. cell is { value, row, column, rowIndex, colIndex, rowKey, highlight }." },
         { name: "cellClass, rowClass", description: "Classes for a cell, or for all cells of a row. In the stylesheet: .pk-grid-data-cell.is-late." },
         { name: "sortValue(row), copyValue(cell)", description: "What it is sorted by, and what is copied, when that isn't the value." },
-        { name: "editor(edit)", description: "An element, or { element, focus, destroy }. edit has value, row, setValue(value), commit() and cancel()." },
+        { name: "editor(edit)", description: "An element, or { element, focus, dispose }. edit has value, row, setValue(value), commit() and cancel()." },
         { name: "filter", description: "{ name, create, label, match }: the body of the popover, the text in the filter bar, and which rows pass." },
         { name: "footerRows, extraElement", description: "Rows that are always in view below the others, and one element that scrolls with them." },
         { name: "All of it", description: "In packages/av-grid/docs: cells.md, editing.md, filters.md and rows.md." },
@@ -113,7 +113,7 @@ AVGrid.create(root.querySelector(".grid"), {
                         edit.commit();
                     },
                 });
-                return { element: input.mount(), focus: () => input.focus(), destroy: () => input.dispose() };
+                return { element: input.mount(), focus: () => input.focus(), dispose: () => input.dispose() };
             },
         },
     ],
@@ -173,12 +173,12 @@ const grid = AVGrid.create(root.querySelector(".grid"), {
         { key: "hours", name: "Hours", width: 100, dataType: "number" },
     ],
     footerRows: totalOf(makeRows(20)),
-    onVisibleRowsChange: (rows) => grid.setOptions({ footerRows: totalOf(rows) }),
+    onVisibleRowsChange: (rows) => grid.update({ footerRows: totalOf(rows) }),
     extraElement: more,
     whiteSpaceY: 32,
 });
 more.firstChild.onclick = () => grid.setRows([...grid.getRows(), ...makeRows(20, grid.getRows().length + 1)]);
-root.querySelector("input").oninput = (event) => grid.setOptions({ searchString: event.target.value });`,
+root.querySelector("input").oninput = (event) => grid.update({ searchString: event.target.value });`,
         },
     ],
 };

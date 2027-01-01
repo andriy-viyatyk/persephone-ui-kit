@@ -8,192 +8,113 @@
  * const grid = AVGrid.create("#host", { rows });
  * ```
  *
- * Everything under it stays exported. The virtualization engine (`RenderGrid` and friends) is
- * its own package, `@persephone-ui/render-grid`, re-exported here unchanged; a host that needs only the
- * engine can depend on that package instead.
- *
- * Everything reachable from this file is public API and is in `docs/`. Everything else is
- * internal and may change without notice.
+ * Beside it: the filter bar and the button for the columns, for a page that puts them somewhere else,
+ * the texts, and functions that answer as the grid does. Everything reachable from this file is public
+ * and is in `docs/`. The models behind `grid.model` aren't exported and may change without notice; the
+ * engine is a package of its own, `@persephone-ui/render-grid`.
  */
 
 // --- the grid -------------------------------------------------------------
 
 export { AVGrid } from "./AVGrid.js";
-export type {
-    AVGridStateSnapshot,
-    ColumnStateSnapshot,
-    ViewportSnapshot,
-} from "./AVGrid.js";
-export type { AVGridOptions, ResolvedOptions } from "./options.js";
-export type { TreeColumnOptions } from "./types.js";
-export { CALLBACK_OPTION_KEYS, PAINT_PATH_CALLBACK_KEYS } from "./options.js";
-export type { CallbackOptionKey } from "./options.js";
+export type { AVGridStateSnapshot, ColumnStateSnapshot, ViewportSnapshot } from "./AVGrid.js";
+export type { AVGridOptions } from "./options.js";
 export { AVGridError } from "./errors.js";
-
-// --- models, for hosts that want to reach past the façade -----------------
-
-export { AVGridModel } from "./model/AVGridModel.js";
-export type { AVGridState } from "./model/AVGridModel.js";
-export { AVGridData } from "./model/AVGridData.js";
-export type { AVGridDataChangeEvent } from "./model/AVGridData.js";
-export { AVGridEvents } from "./model/AVGridEvents.js";
-export { ColumnsModel, defaultColumnWidth as defaultGridColumnWidth } from "./model/ColumnsModel.js";
-export { RowsModel } from "./model/RowsModel.js";
-export {
-    FiltersModel,
-    FILTERS_CONFIG_VERSION,
-    filtersStorageKey,
-    hasStoredFilters,
-    readStoredFilters,
-    writeStoredFilters,
-    reviveFilters,
-    defaultFilterOptions,
-} from "./model/FiltersModel.js";
-export { FocusModel } from "./model/FocusModel.js";
-export type {
-    GridSelection,
-    SelectionType,
-    SelectedCount,
-    UpdateFocusOptions,
-} from "./model/FocusModel.js";
-export { SelectedModel } from "./model/SelectedModel.js";
-export type { SelectAllState } from "./model/SelectedModel.js";
-export { CopyPasteModel } from "./model/CopyPasteModel.js";
+export type { GridSelection, SelectedCount } from "./model/FocusModel.js";
 export type { CopyMode } from "./model/CopyPasteModel.js";
-export { EditingModel } from "./model/EditingModel.js";
-export { createCellInput } from "./view/CellInput.js";
-export { createCellSelect } from "./view/CellSelect.js";
-export { createDefaultEditor } from "./view/DefaultEditFormatter.js";
-export { SortColumnModel } from "./model/SortColumnModel.js";
-export { StructureModel } from "./model/StructureModel.js";
-export { SELECT_COLUMN_KEY, createSelectColumn } from "./view/SelectColumn.js";
-export {
-    gridContextMenuItems,
-    gridContextMenuEvent,
-    showGridContextMenu,
-} from "./view/ContextMenu.js";
-export { showFilterPopover } from "./view/FilterPopover.js";
 export type { ShowFilterPopoverOptions } from "./view/FilterPopover.js";
-export { FILTER_OPS, filterOpLabel } from "./filterOps.js";
-export { FilterBar, describeFilter } from "./view/FilterBar.js";
+export type { RowAlign } from "@persephone-ui/render-grid";
+
+export type {
+    AddColumnsEvent,
+    AddRowsEvent,
+    Alignment,
+    CellAt,
+    CellClickEvent,
+    CellContext,
+    CellDragEvent,
+    CellEdit,
+    CellEditEvent,
+    CellEditor,
+    CellEditorFactory,
+    CellFocus,
+    CellMouseEvent,
+    CellRenderer,
+    ChangeSource,
+    ClassHook,
+    ClassValue,
+    Column,
+    ColumnGroupContext,
+    ColumnState,
+    DataChangeEvent,
+    DataChangeReason,
+    DataType,
+    DeleteColumnsEvent,
+    DeleteRowsEvent,
+    DisplayFormat,
+    DisplayOption,
+    EditOrigin,
+    EditorContext,
+    Filter,
+    FilterBarParts,
+    FilterBody,
+    FilterBodyContext,
+    FilterCondition,
+    FilterDefinition,
+    FilterOp,
+    FilterOptions,
+    FilterPeriod,
+    FilterPreset,
+    FilterStorage,
+    FilterType,
+    FilterValuesPreset,
+    GetFilterOptions,
+    GridContextMenuEvent,
+    HeaderContext,
+    HeaderRenderer,
+    InvalidEditEvent,
+    InvalidEditReason,
+    MenuItem,
+    OnColumnResize,
+    OnColumnsReorder,
+    Percent,
+    PersistColumnsOptions,
+    PersistFiltersOptions,
+    Point,
+    RowCompare,
+    RowContext,
+    SortColumn,
+    SortDirection,
+    SortState,
+    TreeColumnOptions,
+} from "./types.js";
+
+// --- parts that a page may put somewhere else -----------------------------
+
+export { FilterBar } from "./view/FilterBar.js";
 export type { FilterBarOptions, FilterChipText } from "./view/FilterBar.js";
 export { ColumnsButton } from "./view/ColumnsButton.js";
 export type { ColumnsButtonOptions } from "./view/ColumnsButton.js";
-export { columnsStorageKey } from "./model/ColumnArrangement.js";
+
+// --- texts ----------------------------------------------------------------
 
 export { gridTexts, type GridTexts } from "./texts.js";
+export { FILTER_OPS, filterOpLabel } from "./filterOps.js";
 
-// --- helpers --------------------------------------------------------------
+// --- functions that answer as the grid does -------------------------------
 
 export {
-    defaultCompare,
-    formatDisplayValue,
-    columnDisplayValue,
     columnDisplayText,
+    columnDisplayValue,
+    defaultCompare,
     defaultValidate,
-    gridBoolean,
-    falseString,
+    formatDisplayValue,
 } from "./cellValue.js";
 export { filterRows } from "./filterRows.js";
 export { rowsToCsvText } from "./gridUtils.js";
-export { highlightText } from "./highlight.js";
 export { detectColumnWidth, detectColumnWidths } from "./column-width.js";
 export type { ColumnWidthOptions } from "./column-width.js";
-export {
-    inferColumns,
-    inferGetRowKey,
-    inferRowKeyProperty,
-    validateFilters,
-} from "./validate.js";
-
-// --- the engine: re-exported from `@persephone-ui/render-grid` ------------------------
-//
-// The engine is its own package (packages/render-grid), versioned in lockstep with this one.
-// This list is deliberately explicit — it is av-grid's public surface, and a name the engine
-// adds later is not exported here until it is chosen to be. `getLength`, `getStarts` and
-// `minColumnWidth` are engine-only.
-
-export { RenderGrid } from "@persephone-ui/render-grid";
-export type { RenderGridShellOptions, RenderGridStats } from "@persephone-ui/render-grid";
-
-export { RenderGridModel, defaultRowHeight, defaultColumnWidth } from "@persephone-ui/render-grid";
-export type { RenderGridOptions, RenderGridElements, RenderGridState } from "@persephone-ui/render-grid";
-
-export { CellPool } from "@persephone-ui/render-grid";
-export type { CellPoolStats } from "@persephone-ui/render-grid";
-
-export {
-    calcRenderInfo,
-    calcScrollOffset,
-    calcScrollOffsetX,
-    calcScrollOffsetY,
-    renderInfoInitialState,
-    whiteSpace,
-    prepareRerender,
-    applyCellStyle,
-} from "@persephone-ui/render-grid";
-
-// --- measured row heights (opt-in companion over the engine) ---------------
-
-export {
-    MeasuredRowGrid,
-    MeasuredRowHeights,
-    MEASURED_ROW_DEBOUNCE_MS,
-    DEFAULT_MIN_ROW_HEIGHT,
-} from "@persephone-ui/render-grid";
-export type {
-    MeasuredRowGridOptions,
-    MeasuredRowCellFunc,
-    MeasuredRowCellParams,
-    MeasuredRowHeightOptions,
-    MeasuredRowGeometry,
-} from "@persephone-ui/render-grid";
-
-// --- primitives -----------------------------------------------------------
-
-export { Observable, Model, AsyncRef } from "@persephone-ui/render-grid";
-export type { Unsubscribe, Listener, StateUpdate } from "@persephone-ui/render-grid";
-export { Subscription } from "./core/events.js";
-export type { SubscriptionCallback, SubscriptionHandle } from "./core/events.js";
-export { recordsToCsv, csvToRecords } from "./core/csv.js";
-export type { CsvStringifyOptions } from "./core/csv.js";
-
-// The engine's types (its render/types.ts), all of them.
-export type {
-    RenderedCell,
-    RenderInfoObject,
-    RenderCellKey,
-    RenderInfoCellObject,
-    RenderRange,
-    RenderCell,
-    RenderPoint,
-    RenderSize,
-    RenderSizeOptional,
-    Percent,
-    ElementLength,
-    LengthFunc,
-    RenderCellMap,
-    RowAlign,
-    RenderRect,
-    RenderLength,
-    AdjustRenderRangeFunc,
-    CellStyle,
-    RerenderInfoPrepared,
-    RerenderInfo,
-    RenderedRange,
-    RenderInnerSize,
-    RenderInput,
-    RenderInputPrepared,
-    RecycleFunc,
-    CellReuseKey,
-    SetReuseKeyFunc,
-    RenderCellParams,
-    RenderCellFunc,
-    RenderData,
-    CalcRenderInfoInput,
-} from "@persephone-ui/render-grid";
-
-export * from "./types.js";
+export { inferColumns } from "./validate.js";
 
 /** Bumped on release; `AVGrid.version` and the docs both quote it. */
 export const version = "0.1.0";

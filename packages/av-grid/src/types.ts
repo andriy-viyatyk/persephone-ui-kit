@@ -720,7 +720,7 @@ export interface FilterBody {
     /** Put the focus somewhere useful when the popover opens. Default: the first control in it. */
     focus?: () => void;
     /** Release anything owned beyond `element`, which the grid removes itself. */
-    destroy?: () => void;
+    dispose?: () => void;
 }
 
 /**
@@ -949,7 +949,7 @@ export interface EditorContext<R = any> {
  *
  * `Column.editor` may return a bare `HTMLElement` — the common case — or this, when the editor
  * owns something beyond that element: a picker panel mounted on `document.body`, a listener on
- * the document, a timer. `destroy` is then the only chance to release it.
+ * the document, a timer. `dispose` is then the only chance to release it.
  */
 export interface CellEditor {
     element: HTMLElement;
@@ -962,10 +962,10 @@ export interface CellEditor {
     focus?: () => void;
     /**
      * Release anything the editor owns beyond `element`, which the grid removes itself. Called on
-     * commit, on cancel, on `grid.destroy()`, and if the cell is recycled out from under the
+     * commit, on cancel, on `grid.dispose()`, and if the cell is recycled out from under the
      * edit.
      */
-    destroy?: () => void;
+    dispose?: () => void;
 }
 
 /**
@@ -1112,7 +1112,7 @@ export interface InvalidEditEvent<R = any> {
 
 /**
  * Who made a change: `"user"` with the pointer, a key, the clipboard or a menu, or `"api"`, which is
- * your own code calling a method such as `grid.addRows()` or `grid.setOptions()`.
+ * your own code calling a method such as `grid.addRows()` or `grid.update()`.
  *
  * A value typed into an editor is the user's, also when it was your call that closed the editor.
  */

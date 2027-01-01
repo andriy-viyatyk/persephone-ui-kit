@@ -105,17 +105,17 @@ function freeColumns(): any[] {
 }
 
 function cellAt(g: AVGrid<Row>, row: number, col: number): HTMLElement | null {
-    return g.element.querySelector(
+    return g.root.querySelector(
         `[data-type="data-cell"][data-row="${row}"][data-col="${col}"]`,
     );
 }
 
 function editor(g: AVGrid<Row>): HTMLInputElement | null {
-    return g.element.querySelector('input[data-type="cell-editor"]');
+    return g.root.querySelector('input[data-type="cell-editor"]');
 }
 
 function selectEditor(g: AVGrid<Row>): HTMLElement | null {
-    return g.element.querySelector('.pk-grid-cell-select[data-type="cell-editor"]');
+    return g.root.querySelector('.pk-grid-cell-select[data-type="cell-editor"]');
 }
 
 /** The dropdown's list lives on `document.body`, not inside the grid — it is a popover. */
@@ -148,7 +148,7 @@ async function paintWithLayout(g: AVGrid<Row>): Promise<void> {
 
 /** A key on the grid root — which is where every key that is not inside the editor arrives. */
 function key(g: AVGrid<Row>, init: KeyboardEventInit): void {
-    g.element.dispatchEvent(
+    g.root.dispatchEvent(
         new KeyboardEvent("keydown", { bubbles: true, ...init }),
     );
 }
@@ -210,7 +210,7 @@ function paint(g: AVGrid<Row>): Promise<void> {
 }
 
 afterEach(() => {
-    while (grids.length) grids.pop()?.destroy();
+    while (grids.length) grids.pop()?.dispose();
     document.body.textContent = "";
 });
 
@@ -600,7 +600,7 @@ describe("committing and cancelling", () => {
 
 describe("the options editor in a grid", () => {
     const selectInput = (g: AVGrid<Row>): HTMLInputElement =>
-        g.element.querySelector<HTMLInputElement>(".pk-grid-cell-select-input")!;
+        g.root.querySelector<HTMLInputElement>(".pk-grid-cell-select-input")!;
 
     async function typeInto(g: AVGrid<Row>, text: string): Promise<void> {
         const box = selectInput(g);
@@ -808,7 +808,7 @@ describe("the boolean cell's checkbox", () => {
         const g = grid(3, { canAddRows: true });
         await paint(g);
         g.focusCell(2, 0);
-        g.element.dispatchEvent(
+        g.root.dispatchEvent(
             new KeyboardEvent("keydown", { bubbles: true, cancelable: true, code: "ArrowDown", key: "ArrowDown" }),
         );
         g.setSort({ key: "name", direction: "asc" });
@@ -1101,7 +1101,7 @@ describe("the editor element", () => {
         expect(editor(g)).toBeNull();
     });
 
-    it("closes when the grid is destroyed, without committing", async () => {
+    it("closes when the grid is disposed, without committing", async () => {
         const onEdit = vi.fn();
         const g = grid(20, { onEdit });
         g.focusCell(0, 0);
@@ -1109,7 +1109,7 @@ describe("the editor element", () => {
         await paint(g);
         type(g, "never saved");
 
-        g.destroy();
+        g.dispose();
         expect(onEdit).not.toHaveBeenCalled();
         expect(g.getRows()[0].name).toBe("Row 1");
     });
@@ -1120,14 +1120,14 @@ describe("the editor element", () => {
  *
  * What is worth testing here is not that the element appears: it is the three things the grid
  * does *for* the editor, which are the three an agent writing one will not have thought about.
- * `adopt()` positions and marks it, the grid binds Escape and Tab on it, and `destroy` is called
+ * `adopt()` positions and marks it, the grid binds Escape and Tab on it, and `dispose` is called
  * on every one of the four ways an edit can end.
  */
 describe("a column's own editor", () => {
     interface Built {
         g: AVGrid<Row>;
         contexts: EditorContext<Row>[];
-        destroyed: () => number;
+        disposed: () => number;
         focused: () => number;
     }
 
@@ -1141,7 +1141,7 @@ describe("a column's own editor", () => {
         count = 20,
     ): Built {
         const contexts: EditorContext<Row>[] = [];
-        let destroyed = 0;
+        let disposed = 0;
         let focused = 0;
         const g = grid(count, {
             columns: [
@@ -1162,9 +1162,9 @@ describe("a column's own editor", () => {
                                       own();
                                   }
                                 : undefined,
-                            destroy: () => {
-                                destroyed++;
-                                built.destroy?.();
+                            dispose: () => {
+                                disposed++;
+                                built.dispose?.();
                             },
                         };
                     },
@@ -1173,7 +1173,7 @@ describe("a column's own editor", () => {
                 { key: "active", name: "Active", width: 70, dataType: "boolean" },
             ],
         });
-        return { g, contexts, destroyed: () => destroyed, focused: () => focused };
+        return { g, contexts, disposed: () => disposed, focused: () => focused };
     }
 
     it("is built instead of the built-in one, and gets the whole context", async () => {
@@ -1275,26 +1275,26 @@ describe("a column's own editor", () => {
         expect(document.activeElement).toBe(editor(bare.g));
     });
 
-    it("is destroyed on commit, on cancel, and with the grid", async () => {
-        for (const end of ["commit", "cancel", "destroy"] as const) {
-            const { g, destroyed } = withEditor(
+    it("is disposed on commit, on cancel, and with the grid", async () => {
+        for (const end of ["commit", "cancel", "dispose"] as const) {
+            const { g, disposed } = withEditor(
                 (): CellEditor => ({ element: document.createElement("input") }),
             );
             g.focusCell(0, 0);
             key(g, { key: "F2", code: "F2" });
             await paint(g);
-            expect(destroyed()).toBe(0);
+            expect(disposed()).toBe(0);
 
             if (end === "commit") g.commitEdit();
             else if (end === "cancel") g.cancelEdit();
-            else g.destroy();
+            else g.dispose();
 
-            expect(destroyed(), end).toBe(1);
+            expect(disposed(), end).toBe(1);
         }
     });
 
-    it("is destroyed when its cell is recycled out from under it", async () => {
-        const { g, destroyed } = withEditor(
+    it("is disposed when its cell is recycled out from under it", async () => {
+        const { g, disposed } = withEditor(
             (): CellEditor => ({ element: document.createElement("input") }),
             400,
         );
@@ -1313,7 +1313,7 @@ describe("a column's own editor", () => {
         await paint(g);
 
         expect(editor(g)).toBeNull();
-        expect(destroyed()).toBe(1);
+        expect(disposed()).toBe(1);
         expect(g.isEditing()).toBe(false);
     });
 

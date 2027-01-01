@@ -50,7 +50,7 @@ async function settle(): Promise<void> {
 }
 
 function cellAt(grid: AVGrid<any>, row: number, columnKey: string): HTMLElement {
-    const el = grid.element.querySelector<HTMLElement>(
+    const el = grid.root.querySelector<HTMLElement>(
         `[data-type="data-cell"][data-row="${row}"][data-column-key="${columnKey}"]`,
     );
     if (!el) throw new Error(`no cell at row ${row}, column ${columnKey}`);
@@ -72,7 +72,7 @@ function isMarked(cell: HTMLElement): boolean {
 }
 
 afterEach(() => {
-    while (grids.length) grids.pop()?.destroy();
+    while (grids.length) grids.pop()?.dispose();
     document.body.textContent = "";
 });
 
@@ -871,7 +871,7 @@ describe("renderDataCell — hideZero", () => {
             footerRows: [{ id: 0, days: 0, label: "total" }],
             columns: [{ key: "days", dataType: "number", hideZero: true }],
         });
-        const footer = grid.element.querySelector<HTMLElement>('[data-type="footer-cell"]');
+        const footer = grid.root.querySelector<HTMLElement>('[data-type="footer-cell"]');
         expect(footer?.textContent).toBe("");
     });
 });

@@ -5,6 +5,22 @@ What changes for who uses the kit: a board, a page, Persephone. Newest first, by
 
 ## 2027-01-01
 
+- **Breaking**: the grid has the names of all other components, and a menu the word that columns have too. Old → new:
+
+  | Where | Old | New |
+  |---|---|---|
+  | `AVGrid` | `destroy()`, `isDestroyed()` | `dispose()`, `isDisposed` without brackets |
+  | | `setOptions(options)` | `update(options)` |
+  | | `element` | `root` |
+  | | `destroyed` in `getState()` | `isDisposed` |
+  | `FilterBar`, `ColumnsButton` of the grid | `element`, `destroy()` | `root`, `dispose()` |
+  | `RenderGrid`, `MeasuredRowGrid` | `setOptions(options)`, `destroy()` | `update(options)`, `dispose()` |
+  | What `editor` of a column and the body of a filter return | `destroy` | `dispose`; `element` stays |
+  | An item of a menu, also in the grid | `invisible` | `hidden` |
+
+- **Breaking**: `@persephone-ui/av-grid` exports the grid, `FilterBar`, `ColumnsButton`, the texts, and functions that answer as the grid does, such as `filterRows` and `rowsToCsvText`. All of them are in
+  [`api-types.md`](packages/av-grid/docs/api-types.md). Gone are the models behind `grid.model`, and the functions that only they need. `RenderGrid` and the rest of the engine come from `@persephone-ui/render-grid`.
+- **Breaking**: `recordsToCsv` and `csvToRecords` of the grid are gone. `toCsv` and `parseCsv` of `@persephone-ui/core` take and give rows of cells; a header is the first row.
 - Popover and menu: the focus goes back to an editor that works with an `EditContext`, such as Monaco, also when they were opened with the mouse. Somebody who was in a grid, a list or a tree goes on there too.
 - Popover and menu: closed with a second press on the button, they give the focus back as with Escape. Closed with a press on something that doesn't take the focus, such as a splitter, too; it was nowhere then.
 - `hasLostFocusToOpener` for something of your own that opens above the page: the same for its button. `closeByPress` of a `Layer` gets what was pressed.

@@ -9,7 +9,7 @@ What to do with them is in the pages of the [index](index.md). The types they na
 
 ## Options
 
-Of `AVGrid.create(element, options)` and `grid.setOptions(options)`. `R` is the type of a row.
+Of `AVGrid.create(element, options)` and `grid.update(options)`. `R` is the type of a row.
 
 ```ts
 interface AVGridOptions<R = any> {
@@ -142,7 +142,7 @@ class AVGrid<R = any> {
     static createColumnsButton<R = any>(container: HTMLElement | string, options: { grid: AVGrid<R>; label?: string; className?: string; name?: string; }): ColumnsButton<R>; // Mount a button that opens a list of the grid's columns, in which the user shows, hides and orders them
     readonly model: AVGridModel<R>;
     readonly render: RenderGrid;
-    readonly element: HTMLElement; // The grid's root element
+    readonly root: HTMLElement; // The grid's root element
     getFilterBar(): FilterBar<R> | undefined; // The bar `filterBar: true` created, if there is one
     getRows(): readonly R[];
     getVisibleRows(): readonly R[]; // The rows actually on screen — after filtering and sorting
@@ -198,8 +198,7 @@ class AVGrid<R = any> {
     selectRange(startRowIndex: number, startColIndex: number, endRowIndex: number, endColIndex: number): void; // Select a rectangle of cells
     getSelection(): GridSelection<R> | undefined; // The selected rows and columns, with their index ranges
     focus(): void; // Give the grid keyboard focus, so arrow keys reach it without a click first
-    setOptions(options: Partial<AVGridOptions<R>>): void; // Change any option after creation
-    isDestroyed(): boolean; // Has `destroy()` been called?
+    readonly isDisposed: boolean; // Has `dispose()` been called?
     getState(): AVGridStateSnapshot<R>; // A plain, serializable answer to "what does the grid think is going on"
     getCellAt(element: EventTarget | null | undefined): CellAt<R> | undefined; // The data cell an element is in: what is under the pointer, for a tooltip or a menu of your own
     refresh(): void; // Repaint every visible cell
@@ -207,6 +206,5 @@ class AVGrid<R = any> {
     scrollToRow(row: number, align?: RowAlign): Promise<void>;
     scrollToRowAfterPaint(row: number, align?: RowAlign): void; // Scroll a row into view after the next paint — the entry point to use when the row set has just changed
     scrollToCell(row: number, col: number): Promise<void>;
-    destroy(): void; // Release everything: listeners, observers, pooled DOM, timers
 }
 ```

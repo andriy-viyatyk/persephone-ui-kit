@@ -38,7 +38,7 @@ grid.setSort(undefined);
 ## Search
 
 ```js
-search.oninput = () => grid.setOptions({ searchString: search.value });
+search.oninput = () => grid.update({ searchString: search.value });
 ```
 
 Shows the rows that have all the words, in any order, in one or several of the visible columns, and marks them.
@@ -67,7 +67,7 @@ A total that follows filters, search and editing. `onVisibleRowsChange` doesn't 
 ```js
 const showTotal = () => {
     const visible = grid.getVisibleRows();
-    grid.setOptions({ footerRows: [{ title: `${visible.length} tickets`, hours: visible.reduce((sum, row) => sum + row.hours, 0) }] });
+    grid.update({ footerRows: [{ title: `${visible.length} tickets`, hours: visible.reduce((sum, row) => sum + row.hours, 0) }] });
 };
 const grid = AVGrid.create(element, { rows, columns, editable: true, onVisibleRowsChange: showTotal, onDataChange: showTotal });
 showTotal();

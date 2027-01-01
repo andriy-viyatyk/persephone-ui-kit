@@ -19,7 +19,7 @@ export interface MenuItem {
     /** There is a line above it. */
     startGroup?: boolean | undefined;
     /** Left out, for a list with items that aren't always there. */
-    invisible?: boolean | undefined;
+    hidden?: boolean | undefined;
     /** Opens a menu beside it. */
     items?: MenuItem[] | undefined;
 }
@@ -151,7 +151,7 @@ export class Menu extends Floating<MenuProps> {
     private readItems(): void {
         const { items, search } = this.props;
         this.items = typeof items === "function" ? items() : items;
-        const hasSearch = search !== undefined && this.items.filter((item) => !item.invisible).length >= SEARCH_FROM;
+        const hasSearch = search !== undefined && this.items.filter((item) => !item.hidden).length >= SEARCH_FROM;
         if (hasSearch && !this.searchField.isConnected) this.root.prepend(this.searchField);
         else if (!hasSearch) this.searchField.remove();
         this.searchInput.placeholder = search ?? "";
@@ -164,14 +164,14 @@ export class Menu extends Floating<MenuProps> {
         const words = this.searchInput.value.trim().toLocaleLowerCase();
         const { scrollTop } = this.list;
         const activeLabel = this.active?.item.label;
-        const hasIcons = this.items.some((item) => item.icon && !item.invisible);
+        const hasIcons = this.items.some((item) => item.icon && !item.hidden);
         const elements: HTMLElement[] = [];
         this.rows = [];
         let isNewGroup = false;
         for (const item of this.items) {
             // The first of a group may be left out; the line is there all the same.
             isNewGroup ||= item.startGroup ?? false;
-            if (item.invisible || !item.label.toLocaleLowerCase().includes(words)) continue;
+            if (item.hidden || !item.label.toLocaleLowerCase().includes(words)) continue;
             if (isNewGroup && this.rows.length > 0) elements.push(separator());
             isNewGroup = false;
             const element = rowElement(item, hasIcons);

@@ -10,7 +10,7 @@ export const menu: Story = {
         "Every action of a context menu can be reached without it too, for example with a button.",
         "Items that belong together are a group: startGroup is on the first of them. What deletes something has danger and is the last group.",
         "Give an icon only to the items that need one. When one has an icon, the texts of all are moved in line.",
-        "An item that can't be used now is disabled. One that never makes sense here is left out, with invisible.",
+        "An item that can't be used now is disabled. One that never makes sense here is left out, with hidden.",
         "Not more than one level of submenus.",
         "hotKey is only shown. The page has to listen for the key itself.",
         "A menu that can get longer than 20 items needs the option search, so that it has a search field.",
@@ -35,7 +35,7 @@ export const menu: Story = {
         { name: "Item: name", description: "Written as data-name on the item, for tests and agents." },
         { name: "Item: disabled, danger", description: "Can't be used now; deletes something." },
         { name: "Item: selected", description: "true: has a check mark. false: could have one." },
-        { name: "Item: startGroup, invisible", description: "Has a line above it; is left out." },
+        { name: "Item: startGroup, hidden", description: "Has a line above it; is left out." },
         { name: "Item: items", description: "The items of a menu beside it." },
     ],
     examples: [

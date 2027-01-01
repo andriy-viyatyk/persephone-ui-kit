@@ -21,26 +21,26 @@ const MAX_ROWS = 14;
 
 /** A button that opens a list of all columns, in which the user shows, hides and orders them. The grid follows at once. */
 export class ColumnsButton<R = any> {
-    readonly element = document.createElement("button");
+    readonly root = document.createElement("button");
     private readonly model: AVGridModel<R>;
     private readonly popover: Popover;
     private readonly content = document.createElement("div");
     private readonly resetButton = document.createElement("button");
     private readonly subscription: { unsubscribe: () => void };
     private list: MultiList | undefined;
-    private destroyed = false;
+    private disposed = false;
 
     constructor({ model, label, className, name }: ColumnsButtonOptions<R>) {
-        const { element, content, resetButton } = this;
+        const { root, content, resetButton } = this;
         this.model = model;
-        element.type = "button";
-        element.className = [label ? "pk-button" : "pk-icon-button", className].filter(Boolean).join(" ");
-        element.dataset.type = "columns-button";
-        if (name) element.dataset.name = name;
-        element.append(icon("columns"), ...(label ? [label] : []));
+        root.type = "button";
+        root.className = [label ? "pk-button" : "pk-icon-button", className].filter(Boolean).join(" ");
+        root.dataset.type = "columns-button";
+        if (name) root.dataset.name = name;
+        root.append(icon("columns"), ...(label ? [label] : []));
         if (!label) {
-            element.title = gridTexts.columns;
-            element.setAttribute("aria-label", gridTexts.columns);
+            root.title = gridTexts.columns;
+            root.setAttribute("aria-label", gridTexts.columns);
         }
 
         content.className = "pk-grid-columns";
@@ -60,7 +60,7 @@ export class ColumnsButton<R = any> {
         content.append(footer);
 
         this.popover = new Popover({
-            button: element,
+            button: root,
             content,
             label: gridTexts.columns,
             placement: "bottom-end",
@@ -72,12 +72,12 @@ export class ColumnsButton<R = any> {
         this.subscription = model.events.onColumnsChanged.subscribe(() => this.refresh());
     }
 
-    destroy(): void {
-        if (this.destroyed) return;
-        this.destroyed = true;
+    dispose(): void {
+        if (this.disposed) return;
+        this.disposed = true;
         this.subscription.unsubscribe();
         this.popover.dispose();
-        this.element.remove();
+        this.root.remove();
     }
 
     private onOpen(): void {

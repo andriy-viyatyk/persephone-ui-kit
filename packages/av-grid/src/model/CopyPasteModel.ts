@@ -1,8 +1,7 @@
 /**
  * Clipboard copy, cut and paste.
  *
- * Ported from `AVGrid/model/CopyPasteModel.ts`, on top of the dependency-free
- * `core/csv.ts`. The shapes it copies in, the tiling rule when a small clipboard lands in a
+ * Ported from `AVGrid/model/CopyPasteModel.ts`, on top of `toCsv` of the core package. The shapes it copies in, the tiling rule when a small clipboard lands in a
  * big selection, and the "one cell copies its bare text" special case are all the reference's.
  * What changed is *how the clipboard is reached*, and it changed for a reason worth stating.
  *
@@ -25,6 +24,7 @@
  * this class is the logic they call.
  */
 
+import { toCsv } from "@persephone-ui/core";
 import { columnDisplayValue, copyText, readsAsRendered } from "../cellValue.js";
 import {
     type ClipboardTable,
@@ -34,7 +34,6 @@ import {
     textTable,
     writeCopiedCells,
 } from "../clipboardTable.js";
-import { recordsToCsv } from "../core/csv.js";
 import { isCommandKey } from "../core/keys.js";
 import { isChromeColumn } from "../gridUtils.js";
 import type { CellContext, ChangeSource, Column } from "../types.js";
@@ -106,16 +105,9 @@ function textIn<R>(mode: CopyMode, selection: CopiedSelection<R>): string {
     // value into a search box or a shell should give the value, not a one-field CSV of it.
     if (isOneCell(selection) && mode === "copy") return copyText(shown[0][0]);
 
-    // Keyed by index rather than by name, so two columns sharing a name stay two columns.
-    return recordsToCsv(
-        shown.map((cells) => cells.map(copyText)),
-        columns.map((_, i) => String(i)),
-        {
-            header: mode === "copyWithHeaders",
-            headerNames: columns.map(nameOf),
-            delimiter: "\t",
-        },
-    );
+    const cells = shown.map((row) => row.map(copyText));
+    if (mode === "copyWithHeaders") cells.unshift(columns.map(nameOf));
+    return toCsv(cells, { delimiter: "\t" });
 }
 
 function htmlTable<R>({ columns, shown }: CopiedSelection<R>): string {
@@ -500,7 +492,7 @@ export class CopyPasteModel<R> {
         table: ClipboardTable,
         source?: ChangeSource,
     ): boolean {
-        // A grid destroyed while the clipboard was being read. Asked before anything is added.
+        // A grid disposed while the clipboard was being read. Asked before anything is added.
         if (this.model.disposed) return false;
 
         // Adding rows and columns to make room runs host code too.

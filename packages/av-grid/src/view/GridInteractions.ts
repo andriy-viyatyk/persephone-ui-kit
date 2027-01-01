@@ -121,7 +121,7 @@ export class GridInteractions<R> {
         this.root.addEventListener("paste", this.onPaste);
     }
 
-    destroy(): void {
+    dispose(): void {
         this.root.removeEventListener("keydown", this.onKeyDown);
         this.root.removeEventListener("pointerdown", this.onPointerDown);
         this.root.removeEventListener("click", this.onClick);

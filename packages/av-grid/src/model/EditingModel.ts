@@ -283,9 +283,9 @@ export class EditingModel<R> {
      * stealing it back would fight the click that caused it. An editor that is closed while it still
      * *has* the focus passes true, or the focus would fall to the page and the grid would go deaf.
      *
-     * The session ends on the first line, before any host code runs: a custom editor's `destroy`,
+     * The session ends on the first line, before any host code runs: a custom editor's `dispose`,
      * then `validate`, `onInvalidEdit` and `onEdit`. Whatever those throw or call back into, the
-     * edit is over — one left half closed could never be committed or cancelled again. A `destroy`
+     * edit is over — one left half closed could never be committed or cancelled again. A `dispose`
      * that throws does not cost the user the typed value either; it is written all the same.
      */
     closeEdit = (commit: boolean, focusGrid = true): void => {
@@ -532,7 +532,7 @@ export class EditingModel<R> {
 
         if (this.session !== session) {
             // The factory ended the edit it was called for.
-            editor.destroy?.();
+            editor.dispose?.();
             return undefined;
         }
 
@@ -796,7 +796,7 @@ export class EditingModel<R> {
 
     private detachEditor({ editor }: EditSession<R>): void {
         try {
-            editor?.destroy?.();
+            editor?.dispose?.();
         } finally {
             // The element is discarded with the edit, so this matters only for a host that hands
             // the same element back on every open — a cached editor, which is a reasonable thing

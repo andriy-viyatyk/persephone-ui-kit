@@ -58,7 +58,7 @@ function create<R>(options: AVGridOptions<R>): AVGrid<R> {
 
 /** The cell at a display row and column, as the DOM has it. */
 function cell(grid: AVGrid<any>, row: number, col: number): HTMLElement {
-    const el = grid.element.querySelector<HTMLElement>(
+    const el = grid.root.querySelector<HTMLElement>(
         `[data-type="data-cell"][data-row="${row}"][data-col="${col}"]`,
     );
     if (!el) throw new Error(`no cell at ${row},${col}`);
@@ -67,7 +67,7 @@ function cell(grid: AVGrid<any>, row: number, col: number): HTMLElement {
 
 function header(grid: AVGrid<any>, columnKey: string): HTMLElement {
     const el = Array.from(
-        grid.element.querySelectorAll<HTMLElement>('[data-type="header-cell"]'),
+        grid.root.querySelectorAll<HTMLElement>('[data-type="header-cell"]'),
     ).find((c) => c.getAttribute("data-column-key") === columnKey);
     if (!el) throw new Error(`no header for "${columnKey}"`);
     return el;
@@ -106,7 +106,7 @@ const click = (el: Element): void => {
 };
 
 afterEach(() => {
-    grids.splice(0).forEach((g) => g.destroy());
+    grids.splice(0).forEach((g) => g.dispose());
     document.body.innerHTML = "";
     vi.restoreAllMocks();
 });
@@ -150,7 +150,7 @@ describe("opening", () => {
         grid.startEdit(0, 0);
         // The editor is written by the paint that the edit marked dirty, not by `startEdit`.
         await new Promise((resolve) => requestAnimationFrame(resolve));
-        const input = grid.element.querySelector(".pk-grid-cell-editor");
+        const input = grid.root.querySelector(".pk-grid-cell-editor");
         if (!input) throw new Error("no editor");
 
         const e = new MouseEvent("contextmenu", { bubbles: true, cancelable: true });
@@ -173,7 +173,7 @@ describe("opening", () => {
         rightClick(cell(grid, 0, 0));
         expect(document.querySelector(".pk-menu")).not.toBeNull();
 
-        grid.destroy();
+        grid.dispose();
         expect(document.querySelector(".pk-menu")).toBeNull();
     });
 });
@@ -374,28 +374,28 @@ describe("rowNoun", () => {
     it("names the add-row button, and addRowLabel still wins", () => {
         const grid = create({ rows, canAddRows: true, rowNoun: "link" });
         const button = (): HTMLElement =>
-            grid.element.querySelector(".pk-grid-add-row") as HTMLElement;
+            grid.root.querySelector(".pk-grid-add-row") as HTMLElement;
         expect(button().textContent).toBe("Add link");
         expect(button().title).toBe("Ctrl+Insert");
 
-        grid.setOptions({ addRowLabel: "new entry" });
+        grid.update({ addRowLabel: "new entry" });
         expect(button().textContent).toBe("new entry");
     });
 
-    it("updates the button through setOptions, without a re-create", () => {
+    it("updates the button through update, without a re-create", () => {
         const grid = create({ rows, canAddRows: true });
         const button = (): HTMLElement =>
-            grid.element.querySelector(".pk-grid-add-row") as HTMLElement;
+            grid.root.querySelector(".pk-grid-add-row") as HTMLElement;
         expect(button().textContent).toBe("Add row");
 
-        grid.setOptions({ rowNoun: "variable" });
+        grid.update({ rowNoun: "variable" });
         expect(button().textContent).toBe("Add variable");
         expect(button().title).toBe("Ctrl+Insert");
     });
 
-    it("reaches the menu through setOptions too", () => {
+    it("reaches the menu through update too", () => {
         const { grid, items } = captureItems();
-        grid.setOptions({ rowNoun: "link" });
+        grid.update({ rowNoun: "link" });
         rightClick(cell(grid, 0, 0));
 
         expect(labelById(items(), "pk-grid-delete-rows")).toBe("Delete 1 link");
@@ -436,8 +436,8 @@ describe("host hooks", () => {
         const [event, items] = onGridContextMenu.mock.calls[0];
         expect(event.x).toBe(40);
         expect(items.map((i: MenuItem) => i.label)).toContain("Copy");
-        // Already filtered — a host should not have to know what `invisible` means.
-        expect(items.every((i: MenuItem) => !i.invisible)).toBe(true);
+        // Already filtered — a host should not have to know what `hidden` means.
+        expect(items.every((i: MenuItem) => !i.hidden)).toBe(true);
     });
 
     it("gives the host items that work when clicked", () => {

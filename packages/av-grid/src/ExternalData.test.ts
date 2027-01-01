@@ -43,7 +43,7 @@ const names = (grid: AVGrid<Row>): string[] =>
     grid.getVisibleRows().map((r) => r.name);
 
 afterEach(() => {
-    grids.splice(0).forEach((g) => g.destroy());
+    grids.splice(0).forEach((g) => g.dispose());
     document.body.innerHTML = "";
     vi.restoreAllMocks();
 });
@@ -152,7 +152,7 @@ describe("externalFilter", () => {
         });
         grid.setFilters([{ columnKey: "status", value: ["open"] }]);
         expect(() =>
-            grid.setOptions({
+            grid.update({
                 columns: [{ key: "name" }, { key: "status", hidden: true }],
                 filters: [{ columnKey: "status", value: ["open"] }],
             }),
@@ -234,10 +234,10 @@ describe("externalSort", () => {
 });
 
 // =============================================================================================
-// setOptions — the runtime toggles
+// update — the runtime toggles
 // =============================================================================================
 
-describe("setOptions", () => {
+describe("update", () => {
     it("turning externalFilter on re-runs the pipeline and the rows come back", () => {
         const grid = create<Row>({
             rows,
@@ -245,10 +245,10 @@ describe("setOptions", () => {
         });
         expect(names(grid)).toHaveLength(2);
 
-        grid.setOptions({ externalFilter: true });
+        grid.update({ externalFilter: true });
         expect(names(grid)).toHaveLength(4);
 
-        grid.setOptions({ externalFilter: false });
+        grid.update({ externalFilter: false });
         expect(names(grid)).toHaveLength(2);
     });
 
@@ -259,10 +259,10 @@ describe("setOptions", () => {
         });
         expect(names(grid)).toEqual(["Ada", "Alan", "Edsger", "Grace"]);
 
-        grid.setOptions({ externalSort: true });
+        grid.update({ externalSort: true });
         expect(names(grid)).toEqual(["Grace", "Ada", "Edsger", "Alan"]);
 
-        grid.setOptions({ externalSort: false });
+        grid.update({ externalSort: false });
         expect(names(grid)).toEqual(["Ada", "Alan", "Edsger", "Grace"]);
     });
 
@@ -281,7 +281,7 @@ describe("setOptions", () => {
             columns: [{ key: "id", filter: definition }, { key: "name" }],
         });
 
-        expect(() => grid.setOptions({ externalFilter: false })).toThrow(/"id".*match/s);
+        expect(() => grid.update({ externalFilter: false })).toThrow(/"id".*match/s);
         // The flag is unchanged: the grid cannot be left silently keeping every row.
         expect(names(grid)).toHaveLength(4);
         grid.setFilters([{ columnKey: "id", value: { from: 1 } }]);
@@ -306,7 +306,7 @@ describe("setOptions", () => {
         // The old columns would fail, but the new ones — plain, no definition — are what will
         // be in effect, so the call succeeds.
         expect(() =>
-            grid.setOptions({
+            grid.update({
                 externalFilter: false,
                 columns: [{ key: "id" }, { key: "name" }],
             }),
@@ -320,7 +320,7 @@ describe("setOptions", () => {
             filters: [{ columnKey: "status", value: ["open"] }],
         });
         const before = grid.getVisibleRows();
-        grid.setOptions({ externalFilter: true, externalSort: false });
+        grid.update({ externalFilter: true, externalSort: false });
         // Same array identity: the pipeline was not re-run.
         expect(grid.getVisibleRows()).toBe(before);
     });

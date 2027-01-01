@@ -40,7 +40,7 @@ interface DataChangeEvent<R> {
 }
 ```
 
-`setRows`, `setColumns` and `setOptions` don't cause it, so nothing goes in circles.
+`setRows`, `setColumns` and `update` don't cause it, so nothing goes in circles.
 
 ## Refuse: `onEdit` and `validate`
 
@@ -103,7 +103,7 @@ AVGrid.create(element, {
                         edit.commit();
                     },
                 });
-                return { element: input.mount(), focus: () => input.focus(), destroy: () => input.dispose() };
+                return { element: input.mount(), focus: () => input.focus(), dispose: () => input.dispose() };
             },
         },
     ],
@@ -113,7 +113,7 @@ AVGrid.create(element, {
 - `edit` has `value`, `row`, `column`, `rowKey`, `openedBy`, `setValue(value)`, `commit()`, `cancel()`. `setValue` alone writes nothing. What is committed goes through `validate` and `onEdit`, as typed text does.
 - Escape and Tab work by themselves.
 - A plain `<input class="pk-input">` may commit on `blur`. An editor that opens something, such as a calendar, must not, because opening it takes the focus.
-- `focus` and `destroy` can be left out: return just the element then.
+- `focus` and `dispose` can be left out: return just the element then.
 
 ## Add and delete
 

@@ -88,7 +88,7 @@ What to do with them is in the pages of the [index](index.md). The types they na
 
 ## Options
 
-Of \`AVGrid.create(element, options)\` and \`grid.setOptions(options)\`. \`R\` is the type of a row.
+Of \`AVGrid.create(element, options)\` and \`grid.update(options)\`. \`R\` is the type of a row.
 
 \`\`\`ts
 ${print("AVGridOptions")}
@@ -111,13 +111,7 @@ ${print("AVGrid")}
 /** Everything else that the grid exports. */
 export function gridTypesPage(types: Types): string {
     const main = ["AVGridOptions", "Column", "AVGrid"];
-    const hidden = ["ResolvedOptions", "AVGridState", "AVGridDataChangeEvent", "GridCellParams", "AnyFilter", "CallbackOptionKey", "MountedCellEditor"];
-    const names = types.names.filter((name) => !main.includes(name));
-    const isIn = (name: string, ...places: string[]) => places.some((place) => types.fileOf(name).endsWith(place) || types.fileOf(name).includes(`${place}/`));
-    const engine = names.filter((name) => isIn(name, "/render-grid/src", "/render-grid/dist"));
-    const own = names.filter((name) => !engine.includes(name));
-    const inner = own.filter((name) => hidden.includes(name) || /^class /.test(types.print(name)) && !["FilterBar", "ColumnsButton", "AVGridError"].includes(name));
-    const shown = own.filter((name) => !inner.includes(name));
+    const shown = types.names.filter((name) => !main.includes(name));
     const isType = (name: string) => /^(interface|type|class) /.test(types.print(name));
     return `---
 title: "Types and functions of the grid"
@@ -138,11 +132,7 @@ ${shown.filter(isType).map((name) => types.print(name, () => true, firstSentence
 ${shown.filter((name) => !isType(name)).map((name) => line(types.print(name), firstSentence(types.commentFor(name)))).join("\n")}
 \`\`\`
 
-## Not for a page
-
-The parts behind \`grid.model\`: ${list(inner)}. They may change.
-
-From [\`@persephone-ui/render-grid\`](../../render-grid/docs/api.md), exported again: ${list(engine)}.
+What \`grid.model\` has isn't for a page and may change. The engine is a package of its own: [\`@persephone-ui/render-grid\`](../../render-grid/docs/api.md).
 `;
 }
 
@@ -176,4 +166,3 @@ ${types.names.filter((name) => !isType(name)).map((name) => line(types.print(nam
 }
 
 const line = (code: string, comment: string) => (comment ? `${code} // ${comment}` : code);
-const list = (names: string[]) => names.map((name) => `\`${name}\``).join(", ");

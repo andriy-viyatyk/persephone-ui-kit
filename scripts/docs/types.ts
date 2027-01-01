@@ -163,11 +163,6 @@ export class Types {
         return this.commentOf(this.exports.get(name)!);
     }
 
-    /** Where an export is declared. */
-    fileOf(name: string): string {
-        return this.declarationOf(name).getSourceFile().fileName;
-    }
-
     private commentOf(symbol: ts.Symbol): string {
         return ts.displayPartsToString(symbol.getDocumentationComment(this.checker));
     }

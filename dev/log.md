@@ -5,6 +5,12 @@ with the same title (`git log --grep "<title>"`).
 
 ## 2027-01-01
 
+### The grid's names and exports, before boards get copies
+- Left open in the review. The grid came with the names of `av-grid`; a page that knows the other components wrote `dispose()` and got an error. Renamed by the compiler's own search, so nothing with a
+  type was missed. The models of the grid and the engine keep `update(what)` for a repaint: they aren't for a page.
+- About 70 names were exported that no page needs, and each would have been a promise. A test finds a type that an exported one uses without being exported itself.
+- CSV was written in two places. The grid uses `toCsv` and `parseCsv` of the core directly now.
+
 ### The focus after a popover or menu that the mouse opened
 - Found by the UI tests of Persephone. The kit knew what one writes in by its element or role; Monaco has neither, it types into an `EditContext`. So the caret was gone after every menu.
 - A popover gave the focus back only when it had it at the end. A press on its button, or on what prevents that the focus moves, had taken it before. What is pressed still gets the focus: the browser moves it

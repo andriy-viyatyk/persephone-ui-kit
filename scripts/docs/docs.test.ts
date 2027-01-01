@@ -16,7 +16,9 @@ const ADVANCED = "packages/advanced/docs";
 const GRID = "packages/av-grid/docs";
 const VIEWER = "packages/markdown-viewer/docs";
 const coreTypes = new Types("packages/core/src/index.ts", "tsconfig.json");
-const gridTypes = new Types("packages/av-grid/src/index.ts", "tsconfig.tests.json");
+/** What `grid.model` and `grid.render` are, which aren't for a page, and a type of the package with the dates. */
+const notOfTheGrid = ["AVGridModel", "RenderGrid", "OpenDateRange"];
+const gridTypes = new Types("packages/av-grid/src/index.ts", "tsconfig.tests.json", [...coreTypes.names, ...notOfTheGrid]);
 const viewerTypes = new Types("packages/markdown-viewer/src/index.ts", "tsconfig.json");
 
 /** The packages with a page for each component. */
@@ -68,5 +70,6 @@ describe("the other pages that are generated", () => {
     test("the icons", () => isWritten(`${CORE}/icons.md`, iconsPage(iconNames)));
     test("the grid", () => isWritten(`${GRID}/api.md`, gridApiPage(gridTypes)));
     test("the types of the grid", () => isWritten(`${GRID}/api-types.md`, gridTypesPage(gridTypes)));
+    test("the types of the grid name no type that isn't exported", () => expect(gridTypes.printMissing(gridTypes.names)).toEqual([]));
     test("the Markdown viewer", () => isWritten(`${VIEWER}/api.md`, viewerApiPage(viewerTypes, markdown)));
 });

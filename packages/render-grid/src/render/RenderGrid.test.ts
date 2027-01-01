@@ -104,7 +104,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-    for (const g of grids) g.destroy();
+    for (const g of grids) g.dispose();
     document.body.innerHTML = "";
 });
 
@@ -166,14 +166,14 @@ describe("structure", () => {
         // Pin the last column: its cells migrate cells -> stickyRight.
         const before = cellAt(0, 3);
         expect(before.parentElement).toBe(cellsRegion);
-        grid.setOptions({ stickyRight: 1 });
+        grid.update({ stickyRight: 1 });
         await nextFrame();
         const pinned = cellAt(0, 3);
         expect(pinned.parentElement).toBe(rightRegion);
         expect(pinned.isConnected).toBe(true);
 
         // Unpin it again: stickyRight -> cells, the direction that used to throw.
-        grid.setOptions({ stickyRight: 0 });
+        grid.update({ stickyRight: 0 });
         await nextFrame();
         const unpinned = cellAt(0, 3);
         expect(unpinned.parentElement).toBe(cellsRegion);
@@ -447,11 +447,11 @@ describe("paint scheduling", () => {
         expect(created.length).toBe(allocatedBefore);
     });
 
-    it("stops painting after destroy", async () => {
+    it("stops painting after dispose", async () => {
         const { grid } = track(createGrid());
         const before = grid.stats.paints;
 
-        grid.destroy();
+        grid.dispose();
         grid.model.update({ all: true });
         await nextFrame();
 
@@ -461,11 +461,11 @@ describe("paint scheduling", () => {
 
 // ---------------------------------------------------------------------------
 
-describe("destroy", () => {
+describe("dispose", () => {
     it("removes the root from the host and disposes the model", () => {
         const { grid, host } = createGrid();
 
-        grid.destroy();
+        grid.dispose();
 
         expect(host.children.length).toBe(0);
         expect(grid.model.disposed).toBe(true);
@@ -474,15 +474,15 @@ describe("destroy", () => {
 
     it("is safe to call twice", () => {
         const { grid } = createGrid();
-        grid.destroy();
-        expect(() => grid.destroy()).not.toThrow();
+        grid.dispose();
+        expect(() => grid.dispose()).not.toThrow();
     });
 
     it("detaches the scroll listener", () => {
         const { grid } = createGrid();
         const spy = vi.spyOn(grid.model, "onScroll");
 
-        grid.destroy();
+        grid.dispose();
         grid.container.dispatchEvent(new Event("scroll"));
 
         expect(spy).not.toHaveBeenCalled();
@@ -492,7 +492,7 @@ describe("destroy", () => {
         const a = track(createGrid());
         const b = track(createGrid());
 
-        a.grid.destroy();
+        a.grid.dispose();
 
         expect(b.host.querySelector('[data-type="render-grid"]')).toBe(b.grid.root);
         expect(cellsIn(b.grid.area).length).toBe(11 * 6);
@@ -817,7 +817,7 @@ describe("keepCellsAttached", () => {
             grid.container.dispatchEvent(new Event("scroll"));
             await nextFrame();
         }
-        grid.setOptions({ keepCellsAttached: false });
+        grid.update({ keepCellsAttached: false });
         for (const y of [0, 2000]) {
             grid.container.scrollTop = y;
             grid.container.dispatchEvent(new Event("scroll"));
@@ -855,19 +855,19 @@ describe("keepCellsAttached", () => {
 });
 
 describe("scroll recovery", () => {
-    it("exposes revalidate(), and it is safe after destroy", () => {
+    it("exposes revalidate(), and it is safe after dispose", () => {
         const { grid } = track(createGrid());
         expect(() => grid.revalidate()).not.toThrow();
-        grid.destroy();
+        grid.dispose();
         expect(() => grid.revalidate()).not.toThrow();
     });
 
-    it("watches the host by default and stops watching on destroy", () => {
+    it("watches the host by default and stops watching on dispose", () => {
         const { grid } = track(createGrid());
         const observer = (grid as unknown as { hostObserver?: MutationObserver }).hostObserver;
         expect(observer).toBeDefined();
         const spy = vi.spyOn(observer as MutationObserver, "disconnect");
-        grid.destroy();
+        grid.dispose();
         expect(spy).toHaveBeenCalled();
     });
 
@@ -1156,25 +1156,25 @@ describe("own scrollbars", () => {
         }
     });
 
-    it("takes its strips with it on destroy", () => {
+    it("takes its strips with it on dispose", () => {
         const { grid } = createGrid();
         expect(stripsOf(grid).y).not.toBeNull();
 
-        grid.destroy();
+        grid.dispose();
 
         expect(grid.root.parentElement).toBeNull();
         expect(document.querySelector('[data-type="render-grid-scrollbar-y"]')).toBeNull();
     });
 });
 
-describe("setOptions applies shell layout", () => {
+describe("update applies shell layout", () => {
     it("reapplies height and growToHeight, which were read once and never again", () => {
         const { grid } = track(createGrid({ height: "100%" }));
 
         expect(grid.root.style.height).toBe("100%");
         expect(grid.root.style.maxHeight).toBe("unset");
 
-        grid.setOptions({ height: undefined, growToHeight: "150px" });
+        grid.update({ height: undefined, growToHeight: "150px" });
 
         // Before this, all three stayed exactly as constructed: measured in the browser, a
         // grid asked to cap itself at 150px sat at its original 400.
@@ -1182,7 +1182,7 @@ describe("setOptions applies shell layout", () => {
         expect(grid.root.style.maxHeight).toBe("150px");
         expect(grid.container.style.maxHeight).toBe("150px");
 
-        grid.setOptions({ growToHeight: "260px" });
+        grid.update({ growToHeight: "260px" });
         expect(grid.root.style.maxHeight).toBe("260px");
         expect(grid.container.style.maxHeight).toBe("260px");
     });
@@ -1193,7 +1193,7 @@ describe("setOptions applies shell layout", () => {
         expect([root.style.display, root.style.flexDirection]).toEqual(["flex", "column"]);
         expect([container.style.flexShrink, container.style.minHeight]).toEqual(["1", "0px"]);
 
-        grid.setOptions({ height: "100%", growToHeight: undefined });
+        grid.update({ height: "100%", growToHeight: undefined });
         expect([root.style.display, root.style.flexDirection]).toEqual(["", ""]);
         expect([container.style.flex, container.style.minHeight]).toEqual(["", ""]);
     });
@@ -1204,7 +1204,7 @@ describe("setOptions applies shell layout", () => {
         expect(grid.container.style.maxWidth).toBe("unset");
         expect(grid.container.style.overflowX).toBe("auto");
 
-        grid.setOptions({ growToWidth: "320px", fitToWidth: true });
+        grid.update({ growToWidth: "320px", fitToWidth: true });
         await nextFrame();
 
         expect(grid.container.style.maxWidth).toBe("320px");
@@ -1216,16 +1216,16 @@ describe("setOptions applies shell layout", () => {
         const { grid } = track(createGrid({ fitToWidth: true }));
         expect(grid.container.style.overflowX).toBe("auto");
 
-        grid.setOptions({ columnCount: 4 });
+        grid.update({ columnCount: 4 });
         await nextFrame();
         expect(grid.container.style.overflowX).toBe("hidden");
     });
 
     it("renames the root, and takes the name off again", () => {
         const { grid } = track(createGrid({ name: "one" }));
-        grid.setOptions({ name: "two" });
+        grid.update({ name: "two" });
         expect(grid.root.getAttribute("data-name")).toBe("two");
-        grid.setOptions({ name: undefined });
+        grid.update({ name: undefined });
         expect(grid.root.hasAttribute("data-name")).toBe(false);
     });
 
@@ -1235,7 +1235,7 @@ describe("setOptions applies shell layout", () => {
         );
         expect(grid.root.style.maxHeight).toBe("150px");
 
-        grid.setOptions({ height: "100%", growToHeight: undefined, growToWidth: undefined });
+        grid.update({ height: "100%", growToHeight: undefined, growToWidth: undefined });
 
         expect(grid.root.style.height).toBe("100%");
         expect(grid.root.style.maxHeight).toBe("unset");
@@ -1248,7 +1248,7 @@ describe("setOptions applies shell layout", () => {
         await nextFrame();
         const before = grid.stats.paints;
 
-        grid.setOptions({ growToHeight: "260px" });
+        grid.update({ growToHeight: "260px" });
         await nextFrame();
 
         // `applyLayout` reads growTo* for the container's own sizing and only runs on a paint
@@ -1262,7 +1262,7 @@ describe("setOptions applies shell layout", () => {
         await nextFrame();
         grid.resetStats();
 
-        grid.setOptions({ growToHeight: "260px" });
+        grid.update({ growToHeight: "260px" });
         await nextFrame();
 
         // The forced paint is a layout pass, not a repaint: the region sync is set arithmetic
@@ -1271,12 +1271,12 @@ describe("setOptions applies shell layout", () => {
         expect(grid.stats.cellsRemoved).toBe(0);
     });
 
-    it("a setOptions that touches no layout field leaves the shell alone", async () => {
+    it("a update that touches no layout field leaves the shell alone", async () => {
         const { grid } = track(createGrid({ height: "100%" }));
         await nextFrame();
         const before = grid.stats.paints;
 
-        grid.setOptions({ className: "custom" });
+        grid.update({ className: "custom" });
         await nextFrame();
 
         expect(grid.root.className).toBe("custom");
@@ -1427,7 +1427,7 @@ describe("applyCellStyle", () => {
         expect(cell.style.top).toBe(`${row * 20}px`);
         expect(cell.style.height).toBe("20px");
         expect(cell.style.width).toBe("100px");
-        grid.destroy();
+        grid.dispose();
     });
 
     it("writes only what changed, and the position once", () => {
@@ -1536,7 +1536,7 @@ describe("a root that grows with its content", () => {
 
     it("gives the room back when the columns fit again", async () => {
         const { grid } = await grown(130, 300);
-        grid.setOptions({ columnWidth: 60 });
+        grid.update({ columnWidth: 60 });
         await nextFrame();
         expect(grid.container.style.marginBottom).toBe("");
         expect(grid.container.style.maxHeight).toBe("300px");
@@ -1588,9 +1588,9 @@ describe("drawing at once", () => {
         expect(grid.container.scrollLeft).toBe(100);
     });
 
-    it("does nothing after destroy", () => {
+    it("does nothing after dispose", () => {
         const { grid } = createGrid();
-        grid.destroy();
+        grid.dispose();
         expect(() => {
             grid.flush();
             grid.revealCell(1, 1);

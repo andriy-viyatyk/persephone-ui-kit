@@ -75,32 +75,32 @@ interface Chip {
 
 /** The filters of a grid as tags. A click on one opens it, its x removes it. */
 export class FilterBar<R = any> {
-    readonly element = document.createElement("div");
+    readonly root = document.createElement("div");
     private readonly model: AVGridModel<R>;
     private readonly clearButton: HTMLButtonElement | undefined;
     private readonly columnsButton: ColumnsButton<R> | undefined;
     private readonly chips = new Map<string, Chip>();
     private pinned: readonly string[];
     private openKey: string | undefined;
-    private destroyed = false;
+    private disposed = false;
     private readonly subscription: { unsubscribe: () => void };
 
     constructor(options: FilterBarOptions<R>) {
-        const { element } = this;
+        const { root } = this;
         this.model = options.model;
         this.pinned = [...new Set(options.pinned)];
-        element.className = ["pk-grid-filter-bar", options.className].filter(Boolean).join(" ");
-        element.dataset.type = "filter-bar";
-        if (options.name) element.dataset.name = options.name;
+        root.className = ["pk-grid-filter-bar", options.className].filter(Boolean).join(" ");
+        root.dataset.type = "filter-bar";
+        if (options.name) root.dataset.name = options.name;
         if (options.clearButton !== false) {
             const button = (this.clearButton = newButton("pk-button", "clear-all"));
             button.dataset.variant = "quiet";
             button.dataset.size = "small";
             button.textContent = gridTexts.clearAllFilters;
-            element.append(button);
+            root.append(button);
         }
         if (options.columnsButton) this.columnsButton = new ColumnsButton<R>({ model: this.model, className: "pk-push" });
-        element.addEventListener("click", this.onClick);
+        root.addEventListener("click", this.onClick);
         this.subscription = this.model.events.onFiltersChanged.subscribe(this.refresh);
         this.refresh();
     }
@@ -112,38 +112,38 @@ export class FilterBar<R = any> {
         this.refresh();
     }
 
-    destroy(): void {
-        if (this.destroyed) return;
-        this.destroyed = true;
-        this.element.removeEventListener("click", this.onClick);
+    dispose(): void {
+        if (this.disposed) return;
+        this.disposed = true;
+        this.root.removeEventListener("click", this.onClick);
         this.subscription.unsubscribe();
         // Only its own: the header or another bar may have opened the one that is open.
         const { filterPopover } = this.model.flags;
         if (this.openKey !== undefined && filterPopover?.columnKey === this.openKey) filterPopover.close();
         this.chips.clear();
-        this.columnsButton?.destroy();
-        this.element.remove();
+        this.columnsButton?.dispose();
+        this.root.remove();
     }
 
     /** Shows what the grid has now. It is called whenever the filters change. */
     refresh = (): void => {
-        if (this.destroyed) return;
+        if (this.disposed) return;
         const { filters, columns } = this.model.models;
         const set = new Map(filters.filters.map((filter) => [filter.columnKey, filter]));
         const pinned = this.pinned.filter((key) => columns.columnByKey(key));
         const keys = [...new Set([...pinned, ...set.keys()])];
 
         // Moving an element takes the focus from it, and one that is removed has lost it.
-        const focused = this.element.contains(document.activeElement) ? document.activeElement : null;
+        const focused = this.root.contains(document.activeElement) ? document.activeElement : null;
         const before = [...this.chips.values()];
         const place = before.findIndex(({ element }) => element.contains(focused));
 
         const chips = keys.map((key) => this.chipOf(key, set.get(key), pinned.includes(key)));
         this.chips.clear();
         keys.forEach((key, index) => this.chips.set(key, chips[index]!));
-        const buttons = [this.clearButton, this.columnsButton?.element].filter((button) => button !== undefined);
-        this.element.replaceChildren(...chips.map(({ element }) => element), ...buttons);
-        this.element.hidden = keys.length === 0 && !this.columnsButton;
+        const buttons = [this.clearButton, this.columnsButton?.root].filter((button) => button !== undefined);
+        this.root.replaceChildren(...chips.map(({ element }) => element), ...buttons);
+        this.root.hidden = keys.length === 0 && !this.columnsButton;
         if (this.clearButton) this.clearButton.hidden = set.size === 0;
         this.showOpen();
 
@@ -175,7 +175,7 @@ export class FilterBar<R = any> {
 
     private onClick = (event: MouseEvent): void => {
         const button = (event.target as Element | null)?.closest<HTMLElement>("[data-action]");
-        if (!button || !this.element.contains(button)) return;
+        if (!button || !this.root.contains(button)) return;
         const { filters } = this.model.models;
         const key = button.closest<HTMLElement>("[data-column-key]")?.dataset.columnKey;
         if (button.dataset.action === "clear-all") filters.clearFilters();
@@ -200,7 +200,7 @@ export class FilterBar<R = any> {
         }
         // The tag to which the popover gives the focus back is replaced, when its filter has changed.
         const { activeElement, body } = document;
-        if (!this.destroyed && (!activeElement || activeElement === body)) this.focusOn(this.chips.get(key)?.editButton);
+        if (!this.disposed && (!activeElement || activeElement === body)) this.focusOn(this.chips.get(key)?.editButton);
     }
 }
 

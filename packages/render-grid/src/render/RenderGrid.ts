@@ -252,7 +252,7 @@ export class RenderGrid {
     private unsubscribe?: Unsubscribe;
     private rafId?: number;
     private paintScheduled = false;
-    private destroyed = false;
+    private disposed = false;
 
     /**
      * **The grid's own scrollbars (task 65).** One per axis, at the right and bottom edges,
@@ -476,7 +476,7 @@ export class RenderGrid {
      * model is only acted on if no scroll event follows it. See `revalidateScroll`.
      */
     revalidate(): void {
-        if (this.destroyed) return;
+        if (this.disposed) return;
         this.model.revalidateScroll();
         this.recheckStrips();
     }
@@ -521,7 +521,7 @@ export class RenderGrid {
     }
 
     private onHostMutated = (): void => {
-        if (this.destroyed) return;
+        if (this.disposed) return;
         // The chain itself may be what moved, so re-bind before checking.
         this.watchHost();
         this.model.revalidateScroll();
@@ -554,19 +554,19 @@ export class RenderGrid {
      * re-applied here through the exact call the constructor uses, so a host whose layout changes
      * after construction — an autocomplete popup that resizes as its filtered list grows, a panel
      * the user drags — gets a shell that follows rather than a stale one. Before this they were read once and never again:
-     * measured, a `setOptions({ growToHeight: "150px" })` left the root at its original 400px
+     * measured, a `update({ growToHeight: "150px" })` left the root at its original 400px
      * with `max-height: unset`.
      *
      * ```js
-     * grid.setOptions({ height: undefined, growToHeight: `${Math.min(rows * 24, 300)}px` });
+     * grid.update({ height: undefined, growToHeight: `${Math.min(rows * 24, 300)}px` });
      * ```
      *
      * Re-applying rather than restating is the point: `applyStaticStyles` stays the one place
      * that knows what these fields mean, so the construction path and the update path cannot
      * drift apart. Every write goes through `setStyle`, which skips a value that has not
-     * changed, so a `setOptions` that touches no layout field costs nothing.
+     * changed, so a `update` that touches no layout field costs nothing.
      */
-    setOptions(options: Partial<RenderGridShellOptions>): void {
+    update(options: Partial<RenderGridShellOptions>): void {
         const layoutChanged =
             ("height" in options && options.height !== this.options.height) ||
             ("growToHeight" in options &&
@@ -602,7 +602,7 @@ export class RenderGrid {
      * changes in the frame.
      */
     flush(rerender?: RerenderInfo): void {
-        if (this.destroyed) return;
+        if (this.disposed) return;
         this.model.update({ ...rerender, force: true });
         this.paintNow();
     }
@@ -614,7 +614,7 @@ export class RenderGrid {
      * A cell that is in view already is not moved, the last row included.
      */
     revealCell(row: number, col: number): void {
-        if (this.destroyed) return;
+        if (this.disposed) return;
         const { container } = this;
         const { x: seenX, y: seenY } = this.model.offset;
         // The container may be ahead of the model, by a scroll whose event has not come yet.
@@ -630,16 +630,16 @@ export class RenderGrid {
 
     /** Put the content at an offset and draw what belongs there, all in this task. */
     scrollNow(x: number, y: number): void {
-        if (this.destroyed) return;
+        if (this.disposed) return;
         this.container.scrollTop = y;
         this.container.scrollLeft = x;
         this.model.onScroll();
         this.paintNow();
     }
 
-    destroy(): void {
-        if (this.destroyed) return;
-        this.destroyed = true;
+    dispose(): void {
+        if (this.disposed) return;
+        this.disposed = true;
 
         this.container.removeEventListener("scroll", this.onScroll);
         this.stripY.removeEventListener("scroll", this.onStripScroll);
@@ -680,7 +680,7 @@ export class RenderGrid {
     };
 
     private schedulePaint(): void {
-        if (this.destroyed || this.paintScheduled) return;
+        if (this.disposed || this.paintScheduled) return;
         this.paintScheduled = true;
         this.rafId = requestAnimationFrame(() => {
             this.rafId = undefined;
@@ -735,7 +735,7 @@ export class RenderGrid {
      * wrote. It finds nothing to do, which is the cheapest paint there is.
      */
     private onStripScroll = (): void => {
-        if (this.destroyed) return;
+        if (this.disposed) return;
         let y = this.stripY.scrollTop;
         let x = this.stripX.scrollLeft;
         // The echo of `writeStrips`. Only where it has put them: a drag that begins in the same frame
@@ -803,7 +803,7 @@ export class RenderGrid {
 
         this.syncRaf = requestAnimationFrame(() => {
             this.syncRaf = undefined;
-            if (this.destroyed) return;
+            if (this.disposed) return;
             const now = this.model.offset;
             if (now.x === this.syncedX && now.y === this.syncedY) return;
             this.writeStrips(now.x, now.y);
@@ -817,7 +817,7 @@ export class RenderGrid {
      */
     private recheckStrips(): void {
         requestAnimationFrame(() => {
-            if (this.destroyed) return;
+            if (this.disposed) return;
             const { x, y } = this.model.offset;
             if (this.stripX.scrollLeft !== x || this.stripY.scrollTop !== y) this.writeStrips(x, y);
         });
@@ -850,7 +850,7 @@ export class RenderGrid {
     // -----------------------------------------------------------------------
 
     private paint(settlePass = 0): void {
-        if (this.destroyed) return;
+        if (this.disposed) return;
 
         const info = this.model.renderInfo.current;
         const scrollBarWidth = this.model.scrollBarWidth;

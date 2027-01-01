@@ -82,7 +82,7 @@ export class DatesPart {
         this.field.focus();
     }
 
-    destroy(): void {
+    dispose(): void {
         this.field.dispose();
         this.calendar.dispose();
     }

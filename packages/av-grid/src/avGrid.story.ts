@@ -41,8 +41,8 @@ export const avGrid: Story = {
         { name: "persistColumns", description: '{ name: "tickets" }: the browser remembers the order, the widths and the hidden columns, as far as the user has changed them.' },
         { name: "resetColumns()", description: "Order, widths and hidden columns as you have written them. The list has a button for it." },
         { name: "searchString", description: "Shows only rows with these words." },
-        { name: "setRows(rows), setColumns(columns), setOptions(options)", description: "Change it later." },
-        { name: "destroy()", description: "Ends it." },
+        { name: "setRows(rows), setColumns(columns), update(options)", description: "Change it later." },
+        { name: "dispose()", description: "Ends it." },
         { name: "Everything else", description: "In packages/av-grid/docs/index.md, a page for each task." },
     ],
     examples: [
@@ -77,7 +77,7 @@ const grid = AVGrid.create(root.querySelector("section > div"), {
     ],
     footerRows: [{ title: "100,000 tickets" }],
 });
-root.querySelector("input").oninput = (event) => grid.setOptions({ searchString: event.target.value });`,
+root.querySelector("input").oninput = (event) => grid.update({ searchString: event.target.value });`,
         },
         {
             title: "Editing",

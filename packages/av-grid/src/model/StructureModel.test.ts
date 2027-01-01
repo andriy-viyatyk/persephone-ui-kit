@@ -85,7 +85,7 @@ function key(e: Partial<KeyboardEvent> & { code: string }): KeyboardEvent {
 }
 
 afterEach(() => {
-    while (grids.length) grids.pop()?.destroy();
+    while (grids.length) grids.pop()?.dispose();
     document.body.textContent = "";
 });
 
@@ -401,7 +401,7 @@ describe("the keyboard", () => {
     it("adds rows on ctrl+Insert, as many as are selected", () => {
         const g = grid(4);
         g.selectRange(1, 0, 2, 0);
-        g.element.dispatchEvent(key({ code: "Insert", ctrlKey: true }));
+        g.root.dispatchEvent(key({ code: "Insert", ctrlKey: true }));
         expect(g.getVisibleRows()).toHaveLength(6);
         // A blank row is `{}` plus its key: the same shape a cleared cell leaves behind.
         expect(g.getVisibleRows()[1].name).toBeUndefined();
@@ -411,7 +411,7 @@ describe("the keyboard", () => {
         const onEdit = vi.fn();
         const g = grid(4, { onEdit });
         g.selectRange(1, 0, 1, 1);
-        g.element.dispatchEvent(key({ code: "Delete", ctrlKey: true }));
+        g.root.dispatchEvent(key({ code: "Delete", ctrlKey: true }));
         expect(g.getVisibleRows().map((r) => r.id)).toEqual([1, 3, 4]);
         expect(onEdit).not.toHaveBeenCalled();
     });
@@ -419,7 +419,7 @@ describe("the keyboard", () => {
     it("still clears cells on a plain Delete", () => {
         const g = grid(3);
         g.selectRange(0, 0, 0, 0);
-        g.element.dispatchEvent(key({ code: "Delete" }));
+        g.root.dispatchEvent(key({ code: "Delete" }));
         expect(g.getVisibleRows()).toHaveLength(3);
         expect(g.getVisibleRows()[0].name).toBeUndefined();
     });
@@ -427,24 +427,24 @@ describe("the keyboard", () => {
     it("does nothing on ctrl+Insert when the grid may not add rows", () => {
         const g = grid(3, { canAddRows: false });
         g.focusCell(0, 0);
-        g.element.dispatchEvent(key({ code: "Insert", ctrlKey: true }));
+        g.root.dispatchEvent(key({ code: "Insert", ctrlKey: true }));
         expect(g.getVisibleRows()).toHaveLength(3);
     });
 
     it("adds a column on ctrl+shift+Insert and deletes one on ctrl+shift+Delete", () => {
         const g = grid(2);
         g.focusCell(0, 1);
-        g.element.dispatchEvent(key({ code: "Insert", ctrlKey: true, shiftKey: true }));
+        g.root.dispatchEvent(key({ code: "Insert", ctrlKey: true, shiftKey: true }));
         expect(g.getColumns()).toHaveLength(4);
         g.focusCell(0, 1);
-        g.element.dispatchEvent(key({ code: "Delete", ctrlKey: true, shiftKey: true }));
+        g.root.dispatchEvent(key({ code: "Delete", ctrlKey: true, shiftKey: true }));
         expect(g.getColumns()).toHaveLength(3);
     });
 
     it("grows the grid by one row when ArrowDown runs off the end", () => {
         const g = grid(3);
         g.focusCell(2, 0);
-        g.element.dispatchEvent(key({ code: "ArrowDown", key: "ArrowDown" }));
+        g.root.dispatchEvent(key({ code: "ArrowDown", key: "ArrowDown" }));
         expect(g.getVisibleRows()).toHaveLength(4);
         expect(g.getFocus()?.rowKey).toBe(String(g.getVisibleRows()[3].id));
     });
@@ -452,27 +452,27 @@ describe("the keyboard", () => {
     it("offers only one blank row until it has been typed into", () => {
         const g = grid(3);
         g.focusCell(2, 0);
-        g.element.dispatchEvent(key({ code: "ArrowDown", key: "ArrowDown" }));
-        g.element.dispatchEvent(key({ code: "ArrowDown", key: "ArrowDown" }));
+        g.root.dispatchEvent(key({ code: "ArrowDown", key: "ArrowDown" }));
+        g.root.dispatchEvent(key({ code: "ArrowDown", key: "ArrowDown" }));
         expect(g.getVisibleRows()).toHaveLength(4);
 
         g.setCellValue(3, 0, "Ada");
         g.focusCell(3, 0);
-        g.element.dispatchEvent(key({ code: "ArrowDown", key: "ArrowDown" }));
+        g.root.dispatchEvent(key({ code: "ArrowDown", key: "ArrowDown" }));
         expect(g.getVisibleRows()).toHaveLength(5);
     });
 
     it("does not grow on ArrowDown when the grid may not add rows", () => {
         const g = grid(3, { canAddRows: false });
         g.focusCell(2, 0);
-        g.element.dispatchEvent(key({ code: "ArrowDown", key: "ArrowDown" }));
+        g.root.dispatchEvent(key({ code: "ArrowDown", key: "ArrowDown" }));
         expect(g.getVisibleRows()).toHaveLength(3);
     });
 
     it("wraps Tab off the last cell onto a new row", () => {
         const g = grid(2);
         g.focusCell(1, 2);
-        g.element.dispatchEvent(key({ code: "Tab", key: "Tab" }));
+        g.root.dispatchEvent(key({ code: "Tab", key: "Tab" }));
         expect(g.getVisibleRows()).toHaveLength(3);
         expect(g.getFocus()?.columnKey).toBe("name");
     });
@@ -480,10 +480,10 @@ describe("the keyboard", () => {
     it("takes the blank row back when the focus leaves it untouched", () => {
         const g = grid(3);
         g.focusCell(2, 0);
-        g.element.dispatchEvent(key({ code: "ArrowDown", key: "ArrowDown" }));
+        g.root.dispatchEvent(key({ code: "ArrowDown", key: "ArrowDown" }));
         expect(g.getVisibleRows()).toHaveLength(4);
 
-        g.element.dispatchEvent(key({ code: "ArrowUp", key: "ArrowUp" }));
+        g.root.dispatchEvent(key({ code: "ArrowUp", key: "ArrowUp" }));
         expect(g.getVisibleRows()).toHaveLength(3);
         expect(g.getFocus()?.rowKey).toBe("3");
     });
@@ -491,23 +491,23 @@ describe("the keyboard", () => {
     it("takes it back when the focus moves anywhere else, not only up", () => {
         const g = grid(3);
         g.focusCell(2, 0);
-        g.element.dispatchEvent(key({ code: "ArrowDown", key: "ArrowDown" }));
+        g.root.dispatchEvent(key({ code: "ArrowDown", key: "ArrowDown" }));
         g.focusCell(0, 1);
         expect(g.getVisibleRows()).toHaveLength(3);
 
         // And the mark went with it, so the next ArrowDown off the end still offers a row.
         g.focusCell(2, 0);
-        g.element.dispatchEvent(key({ code: "ArrowDown", key: "ArrowDown" }));
+        g.root.dispatchEvent(key({ code: "ArrowDown", key: "ArrowDown" }));
         expect(g.getVisibleRows()).toHaveLength(4);
     });
 
     it("keeps it once it has been typed into", () => {
         const g = grid(3);
         g.focusCell(2, 0);
-        g.element.dispatchEvent(key({ code: "ArrowDown", key: "ArrowDown" }));
+        g.root.dispatchEvent(key({ code: "ArrowDown", key: "ArrowDown" }));
         g.setCellValue(3, 0, "Ada");
 
-        g.element.dispatchEvent(key({ code: "ArrowUp", key: "ArrowUp" }));
+        g.root.dispatchEvent(key({ code: "ArrowUp", key: "ArrowUp" }));
         expect(g.getVisibleRows()).toHaveLength(4);
         expect(g.getVisibleRows()[3].name).toBe("Ada");
     });
@@ -515,9 +515,9 @@ describe("the keyboard", () => {
     it("keeps it while a range dragged off it still has it selected", () => {
         const g = grid(3);
         g.focusCell(2, 0);
-        g.element.dispatchEvent(key({ code: "ArrowDown", key: "ArrowDown" }));
+        g.root.dispatchEvent(key({ code: "ArrowDown", key: "ArrowDown" }));
         // shift+ArrowUp extends the selection up off the new row without deselecting it.
-        g.element.dispatchEvent(
+        g.root.dispatchEvent(
             key({ code: "ArrowUp", key: "ArrowUp", shiftKey: true }),
         );
         expect(g.getVisibleRows()).toHaveLength(4);
@@ -527,25 +527,25 @@ describe("the keyboard", () => {
         const g = grid(3);
         g.focusCell(2, 0);
         for (let i = 0; i < 20; i++) {
-            g.element.dispatchEvent(key({ code: "ArrowDown", key: "ArrowDown" }));
+            g.root.dispatchEvent(key({ code: "ArrowDown", key: "ArrowDown" }));
         }
         expect(g.getVisibleRows()).toHaveLength(4);
-        g.element.dispatchEvent(key({ code: "ArrowUp", key: "ArrowUp" }));
+        g.root.dispatchEvent(key({ code: "ArrowUp", key: "ArrowUp" }));
         expect(g.getVisibleRows()).toHaveLength(3);
     });
 
     it("lets onDeleteRows keep the row it was asked about", () => {
         const g = grid(3, { onDeleteRows: () => false });
         g.focusCell(2, 0);
-        g.element.dispatchEvent(key({ code: "ArrowDown", key: "ArrowDown" }));
-        g.element.dispatchEvent(key({ code: "ArrowUp", key: "ArrowUp" }));
+        g.root.dispatchEvent(key({ code: "ArrowDown", key: "ArrowDown" }));
+        g.root.dispatchEvent(key({ code: "ArrowUp", key: "ArrowUp" }));
         expect(g.getVisibleRows()).toHaveLength(4);
     });
 
     it("adds a column when ctrl+ArrowRight runs off the last one", () => {
         const g = grid(2);
         g.focusCell(0, 2);
-        g.element.dispatchEvent(
+        g.root.dispatchEvent(
             key({ code: "ArrowRight", key: "ArrowRight", ctrlKey: true }),
         );
         expect(g.getColumns()).toHaveLength(4);
@@ -586,10 +586,10 @@ describe("pasting past the end", () => {
 describe("the add-row affordance", () => {
     it("is present only when canAddRows is on, and adds a row when clicked", () => {
         const g = grid(2, { canAddRows: false });
-        expect(g.element.querySelector(".pk-grid-add-row")).toBeNull();
+        expect(g.root.querySelector(".pk-grid-add-row")).toBeNull();
 
-        g.setOptions({ canAddRows: true, addRowLabel: "add person" });
-        const button = g.element.querySelector(".pk-grid-add-row") as HTMLElement;
+        g.update({ canAddRows: true, addRowLabel: "add person" });
+        const button = g.root.querySelector(".pk-grid-add-row") as HTMLElement;
         expect(button).not.toBeNull();
         expect(button.textContent).toBe("add person");
 
@@ -599,14 +599,14 @@ describe("the add-row affordance", () => {
 
     it("is removed again when the option goes away", () => {
         const g = grid(2);
-        expect(g.element.querySelector(".pk-grid-add-row")).not.toBeNull();
-        g.setOptions({ canAddRows: false });
-        expect(g.element.querySelector(".pk-grid-add-row")).toBeNull();
+        expect(g.root.querySelector(".pk-grid-add-row")).not.toBeNull();
+        g.update({ canAddRows: false });
+        expect(g.root.querySelector(".pk-grid-add-row")).toBeNull();
     });
 
     it("adds a column when the header + is clicked", () => {
         const g = grid(2);
-        const button = g.element.querySelector(".pk-grid-add-column") as HTMLElement;
+        const button = g.root.querySelector(".pk-grid-add-column") as HTMLElement;
         expect(button).not.toBeNull();
         button.dispatchEvent(new MouseEvent("click", { bubbles: true }));
         expect(g.getColumns()).toHaveLength(4);

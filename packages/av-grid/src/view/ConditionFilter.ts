@@ -28,7 +28,7 @@ export interface ConditionFilterOptions<R> {
 interface Part {
     readonly element: HTMLElement;
     focus(): void;
-    destroy?(): void;
+    dispose?(): void;
 }
 
 /**
@@ -123,9 +123,9 @@ export class ConditionFilter<R> implements FilterContent {
         else this.applyButton.focus({ preventScroll: true });
     }
 
-    destroy(): void {
+    dispose(): void {
         this.menu?.dispose();
-        for (const part of this.parts.values()) part.destroy?.();
+        for (const part of this.parts.values()) part.dispose?.();
         this.element.remove();
     }
 
@@ -235,7 +235,7 @@ export class ConditionFilter<R> implements FilterContent {
             onProblem: (problem) => onProblem(problem !== undefined),
             onEnter: () => this.apply(),
         });
-        return { element: numbers.mount(), focus: () => numbers.focus(), destroy: () => numbers.dispose() };
+        return { element: numbers.mount(), focus: () => numbers.focus(), dispose: () => numbers.dispose() };
     }
 
     private newTextPart(): Part {
@@ -281,7 +281,7 @@ export class ConditionFilter<R> implements FilterContent {
             selection?.selectAllChildren(area.root);
             selection?.collapseToEnd();
         };
-        return { element: area.mount(), focus, destroy: () => area.dispose() };
+        return { element: area.mount(), focus, dispose: () => area.dispose() };
     }
 
     private setText(text: string): void {
@@ -293,7 +293,7 @@ export class ConditionFilter<R> implements FilterContent {
     /** The field is made anew with them. */
     private setLines(lines: string): void {
         this.lines = lines;
-        this.parts.get("texts")?.destroy?.();
+        this.parts.get("texts")?.dispose?.();
         this.parts.delete("texts");
     }
 

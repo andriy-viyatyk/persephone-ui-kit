@@ -165,7 +165,7 @@ function focusElsewhere(): HTMLElement {
 }
 
 afterEach(() => {
-    editors.splice(0).forEach((e) => e.destroy?.());
+    editors.splice(0).forEach((e) => e.dispose?.());
     document.body.innerHTML = "";
 });
 
@@ -349,7 +349,7 @@ describe("strict (the default)", () => {
         const first = await open({ value: 10, row: { status: 10 }, column });
         click(rows()[1]);
         expect(first.setValue).toHaveBeenCalledWith(20);
-        first.editor.destroy!();
+        first.editor.dispose!();
         document.body.innerHTML = "";
 
         const second = await open({ value: 10, row: { status: 10 }, column });
@@ -724,7 +724,7 @@ describe("options from a promise", () => {
     it("ignores options arriving after the editor is gone", async () => {
         const d = deferred();
         const { editor } = await open({ column: { key: "status", options: () => d.promise } as any });
-        editor.destroy!();
+        editor.dispose!();
         d.resolve(["late"]);
         await settle();
         expect(popover()).toBeNull();
@@ -737,14 +737,14 @@ describe("teardown", () => {
         const { editor } = await open();
         expect(popover()).not.toBeNull();
 
-        editor.destroy!();
+        editor.dispose!();
         expect(popover()).toBeNull();
         expect(editor.element.isConnected).toBe(false);
     });
 
     it("does not end the edit it is being torn down for", async () => {
         const { editor, cancel, commit } = await open();
-        editor.destroy!();
+        editor.dispose!();
         await Promise.resolve();
         expect(cancel).not.toHaveBeenCalled();
         expect(commit).not.toHaveBeenCalled();

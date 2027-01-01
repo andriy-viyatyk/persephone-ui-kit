@@ -72,7 +72,7 @@ function grid(count = 20, extra: Partial<AVGridOptions<Row>> = {}): AVGrid<Row> 
 }
 
 function cellAt(g: AVGrid<Row>, row: number, col: number): HTMLElement | null {
-    return g.element.querySelector(
+    return g.root.querySelector(
         `[data-type="data-cell"][data-row="${row}"][data-col="${col}"]`,
     );
 }
@@ -83,7 +83,7 @@ function classesAt(g: AVGrid<Row>, row: number, col: number): string[] {
 }
 
 function headerCell(g: AVGrid<Row>, col: number): HTMLElement | null {
-    return g.element.querySelector(
+    return g.root.querySelector(
         `[data-type="header-cell"][data-col="${col}"]`,
     );
 }
@@ -123,7 +123,7 @@ function paint(g: AVGrid<Row>): Promise<void> {
 }
 
 afterEach(() => {
-    while (grids.length) grids.pop()?.destroy();
+    while (grids.length) grids.pop()?.dispose();
     document.body.textContent = "";
 });
 
@@ -253,9 +253,9 @@ describe("the select column", () => {
 
     it("can be turned on and off after creation", () => {
         const g = grid(20, { selectColumn: false });
-        g.setOptions({ selectColumn: true });
+        g.update({ selectColumn: true });
         expect(String(g.model.data.columns[0].key)).toBe(SELECT_COLUMN_KEY);
-        g.setOptions({ selectColumn: false });
+        g.update({ selectColumn: false });
         expect(String(g.model.data.columns[0].key)).toBe("id");
     });
 

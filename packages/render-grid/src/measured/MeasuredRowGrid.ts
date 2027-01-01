@@ -225,11 +225,11 @@ export class MeasuredRowGrid {
      * say, `maxRowHeight` does not read to `RenderGridModel.inputChanged()` as a new geometry
      * input and does not repaint every visible cell. See `MeasuredRowHeights`.
      */
-    setOptions(options: Partial<MeasuredRowGridOptions>): void {
+    update(options: Partial<MeasuredRowGridOptions>): void {
         if (this.inert) return;
         this.props = { ...this.props, ...options };
         this.heights.setProps(this.props);
-        this.grid.setOptions(this.gridOptions(this.props));
+        this.grid.update(this.gridOptions(this.props));
         this.followTail(this.props.followTail);
     }
 
@@ -248,7 +248,7 @@ export class MeasuredRowGrid {
      * observer, then the policy, and the engine last, because destroying it evicts every cell
      * and each eviction runs `onCellReleased`.
      */
-    destroy(): void {
+    dispose(): void {
         if (this.inert) return;
         this.inert = true;
 
@@ -261,7 +261,7 @@ export class MeasuredRowGrid {
         this.nominatedByCell = new WeakMap<HTMLElement, HTMLElement>();
 
         this.heights.dispose();
-        this.grid.destroy();
+        this.grid.dispose();
     }
 
     // -----------------------------------------------------------------------
@@ -270,7 +270,7 @@ export class MeasuredRowGrid {
 
     /**
      * Bound once. Its identity is what `RenderGridModel.inputChanged()` compares, so it must
-     * survive every `setOptions` — the consumer's own renderer is reached through `this.props`.
+     * survive every `update` — the consumer's own renderer is reached through `this.props`.
      */
     private readonly renderCell: RenderCellFunc = (p) => {
         let nominated: HTMLElement | undefined;

@@ -5,7 +5,7 @@ summary: "CSS variables, classes and attributes that are safe to use, and how to
 
 # Look and markup
 
-The grid has the look of the kit in every theme by itself. Don't style it to match a page. For one that differs, set these on `grid.element`, or on
+The grid has the look of the kit in every theme by itself. Don't style it to match a page. For one that differs, set these on `grid.root`, or on
 anything around it:
 
 | Variable | |
@@ -28,7 +28,7 @@ Only these are for you. How the elements lie in each other can change.
 
 | | |
 |---|---|
-| `.pk-grid` | The root, `grid.element`; `data-name` is the option `name` |
+| `.pk-grid` | The root, `grid.root`; `data-name` is the option `name` |
 | `.pk-grid-header-cell`, `.pk-grid-group-cell`, `.pk-grid-data-cell`, `.pk-grid-footer-cell` | The cells. Also `data-type="header-cell"`, `"group-cell"`, `"data-cell"`, `"footer-cell"` |
 | `data-row`, `data-col`, `data-column-key` | Of a data cell: index of the visible row and column, and the key of the column |
 | `.pk-grid-focused`, `.pk-grid-in-selection`, `.pk-grid-row-selected`, `.pk-grid-row-hovered`, `.pk-grid-editing` | States of a cell |
@@ -49,13 +49,13 @@ Never change `position`, `overflow`, `transform`, `width` or `height` of them.
 - `element.click()` doesn't move the focus: the grid listens to `pointerdown`. By script send all of it:
 
 ```js
-const cell = grid.element.querySelector('[data-type="data-cell"][data-row="3"][data-col="1"]');
+const cell = grid.root.querySelector('[data-type="data-cell"][data-row="3"][data-col="1"]');
 const { left, top } = cell.getBoundingClientRect();
 const at = { bubbles: true, cancelable: true, clientX: left + 9, clientY: top + 9, button: 0, buttons: 1, pointerId: 1, isPrimary: true };
 cell.dispatchEvent(new PointerEvent("pointerdown", at));
 window.dispatchEvent(new PointerEvent("pointerup", { ...at, buttons: 0 }));
 cell.dispatchEvent(new MouseEvent("click", at));
-grid.element.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true, cancelable: true }));
+grid.root.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true, cancelable: true }));
 ```
 
 - Keys work this way too, but not Ctrl+C and Ctrl+V: the browser starts those only for a real key.

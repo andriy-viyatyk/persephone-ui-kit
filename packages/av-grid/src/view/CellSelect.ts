@@ -401,7 +401,7 @@ export function createCellSelect<R>(ctx: EditorContext<R>): MountedCellEditor {
                 fill(resolved, true);
             }
         },
-        destroy: () => {
+        dispose: () => {
             disposed = true;
             input.removeEventListener("blur", onBlur);
             input.removeEventListener("focus", onFocus);

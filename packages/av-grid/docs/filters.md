@@ -45,7 +45,7 @@ const states = new List({
     value: "",
     onChange: (state) => grid.applyFilter({ columnKey: "state", value: state ? [state] : undefined }),
 });
-grid.setOptions({
+grid.update({
     onFiltersChange: (filters) => {
         const chosen = filters.find((filter) => filter.columnKey === "state")?.value;
         const isOne = chosen?.op === "in" && chosen.values.length === 1;
@@ -97,7 +97,7 @@ AVGrid.create(element, {
 ```js
 const bar = AVGrid.createFilterBar(toolbar, { grid, pinned: ["state", "owner"] });
 bar.setPinned(["state"]);
-bar.destroy(); // yours, not the grid's
+bar.dispose(); // yours, not the grid's
 ```
 
 `pinned` columns are always there, also without a filter; take it for the two or three that everybody uses. `clearButton: false` leaves out "Clear all", and

@@ -26,7 +26,7 @@ export function debounce<T extends (...args: never[]) => void>(
         timeoutId = setTimeout(run, delay);
     };
 
-    // `destroy()` must be able to release every pending timer.
+    // `dispose()` must be able to release every pending timer.
     debounced.cancel = () => {
         if (timeoutId) clearTimeout(timeoutId);
         timeoutId = null;

@@ -60,7 +60,7 @@ Read only what the task needs. Every example runs as it is; what `rows`, `column
   without a height gets a grid of 400px. For a grid as high as its rows: `growToHeight: "300px"`, its greatest height.
 - **The grid keeps its own state**: sort, filters, search, selection, widths. Read it with a method, or listen to a callback. Don't keep
   a second copy that you push back on every change.
-- **Everything is an option**, in `create()` and later in `grid.setOptions({ … })`; a wrong one throws an `AVGridError` that says what
+- **Everything is an option**, in `create()` and later in `grid.update({ … })`; a wrong one throws an `AVGridError` that says what
   to write. `undefined` means the default again.
 - **Changed rows**: give a new array to `grid.setRows(rows)`. After changing a row object in place call `grid.refresh()`.
 - **Rows need a stable key** when they are loaded again: a property `id`, `key`, `_id`, `uuid` or `rowKey`, or the option `getRowKey`.
@@ -68,7 +68,7 @@ Read only what the task needs. Every example runs as it is; what `rows`, `column
 - **`render` returns HTML.** Put every text from the data through `cell.highlight(text)`, which escapes it.
 - **A cell's element is used again for other rows.** Never keep one, never change one from outside, and don't attach a popover to one. Use
   `render`, `cellClass`, `onCellClick`.
-- `grid.destroy()` when the page takes the grid away.
+- `grid.dispose()` when the page takes the grid away.
 - Rows all have one height, there is no undo, and more than about 1.3 million rows can't be scrolled to.
 
 ## When something is wrong
