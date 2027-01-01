@@ -148,6 +148,7 @@ All packages but the grid and the Markdown viewer. The first line of a page has 
 **Advanced.** Made from the basic components: the package `@persephone-ui/advanced`.
 
 - [Tab list](../../advanced/docs/components/tab-list.md): Tabs below each other, for pages that the user opens, closes and moves. In a narrow list only the icons are seen, and a tab shows the rest above the page while the mouse is on it.
+- [Tab bar](../../advanced/docs/components/tab-bar.md): Tabs beside each other, above or below what they show, such as the sheets of a workbook. When there is no room for all, they scroll, and a button opens a menu with all of them.
 - [Find bar](../../advanced/docs/components/find-bar.md): Finds a text in a part of the page, says how often it is there, and goes from one place to the next: in a report, a document, a chat.
 - [Path input](../../advanced/docs/components/path-input.md): A field for a path, such as a category or a folder. Below it one finds what is there already, level by level.
 - [Tags input](../../advanced/docs/components/tags-input.md): A field with several words that the user types or picks: tags of a note, file patterns, addresses.

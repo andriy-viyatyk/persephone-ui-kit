@@ -35,6 +35,8 @@ export interface RowDragProps<Item extends ListItem> {
 
 /** What the list does for it. */
 export interface DragRows<Item extends ListItem> {
+    /** The rows stand beside each other, such as tabs: "before" is at the left of one. */
+    isHorizontal?: boolean;
     props(): RowDragProps<Item>;
     /** -1 below the rows, `undefined` where nothing can be dropped. */
     rowAt(target: EventTarget | null): number | undefined;
@@ -58,7 +60,7 @@ interface Mark {
     level: number;
 }
 
-/** So near to its edge, as a part of its height, a place is above or below a row, and not in it. */
+/** So near to its edge, as a part of its height or width, a place is above or below a row, and not in it. */
 const EDGE = 0.25;
 
 /** One at a time, in the whole page: from one list it can go to another. */
@@ -175,7 +177,7 @@ export class RowDrag<Item extends ListItem> {
             return this.accepts(drop) ? { drop, mark: { index: this.rows.lastRow(), place: "after", level: 0 } } : undefined;
         }
         const row = this.rows.rowElement(event.target as Element).getBoundingClientRect();
-        const part = (event.clientY - row.top) / row.height;
+        const part = this.rows.isHorizontal ? (event.clientX - row.left) / row.width : (event.clientY - row.top) / row.height;
         const nearest = part < 0.5 ? "before" : "after";
         const other = part < 0.5 ? "after" : "before";
         const isInMiddle = part >= EDGE && part <= 1 - EDGE;

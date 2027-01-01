@@ -5,6 +5,13 @@ with the same title (`git log --grep "<title>"`).
 
 ## 2027-01-01
 
+### Tab bar
+- The board Excel Viewer had made its own tabs for the sheets, because the kit had only tabs below each other. `TabBar` is a second component and no option of `TabList`: about half of that one is for the narrow list
+  with its flyouts. What both do, selecting, closing, moving and the menus, is in `TabsBase`.
+- The line of the selected tab is at the side of what it shows, so `edge` says where the bar stands. It has the colour `--pk-accent-edge`, because the accent of Monokai can't be seen on the ground of the tab.
+- `RowDrag` knew only rows below each other.
+- The rule for the gap around the dot of a tab was slow in large pages, `:has()` with a `:first-child`. The state is an attribute now.
+
 ### A page without room around its panels
 - A board with panels lay in the frame that Persephone draws around every board: panels in a panel. Persephone leaves the frame out now when the manifest says `ownPanels`, and has the room around the panels itself.
   So the padding of `.pk-page` is a variable that a host can set, and a board needs no rule of its own for it. In VS Code and an older Persephone nothing changes.

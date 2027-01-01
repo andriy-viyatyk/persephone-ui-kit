@@ -5,6 +5,10 @@ What changes for who uses the kit: a board, a page, Persephone. Newest first, by
 
 ## 2027-01-01
 
+- `TabBar` in `@persephone-ui/advanced`: tabs beside each other, above or below what they show. It has the options of `TabList`, and `edge`.
+- **Breaking** for a complete translation of `advancedTexts` in TypeScript: `allTabs`, the tooltip of the button that opens a menu with all tabs of a bar.
+- Tab list: in a page with very many elements, adding one was slow (50 ms with 20,000 of them), also without a tab list on the page.
+- `RowDrag` for lists of your own: `isHorizontal`, for rows beside each other.
 - `--pk-page-padding`: the room around the panels of a `.pk-page`, 6px as before. A host that leaves this room itself sets `--p-page-padding` to `0px`; Persephone does it for a board with `"ownPanels": true` in its manifest.
 - **Breaking**: the grid has the names of all other components, and a menu the word that columns have too. Old → new:
 

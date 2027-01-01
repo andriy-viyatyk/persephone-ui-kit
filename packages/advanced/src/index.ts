@@ -6,6 +6,7 @@ export { MultiTree, type MultiTreeProps } from "./components/multi-tree/MultiTre
 export { NumberRange, type NumberRangeProblem, type NumberRangeProps, type OpenNumberRange } from "./components/number-range/NumberRange.js";
 export { PathInput, type PathInputProps } from "./components/path-input/PathInput.js";
 export { Suggestions, type SuggestionsProps } from "./components/suggestions/Suggestions.js";
+export { TabBar, type TabBarProps } from "./components/tab-bar/TabBar.js";
 export { TabList, type TabListProps } from "./components/tab-list/TabList.js";
 export type { TabButton, TabItem } from "./components/tab-list/TabView.js";
 export { TagsInput, type TagsInputProps } from "./components/tags-input/TagsInput.js";

@@ -32,7 +32,7 @@ Persephone moves over first, see [`persephone.md`](persephone.md); what is open 
 
 - [x] **1. The board build**, here: minified files with relative imports, stylesheets, `VERSION.txt`, licenses, and the changelog. The pages for
       agents say how a board uses them.
-- [ ] **2. A trial:** a copy of the board Agent Chat with these files, in Persephone. In VS Code another, simpler board: only boards that need
+- [x] **2. A trial**, done 2027-01-01 with Agent Chat and Excel Viewer, which were good enough to go into their repository: a copy of the board Agent Chat with these files, in Persephone. In VS Code another, simpler board: only boards that need
       nothing special of Persephone run there, and Agent Chat needs its services.
 - [x] **3. The repository is public**, since 2026-12-31. Files and history were searched for private data first.
 - [ ] **4. Persephone:** the build into `assets/ui-kit/`, a call that copies packages into a board and updates them, the template

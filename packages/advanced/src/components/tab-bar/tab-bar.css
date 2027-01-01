@@ -1,0 +1,156 @@
+/* Tabs beside each other. A tab itself is in tab-list.css; here is what differs when they stand in a line. */
+.pk-tab-bar {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: var(--pk-gap-small);
+    box-sizing: border-box;
+    min-width: 0;
+    color: var(--pk-text);
+    font-family: var(--pk-font);
+    font-size: var(--pk-font-size);
+    user-select: none;
+}
+
+/* In a panel a line divides it from what the tabs show. */
+.pk-panel > .pk-tab-bar {
+    flex: none;
+    min-height: var(--pk-height-bar);
+    padding: 4px var(--pk-gap);
+}
+
+.pk-panel > .pk-tab-bar[data-edge="top"]:not(:last-child) {
+    border-bottom: 1px solid var(--pk-divider);
+}
+
+.pk-panel > .pk-tab-bar[data-edge="bottom"]:not(:first-child) {
+    border-top: 1px solid var(--pk-divider);
+}
+
+/* The wheel and the menu with all tabs go through them; a scrollbar would cover half of a tab. */
+.pk-tab-bar-tabs {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: auto hidden;
+    scrollbar-width: none;
+}
+
+.pk-tab-bar-tabs > [role="tablist"] {
+    display: flex;
+    width: max-content;
+}
+
+/* The distance between two tabs is in these places, so the mouse is always on one of them. */
+.pk-tab-bar .pk-tab-row {
+    position: relative;
+    flex: none;
+    padding: 0 1px;
+}
+
+.pk-tab-bar .pk-tab {
+    position: relative;
+    max-width: 240px;
+}
+
+.pk-tab-bar .pk-tab > .pk-tab-name {
+    padding: 0 9px;
+}
+
+.pk-tab-bar .pk-tab > .pk-tab-name:not(:last-child) {
+    padding-right: 4px;
+}
+
+.pk-tab-bar .pk-tab > .pk-tab-name:has(> .pk-tab-icon:not(:empty)) {
+    padding-left: 7px;
+}
+
+.pk-tab-bar .pk-tab:not([data-selected]) > .pk-tab-name {
+    color: var(--pk-text-muted);
+}
+
+.pk-tab-bar .pk-tab:not([data-selected]):is(:hover, [data-menu]) > .pk-tab-name {
+    color: var(--pk-text);
+}
+
+.pk-tab-bar .pk-tab[data-selected] {
+    background: var(--pk-control);
+}
+
+/* The line of the selected tab, at the side of what it shows */
+.pk-tab-bar .pk-tab[data-selected]::after {
+    position: absolute;
+    bottom: 0;
+    left: var(--pk-radius-control);
+    right: var(--pk-radius-control);
+    height: 2px;
+    border-radius: 1px;
+    background: var(--pk-accent-edge);
+    content: "";
+    pointer-events: none;
+}
+
+.pk-tab-bar[data-edge="bottom"] .pk-tab[data-selected]::after {
+    top: 0;
+    bottom: auto;
+}
+
+/* The x: only where the user is, and in the selected tab. Its place stays, or the tabs would move below the mouse. */
+@media (hover: hover) {
+    .pk-tab-bar .pk-tab:not(:hover, [data-selected], [data-menu], :focus-within) > .pk-tab-close {
+        visibility: hidden;
+    }
+}
+
+/* Tabs that belong together: a line at the other side */
+.pk-tab-bar .pk-tab-row[data-group]::before {
+    z-index: 1;
+    top: 0;
+    bottom: auto;
+    left: 3px;
+    right: 3px;
+    width: auto;
+    height: 2px;
+    border-radius: 1px;
+    pointer-events: none;
+}
+
+.pk-tab-bar[data-edge="bottom"] .pk-tab-row[data-group]::before {
+    top: auto;
+    bottom: 0;
+}
+
+.pk-tab-bar .pk-tab-row[data-joined-before]::before {
+    left: 0;
+}
+
+.pk-tab-bar .pk-tab-row[data-joined-after]::before {
+    right: 0;
+}
+
+/* Moving a tab: a line shows where it would be dropped. */
+.pk-tab-bar .pk-tab-row:has(.pk-tab:is([data-drop="before"], [data-drop="after"]))::after {
+    top: 2px;
+    bottom: 2px;
+    left: -1px;
+    right: auto;
+    width: 2px;
+    height: auto;
+}
+
+.pk-tab-bar .pk-tab-row:has(.pk-tab[data-drop="after"])::after {
+    left: auto;
+    right: -1px;
+}
+
+/* At the ends half of the line would be cut off. */
+.pk-tab-bar .pk-tab-row:first-child:has(.pk-tab[data-drop="before"])::after {
+    left: 0;
+}
+
+.pk-tab-bar .pk-tab-row:last-child:has(.pk-tab[data-drop="after"])::after {
+    right: 0;
+}
+
+.pk-tab-bar[data-drop] .pk-tab:not([data-selected]):hover {
+    background: none;
+}

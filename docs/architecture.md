@@ -9,7 +9,7 @@ Each package may use only the ones above it.
 | `packages/render-grid` | the engine that draws only the rows in view, `@persephone-ui/render-grid` | copied, with its tests |
 | `packages/core` | theme, icons, the basic components; long lists use `render-grid` | started |
 | `packages/dates` | fields and calendars for dates and times, and dates as texts; uses `core` | started |
-| `packages/advanced` | what is made from the basic components: tab list, category list, path and tags input, number range, find bar, image viewport, minimap; uses `core`, not `dates` | started |
+| `packages/advanced` | what is made from the basic components: tab list, tab bar, category list, path and tags input, number range, find bar, image viewport, minimap; uses `core`, not `dates` | started |
 | `packages/av-grid` | the data grid; its popovers, menus, inputs and lists come from the three above | copied, with the parts of `core` |
 | `packages/markdown-viewer` | shows Markdown; uses `marked`, `DOMPurify` and `highlight.js` | started |
 | `apps/storybook` | shows everything; never published | started |
@@ -63,7 +63,8 @@ checkboxes), `SelectBase` (select, multi-select). A select makes a list each tim
 lists that work out themselves which rows they have; dragging rows, `rowDrag.ts`, belongs to all lists.
 An input with suggestions below it (tags input, path input, or one of a page) has a `Suggestions`: the list, its popover, and what a screen
 reader needs. The field says what there is to choose from and when it opens, and keeps the focus and the keys that aren't for the list.
-A tab list isn't one of them, because every tab is a flyout; it only uses `RowDrag` too.
+Tab list and tab bar have `TabsBase` in common, which selects, closes and moves tabs. They aren't lists: in a tab list every tab is a flyout. They only use
+`RowDrag` too.
 
 An image viewport moves and zooms its picture with a transform; the overlay is inside of it, so it needs no calculation. The
 sums are in `zoomSteps.ts`, without the DOM.

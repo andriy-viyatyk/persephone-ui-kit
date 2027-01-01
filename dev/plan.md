@@ -63,7 +63,8 @@ Its steps: [`tasks/persephone.md`](tasks/persephone.md)
 How it fits together, the rules and the details: [`tasks/boards-and-persephone.md`](tasks/boards-and-persephone.md)
 
 - [x] The board build: files that a board copies into its folder, with their version, and a changelog
-- [ ] A trial in a copy of the board Agent Chat, and in VS Code with a simpler board
+- [x] A trial in a copy of the board Agent Chat, and in VS Code with a simpler board: Excel Viewer. Both are in the repository of the boards now
+- [x] Tab bar (`TabBar`), which the trial has shown to be missing
 - [ ] Persephone ships the board build and copies it into boards; template and guide for agents
 - [ ] The packages are published on npm
 

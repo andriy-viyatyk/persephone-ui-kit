@@ -6,8 +6,10 @@ export const advancedTexts = {
     all: "All",
     /** The arrow of an open category. */
     back: "Back",
-    /** The button below the tabs. */
+    /** The button after the tabs. */
     newTab: "New tab",
+    /** The button of a tab bar without room for all: a menu with them. */
+    allTabs: "All tabs",
     /** What the user enters: a switch with `texts.from`, `texts.to` and `texts.range`. */
     whichNumbers: "Lowest number, highest number or both",
     /** Below the fields for a range of numbers. */

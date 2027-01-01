@@ -5,7 +5,7 @@ export const tabList: Story = {
     name: "Tab list",
     summary: "Tabs below each other, for pages that the user opens, closes and moves. In a narrow list only the icons are seen, and a tab shows the rest above the page while the mouse is on it.",
     rules: [
-        "For things that the user opens, such as web pages, terminals or documents. For two to five views that are always there, take a segmented control.",
+        "For things that the user opens, such as web pages, terminals or documents. For two to five views that are always there, take a segmented control. Above or below what the tabs show, take a tab bar.",
         "Put it into a panel beside the page. The list is as wide as the panel; below 70px only the icons are seen. So a splitter with min: 36 is all that it needs to be made narrow.",
         "Give every tab an icon: in a narrow list it is all that one sees.",
         "The list keeps the selected tab and the order. The items belong to the page: in onCloseItem take the item out, in onAdd put one in, and give the new array with update({ items }).",

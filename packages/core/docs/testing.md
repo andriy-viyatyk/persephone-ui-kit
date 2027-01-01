@@ -29,7 +29,7 @@ look for it in the one that you mean: `[data-name="rename-dialog"] [data-name="d
 | Progress overlay | `progress-cover`, `progress-cancel` |
 | Menu | A submenu has the `name` of the item that opens it, and `-menu`: `open-with-menu` |
 | Tree | `try-again`, below a branch whose items couldn't be loaded |
-| Tab list | `close-tab`, `add-tab`, `add-tab-more` (its arrow) |
+| Tab list, tab bar | `close-tab`, `add-tab`, `add-tab-more` (its arrow); of a bar also `all-tabs` |
 | Image viewport | `zoom-out`, `zoom-level`, `zoom-in` |
 | Grid, list of columns | `grid-columns-list`, in it `reset-columns` |
 | Grid, filter of a column | `grid-filter`, in it `filter-condition`, `filter-text`, `filter-clear`, `filter-apply`; the menu `filter-condition-menu` with the conditions by their `op`, such as `contains` |

@@ -36,7 +36,7 @@ export interface TabButton {
     onClick: (item: TabItem) => void;
 }
 
-/** What a tab shows of the list around it. */
+/** What a tab shows of the tabs around it. */
 export interface TabState {
     isSelected: boolean;
     /** Tab, the key, gets to it. */
@@ -44,24 +44,27 @@ export interface TabState {
     isClosable: boolean;
     /** 0 or 1, so that two groups beside each other differ. */
     groupTone: 0 | 1 | undefined;
-    /** The tab above it, or below it, is of the same group. */
-    isJoinedAbove: boolean;
-    isJoinedBelow: boolean;
+    /** The tab before it, or after it, is of the same group. */
+    isJoinedBefore: boolean;
+    isJoinedAfter: boolean;
 }
 
 /** After the mouse has left a narrow tab, in ms. */
 const CLOSE_DELAY = 100;
 
-/** One line of the list: the flyout, the tab in it, and its button. The line stays the same when its item changes. */
+/** One tab and the place around it. They stay the same when its item changes. */
 export class TabRow {
     readonly tab = document.createElement("div");
     /** Has the icon and the label; the other buttons stand beside it, because a button can't be in another one. */
     readonly name = document.createElement("button");
-    readonly flyout: Flyout;
+    /** In a list: the tab grows out of it, above the page. */
+    readonly flyout: Flyout | undefined;
+    /** What stands in the list or bar. */
+    readonly root: HTMLElement;
     protected readonly iconPlace = document.createElement("span");
     protected readonly label = document.createElement("span");
 
-    constructor() {
+    constructor(hasFlyout: boolean) {
         const { tab, name, iconPlace, label } = this;
         tab.className = "pk-tab";
         name.className = "pk-button pk-tab-name";
@@ -70,16 +73,18 @@ export class TabRow {
         label.className = "pk-tab-label";
         name.append(iconPlace, label);
         tab.append(name);
-        this.flyout = new Flyout({ content: tab, disabled: true, closeDelay: CLOSE_DELAY });
-        this.flyout.mount().classList.add("pk-tab-row");
-    }
-
-    get root(): HTMLElement {
-        return this.flyout.root;
+        if (hasFlyout) {
+            this.flyout = new Flyout({ content: tab, disabled: true, closeDelay: CLOSE_DELAY });
+            this.root = this.flyout.mount();
+        } else {
+            this.root = document.createElement("div");
+            this.root.append(tab);
+        }
+        this.root.classList.add("pk-tab-row");
     }
 
     remove(): void {
-        this.flyout.dispose();
+        this.flyout?.dispose();
         this.root.remove();
     }
 
@@ -100,8 +105,9 @@ export class TabView extends TabRow {
     constructor(
         public item: TabItem,
         onClose: (item: TabItem) => void,
+        hasFlyout: boolean,
     ) {
-        super();
+        super(hasFlyout);
         const { name, image, spinner, dot, close } = this;
         name.setAttribute("role", "tab");
         spinner.className = "pk-spinner";
@@ -139,12 +145,12 @@ export class TabView extends TabRow {
         for (const button of tab.querySelectorAll<HTMLElement>(".pk-icon-button")) button.tabIndex = name.tabIndex;
 
         setAttribute(root, "data-group", state.groupTone === undefined ? undefined : String(state.groupTone));
-        root.toggleAttribute("data-joined-above", state.isJoinedAbove);
-        root.toggleAttribute("data-joined-below", state.isJoinedBelow);
+        root.toggleAttribute("data-joined-before", state.isJoinedBefore);
+        root.toggleAttribute("data-joined-after", state.isJoinedAfter);
     }
 
     private showIcon(): void {
-        const { item, image, dot } = this;
+        const { item, image, dot, iconPlace } = this;
         if (item.icon !== this.iconName) {
             this.iconName = item.icon;
             this.shownIcon = typeof item.icon === "string" ? icon(item.icon) : item.icon;
@@ -158,6 +164,7 @@ export class TabView extends TabRow {
         if (item.dotLabel) dot.setAttribute("role", "img");
         else dot.removeAttribute("role");
         setAttribute(dot, "aria-label", item.dotLabel);
+        iconPlace.toggleAttribute("data-dot", item.dot !== undefined);
         this.showPicture();
     }
 
@@ -194,13 +201,13 @@ export class TabView extends TabRow {
     }
 }
 
-/** Below the tabs: opens a new one. */
+/** Below the tabs of a list: opens a new one. */
 export class AddRow extends TabRow {
     /** Opens the menu with other kinds of tabs. */
     readonly more = iconButton();
 
     constructor() {
-        super();
+        super(true);
         const { tab, name, iconPlace, more } = this;
         tab.classList.add("pk-tab-add");
         name.dataset.name = "add-tab";
@@ -218,7 +225,7 @@ export class AddRow extends TabRow {
     }
 }
 
-function iconButton(): HTMLButtonElement {
+export function iconButton(): HTMLButtonElement {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "pk-icon-button";

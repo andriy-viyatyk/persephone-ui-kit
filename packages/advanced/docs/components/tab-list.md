@@ -9,7 +9,7 @@ summary: "Tabs below each other, for pages that the user opens, closes and moves
 
 ## Rules
 
-- For things that the user opens, such as web pages, terminals or documents. For two to five views that are always there, take a segmented control.
+- For things that the user opens, such as web pages, terminals or documents. For two to five views that are always there, take a segmented control. Above or below what the tabs show, take a tab bar.
 - Put it into a panel beside the page. The list is as wide as the panel; below 70px only the icons are seen. So a splitter with min: 36 is all that it needs to be made narrow.
 - Give every tab an icon: in a narrow list it is all that one sees.
 - The list keeps the selected tab and the order. The items belong to the page: in onCloseItem take the item out, in onAdd put one in, and give the new array with update({ items }).
@@ -55,6 +55,7 @@ class TabList {
 }
 
 interface TabListProps {
+    direction?: Extract<Side, "left" | "right">;
     items?: TabItem[];
     value?: TabItem["value"] | null;
     onChange?: (value: TabItem["value"], item: TabItem) => void;
@@ -64,7 +65,6 @@ interface TabListProps {
     addItems?: MenuItem[] | (() => MenuItem[]);
     addLabel?: string;
     menu?: (item: TabItem | undefined) => MenuItem[];
-    direction?: Extract<Side, "left" | "right">;
     label?: HTMLElement | string;
 }
 

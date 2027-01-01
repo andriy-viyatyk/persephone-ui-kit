@@ -16,4 +16,5 @@ What is missing in the kit goes through [`docs/principles.md`](../docs/principle
 
 ## Next
 
-Boards: the trial, which is step 2 in [`tasks/boards-and-persephone.md`](tasks/boards-and-persephone.md). See also the [plan](plan.md), section 5.
+The user wants the kit for boards completed in Persephone: step 4 in [`tasks/boards-and-persephone.md`](tasks/boards-and-persephone.md). Before it, the faults that the two boards of the trial
+have found. Rewriting the other 28 boards is a later plan (user, 2027-01-01).

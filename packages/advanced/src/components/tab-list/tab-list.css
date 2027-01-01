@@ -121,7 +121,7 @@
 }
 
 /* The ground around the dot has many colours, so the icon gets a gap there instead of the dot an edge. */
-.pk-tab-icon:has(> .pk-dot) > :first-child:not(.pk-spinner, .pk-dot) {
+.pk-tab-icon[data-dot] > :first-child:not(.pk-spinner, .pk-dot) {
     mask: radial-gradient(circle at calc(100% - 1.5px) calc(100% - 1.5px), transparent 5px, #000 5.5px);
 }
 
@@ -225,13 +225,13 @@
     opacity: 0.9;
 }
 
-.pk-tab-row[data-joined-above]::before {
+.pk-tab-row[data-joined-before]::before {
     top: 0;
     border-start-start-radius: 0;
     border-start-end-radius: 0;
 }
 
-.pk-tab-row[data-joined-below]::before {
+.pk-tab-row[data-joined-after]::before {
     bottom: 0;
     border-end-start-radius: 0;
     border-end-end-radius: 0;
