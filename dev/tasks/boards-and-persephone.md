@@ -37,7 +37,7 @@ Persephone moves over first, see [`persephone.md`](persephone.md); what is open 
 - [x] **3. The repository is public**, since 2026-12-31. Files and history were searched for private data first.
 - [x] **4. Persephone**, done 2027-01-01 (`US-2706` there): the build into `assets/ui-kit/`, a call that copies packages into a board and updates them, the template
       for new boards, the guide for agents "build a board in the style of Persephone".
-- [ ] **5. npm**, when the interfaces have settled; then the old packages `av-grid` and `av-render-grid` are deprecated.
+- [x] **5. npm**, done 2027-01-01; the old packages `av-grid` and `av-render-grid` are deprecated.
 
 ## To know for the steps
 

@@ -5,6 +5,12 @@ with the same title (`git log --grep "<title>"`).
 
 ## 2027-01-01
 
+### The packages are on npm
+- The six packages are in the organization `persephone-ui`, all with the same version. 0.1.0 was published by hand, because npm lets a workflow publish only a package that exists; 0.1.1 came from the workflow.
+- `scripts/release` writes a version everywhere and publishes in the order in which the packages need each other. A test compares their versions, dependencies and files.
+- The build goes before the tests: some tests read the types that it writes.
+- All versions of `av-grid` and `av-render-grid` are deprecated, with a link to the new packages.
+
 ### The place for the scrollbar of a list
 - The user saw a large padding at the right of the rows in the Explorer. The engine measured a normal scrollbar of the document, 16px, and the list draws a thin one, 10px. It measures its own strip now, when one is displayed.
 - The thin bar has an edge of 2px in itself, so the row leaves 2px less beside it, and the gap looks the same on both sides.

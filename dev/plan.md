@@ -45,7 +45,7 @@ The order is a proposal: the user names the next component. The names in bracket
 
 - [x] `av-grid` is copied and becomes `@persephone-ui/av-grid`, which uses `core`. With it `render-grid` gets its tests back
       and is changed here, and its two bugs are repaired. Its steps: [`tasks/av-grid.md`](tasks/av-grid.md)
-- [ ] The old packages `av-grid` and `av-render-grid` are deprecated, when the new ones are published
+- [x] The old packages `av-grid` and `av-render-grid` are deprecated
 - [x] Minimap (`Minimap`), a component of `advanced` for any long content, for example a report
 - [x] `markdown-viewer`, for boards and Persephone. Its steps: [`tasks/markdown-viewer.md`](tasks/markdown-viewer.md)
 
@@ -66,12 +66,10 @@ How it fits together, the rules and the details: [`tasks/boards-and-persephone.m
 - [x] A trial in a copy of the board Agent Chat, and in VS Code with a simpler board: Excel Viewer. Both are in the repository of the boards now
 - [x] Tab bar (`TabBar`), which the trial has shown to be missing
 - [ ] Persephone ships the board build and copies it into boards; template and guide for agents
-- [ ] The packages are published on npm
+- [x] The packages are published on npm
 
 ## Open questions
 
-- **Names on npm.** The names are decided: `@persephone-ui/core`, `@persephone-ui/av-grid`. Before the first publish the
-  scope has to be made on npm, and `av-render-grid` needs a name in it too.
 - **Weak themes.** In Monokai the accent (`#49483e`) is hardly different from a normal button, so the main action doesn't
   stand out. Muted text has a contrast below 4.5 in Monokai (3.0), both Solarized themes (2.8, 2.5) and Quiet Light (4.1).
   These are values of Persephone's themes; the kit can't repair them well.
