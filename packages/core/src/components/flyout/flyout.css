@@ -75,6 +75,7 @@
         0 0 0 1px var(--pk-border),
         var(--pk-shadow);
     color: var(--pk-text);
+    scrollbar-color: var(--pk-scrollbar) transparent;
     scrollbar-width: thin;
     -webkit-app-region: no-drag; /* above the title bar of a desktop program */
 }

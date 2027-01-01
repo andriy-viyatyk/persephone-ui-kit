@@ -9,6 +9,8 @@ with the same title (`git log --grep "<title>"`).
 - The boards of the trial, a chat and a table, were written from the documentation alone, and both kept a list of what was wrong or missing. Five faults of the kit are repaired, and about 20 gaps in the pages are closed.
 - Two months are too wide for a board beside other things. Below each other they fit, and the calendar could do that already; `orientation: "auto"` asks the width of the window. Only the fields and the filters set it: a
   calendar of a page stays as the page has it.
+- Tried in Persephone, the filter showed a thick scrollbar with four arrows: the new part that scrolls had no `scrollbar-width`, so the style of the page got through. All parts of the kit that scroll have been searched
+  for this; only the flyout had no colour either.
 - The splitter changes what it watches, which the browser reports as an error. It stops watching after such a change and goes on in the next frame. In Edge 15 situations were compared with the version before: the same sizes, no report.
 - The rule with `:has()` that the chat had found slow, 50 ms for each new element, couldn't be made slow again: not in Edge, not in Electron 44, not with its smallest example. It is gone anyway, and the rule that came for it
   costs nothing that one can measure.

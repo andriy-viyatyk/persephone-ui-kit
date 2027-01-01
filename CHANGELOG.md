@@ -8,7 +8,7 @@ What changes for who uses the kit: a board, a page, Persephone. Newest first, by
 - `TabBar` in `@persephone-ui/advanced`: tabs beside each other, above or below what they show. It has the options of `TabList`, and `edge`.
 - **Breaking** for a complete translation of `advancedTexts` in TypeScript: `allTabs`, the tooltip of the button that opens a menu with all tabs of a bar.
 - Filters for dates in the grid, and the date range input: in a narrow window the two months are below each other. `DualCalendar` has `orientation: "auto"` for it.
-- Filters of the grid: in a low window the buttons stay in view, and what is above them scrolls. They lay over the days.
+- Filters of the grid: in a low window the buttons stay in view, and what is above them scrolls. They lay over the days. Their scrollbar, and that of a flyout, has the look of all others.
 - `showProgress` with `delay: 0` covers at once; it faded in, and work that stops the page stopped it while nothing could be seen. Rules of your own against this, `animation: none`, can go.
 - Splitter: it no longer makes the browser report “ResizeObserver loop completed with undelivered notifications”.
 - Tree: a branch with `staysOpen` has its icon in line with those beside it, when one of them has an arrow.

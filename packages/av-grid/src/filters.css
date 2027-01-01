@@ -9,6 +9,8 @@
     max-width: 420px;
     min-height: 0;
     overflow: hidden auto;
+    scrollbar-color: var(--pk-scrollbar) transparent;
+    scrollbar-width: thin;
 }
 
 /* The user has made it larger. */
@@ -76,6 +78,8 @@
 /* In a low window the buttons stay in view, and what is above them scrolls. In a list of values only the list does. */
 .pk-grid-filter[data-input]:not([data-input="values"]) > .pk-grid-filter-body {
     overflow: hidden auto;
+    scrollbar-color: var(--pk-scrollbar) transparent;
+    scrollbar-width: thin;
 }
 
 /* The rows of the list reach the edges, as in a select; the field above them doesn't. */
