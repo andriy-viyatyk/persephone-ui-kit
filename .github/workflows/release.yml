@@ -1,0 +1,51 @@
+# Publishes all packages to npm when a version tag is pushed. How to make one: docs/releasing.md.
+#
+# There is no npm token. npm trusts this workflow file in this repository ("trusted publishing") and gives each run a credential of its own.
+# Renaming this file breaks that, until each package on npmjs.com has the new name.
+name: Release
+
+on:
+    push:
+        tags:
+            - "v*"
+
+permissions:
+    contents: write # the GitHub release
+    id-token: write # the credential for npm
+
+jobs:
+    release:
+        name: Publish to npm
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v5
+
+            - uses: actions/setup-node@v5
+              with:
+                  node-version: 24
+                  registry-url: https://registry.npmjs.org
+
+            # Trusted publishing needs npm 11.5.1 or newer.
+            - run: npm install -g npm@11
+
+            - run: npm ci
+
+            - name: The tag must be the version of the packages
+              run: |
+                  version="$(node -p 'require("./package.json").version')"
+                  if [ "${GITHUB_REF_NAME#v}" != "$version" ]; then
+                      echo "::error::The tag is $GITHUB_REF_NAME, package.json says $version"
+                      exit 1
+                  fi
+
+            # The build first: some tests read the types that it writes. One of them compares the versions of all packages.
+            - run: npm run build
+            - run: npm run typecheck
+            - run: npm test
+
+            - run: npm run release:publish -- --provenance
+
+            - name: GitHub release
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --generate-notes --verify-tag

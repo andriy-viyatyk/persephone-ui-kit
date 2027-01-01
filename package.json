@@ -18,7 +18,9 @@
         "build:board": "node scripts/board/build.mjs",
         "typecheck": "node scripts/typecheck.mjs",
         "test": "vitest run",
-        "docs": "vitest run scripts/docs/docs.test.ts --update"
+        "docs": "vitest run scripts/docs/docs.test.ts --update",
+        "release:version": "node scripts/release/version.mjs",
+        "release:publish": "node scripts/release/publish.mjs"
     },
     "devDependencies": {
         "@types/node": "^24.19.5",

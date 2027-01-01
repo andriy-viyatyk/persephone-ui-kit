@@ -9,7 +9,7 @@ They are made for Persephone itself, for its boards, and for the AI agents that 
 **To build something with the kit, start with [`packages/core/docs/index.md`](packages/core/docs/index.md)**: setup, rules, and an index with one
 page for each component. The data grid has [its own](packages/av-grid/docs/index.md), and so has the [Markdown viewer](packages/markdown-viewer/docs/index.md).
 
-**Status:** the components, the grid and the Markdown viewer exist; nothing is published.
+On npm: `@persephone-ui/core`, `dates`, `advanced`, `av-grid`, `markdown-viewer` and `render-grid`, all with the same version.
 
 | Command | |
 |---|---|
@@ -24,4 +24,5 @@ page for each component. The data grid has [its own](packages/av-grid/docs/index
 - What belongs in a component and what doesn't: [`docs/principles.md`](docs/principles.md)
 - How it is built, and how to add a component: [`docs/architecture.md`](docs/architecture.md)
 - What has changed for who uses it: [`CHANGELOG.md`](CHANGELOG.md)
+- How a version gets on npm: [`docs/releasing.md`](docs/releasing.md)
 - What is in progress, done and next: [`dev/status.md`](dev/status.md)

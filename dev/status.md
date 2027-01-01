@@ -6,7 +6,11 @@ Read this first. It says where the work stands today; keep it to one screen.
 
 ## In progress
 
-Nothing. Persephone draws all of its UI with the kit since 2027-01-01 (`EPIC-293` and `EPIC-294` there), and its own components are gone. Both reviews of the move are repaired.
+**npm, step 5.** The six packages are on npm since 2027-01-01, version 0.1.0, published by hand; how the next ones get there: [`docs/releasing.md`](../docs/releasing.md).
+Missing: the trusted publisher of each package on npmjs.com, and the first version that the workflow publishes. That one leaves `dist/.tsbuildinfo` out. Then `av-grid` and
+`av-render-grid` are deprecated.
+
+Persephone draws all of its UI with the kit since 2027-01-01 (`EPIC-293` and `EPIC-294` there), and its own components are gone. Both reviews of the move are repaired.
 What is missing in the kit goes through [`docs/principles.md`](../docs/principles.md) first, as before.
 
 ## Waiting for the user

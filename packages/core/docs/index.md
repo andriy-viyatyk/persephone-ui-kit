@@ -32,7 +32,7 @@ fillIcons(); // draws <svg data-icon="save"></svg>; again after you add HTML
 
 **In a board, or any page without a build**, copy the files of the kit into its folder and import them by their path: [board.md](board.md).
 
-The packages aren't on npm yet. In this repository their names work without a build. Load `core.css` after other stylesheets, such as `board-base.css` of a Persephone
+With a build, install the packages that you use, all in the same version: `npm install @persephone-ui/core`. Load `core.css` after other stylesheets, such as `board-base.css` of a Persephone
 board, and those of the other packages after it: `dates.css`, `advanced.css`, `av-grid.css`. The grid needs both of the others too.
 
 ## Two kinds of component
