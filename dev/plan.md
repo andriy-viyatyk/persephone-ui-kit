@@ -56,7 +56,7 @@ Its steps: [`tasks/persephone.md`](tasks/persephone.md)
 - [x] The repository is public
 - [x] Persephone gets the kit as a submodule
 - [x] `core` is divided into `core`, `dates` and `advanced`, before Persephone uses more of it
-- [ ] Persephone moves over, component by component; its own `uikit` components are dropped
+- [x] Persephone moves over, component by component; its own `uikit` components are dropped
 
 ## 5. Boards, after Persephone
 
