@@ -117,4 +117,4 @@ export type { ColumnWidthOptions } from "./column-width.js";
 export { inferColumns } from "./validate.js";
 
 /** Bumped on release; `AVGrid.version` and the docs both quote it. */
-export const version = "0.1.0";
+export const version = "0.1.1";

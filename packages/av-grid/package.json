@@ -1,6 +1,6 @@
 {
     "name": "@persephone-ui/av-grid",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "description": "Data grid for 100,000 rows and more in the style of Persephone: sorting, filters, editing, copy and paste. Plain TypeScript and CSS, no framework, no third-party dependency.",
     "keywords": ["grid", "datagrid", "table", "spreadsheet", "virtualized", "sorting", "filtering", "editing", "typescript", "framework-free"],
     "license": "MIT",
@@ -17,12 +17,12 @@
         "./av-grid.css": "./dist/av-grid.css",
         "./package.json": "./package.json"
     },
-    "files": ["dist", "docs"],
+    "files": ["dist", "docs", "!dist/.tsbuildinfo"],
     "dependencies": {
-        "@persephone-ui/advanced": "0.1.0",
-        "@persephone-ui/core": "0.1.0",
-        "@persephone-ui/dates": "0.1.0",
-        "@persephone-ui/render-grid": "0.1.0"
+        "@persephone-ui/advanced": "0.1.1",
+        "@persephone-ui/core": "0.1.1",
+        "@persephone-ui/dates": "0.1.1",
+        "@persephone-ui/render-grid": "0.1.1"
     },
     "scripts": {
         "types": "tsc -p tsconfig.build.json",

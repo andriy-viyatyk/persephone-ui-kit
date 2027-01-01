@@ -1,6 +1,6 @@
 {
     "name": "@persephone-ui/render-grid",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "description": "The engine that draws only the rows and columns in view: lists and grids of 100,000 rows and more. No dependency, no stylesheet.",
     "keywords": ["virtualization", "virtual-list", "virtual-scroll", "grid", "list", "dom", "typescript", "framework-free"],
     "license": "MIT",
@@ -16,7 +16,7 @@
         ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" },
         "./package.json": "./package.json"
     },
-    "files": ["dist", "docs"],
+    "files": ["dist", "docs", "!dist/.tsbuildinfo"],
     "scripts": {
         "types": "tsc -p tsconfig.build.json",
         "build": "vite build && npm run types"

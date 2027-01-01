@@ -136,7 +136,7 @@ interface Column<R = any> {
 
 ```ts
 class AVGrid<R = any> {
-    static readonly version: "0.1.0"; // Bumped on release
+    static readonly version: "0.1.1"; // Bumped on release
     static create<R = any>(container: HTMLElement | string, options: AVGridOptions<R>): AVGrid<R>; // Create a grid inside `container`
     static createFilterBar<R = any>(container: HTMLElement | string, options: { grid: AVGrid<R>; className?: string; name?: string; clearButton?: boolean; pinned?: readonly string[]; columnsButton?: boolean; }): FilterBar<R>; // Mount a filter bar for an existing grid, wherever you want it
     static createColumnsButton<R = any>(container: HTMLElement | string, options: { grid: AVGrid<R>; label?: string; className?: string; name?: string; }): ColumnsButton<R>; // Mount a button that opens a list of the grid's columns, in which the user shows, hides and orders them

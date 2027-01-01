@@ -1,7 +1,7 @@
 {
     "name": "persephone-ui-kit",
     "private": true,
-    "version": "0.1.0",
+    "version": "0.1.1",
     "description": "Workspace of the Persephone UI libraries. Never published itself.",
     "license": "MIT",
     "type": "module",

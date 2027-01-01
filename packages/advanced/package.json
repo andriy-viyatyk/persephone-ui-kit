@@ -1,6 +1,6 @@
 {
     "name": "@persephone-ui/advanced",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "description": "Components made from the basic ones of the core, which do more: tab list, category list, path and tags input, number range, find bar, image viewport, minimap. Plain TypeScript and CSS, no framework, no third-party dependency.",
     "keywords": ["ui", "components", "tabs", "find-bar", "tags-input", "minimap", "image-viewport", "typescript", "framework-free"],
     "license": "MIT",
@@ -17,9 +17,9 @@
         "./advanced.css": "./dist/advanced.css",
         "./package.json": "./package.json"
     },
-    "files": ["dist", "docs"],
+    "files": ["dist", "docs", "!dist/.tsbuildinfo"],
     "dependencies": {
-        "@persephone-ui/core": "0.1.0"
+        "@persephone-ui/core": "0.1.1"
     },
     "scripts": {
         "types": "tsc -p tsconfig.build.json",

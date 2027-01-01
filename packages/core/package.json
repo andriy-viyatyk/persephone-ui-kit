@@ -1,6 +1,6 @@
 {
     "name": "@persephone-ui/core",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "description": "Theme, icons and components in the style of Persephone. Plain TypeScript and CSS, no framework, no third-party dependency.",
     "keywords": ["ui", "components", "ui-kit", "theme", "icons", "css", "select", "tree", "dialog", "menu", "typescript", "framework-free"],
     "license": "MIT",
@@ -17,9 +17,9 @@
         "./core.css": "./dist/core.css",
         "./package.json": "./package.json"
     },
-    "files": ["dist", "docs"],
+    "files": ["dist", "docs", "!dist/.tsbuildinfo"],
     "dependencies": {
-        "@persephone-ui/render-grid": "0.1.0"
+        "@persephone-ui/render-grid": "0.1.1"
     },
     "scripts": {
         "types": "tsc -p tsconfig.build.json",

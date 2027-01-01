@@ -5,7 +5,7 @@ What changes for who uses the kit: a board, a page, Persephone. Newest first, by
 
 ## 2027-01-01
 
-- The packages can be installed from npm, all in the same version: `npm install @persephone-ui/core`. The first version is 0.1.0. Nothing changes for a board, which has its own copy.
+- The packages can be installed from npm, all in the same version: `npm install @persephone-ui/core`. The first version is 0.1.0; 0.1.1 has the same content without a file of the build, `dist/.tsbuildinfo`. Nothing changes for a board, which has its own copy.
 - Lists and trees that scroll: the place for the scrollbar is as wide as the thin scrollbar in it. It was wider, which looked like a large padding at the right of the rows.
 - Documentation: [Design a view](packages/core/docs/design.md), how a good view looks, which layout fits, and questions to check a finished one.
 - Grid: made with `rows: []`, before its rows are loaded, it finds their key, such as `id`, when they come. Until now each row had a key like `r0`, and `onFocusChange`, `setSelected` and others didn't know yours.

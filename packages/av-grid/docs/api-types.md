@@ -446,7 +446,7 @@ function rowsToCsvText<R>(rows?: readonly R[], columns?: Column<R>[], withHeader
 function detectColumnWidth(rows: readonly Record<string, unknown>[], key: string, headerName: string, options?: ColumnWidthOptions): number; // Compute a width for one column by scanning row values
 function detectColumnWidths(rows: readonly Record<string, unknown>[], keys: readonly string[], options?: ColumnWidthOptions): Record<string, number>; // `detectColumnWidth` for a set of keys, sharing one pass of the options defaults
 function inferColumns<R>(rows: readonly R[]): Column<R>[]; // Build a column set from the rows themselves
-const version: "0.1.0"; // Bumped on release; `AVGrid.version` and the docs both quote it
+const version: "0.1.1"; // Bumped on release; `AVGrid.version` and the docs both quote it
 ```
 
 What `grid.model` has isn't for a page and may change. The engine is a package of its own: [`@persephone-ui/render-grid`](../../render-grid/docs/api.md).

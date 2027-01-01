@@ -1,6 +1,6 @@
 {
     "name": "@persephone-ui/dates",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "description": "Fields and calendars for dates, ranges of dates and times, and functions for dates as texts, in the style of Persephone. Plain TypeScript and CSS, no framework, no third-party dependency.",
     "keywords": ["ui", "components", "date-picker", "calendar", "date-range", "time-picker", "typescript", "framework-free"],
     "license": "MIT",
@@ -17,9 +17,9 @@
         "./dates.css": "./dist/dates.css",
         "./package.json": "./package.json"
     },
-    "files": ["dist", "docs"],
+    "files": ["dist", "docs", "!dist/.tsbuildinfo"],
     "dependencies": {
-        "@persephone-ui/core": "0.1.0"
+        "@persephone-ui/core": "0.1.1"
     },
     "scripts": {
         "types": "tsc -p tsconfig.build.json",
