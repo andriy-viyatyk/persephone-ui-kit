@@ -21,6 +21,10 @@
     animation: pk-progress-cover 0.15s ease-out;
 }
 
+.pk-progress-cover[data-at-once] {
+    animation: none;
+}
+
 dialog.pk-progress-cover {
     position: fixed;
     width: 100vw;

@@ -13,7 +13,7 @@ summary: "Two months for one range, which can go from one to the other: a period
 - For a range within a few weeks a calendar with selection: "range" is enough, and half as wide.
 - For periods in the past set spareMonth: "previous", so that no empty future month is shown.
 - Set openEnded: true for a filter: “from March 5 on” and “until March 5” are often what people want.
-- In a narrow place set orientation: "vertical".
+- On a page that may get narrow set orientation: "auto", and in a narrow place "vertical".
 - It has no ground of its own. Put it on a panel, or into a popover.
 
 ## Options and members
@@ -24,7 +24,7 @@ summary: "Two months for one range, which can go from one to the other: a period
 - `onOpenDay(value)`: A double click on a day, or Enter.
 - `months, onMonthsChange(months)`: The two months that are shown, [“2026-03”, “2026-04”], and the user has gone to others. Without it, those of the value. calendar.months are the current ones.
 - `spareMonth: "previous"`: Beside a range that lies in one month stands the month before it. Without it, the next one.
-- `orientation: "vertical"`: One month below the other. Without it they are side by side, and the days of a week go down.
+- `orientation`: “vertical”: one month below the other. “auto”: only while the window is too narrow for both, as the date range input and the filter of the grid do it. Without it they are side by side, and the days of a week go down.
 - `minDays, maxDays, spanDisabled: true`: How many days a range must and may have; it may go over days that can't be chosen.
 - `min, max, disabledDays, extras, refresh(), presets, size, weekStart, locale, label`: As for a calendar. The value of a preset is a range.
 - `Mouse`: Drag over the days, also from one month to the other. Or click on a day, and with Shift or Ctrl on another one.
@@ -47,7 +47,7 @@ interface DualCalendarProps<OpenEnded extends boolean = false> {
     months?: TwoMonths;
     onMonthsChange?: (months: TwoMonths) => void;
     spareMonth?: "previous";
-    orientation?: "vertical";
+    orientation?: "vertical" | "auto";
     value?: RangeValue<OpenEnded> | null;
     onChange?: (value: RangeValue<OpenEnded> | null) => void;
     onOpenDay?: (value: RangeValue<OpenEnded>) => void;

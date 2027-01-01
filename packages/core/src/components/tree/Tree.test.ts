@@ -355,3 +355,27 @@ describe("a value that comes twice", () => {
         expect(show({ items: [item], expanded: "all" }).rows()).toEqual(["a", "b"]);
     });
 });
+
+describe("a branch that stays open", () => {
+    class Roots extends Tree {
+        protected override staysOpen(branch: TreeItem): boolean {
+            return branch.value.toString().startsWith("root");
+        }
+    }
+    /** What stands before the icon: an arrow, its empty place, or nothing. */
+    const arrows = (items: TreeItem[]) => {
+        const tree = new Roots({ label: "x", items });
+        document.body.append(tree.mount());
+        const row = tree.root.querySelector(".pk-list-item")!;
+        return row.querySelector<HTMLElement>(".pk-list-arrow")?.dataset.shows;
+    };
+
+    it("has no place for an arrow when it holds all others", () => {
+        expect(arrows([folder("root", "a")])).toBeUndefined();
+        expect(arrows([folder("root", "a"), folder("root2", "b")])).toBeUndefined();
+    });
+    it("has it empty beside others, so that the icons are in line", () => {
+        expect(arrows([folder("root", "a"), folder("b", "b1")])).toBe("nothing");
+        expect(arrows([folder("root", "a"), { value: "file", label: "file" }])).toBe("nothing");
+    });
+});

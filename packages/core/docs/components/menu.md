@@ -23,7 +23,7 @@ summary: "A list of actions behind a button, or at the mouse as a context menu."
 
 - `button`: A click on it opens and closes the menu. It stays pressed while the menu is open.
 - `items`: A list of items; or a function that returns it, asked every time the menu opens.
-- `search`: The text in the empty search field, which a menu of more than 20 items has.
+- `search`: The text in an empty search field. With it a menu of more than 20 items has such a field, without it none has.
 - `label`: The name of the menu, when it has no button with one.
 - `placement`: “bottom-start” is the default. Also “bottom-end” for a button at the right edge, “right-start” and others.
 - `onOpen, onClose(reason)`: Called after it opened, and after it closed: “user”, “page” with close(), “dispose”, or “anchor”, when what it stood at is removed or hidden.

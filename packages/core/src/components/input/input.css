@@ -107,7 +107,7 @@ input.pk-input[data-clear],
     height: 20px;
     margin: calc((anchor-size(height, 20px) - 20px) / 2) 0 0;
     border-radius: calc(var(--pk-radius-control) - 2px);
-    position-visibility: anchors-visible;
+    position-visibility: anchor-visible; /* clearButtons.ts has the older name */
 }
 
 /* The button of the browser would be white. */

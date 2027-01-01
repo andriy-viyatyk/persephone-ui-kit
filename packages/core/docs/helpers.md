@@ -29,7 +29,7 @@ The few texts that components bring themselves, such as “Cancel” or “Nothi
 Object.assign(texts, { cancel: "Скасувати", search: "Пошук", nothingFound: "Нічого не знайдено" });
 ```
 
-Every package has its own, and a type for all of them. What isn't replaced stays English.
+Every package has its own, and a type for all of them. What isn't replaced stays English. [texts.md](texts.md) has all names and English texts, and where each is shown.
 
 | Texts | Type | Package |
 |---|---|---|
@@ -46,6 +46,7 @@ const ukrainian: DateTexts = { month: "Місяць", year: "Рік", /* … all
 Object.assign(dateTexts, ukrainian);
 ```
 
+- In JavaScript nobody names a missing text: compare your names with `Object.keys(texts)`. `gridTexts.filterOps` and `gridTexts.filterPeriods` are objects with texts of their own.
 - `{count}` and the like in a text are replaced by the component, so keep them.
 - Texts of components that you don't use may be left out by name: `Omit<DateTexts, "hour" | "minute">`.
 - The user may change the language while the page runs: replace the texts, then dispose the components and make them again, as for your own labels. What is shown already keeps its

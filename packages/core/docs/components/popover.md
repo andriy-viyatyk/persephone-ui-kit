@@ -17,6 +17,7 @@ summary: "A small panel beside a button, with anything in it: settings, a filter
 - autofocus on an input gives it the focus when the popover opens.
 - Use resizable for a long list or text, where some people want to see more.
 - For content that costs something, or that should begin anew each time, give a function that makes it. It is gone when the popover closes.
+- For a list whose items have to be loaded, open the popover at once with a List that has loading: true and maxRows, and call list.update({ items, loading: false }) later: the popover gets as high as its items and stays at its place.
 - When the page remembers in its own state whether it is open, change that in onClose for the reasons user and anchor. For page and dispose the page has closed it itself.
 
 ## Options and members

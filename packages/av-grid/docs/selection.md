@@ -36,6 +36,15 @@ grid.getSelection(); // { rows, columns, rowRange, colRange, … }
 grid.focus(); // the keyboard
 ```
 
+An index counts what is on the screen: rows that pass the filters, and columns that aren't hidden. For a column by its key:
+
+```js
+const at = grid.getColumns().filter((column) => !column.hidden).findIndex((column) => column.key === "hours");
+grid.selectRange(0, at, grid.getVisibleRows().length - 1, at);
+```
+
+After a sort or another order of the columns only the focused cell is selected: the cells of a range don't lie together any more.
+
 `getFocus()` and `setFocus(focus)` store it and bring it back, also as the option `focus`; `clearFocus()`. `onCellClick`, `onCellDoubleClick` and `onCellContextMenu` get
 `(cell, event)`, with the same `cell` as [`render`](cells.md). `grid.getCellAt(event.target)` gives it for any other event, with `text` and `truncated`.
 

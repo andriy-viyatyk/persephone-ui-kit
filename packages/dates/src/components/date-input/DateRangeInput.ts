@@ -87,7 +87,7 @@ export class DateRangeInput<OpenEnded extends boolean = false> extends DateField
 
     protected override calendarProps(): DualCalendarProps<OpenEnded> {
         const { minDays, maxDays, spanDisabled, spareMonth, openEnded } = this.props;
-        return { ...super.calendarProps(), minDays, maxDays, spanDisabled, spareMonth, openEnded };
+        return { ...super.calendarProps(), minDays, maxDays, spanDisabled, spareMonth, openEnded, orientation: "auto" };
     }
 
     protected override createCalendar(props: CommonCalendarProps<RangeValue<OpenEnded>>, onChoose: OnChoose<RangeValue<OpenEnded>>): FieldCalendar<RangeValue<OpenEnded>> {

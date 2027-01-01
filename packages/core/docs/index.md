@@ -169,5 +169,6 @@ All packages but the grid and the Markdown viewer. The first line of a page has 
 | [theme.md](theme.md) | All variables: colours, text, heights, corners, distances |
 | [icons.md](icons.md) | The names of all icons |
 | [helpers.md](helpers.md) | CSV, texts for another language |
+| [texts.md](texts.md) | every text of the kit in English, to translate it |
 | [testing.md](testing.md) | Finding a component, an item or a button in the page: for tests and agents |
 | [extending.md](extending.md) | Your own components: from the beginning, or by extending one of the kit |

@@ -42,6 +42,8 @@ class ClearButtons {
         button.tabIndex = -1; // with the keyboard one selects the text and deletes it
         button.setAttribute(NO_LAYER, ""); // a press on it doesn't close the popover that the input is in
         button.append(icon("close"));
+        // Not in the CSS: a newer Chromium warns in the console when it reads the older name there, also behind @supports.
+        if (!CSS.supports("position-visibility", "anchor-visible")) button.style.setProperty("position-visibility", "anchors-visible");
         button.addEventListener("mousedown", (event) => event.preventDefault()); // the focus stays in the input
         button.addEventListener("click", () => this.clear());
 

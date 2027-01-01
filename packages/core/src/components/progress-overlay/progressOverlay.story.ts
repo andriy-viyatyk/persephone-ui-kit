@@ -9,6 +9,7 @@ export const progressOverlay: Story = {
         "Nothing has to be covered when the user can go on. Then a spinner in the button, or a thin progress bar below the header of the panel, is enough.",
         "Work that takes less than 0.3 seconds shows nothing, so call it always. Until then nothing is covered: disable a button that must not be clicked twice, or set delay: 0.",
         "The text says what is going on: “Loading stations”. Not “Please wait”.",
+        "Work that stops the page, such as reading a large file in one go, has to let the cover be drawn first: see “Work that stops the page”. Nothing turns or can be cancelled while it runs.",
         "Set value when it is known how much is left.",
         "Give work of more than a few seconds canCancel, and use signal, or else the button does nothing.",
         "showProgress says nothing about errors: it throws what the work throws. Catch it and call notify.",
@@ -20,7 +21,7 @@ export const progressOverlay: Story = {
         { name: "text", description: "What is going on." },
         { name: "over", description: "The panel to cover. Without it the whole page." },
         { name: "beside", description: "With over: other elements that can’t be used meanwhile, such as a toolbar above the panel. They aren’t covered, and can be used again when nothing runs over the panel any more." },
-        { name: "delay", description: "How long the work may take until something is covered, in milliseconds: without it 300. With 0 it is covered at once, for something that must not be used from now on." },
+        { name: "delay", description: "How long the work may take until something is covered, in milliseconds: without it 300. With 0 it is covered at once, and doesn't fade in, for something that must not be used from now on." },
         { name: "onFocusLost", description: "At the end the focus goes back to what had it. This is called when nothing has it then, for example because the work has opened another page: give it to that." },
         { name: "canCancel", description: "Has a button to cancel. On the whole page Escape does it too." },
         { name: ".pk-progress-cover", description: "The element that lies over the panel or the page. It is put into the panel and has the focus when the panel had it: a page that closes something when the focus or a click goes elsewhere leaves this one out." },
@@ -44,6 +45,31 @@ const stations = root.querySelector(".pk-panel");
 root.querySelector("button").onclick = () => {
     const load = new Promise((done) => setTimeout(done, 2500));
     showProgress(load, { text: "Loading stations", over: stations });
+};`,
+        },
+        {
+            title: "Work that stops the page",
+            note: "The browser draws nothing while a script runs, so the work waits until the cover can be seen",
+            html: `
+<section class="pk-panel">
+    <header class="pk-panel-header">
+        <h3 class="pk-panel-title">Measurements</h3>
+        <button class="pk-button pk-push">Add up</button>
+    </header>
+    <div class="pk-panel-body">No sum yet</div>
+</section>`,
+            script: `
+const panel = root.querySelector(".pk-panel");
+async function addUp() {
+    await new Promise((done) => setTimeout(done, 50)); // now the cover is there
+    let sum = 0;
+    for (let i = 0; i < 3e7; i++) sum += Math.sqrt(i);
+    return sum;
+}
+
+root.querySelector("button").onclick = async () => {
+    const sum = await showProgress(addUp, { text: "Adding up", over: panel, delay: 0 });
+    root.querySelector(".pk-panel-body").textContent = "Sum: " + Math.round(sum);
 };`,
         },
         {

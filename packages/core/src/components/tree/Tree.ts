@@ -534,8 +534,10 @@ export class Tree<Item extends TreeItem = TreeItem, Props extends TreeProps<Item
         setAttribute(row, "aria-expanded", isBranch ? String(isOpen) : undefined);
         setAttribute(row, "aria-busy", isLoading ? "true" : undefined);
 
-        if (item.section || (isBranch && this.staysOpen(item))) showArrow(row, undefined);
-        else showArrow(row, !isBranch ? "nothing" : isLoading ? "spinner" : isOpen ? "chevron-down" : "chevron-right");
+        const hasNoArrow = (other: Item): boolean => this.isBranch(other) && this.staysOpen(other);
+        // Its place is there when another one beside it has an arrow, or the place for it.
+        if (item.section || (hasNoArrow(item) && place!.siblings.every((other) => other.section || hasNoArrow(other)))) showArrow(row, undefined);
+        else showArrow(row, !isBranch || hasNoArrow(item) ? "nothing" : isLoading ? "spinner" : isOpen ? "chevron-down" : "chevron-right");
     }
 
     protected override iconOf(item: Item): ListItem["icon"] {

@@ -63,17 +63,47 @@ Other methods to override, each with `super` for the usual case:
 
 | | |
 |---|---|
-| `pick(index, event)` | A click or Space on the item `this.shown[index]`. `event.ctrlKey` and `event.shiftKey` say what was held |
-| `openItem(item)` | A double click or Enter |
+| `pick(index, event)` | A click or Space on the item `this.shown[index]`. `event.ctrlKey` and `event.shiftKey` say what was held. Not called for Enter |
+| `enter(index, event)` | Enter: selects the item and calls `openItem` |
+| `openItem(item)` | A double click, after both of its clicks have called `pick`; and Enter. In a tree it opens and closes a branch |
 | `handleKey(event)` | A key in the list. Returns whether it means something. `this.active` is where the keyboard is: when it is another one after `super`, an arrow or a letter has moved it |
 | `isSelectedAt(index)` | Whether a row is selected, when your class has a selection of its own. When the focus comes back, the keyboard is then at a selected row, and not at one that Ctrl and a click have taken out |
 | `isGone(item)` | For a list that also hides rows: whether an item that was shown doesn't exist any more. Then the row that the keyboard goes on from is outlined |
 | `iconOf(item)` | The icon, asked for when the row is drawn. For a long list with icons that are elements; return the same element for the same item |
 | `draggedWith(item)` | What is dragged together with the item, itself included |
-| `staysOpen(branch)` | In a tree: a branch that can't be closed, such as the folder that holds all others. It has no arrow |
+| `staysOpen(branch)` | In a tree: a branch that can't be closed, such as the folder that holds all others. It has no arrow; beside others that have one, the place for it stays |
 | `expandedChanged()` | In a tree: the user has opened or closed something. `this.isOpen(item)`, `this.isBranch(item)`, `this.isIn(item, branch)` and `this.itemWith(value)` say how it is now |
 | `isMatch(index)` | When `find` also shows rows that don't match themselves, as a tree does with the folders around what it has found: whether this one matches. The keyboard goes to such a row, and Enter takes it |
-| `wordsOf(text)`, `find(words)` | What to mark in the labels, and the items that a search shows. When they depend on something of your own, call `refresh()` after a change of it |
+| `wordsOf(text)`, `find(words)` | What to mark in the labels, and the items that a search shows: `words` are those of the search in small letters, none without a search, and it returns an array of items. In a tree that is flat too, with the branches around what was found, each before its items. When they depend on something of your own, call `refresh()` after a change of it |
+| `isOpen(item)` | In a tree: whether a branch is open. Its arrow shows this too, so override it when your `find` shows items in a branch that would be closed |
+
+### Branches that only open
+
+A click on a branch opens and closes it, and only what is in it can be selected:
+
+```js
+class Folders extends Tree {
+    pick(index, event) {
+        const item = this.shown[index];
+        if (!this.isBranch(item)) super.pick(index, event);
+        else if (event.detail < 2) super.openItem(item); // not again for the second click of a double click
+    }
+
+    enter(index, event) {
+        const item = this.shown[index];
+        if (this.isBranch(item)) super.openItem(item);
+        else super.enter(index, event);
+    }
+
+    openItem(item) {
+        if (!this.isBranch(item)) super.openItem(item);
+    }
+}
+const folders = new Folders({ label: "Sessions", items: [{ value: "north", label: "North", items: [{ value: "tides", label: "Tides" }] }] });
+element.append(folders.mount());
+```
+
+### A list that means something else
 
 `List`, `MultiList` and `Tree` are for choosing. When a click means something else, extend `ListBase`, which has the rows, the keyboard, the search, the context menu and dragging, and
 leaves two methods to you: `showItem(row, item)`, what is seen of the choice, and `pick(index, event)`, a click, Space or Enter. Here every item is wanted, not wanted, or neither:
@@ -100,6 +130,7 @@ element.append(wishes.mount());
 - **Write every state each time, also that it isn't there.** Rows are used again for other items while the list scrolls.
 - The keyboard has a place by itself: when its item is gone, it is at the next one.
 - In a row, `.pk-list-label` is the text, `.pk-list-icon` the icon, `.pk-list-trailing` what is at its right end.
+- Something of your own in a selected row needs the colour `--pk-selected-text` while the list has the keyboard: `.pk-list:focus-within [aria-selected="true"] .my-mark`. An icon of the kit, or one with `currentColor`, has it by itself.
 
 ## Something of your own that opens above the page
 

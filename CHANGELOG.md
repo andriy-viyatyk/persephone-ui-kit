@@ -7,7 +7,14 @@ What changes for who uses the kit: a board, a page, Persephone. Newest first, by
 
 - `TabBar` in `@persephone-ui/advanced`: tabs beside each other, above or below what they show. It has the options of `TabList`, and `edge`.
 - **Breaking** for a complete translation of `advancedTexts` in TypeScript: `allTabs`, the tooltip of the button that opens a menu with all tabs of a bar.
-- Tab list: in a page with very many elements, adding one was slow (50 ms with 20,000 of them), also without a tab list on the page.
+- Filters for dates in the grid, and the date range input: in a narrow window the two months are below each other. `DualCalendar` has `orientation: "auto"` for it.
+- Filters of the grid: in a low window the buttons stay in view, and what is above them scrolls. They lay over the days.
+- `showProgress` with `delay: 0` covers at once; it faded in, and work that stops the page stopped it while nothing could be seen. Rules of your own against this, `animation: none`, can go.
+- Splitter: it no longer makes the browser report “ResizeObserver loop completed with undelivered notifications”.
+- Tree: a branch with `staysOpen` has its icon in line with those beside it, when one of them has an arrow.
+- No warning about `position-visibility` in the console of a new Chromium.
+- Documentation: [all texts of the kit](packages/core/docs/texts.md) with the components that show them, a narrow window, a panel with nothing to show, branches that only open, writing at the caret of a textarea.
+- Tab list: the gap around the dot of a tab is an attribute, and no rule with `:has()` any more. A board with a very long page had found that rule slow.
 - `RowDrag` for lists of your own: `isHorizontal`, for rows beside each other.
 - `--pk-page-padding`: the room around the panels of a `.pk-page`, 6px as before. A host that leaves this room itself sets `--p-page-padding` to `0px`; Persephone does it for a board with `"ownPanels": true` in its manifest.
 - **Breaking**: the grid has the names of all other components, and a menu the word that columns have too. Old → new:

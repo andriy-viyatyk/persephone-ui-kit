@@ -60,6 +60,7 @@ export class DatesPart {
         this.calendar = new DualCalendar<true>({
             openEnded: true,
             spareMonth: "previous",
+            orientation: "auto",
             label,
             value: range,
             presets: this.presets(),

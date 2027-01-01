@@ -52,6 +52,7 @@ describe("showProgress", () => {
 
         const lock = start({ over: panel, delay: 0 });
         expect(covers()).toBe(1);
+        expect(panel.querySelector(".pk-progress-cover")!.hasAttribute("data-at-once")).toBe(true); // doesn't fade in
         await lock();
         expect(covers()).toBe(0);
     });

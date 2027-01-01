@@ -36,7 +36,7 @@ export const list: Story = {
         { name: "draggable, onDrop, canDrop", description: "The user can drag the rows, to put them in order or into another list. See Tree, where they are the same. Alt with an arrow moves the item too, where the keyboard is." },
         { name: "rowHeight", description: "In pixels, when rows of the normal height don't fit." },
         { name: "loading", description: "Shows a spinner instead of the rows." },
-        { name: "empty", description: "A text or an element for a list without items. When a search finds nothing, the list says so itself." },
+        { name: "empty", description: "A text or an element for a list without items. When a search finds nothing, the list says so itself; while the page still searches somewhere else, set loading: true." },
         { name: "itemOf(event)", description: "The item that an event in the list is about, for what the list doesn't do itself, such as a middle click; undefined below the rows." },
         { name: "keyItem", description: "The item with the outline, where the arrow keys or a letter have gone; undefined after a click. For a key of the page, such as Delete: it is for this item, or else for the selected one." },
         { name: "focus(), scrollTo(value)", description: "Gives it the keyboard, in its own search if it has one; brings an item into view, with a second argument “top”, “center” or “bottom”." },

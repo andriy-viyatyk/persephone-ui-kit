@@ -73,6 +73,11 @@
     padding: var(--pk-padding);
 }
 
+/* In a low window the buttons stay in view, and what is above them scrolls. In a list of values only the list does. */
+.pk-grid-filter[data-input]:not([data-input="values"]) > .pk-grid-filter-body {
+    overflow: hidden auto;
+}
+
 /* The rows of the list reach the edges, as in a select; the field above them doesn't. */
 .pk-grid-filter[data-input="values"] > .pk-grid-filter-body {
     padding: 6px 0 0;

@@ -13,7 +13,7 @@ export const toolbar: Story = {
         "With data-size=\"small\" on the toolbar all controls in it are small. Don't set it on each of them.",
     ],
     api: [
-        { name: "pk-toolbar", description: "The row. When it is too narrow, it takes a second one. role=\"toolbar\" and an aria-label name it." },
+        { name: "pk-toolbar", description: "The row. When it is too narrow, it takes a second one. To keep it in one line, set flex-wrap: nowrap, and on what may get shorter, such as a title or a search, flex: 0 1 auto and min-width: 0. role=\"toolbar\" and an aria-label name it." },
         { name: 'data-size="small"', description: "32 px high instead of 38, and small controls in it. For tools with little room." },
         { name: "pk-push", description: "On a control in it: this one and all after it go to the right end." },
         { name: "pk-separator", description: "On an empty <span>: a line between two groups." },

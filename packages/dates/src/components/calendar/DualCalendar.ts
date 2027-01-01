@@ -22,11 +22,16 @@ export interface DualCalendarProps<OpenEnded extends boolean = false> extends Co
     onMonthsChange?: ((months: TwoMonths) => void) | undefined;
     /** What stands beside a range that lies in one month: the next month, or with "previous" the one before, for the past. */
     spareMonth?: "previous" | undefined;
-    /** "vertical": one month below the other. Without it they are side by side, and the days of a week go down. */
-    orientation?: "vertical" | undefined;
+    /**
+     * "vertical": one month below the other. "auto": so only in a window that is too narrow for both. Without it they are side by side, and the days
+     * of a week go down.
+     */
+    orientation?: "vertical" | "auto" | undefined;
 }
 
 const WEEKS = 6;
+/** So wide are two months side by side, with a little room around them, in pixels. `calendar.css` has the sizes. */
+const WIDTH = { normal: 490, large: 634 };
 
 /** Two months, of which a range can be selected, also from one to the other. */
 export class DualCalendar<OpenEnded extends boolean = false> extends CalendarBase<RangeValue<OpenEnded>, DualCalendarProps<OpenEnded>> {
@@ -58,7 +63,8 @@ export class DualCalendar<OpenEnded extends boolean = false> extends CalendarBas
     }
 
     protected override get isInColumns(): boolean {
-        return this.props.orientation !== "vertical";
+        const { orientation, size } = this.props;
+        return orientation === "auto" ? window.innerWidth >= WIDTH[size ?? "normal"] : orientation !== "vertical";
     }
 
     protected override get cells(): DayCell[] {
@@ -94,6 +100,11 @@ export class DualCalendar<OpenEnded extends boolean = false> extends CalendarBas
         root.append(headers[0]!.root, headers[1]!.root, names, blocks[0]!, gap, blocks[1]!);
         this.ends = endsOf(this.range);
         this.shown = this.monthsToShow();
+        const onResize = (): void => {
+            if (this.isInColumns === root.hasAttribute("data-orientation")) this.show();
+        };
+        window.addEventListener("resize", onResize);
+        this.own(() => window.removeEventListener("resize", onResize));
     }
 
     protected override onUpdate(changes: Partial<DualCalendarProps<OpenEnded>>): void {
@@ -224,7 +235,7 @@ export class DualCalendar<OpenEnded extends boolean = false> extends CalendarBas
     protected override showDays(): void {
         const { root, props, shown, headers, blocks, gap, locale } = this;
         const { min, max } = props;
-        setAttribute(root, "data-orientation", props.orientation);
+        setAttribute(root, "data-orientation", this.isInColumns ? undefined : "vertical");
         this.showSwitch();
         this.showWeekdays(this.weekdays);
         // Each header leaves a month for the other one.

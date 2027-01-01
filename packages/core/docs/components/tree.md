@@ -10,7 +10,7 @@ summary: "Items in branches that open and close: folders and files, groups of re
 ## Rules
 
 - Everything that a list has works here too: icons, trailing, context menu, search, maxRows, size, loading. See List.
-- A click selects, also a branch. The arrow, a double click or Enter opens and closes it.
+- A click selects, also a branch. The arrow, a double click or Enter opens and closes it. When branches only hold the others and can't be chosen themselves, extend the tree: see “Branches that only open” in extending.md.
 - It fills its container, so the container needs a height. In a panel, put it into a pk-panel-body with data-flush.
 - For many items, such as files, set compact: true. Then more of them are seen.
 - Items that take time to load, such as folders: give the branch hasItems: true, and loadItems to the tree. It shows that it is loading, and when that has failed.

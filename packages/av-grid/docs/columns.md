@@ -26,7 +26,7 @@ AVGrid.create(element, {
 | `width` | Pixels, or `"100%"`: a share of the width that the others leave. Without it: measured from the header and the first 50 rows, 60 to 300px |
 | `dataType` | `"string"`, `"number"`, `"boolean"`. Says how it is edited, aligned and filtered. A boolean column shows a tick, and nothing for false and empty; its `formatValue`, such as "Yes", is only for the filter, the search and copying |
 | `displayFormat` | `"date"`, `"dateTime"`, `"phone"`. For another format `formatValue`: see [cells.md](cells.md) |
-| `align` | Without it numbers are at the right, booleans in the middle |
+| `align` | Without it each cell goes by its own value: a number is at the right, a boolean in the middle, a text at the left, also when the same column has all of them |
 | `hideZero` | A `0` is shown as empty |
 | `resizable: false` | The user can't change the width |
 | `headerRender`, `headerClass` | The header drawn by you, or its classes. `({ column, colIndex }) => html, element or undefined` |
@@ -80,7 +80,8 @@ AVGrid.create(element, {
 ## The user chooses, orders and widens columns
 
 By default the user drags a header to another place, and its edge to another width. `disableColumnReorder: true` ends the first.
-`hidden: true` takes a column off the screen; its sort and its filter stay. To give the user a list of all columns:
+`hidden: true` takes a column off the screen; its sort and its filter stay. `getColumns()` has it still, but an index, as in `selectRange`, counts only what is
+on the screen: [selection.md](selection.md#cells). To give the user a list of all columns:
 
 ```js
 const grid = AVGrid.create(element, {
@@ -108,4 +109,4 @@ grid.applyColumnState(JSON.parse(sessionStorage.getItem("layout") ?? "[]"));
 ```
 
 `getColumnState()` is `{ key, width?, hidden? }[]` in the order of the columns. `applyColumnState` changes only what it says, and skips
-columns that no longer exist. `onColumnsChange(columns, source)` hears every change, also each step of a drag; `source` is `"user"` or `"api"`.
+columns that no longer exist; for another order give it all columns. `onColumnsChange(columns, source)` hears every change, also each step of a drag; `source` is `"user"` or `"api"`.

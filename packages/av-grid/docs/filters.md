@@ -31,7 +31,8 @@ grid.clearFilters();
 - `getFilters()` gives `in` and `notIn` with `values: [{ value, label }]`.
 - Days are texts, `"2026-03-11"`. With `period: "last-month"` in place of the ends the days are worked out again each time.
 - A cell is on the day that it shows: a text such as `2026-03-11T22:30:00Z` on March 11. A `Date`, a number, and a column with a `displayFormat` or
-  `formatValue` go by the time zone of the browser.
+  `formatValue` go by the time zone of the browser. So a `Date` at midnight UTC, as readers of Excel files give a day, is the day before west of Greenwich: make it
+  a text, `date.toISOString().slice(0, 10)`.
 - `empty: true` or `false` says whether rows without a value pass, when it differs from what the condition does: those with "not" keep them.
 - Conditions with a text look at what the cell shows; small and large letters are the same.
 
@@ -84,6 +85,15 @@ AVGrid.create(element, {
     ],
 });
 ```
+
+Which conditions the user can choose goes by what the column has, `filterType` first and then `dataType` and `displayFormat`:
+
+| A column with | Offers |
+|---|---|
+| `filterType` or `dataType: "number"` | the list, a range, empty or not |
+| `filterType: "date"`, `displayFormat: "date"`, `"dateTime"` | a range of days, the list, empty or not |
+| `dataType: "boolean"` | the list, empty or not |
+| anything else, also numbers in the rows without `dataType` | the list, all conditions with a text, empty or not; no range |
 
 - `filterPresets`: rows above the list, `{ label, values, icon? }`, which one click applies; or periods below the calendar, `{ id, label, value }`, in place
   of the built-in ones. `[]` leaves those out. A function is asked each time.

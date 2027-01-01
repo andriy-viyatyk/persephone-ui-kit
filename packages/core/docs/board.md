@@ -38,6 +38,7 @@ All pages of this documentation import by the name of the package. In a board wr
 The path is relative to the script that has the `import`: in `src/list.js` it begins with `../lib/`.
 
 - **`<script type="module">`**, or `import` is an error. Modules don't load from `file://`: open the page in Persephone or from a server.
+- **A strict policy**, `script-src 'self'; style-src 'self'`, is enough for the kit. Only `style="…"` in your own HTML, and in HTML inside of a Markdown text, has no effect then: write classes.
 - **Order of the stylesheets:** `board-base.css` when the board has one, `core.css`, `dates.css`, `advanced.css`, `av-grid.css` and `markdown-viewer.css`, as far as the board has them, then your own.
 
 ## A small board
@@ -97,6 +98,11 @@ document.querySelector("#add").onclick = () => {
 
 Larger layouts, forms, loading and errors: [page.md](page.md). **The colours come by themselves**: Persephone and the VS Code extension set `--p-*` in every board, also when the
 user changes the theme, and the kit follows. Elsewhere the page has Persephone's default theme.
+
+## In the language of the user
+
+Persephone and the VS Code extension say which language the user has. Replace the [texts of the kit](texts.md) as you replace your own, before the first component, and set `dateDefaults.locale` too. You don't
+have to translate them: the language packs of Persephone, `assets/languages/<code>.lang.json` in its repository, have nearly all of them under `uikit.…`, with the names that they have in the kit.
 
 ## No frame around the page
 

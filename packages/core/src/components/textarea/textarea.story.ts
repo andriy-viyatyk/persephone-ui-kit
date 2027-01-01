@@ -31,9 +31,38 @@ export const textarea: Story = {
         { name: "update({ … })", description: "Changes the options that are given." },
         { name: "focus()", description: "Puts the caret into it." },
         { name: "dispose()", description: "When it is no longer needed, before its element is removed." },
-        { name: "root", description: "Its element, for example to listen to keydown or paste; preventDefault() stops what the textarea does." },
+        { name: "root", description: "Its element, for example to listen to keydown or paste; preventDefault() stops what the textarea does. It is the editable element itself, so the caret is that of the page: getSelection()." },
     ],
     examples: [
+        {
+            title: "Write at the caret",
+            note: "For dictation, an emoji, a command. It is like typing: onChange hears it, and Ctrl+Z takes it back",
+            html: `
+<div class="pk-field" style="width: 320px">
+    <span class="pk-field-label">Message</span>
+</div>
+<button class="pk-button time">Add the time</button>
+<button class="pk-button command">/remind</button>`,
+            script: `
+const message = new Textarea({ label: root.querySelector(".pk-field-label"), value: "High water at ", minRows: 2 });
+root.querySelector(".pk-field").append(message.mount());
+
+function write(text) {
+    message.focus(); // the caret is where it was
+    document.execCommand("insertText", false, text);
+}
+function caretToEnd() {
+    message.focus();
+    getSelection().selectAllChildren(message.root);
+    getSelection().collapseToEnd();
+}
+
+root.querySelector(".time").onclick = () => write("14:20 ");
+root.querySelector(".command").onclick = () => {
+    message.update({ value: "/remind " }); // another text, with the caret at its beginning
+    caretToEnd();
+};`,
+        },
         {
             title: "Grows with the text",
             note: "3 to 8 lines",

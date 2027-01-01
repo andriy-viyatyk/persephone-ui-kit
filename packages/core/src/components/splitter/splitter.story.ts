@@ -10,6 +10,7 @@ export const splitter: Story = {
         "Don't resize the panel yourself. To remember the size, save what onChange brings, and give it back as size.",
         "It keeps the gap as it is. Where there is no gap, inside of a panel, it is the line between the two parts, so they need no border there.",
         "When the window gets too small, the panel gets smaller too, and has its size again later.",
+        "It writes flex on the panel itself. Where the panels lie below each other in a narrow window, your CSS needs !important for it: see “A narrow window” in page.md.",
         "For two parts that matter the same, such as two editors, give the size in percent.",
         "A panel that is hidden with the attribute hidden takes its splitter with it.",
         "The panel may be replaced by another one: that gets its size.",

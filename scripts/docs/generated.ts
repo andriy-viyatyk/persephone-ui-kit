@@ -68,9 +68,52 @@ They have the colour of the text around them.
 - By script: \`button.prepend(icon("save"))\`. \`iconNames\` has all names; one that doesn't exist throws.
 - As an option of a component, such as \`icon: "save"\`: the name, or an element of your own.
 - An icon of your own: an \`<svg class="pk-icon" viewBox="0 0 24 24">\` with \`currentColor\`. First look whether one of these fits.
+- Some show something else than one expects: \`transcript\` is a microphone, \`group\` two squares in a frame and no people, \`open-link\` a bent arrow to the right, \`tools\` a wrench, \`web-scraper\` a
+  net of dots. \`arrow-left\` and the others look like \`chevron-…\`; arrows with a shaft are \`filter-arrow-up\` and \`filter-arrow-down\`. There is none for people or a chat.
 - An \`<svg>\` of another set has the right size by itself in a button, an input, a tag, a header, and as the \`icon\` of an item. Elsewhere give it the class.
 
 ${names.map((name) => `\`${name}\``).join(", ")}
+`;
+}
+
+/** The texts that a package brings, and where they come from. */
+export interface TextSource {
+    /** "dateTexts" */
+    name: string;
+    package: string;
+    texts: Readonly<Record<string, unknown>>;
+    /** The file with the texts, for the comments in it. */
+    source: string;
+    /** The components of all packages, each with the script in which the texts are used. */
+    users: readonly { name: string; code: string }[];
+}
+
+/** Every text of the kit in English, for a page that translates it. */
+export function textsPage(sources: readonly TextSource[]): string {
+    const english = (text: unknown): string => {
+        if (typeof text !== "function") return String(text);
+        const names = /^\((.*?)\)/.exec(text.toString())![1]!.split(", ");
+        return `(${names.join(", ")}) => ${text(...names.map((name) => `{${name}}`))}`;
+    };
+    const rows = ({ name, texts, source, users }: TextSource): string[] =>
+        Object.entries(texts).flatMap(([key, text]) => {
+            // Also `texts[value]`, where the value is one of several names, and `const { copy } = texts`.
+            const isUsed = (code: string) => new RegExp(`\\b${name}\\.${key}\\b`).test(code) || (new RegExp(`\\b${name}\\[`).test(code) && code.includes(`"${key}"`)) || new RegExp(`\\{[^}]*\\b${key}\\b[^}]*\\} = ${name};`).test(code);
+            const shownBy = users.filter(({ code }) => isUsed(code)).map((user) => user.name);
+            const comment = new RegExp(`/\\*\\* (.*?) \\*/\\n {4}${key}:`).exec(source)?.[1] ?? "";
+            const row = (own: string, value: unknown) => `| \`${own}\` | ${english(value)} | ${inline([shownBy.join(", "), comment].filter(Boolean).join(". "))} |`;
+            return typeof text === "object" ? Object.entries(text!).map(([inner, value]) => row(`${key}.${inner}`, value)) : [row(key, text)];
+        });
+    return `---
+title: "The texts of the kit"
+summary: "Every text that a component brings itself, in English, with its name and the component that shows it. For a page in another language."
+---
+
+# The texts of the kit
+
+How to replace them: [helpers.md](helpers.md#the-texts-of-the-kit). Leave out those of components that your page doesn't have. Where \`=>\` stands, the text is a function.
+
+${sources.map((source) => `## \`${source.name}\`\n\nOf \`@persephone-ui/${source.package}\`.\n\n| Name | English | Shown by |\n|---|---|---|\n${rows(source).join("\n")}`).join("\n\n")}
 `;
 }
 

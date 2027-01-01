@@ -55,7 +55,7 @@ export function showProgress<T>(
             stopWaiting = onModalChange(show);
             return;
         }
-        cover = covers.get(over) ?? new Cover(over);
+        cover = covers.get(over) ?? new Cover(over, delay <= 0);
         cover.add(row, options);
     };
     let timer: number | undefined;
@@ -164,11 +164,13 @@ class Cover implements Layer {
     private readonly unblock: (() => void)[] = [];
     private onFocusLost: (() => void) | undefined;
 
-    constructor(private readonly over: HTMLElement | undefined) {
+    constructor(private readonly over: HTMLElement | undefined, isAtOnce: boolean) {
         covers.set(over, this);
         this.root = document.createElement(over ? "div" : "dialog");
         this.root.className = "pk-progress-cover";
         this.root.dataset.name = "progress-cover";
+        // Work that stops the page would stop it while nothing can be seen yet.
+        this.root.toggleAttribute("data-at-once", isAtOnce);
         this.root.tabIndex = -1;
         this.uncover = over ? this.coverElement(over) : this.coverPage(this.root as HTMLDialogElement);
     }

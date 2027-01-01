@@ -58,7 +58,7 @@ Colours come from the theme of Persephone and change with it, while the page is 
 
 ## Text sizes
 
-- `--pk-font`: font of all text
+- `--pk-font`: font of all text: that of Persephone, in which all letters are equally wide
 - `--pk-font-size` (14px): controls and normal text
 - `--pk-font-size-small` (12px): small controls, labels, hints; nothing is smaller
 - `--pk-font-size-large` (16px): title of a page or a dialog

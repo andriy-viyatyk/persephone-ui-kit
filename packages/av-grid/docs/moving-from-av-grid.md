@@ -31,6 +31,12 @@ summary: "What to change in code that uses the old package av-grid 2.x: imports,
 | `recordsToCsv`, `csvToRecords` | `toCsv`, `parseCsv` of `@persephone-ui/core`: rows of cells, a header is a row. What the grid shows: `rowsToCsvText` |
 | `AVGridModel`, `FiltersModel` and the other models | gone; use the methods of `AVGrid` |
 
+Without a build this is the larger part of the work, because the page becomes a module:
+
+- The global of the old script was `avGrid`, or `AVGrid` in some copies, with the grid in it: `AVGrid.AVGrid.create(…)`. Now it is `import { AVGrid }`.
+- What is at the top of a module isn't global. Other scripts of the page that use it become modules too, or get it as an argument.
+- A library that is only there as a classic script stays one: `<script src="lib/xlsx.js"></script>` before the module, which then reads its global.
+
 ## Names
 
 As in all components of the kit:
@@ -63,6 +69,13 @@ This changes code that reads `getFilters()`, `onFiltersChange` or a stored filte
 - Columns with `displayFormat: "date"` or `"dateTime"` open with a range of days. `filterType: "options"` brings the list back.
 - A filter of your own for a range of dates or numbers can probably go: `filterType: "date"` or `"number"`.
 - `showFilterPopover(key, { anchor })` has no `offset`, `size` and `onResize`.
+
+## Columns
+
+- A status column needs a `render`; the value of its key was enough before.
+- A `render` that was only there to make a text safe can go: the text of a cell, and what `formatValue` returns, is never read as HTML. Without the `render` the words of a search are marked and a long text has
+  a tooltip.
+- The user can hide columns when there is a columns button. Code that counts `getColumns()` has to leave out those with `hidden`: [selection.md](selection.md#cells).
 
 ## Context menu
 

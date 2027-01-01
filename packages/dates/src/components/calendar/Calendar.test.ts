@@ -46,3 +46,26 @@ test("DualCalendar: the same months, given again, don't take the user back", () 
     calendar.update({ months: ["2026-03", "2026-04"] });
     expect(calendar.months).toEqual(["2026-03", "2026-04"]);
 });
+
+test("DualCalendar: orientation auto goes by the width of the window, also later", () => {
+    const resize = (width: number) => {
+        vi.stubGlobal("innerWidth", width);
+        window.dispatchEvent(new Event("resize"));
+    };
+    resize(1000);
+    const calendar = new DualCalendar({ orientation: "auto", months: ["2026-03", "2026-04"] });
+    document.body.append(calendar.mount());
+    const look = () => calendar.root.dataset.orientation;
+    expect(look()).toBeUndefined();
+    resize(400);
+    expect(look()).toBe("vertical");
+    calendar.update({ size: "large" });
+    resize(600); // enough for two months, but not for large ones
+    expect(look()).toBe("vertical");
+    resize(1000);
+    expect(look()).toBeUndefined();
+    calendar.dispose();
+    resize(400);
+    expect(look()).toBeUndefined();
+    vi.unstubAllGlobals();
+});

@@ -73,7 +73,18 @@ const grid = AVGrid.create(element, { rows, columns, editable: true, onVisibleRo
 showTotal();
 ```
 
-An empty grid has no text of its own. Show one with `extraElement`, or instead of the grid.
+An empty grid has no text of its own. Show one with `extraElement`, or instead of the grid, with the look of [an empty panel](../../core/docs/page.md#a-panel-with-nothing-to-show):
+
+```js
+const empty = Object.assign(document.createElement("p"), { textContent: "No tickets yet", hidden: true });
+element.after(empty);
+const showRows = (rows) => {
+    grid.setRows(rows);
+    element.hidden = rows.length === 0;
+    empty.hidden = rows.length > 0;
+};
+showRows([]);
+```
 
 ## Height
 

@@ -47,6 +47,6 @@ HTML in the text is shown, for example `<details>`, `<kbd>` or a table. These ar
 
 - scripts, forms, frames, videos, SVG, stylesheets, and all `on…` attributes; of `<input>` only the checkboxes of a list of tasks stay, and they can't be changed
 - classes and ids, so that a text can't look like a part of your page. An `id` becomes a `data-anchor`, to which links lead
-- styles that move something or load something; colours, sizes, alignment and borders stay
+- styles that move something or load something; colours, sizes, alignment and borders stay. On a page with the policy `style-src 'self'`, as some boards have it, the browser takes no notice of those either
 
 The address of a link never runs a script, whatever `resolveUrl` returns.

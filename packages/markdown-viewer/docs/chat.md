@@ -67,6 +67,11 @@ fillIcons(root);
   code that is still growing.
 - An update takes 1 to 3 ms for a message of up to 9 KB, 35 ms for 150 KB. The 50 ms above are for texts that arrive letter by letter.
 - A block that your page draws, such as a diagram, stays code until its last fence has arrived: see [blocks.md](blocks.md#a-diagram-or-a-chart).
+- **A stored chat with many messages:** add all of them, and ask for `scrollHeight` once at the end. Each time it is asked for, the browser lays out everything that is there: for 600 messages that
+  took 30 seconds, and half a second with one question at the end.
+- Messages below each other need no flex column around them. In a long chat every change is slower in one than in a normal block; for the distance give the messages a margin.
+- To copy a whole message with its look: `const copy = viewer.root.cloneNode(true)`, take out each `.pk-markdown-buttons`, and put `copy.innerHTML` into the clipboard as `text/html`, with the Markdown as
+  `text/plain` beside it.
 - The find bar follows by itself, also while an answer is arriving.
 - To empty the chat: `for (const viewer of viewers.splice(0)) viewer.dispose()`, then `messages.replaceChildren()`.
 - A single line break is a space in Markdown. To show what a user has typed just as it is, take no viewer, but `textContent` and `white-space: pre-wrap`.

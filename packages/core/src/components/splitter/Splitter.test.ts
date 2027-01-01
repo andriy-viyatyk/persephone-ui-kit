@@ -83,11 +83,19 @@ test("a panel that takes the place of another one gets the size, also when it co
     vi.spyOn(HTMLElement.prototype, "getClientRects").mockReturnValue([new DOMRect()] as unknown as DOMRectList);
     const { splitter, panel } = show({ size: 200 });
     report(splitter.root);
+    expect(panel.style.flex).toContain("200px"); // at once, before the page is drawn
+    expect(observed.size).toBe(0); // to watch more now would be a loop for the browser
+    await new Promise(requestAnimationFrame);
     expect(observed).toContain(panel);
+    expect(observed).toContain(splitter.root);
+    report(panel, splitter.root); // as the browser does it for each one that is new, and nothing changes any more
+    expect(observed.size).toBeGreaterThan(0);
     const [second, third] = [document.createElement("div"), document.createElement("div")];
     panel.replaceWith(second);
     report(panel); // it has no size any more
     expect(second.style.flex).toContain("200px");
+    await new Promise(requestAnimationFrame);
+    expect(observed).toContain(second);
     expect(observed).not.toContain(panel);
     second.remove();
     report(second);

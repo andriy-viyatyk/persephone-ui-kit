@@ -36,6 +36,40 @@ html, body { height: 100%; margin: 0; }
 - A list, tree or grid lies in a `pk-panel-body` with `data-flush`, or right in the panel in an element with `flex: 1; min-height: 0`.
 - Several lists in a sidebar: [PanelStack](components/panel-stack.md). More tools in little room: a [Toolbar](components/toolbar.md) with `data-size="small"`.
 
+## A narrow window
+
+A board beside other things is often only 400 pixels wide. Look at every view there, and with long texts of another language.
+
+```css
+@media (width < 600px) {
+    .my-columns { flex-direction: column; }
+    .my-list { flex: 0 0 200px !important; width: auto; } /* !important: a Splitter has written its size there */
+    .my-columns > .pk-splitter { display: none; }
+}
+```
+
+- To show only one of two panels, give the other one `hidden`; its splitter goes with it. The one that is left needs `flex: 1 !important` when it is the one that the splitter resizes.
+- A [toolbar](components/toolbar.md) takes a second line, unless you write `flex-wrap: nowrap`.
+- Two months of a [dual calendar](../../dates/docs/components/dual-calendar.md) need `orientation: "auto"`. The fields for dates and the filters of the grid have it.
+
+## A panel with nothing to show
+
+A list has `empty`. Any other panel, for example before a file is open, or when it can't be read:
+
+```html
+<div class="pk-panel-body my-empty">
+    <strong>No file is open</strong>
+    <span>Open a table, or drop one here.</span>
+    <button class="pk-button">Open a file</button>
+</div>
+```
+
+```css
+.my-empty { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: var(--pk-gap); color: var(--pk-text-muted); text-align: center; }
+.my-empty[hidden] { display: none; } /* otherwise display: flex wins */
+.my-empty > strong { color: var(--pk-text-strong); }
+```
+
 ## A form
 
 ```html

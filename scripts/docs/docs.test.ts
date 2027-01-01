@@ -1,12 +1,16 @@
 import { readdirSync, readFileSync } from "node:fs";
+import { advancedTexts } from "@persephone-ui/advanced";
 import { advancedStories } from "@persephone-ui/advanced/stories";
-import { iconNames } from "@persephone-ui/core";
+import { gridTexts } from "@persephone-ui/av-grid";
+import { iconNames, texts } from "@persephone-ui/core";
 import { storyGroups } from "@persephone-ui/core/stories";
+import { dateTexts } from "@persephone-ui/dates";
 import { dateStories } from "@persephone-ui/dates/stories";
+import { markdownTexts } from "@persephone-ui/markdown-viewer";
 import { markdown } from "@persephone-ui/markdown-viewer/stories";
 import { describe, expect, test } from "vitest";
 import { COMMON, componentPage, isDescribed, type Home } from "./componentPage.js";
-import { componentGroups, componentList, fillSection, gridApiPage, gridTypesPage, iconsPage, themePage, viewerApiPage } from "./generated.js";
+import { componentGroups, componentList, fillSection, gridApiPage, gridTypesPage, iconsPage, textsPage, themePage, viewerApiPage } from "./generated.js";
 import { Types, type Member } from "./types.js";
 
 // `npm run docs` writes what is generated here; `npm test` says when it is out of date.
@@ -68,6 +72,25 @@ describe("the other pages that are generated", () => {
     test("the index of advanced", () => isWritten(`${ADVANCED}/index.md`, fillSection(read(`${ADVANCED}/index.md`), "components", componentList(advancedStories))));
     test("the theme", () => isWritten(`${CORE}/theme.md`, themePage(read("packages/core/src/theme/theme.css"))));
     test("the icons", () => isWritten(`${CORE}/icons.md`, iconsPage(iconNames)));
+    test("the texts", () => {
+        const folders = ["core", "dates", "advanced", "av-grid", "markdown-viewer"];
+        // A component is a folder; what lies beside them is the grid, the Markdown viewer, or a base of several components.
+        const users = folders.flatMap((folder) => {
+            const src = `packages/${folder}/src`;
+            const files = readdirSync(src, { recursive: true, encoding: "utf8" }).map((file) => file.replaceAll("\\", "/")).filter((file) => /(?<!\.(test|story)|texts)\.ts$/.test(file));
+            const nameOf = (file: string) => /^components\/([\w-]+)\//.exec(file)?.[1] ?? folder;
+            return [...new Set(files.map(nameOf))].sort().map((name) => ({ name, code: files.filter((file) => nameOf(file) === name).map((file) => read(`${src}/${file}`)).join("\n") }));
+        });
+        const source = (name: string, folder: string, all: Readonly<Record<string, unknown>>) => ({ name, package: folder, texts: all, source: read(`packages/${folder}/src/texts.ts`), users });
+        const sources = [
+            source("texts", "core", texts),
+            source("dateTexts", "dates", dateTexts),
+            source("advancedTexts", "advanced", advancedTexts),
+            source("gridTexts", "av-grid", gridTexts),
+            source("markdownTexts", "markdown-viewer", markdownTexts),
+        ];
+        return isWritten(`${CORE}/texts.md`, textsPage(sources));
+    });
     test("the grid", () => isWritten(`${GRID}/api.md`, gridApiPage(gridTypes)));
     test("the types of the grid", () => isWritten(`${GRID}/api-types.md`, gridTypesPage(gridTypes)));
     test("the types of the grid name no type that isn't exported", () => expect(gridTypes.printMissing(gridTypes.names)).toEqual([]));
