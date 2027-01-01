@@ -45,6 +45,16 @@ Shows the rows that have all the words, in any order, in one or several of the v
 `highlightString` marks words and hides no row: for words that come from somewhere else, such as a search on a server.
 `highlightSearch` is `"background"`, `"both"` or `false`.
 
+To search in columns that are hidden too, or only in some of them, without numbers for example, choose the rows yourself:
+
+```js
+const searched = columns.filter((column) => ["title", "state"].includes(column.key)); // hidden or not
+search.oninput = () => {
+    grid.setRows(filterRows(rows, searched, search.value));
+    grid.update({ highlightString: search.value });
+};
+```
+
 ## Below the last row
 
 ```js
@@ -104,5 +114,5 @@ grid.setRows(rows.slice(0, 60));
 grid.scrollToRowAfterPaint(59); // right after the rows, a sort or a filter have changed
 ```
 
-`scrollToCell(row, column)` does both directions. `initialScroll: { top, left }` and `onScrollChange` bring a place back after a reload.
+`scrollToCell(row, column)` does both directions. All of these, and the scrolling of `focusCellByKey`, know only the rows that are drawn already: for a row that was just added take `scrollToRowAfterPaint`. `initialScroll: { top, left }` and `onScrollChange` bring a place back after a reload.
 After moving the grid to another place in the page, call `grid.revalidate()`.

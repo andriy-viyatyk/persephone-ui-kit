@@ -28,6 +28,8 @@ AVGrid.create(element, {
     columns: [
         { key: "state", name: "State", render: (cell) => `<span class="pk-tag" data-tone="${tones[cell.value]}">${cell.highlight(cell.value)}</span>` },
         { key: "title", name: "Title", render: (cell) => `<span class="pk-grid-cell-text"><b>#${cell.row.id}</b> ${cell.highlight(cell.value)}</span>` },
+        // A state: a dot and a word. A cell of a number looks the same, with align: "right".
+        { key: "waiting", name: "Late", render: (cell) => (cell.row.hours > 30 ? `<span class="pk-grid-cell-text"><span class="pk-dot" data-tone="warning"></span> Late</span>` : undefined) },
     ],
 });
 ```
@@ -35,7 +37,9 @@ AVGrid.create(element, {
 - `cell` is `{ value, row, column, rowIndex, colIndex, rowKey, highlight }`. Return HTML, an `Element` (also an icon of the kit), or `undefined`
   for an empty cell.
 - **`cell.highlight(text)` escapes a text** and marks the words of the search in it. Use it for everything that comes from the data.
-- `<span class="pk-grid-cell-text">` cuts a long text off with "…", and shows all of it in a tooltip.
+- `<span class="pk-grid-cell-text">` cuts a long text off with "…", and shows all of it in a tooltip. **It is the cell's own child, with everything in it**: icon, dot and text.
+  Inside of an element of yours it cuts nothing, and a long number at the right loses its beginning, so it looks like another number. The cell is a flex box: a space between two
+  children of it disappears.
 - A `render` is drawn for every visible cell while scrolling. Keep it short; no `new Select()` in it.
 - The cell is still sorted by its value, and searched and filtered by `formatValue` or its value, not by what is drawn.
 

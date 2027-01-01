@@ -7,7 +7,7 @@ summary: "Start here to build a page with the kit: setup, rules for every page, 
 
 Rounded controls on rounded panels, dense enough for a developer tool, in every theme of Persephone. Plain TypeScript and CSS, no framework.
 
-**How to read this.** Read this page once. Building a whole page: read [page.md](page.md) too, it has a finished one to start from. Building a board: [board.md](board.md) first. Then open the page of each component you use,
+**How to read this.** Read this page once. Building a whole page: read [design.md](design.md) before you decide how it looks, and [page.md](page.md), which has a finished one to start from. Building a board: [board.md](board.md) first. Then open the page of each component you use,
 before you write it. Each has rules, options, exact types and examples that run. Don't read them all.
 
 | Package | |
@@ -165,6 +165,7 @@ All packages but the grid and the Markdown viewer. The first line of a page has 
 | Page | |
 |---|---|
 | [board.md](board.md) | A board, or a page without a build: the files to copy, a small board to start from, an old copy |
+| [design.md](design.md) | How a good view looks: which layout, where things stand, values and states, questions to check it |
 | [page.md](page.md) | Layouts, and a finished page to start from |
 | [theme.md](theme.md) | All variables: colours, text, heights, corners, distances |
 | [icons.md](icons.md) | The names of all icons |

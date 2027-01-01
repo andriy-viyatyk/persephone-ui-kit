@@ -5,6 +5,14 @@ with the same title (`git log --grep "<title>"`).
 
 ## 2027-01-01
 
+### The kit for boards in Persephone
+- Persephone makes the files for boards and a copy of these pages from its submodule, and has calls that copy them into a board and update them. So that it needs no list of its own, the board build writes
+  `packages.json`; the build fails when a package imports another one that the list doesn't name.
+- `design.md` is about how a good view looks, and only that: what a board does, for example when it saves, is decided by the agent that builds it (user). The principles came from the user, the words are our own.
+- An agent that knew nothing of this built a board from the pages alone. Its list of gaps is worked in. It also found a fault: a grid made with `rows: []`, as in the finished page here, never looked for the key of its
+  rows. The first rows that come decide it now.
+- Left out: a stepper for numbers, a helper for the date format of the user, a count in a segment. No second board has needed them yet.
+
 ### The faults that two boards have found
 - The boards of the trial, a chat and a table, were written from the documentation alone, and both kept a list of what was wrong or missing. Five faults of the kit are repaired, and about 20 gaps in the pages are closed.
 - Two months are too wide for a board beside other things. Below each other they fit, and the calendar could do that already; `orientation: "auto"` asks the width of the window. Only the fields and the filters set it: a

@@ -5,6 +5,11 @@ What changes for who uses the kit: a board, a page, Persephone. Newest first, by
 
 ## 2027-01-01
 
+- Documentation: [Design a view](packages/core/docs/design.md), how a good view looks, which layout fits, and questions to check a finished one.
+- Grid: made with `rows: []`, before its rows are loaded, it finds their key, such as `id`, when they come. Until now each row had a key like `r0`, and `onFocusChange`, `setSelected` and others didn't know yours.
+  A `getRowKey` written for this reason can stay.
+- Documentation of the grid: a dot and a word in a cell, where `pk-grid-cell-text` works, fewer columns in a narrow window, search in hidden columns.
+- The board build has `packages.json` too: the files of each package and what it needs, for a program that copies them. A board doesn't need it.
 - `TabBar` in `@persephone-ui/advanced`: tabs beside each other, above or below what they show. It has the options of `TabList`, and `edge`.
 - **Breaking** for a complete translation of `advancedTexts` in TypeScript: `allTabs`, the tooltip of the button that opens a menu with all tabs of a bar.
 - Filters for dates in the grid, and the date range input: in a narrow window the two months are below each other. `DualCalendar` has `orientation: "auto"` for it.

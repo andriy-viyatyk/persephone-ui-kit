@@ -1,3 +1,8 @@
+---
+title: "The engine below lists and grid"
+summary: "RenderGrid draws only the cells in view of a very long or wide grid: its options, methods and types, for rows that no list and no grid of the kit can show."
+---
+
 # @persephone-ui/render-grid API reference
 
 The virtualization engine under `@persephone-ui/av-grid`: a framework-agnostic `RenderGrid`

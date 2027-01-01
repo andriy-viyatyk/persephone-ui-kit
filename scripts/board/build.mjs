@@ -5,7 +5,7 @@ import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "nod
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "vite";
-import { FILES, PACKAGES, problemsIn, versionText } from "./files.mjs";
+import { FILES, PACKAGES, packagesJson, problemsIn, versionText } from "./files.mjs";
 
 const root = fileURLToPath(new URL("../..", import.meta.url));
 const REPOSITORY = "https://github.com/andriy-viyatyk/persephone-ui-kit";
@@ -65,7 +65,7 @@ async function buildPackage(name, banner, outDir) {
 
 const outDir = resolve(process.argv[2] ?? join(root, "dist/board"));
 mkdirSync(outDir, { recursive: true });
-const known = [...Object.values(FILES).flat(), "VERSION.txt", "LICENSE.txt"];
+const known = [...Object.values(FILES).flat(), "VERSION.txt", "LICENSE.txt", "packages.json"];
 const others = readdirSync(outDir).filter((file) => !known.includes(file));
 if (others.length) throw new Error(`${outDir} has files that aren't from this build: ${others.join(", ")}`);
 for (const file of known) rmSync(join(outDir, file), { force: true });
@@ -74,6 +74,7 @@ const version = readVersion();
 const short = `${version.version}, ${version.commit.slice(0, 7)}${version.isChanged ? " and changes" : ""}, MIT`;
 await Promise.all(PACKAGES.map((name) => buildPackage(name, `Persephone UI kit: ${name} ${short}`, outDir)));
 writeFileSync(join(outDir, "VERSION.txt"), versionText(version));
+writeFileSync(join(outDir, "packages.json"), packagesJson(version));
 writeFileSync(join(outDir, "LICENSE.txt"), readFileSync(join(root, "LICENSE"), "utf8"));
 
 const problems = problemsIn(outDir);

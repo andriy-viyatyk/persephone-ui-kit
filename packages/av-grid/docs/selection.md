@@ -24,7 +24,7 @@ A list of rows in which one click selects one, as beside a panel with details:
 AVGrid.create(element, { rows, columns, onFocusChange: (focus) => showDetails(focus?.rowKey), onCellDoubleClick: (cell) => open(cell.row) });
 ```
 
-`onFocusChange` hears the mouse and the arrow keys.
+`onFocusChange` hears the mouse and the arrow keys. To show the whole row as selected, and not only its cell, call `grid.setSelected([key])` in it; that works without `selectColumn` too.
 
 ## Cells
 

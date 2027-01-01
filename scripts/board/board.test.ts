@@ -44,6 +44,14 @@ describe("the files for boards", () => {
         expect(read("VERSION.txt")).toMatch(/^Commit: [0-9a-f]{40}/m);
     });
 
+    test("packages.json has all files, and what a package needs comes before it or is core", () => {
+        const { packages, always, commit } = JSON.parse(read("packages.json")) as { packages: { name: string; files: string[]; needs: string[] }[]; always: string[]; commit: string };
+        expect([...packages.flatMap(({ files }) => files), ...always, "packages.json"].sort()).toEqual(readdirSync(folder).sort());
+        expect(read("VERSION.txt")).toContain(commit);
+        const names = packages.map(({ name }) => name);
+        for (const { name, needs } of packages) for (const need of needs) expect(names.indexOf(need)).toBeLessThan(names.indexOf(name));
+    });
+
     test("all licenses are there", () => {
         expect(read("LICENSE.txt")).toContain("MIT License");
         for (const name of ["dompurify", "highlight.js", "marked"]) expect(read("markdown-viewer.licenses.md")).toContain(`## ${name} `);

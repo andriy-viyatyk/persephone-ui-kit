@@ -164,6 +164,14 @@ describe("everything in one call is checked against what comes with it", () => {
         expect(grid.model.cellContext(1, 0)!.rowKey).toBe("b");
     });
 
+    it("infers the row key from rows that come later than the grid", () => {
+        for (const give of [(grid: any) => grid.setRows(rows(3)), (grid: any) => grid.update({ rows: rows(3) })]) {
+            const grid = create({ rows: [], columns: [{ key: "name" }] });
+            give(grid);
+            expect(grid.model.cellContext(1, 0)!.rowKey).toBe("2");
+        }
+    });
+
     it("stops when a callback disposes the grid", () => {
         const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
         const grid = create();

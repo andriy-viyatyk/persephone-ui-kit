@@ -40,6 +40,17 @@ Editing (`readonly`, `options`, `validate`, `editor`) is in [editing.md](editing
   recognised. `inferColumns(rows)` gives this list, to change it before you use it.
 - `grid.setColumns(columns)` replaces them. For other data give both in one call: `grid.update({ columns, rows })`.
 
+## Fewer columns in a narrow window
+
+```js
+const narrow = matchMedia("(width < 600px)");
+const forWidth = () => columns.map((column) => ({ ...column, hidden: narrow.matches && !["title", "state"].includes(column.key) }));
+const grid = AVGrid.create(element, { rows, columns: forWidth() });
+narrow.onchange = () => grid.setColumns(forWidth());
+```
+
+Keep two or three: the name, and what the user has come for. The rest is in the details. The search looks only in visible columns: [rows.md](rows.md#search).
+
 ## Pinned
 
 `pinned: "left"` or `"right"`: it stays while the others scroll sideways. All columns that are pinned at the left are the first in the

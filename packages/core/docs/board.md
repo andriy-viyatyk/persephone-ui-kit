@@ -10,7 +10,8 @@ extension “Persephone Boards”, and from any web server. It never loads the k
 
 ## The files
 
-`npm run build:board` in the repository of the kit writes them to `dist/board`. Copy them into `lib/ui-kit` of the board:
+They lie in `lib/ui-kit` of the board. Persephone copies them there, with `boards.copyUiKit`, and a board that it makes has the first row already. Elsewhere
+`npm run build:board` in the repository of the kit writes them to `dist/board`, and you copy them yourself:
 
 | Copy | For |
 |---|---|
@@ -96,7 +97,7 @@ document.querySelector("#add").onclick = () => {
 };
 ```
 
-Larger layouts, forms, loading and errors: [page.md](page.md). **The colours come by themselves**: Persephone and the VS Code extension set `--p-*` in every board, also when the
+How a good view looks: [design.md](design.md). Larger layouts, forms, loading and errors: [page.md](page.md). **The colours come by themselves**: Persephone and the VS Code extension set `--p-*` in every board, also when the
 user changes the theme, and the kit follows. Elsewhere the page has Persephone's default theme.
 
 ## In the language of the user
@@ -115,6 +116,6 @@ Nothing else is needed. `.pk-page` leaves out its padding there, and keeps it in
 
 - **Either stay with it**, and read the documentation of that commit. Its address is in `VERSION.txt`.
 - **Or update it first.** Read the [changelog](https://github.com/andriy-viyatyk/persephone-ui-kit/blob/main/CHANGELOG.md) from the date in `VERSION.txt` on, above all what is marked
-  **Breaking**. Then replace all files of the kit at once, change what the changelog says, and look at every view of the board.
+  **Breaking**. Then replace all files of the kit at once (`boards.copyUiKit` with `update: true`), change what the changelog says, and look at every view of the board.
 
 A board that works needs no update. Update it when it needs something new or a repair, and never without saying so.

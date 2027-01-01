@@ -239,6 +239,8 @@ export function inferRowKeyProperty<R>(rows: readonly R[]): string | undefined {
  * get the per-object key they would have had from the start.
  */
 export function inferGetRowKey<R>(rows: readonly R[]): (row: R) => string {
+    if (!rows.some((row) => row !== null && row !== undefined)) return inferFromFirstRows<R>();
+
     const assigned = new WeakMap<object, string>();
     let next = 0;
     const objectKey = (row: object): string => {
@@ -288,6 +290,31 @@ export function inferGetRowKey<R>(rows: readonly R[]): (row: R) => string {
     };
     check(rows);
     inferredKeys.set(getRowKey, { check, property, idOf: propertyKey });
+    return getRowKey;
+}
+
+/** For a grid that is made before its rows are loaded: an empty list says nothing about their key, so the first rows that come do. */
+function inferFromFirstRows<R>(): (row: R) => string {
+    let inferred: ((row: R) => string) | undefined;
+    const details = () => inferred && inferredKeys.get(inferred);
+    const getRowKey = (row: R): string => {
+        if (row === null || row === undefined) return "";
+        const getKey = inferred ?? inferGetRowKey<R>([row]);
+        inferred = getKey;
+        return getKey(row);
+    };
+    inferredKeys.set(getRowKey, {
+        check: (rows: readonly R[], force) => {
+            if (!inferred && rows.some((row) => row !== null && row !== undefined)) inferred = inferGetRowKey(rows);
+            details()?.check(rows, force);
+        },
+        get property() {
+            return details()?.property;
+        },
+        get idOf() {
+            return details()?.idOf;
+        },
+    });
     return getRowKey;
 }
 

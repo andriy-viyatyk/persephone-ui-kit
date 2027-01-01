@@ -3,6 +3,8 @@ import { describe, expect, it, vi } from "vitest";
 import {
     inferColumns,
     inferGetRowKey,
+    inferredKeyProperty,
+    recheckInferredRowKey,
     validateColumns,
     validateSort,
 } from "./validate.js";
@@ -73,6 +75,16 @@ describe("inferGetRowKey", () => {
         expect(getRowKey(rows[1])).not.toBe(first);
         // The identity must survive a re-sort, which reorders the same objects.
         expect(getRowKey(rows[0])).toBe(first);
+    });
+
+    it("asks the first rows that come, when it was made without any", () => {
+        const getRowKey = inferGetRowKey<any>([]);
+        expect(recheckInferredRowKey(getRowKey, [])).toBe(true);
+        expect(inferredKeyProperty(getRowKey)).toBeUndefined();
+
+        recheckInferredRowKey(getRowKey, people);
+        expect(people.map(getRowKey)).toEqual(["1", "2"]);
+        expect(inferredKeyProperty(getRowKey)).toBe("id");
     });
 
     it("tells rows that share an id apart, and leaves the others their id", () => {

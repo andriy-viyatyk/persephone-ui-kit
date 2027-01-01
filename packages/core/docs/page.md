@@ -5,6 +5,8 @@ summary: "Layouts with panels, forms, loading and errors, and a finished page wi
 
 # Build a page
 
+Which layout fits, and where things stand in it: [design.md](design.md). Here is how to write it.
+
 ## The frame
 
 `.pk-page` is the ground: a column of panels with the right gaps. Its padding is part of its height, so a page as high as the window needs little more:
@@ -49,6 +51,7 @@ A board beside other things is often only 400 pixels wide. Look at every view th
 ```
 
 - To show only one of two panels, give the other one `hidden`; its splitter goes with it. The one that is left needs `flex: 1 !important` when it is the one that the splitter resizes.
+- A grid shows [fewer columns](../../av-grid/docs/columns.md#fewer-columns-in-a-narrow-window).
 - A [toolbar](components/toolbar.md) takes a second line, unless you write `flex-wrap: nowrap`.
 - Two months of a [dual calendar](../../dates/docs/components/dual-calendar.md) need `orientation: "auto"`. The fields for dates and the filters of the grid have it.
 
