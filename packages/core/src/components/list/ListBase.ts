@@ -115,6 +115,8 @@ export abstract class ListBase<Item extends ListItem, Props extends ListBaseProp
     protected words: string[] = [];
     /** Where the keyboard is, in `shown`. */
     protected active = -1;
+    /** A click has brought the keyboard there, and no key. */
+    private isAtClick = false;
     /** Where the keyboard was in the last rows, while there are none. */
     private lastPlace: LastPlace<Item> | undefined;
     private rowHeight = 26;
@@ -129,6 +131,11 @@ export abstract class ListBase<Item extends ListItem, Props extends ListBaseProp
 
     constructor(props: Props) {
         super(document.createElement("div"), props);
+    }
+
+    /** Whether this row is selected. */
+    protected isSelectedAt(_index: number): boolean {
+        return false;
     }
 
     /** What a screen reader calls the list and its rows. */
@@ -339,9 +346,26 @@ export abstract class ListBase<Item extends ListItem, Props extends ListBaseProp
         this.words = this.wordsOf(this.searchInput?.value ?? "");
         this.shown = this.find(this.words);
         this.active = this.lastPlace ? this.findPlace(this.lastPlace) : -1;
+        // Enter is for another item now. One has to see for which.
+        const before = this.lastPlace?.rows[this.lastPlace.index];
+        if (before && this.active >= 0 && this.isGone(before)) {
+            this.isAtClick = false;
+            if (this.hasFocus) this.root.setAttribute("data-keys", "");
+        }
         // A list that is empty for a moment, because its items are read again, goes on from there.
         if (this.shown.length > 0) this.lastPlace = undefined;
         this.menuRow = menuValue === undefined ? -1 : this.indexOf(menuValue);
+    }
+
+    /** Of an item that was shown: it isn't there any more. For a list that also hides items, when the user closes or goes into something. */
+    protected isGone(item: Item): boolean {
+        return this.indexOf(item.value) < 0;
+    }
+
+    /** Its keys work: the focus is in the list or in its search. */
+    private get hasFocus(): boolean {
+        const { activeElement } = document;
+        return activeElement !== null && (activeElement === this.box || activeElement === this.searchInput);
     }
 
     /**
@@ -557,6 +581,7 @@ export abstract class ListBase<Item extends ListItem, Props extends ListBaseProp
     protected activate(index: number): void {
         const before = this.active;
         this.active = index;
+        this.isAtClick = false;
         if (before !== index) this.redraw({ rows: [before, index].filter((row) => row >= 0) });
         this.showActive();
     }
@@ -580,6 +605,7 @@ export abstract class ListBase<Item extends ListItem, Props extends ListBaseProp
         if (!this.itemAt(event)) return;
         const index = this.rowOf(event.target);
         this.activate(index);
+        this.isAtClick = true;
         this.pick(index, event);
     }
 
@@ -620,6 +646,16 @@ export abstract class ListBase<Item extends ListItem, Props extends ListBaseProp
         if (!this.box.matches(":focus-visible")) return;
         this.root.setAttribute("data-keys", "");
         if (this.active < 0) this.moveTo(this.usableFrom(Math.max(0, this.startIndex()), 1));
+        // A click with Ctrl has just taken this one out of the selection. Delete, after a menu for example, would be for it, and not for what is selected.
+        else if (this.isAtClick && !this.isSelectedAt(this.active)) this.moveTo(this.nearestSelected());
+    }
+
+    /** -1 when nothing is selected. */
+    private nearestSelected(): number {
+        for (let step = 1; step < this.shown.length; step++) {
+            for (const index of [this.active + step, this.active - step]) if (this.isUsable(index) && this.isSelectedAt(index)) return index;
+        }
+        return -1;
     }
 
     /**

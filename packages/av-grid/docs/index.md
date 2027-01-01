@@ -78,7 +78,7 @@ Read only what the task needs. Every example runs as it is; what `rows`, `column
 | You see | Look at |
 |---|---|
 | Nothing, or an empty box | `getState().viewport`: `height: 0` or `width: 0` is a container without a size. `rowCount: 0` with `sourceRowCount > 0`: a filter or the search |
-| No look at all | The two stylesheets |
+| No look at all, or none in the filters | The four stylesheets |
 | Changed data isn't shown | `setRows`, or `refresh()` after a change in place |
 | A computed column isn't sorted | `sortValue`: see [cells.md](cells.md#which-function-is-used-for-what) |
 | A click in a test does nothing | [look.md](look.md#in-a-test) |

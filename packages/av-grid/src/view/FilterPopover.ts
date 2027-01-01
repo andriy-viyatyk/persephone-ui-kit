@@ -102,12 +102,16 @@ export function showFilterPopover<R>(
         content = new ConditionFilter<R>({ model, filter, column, onApply, onInputChange: showInput });
     }
 
+    const root = model.renderModel?.gridRef.current ?? undefined;
+    // An element beside the grid, such as a tag in a filter bar, tells itself when it is gone: there the filter opens also while the grid is hidden.
+    const isInGrid = !(anchor instanceof Element) || root?.contains(anchor);
+
     let popover: Popover;
     const closed = new Promise<Filter | undefined>((resolve) => {
         popover = new Popover({
             content: content.element,
             label: shownName(filter.columnName, columnKey),
-            within: model.renderModel?.gridRef.current ?? undefined, // the header can't tell that the grid is hidden, and a point neither
+            within: isInGrid ? root : undefined, // the header can't tell that the grid is hidden, and a point neither
             onClose: () => {
                 // Before anything of the page, which may throw: otherwise the next click on the funnel would close and not open.
                 if (model.flags.filterPopover?.close === close) {

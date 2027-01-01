@@ -69,6 +69,13 @@ export class CategoryList extends List<CategoryItem, CategoryListProps> {
         super.scrollTo(value, align);
     }
 
+    override refresh(): void {
+        if (!this.isMounted) return;
+        this.readNames();
+        this.followNames();
+        super.refresh();
+    }
+
     protected override onMount(): void {
         this.readNames();
         this.goToValue();
@@ -85,10 +92,20 @@ export class CategoryList extends List<CategoryItem, CategoryListProps> {
 
     protected override onUpdate(changes: Partial<CategoryListProps>): void {
         if ("names" in changes || "separator" in changes) this.readNames();
+        this.followNames();
+        super.onUpdate(changes);
+    }
+
+    /** Other names or another value: shows a level that there is. */
+    private followNames(): void {
         // The names may come later than the value.
         if (this.value !== this.lastValue || (!this.isFound && this.parents.has(this.value))) this.goToValue();
         while (this.category !== "" && !this.levels.has(this.category)) this.category = this.above(this.category);
-        super.onUpdate(changes);
+    }
+
+    /** It may also be on another level. */
+    protected override isGone({ value }: CategoryItem): boolean {
+        return value !== "" && !this.parents.has(value);
     }
 
     // Names

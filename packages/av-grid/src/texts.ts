@@ -52,6 +52,8 @@ export const gridTexts = {
     },
     /** A filter "is none of" in the filter bar. */
     filterNot: (values: string) => `not ${values}`,
+    /** A text that is searched, in the filter bar: `contains "harbour"`. And the name of a period behind `filterNot`. */
+    filterQuoted: (text: string) => `"${text}"`,
     /** A range in the filter bar that has only one end. With both it is "100 – 250". */
     filterFrom: (value: string) => `from ${value}`,
     filterTo: (value: string) => `to ${value}`,

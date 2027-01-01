@@ -81,6 +81,11 @@ export class MultiList<Item extends MultiListItem = MultiListItem> extends ListB
         row.setAttribute("aria-checked", String(box.checked));
     }
 
+    protected override isSelectedAt(index: number): boolean {
+        const item = this.shown[index];
+        return item !== undefined && this.selected.has(item.value);
+    }
+
     protected override pick(index: number, { shiftKey }: MouseEvent | KeyboardEvent): void {
         if (this.props.readOnly) return;
         const { value, locked } = this.shown[index]!;

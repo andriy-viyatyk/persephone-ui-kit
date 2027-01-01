@@ -9,7 +9,7 @@ import { FILTER_OPS, filterOpLabel, inputOf, isFilterOp, isNegative } from "./fi
 import { daysOf, periodOf } from "./filterPresets.js";
 import { isValuelessOption, optionFilterValues, optionValue, searchWords } from "./gridUtils.js";
 import { gridTexts } from "./texts.js";
-import type { Column, DisplayFormat, DisplayOption, Filter, FilterCondition } from "./types.js";
+import type { Column, DisplayFormat, DisplayOption, Filter, FilterCondition, FilterPeriod } from "./types.js";
 
 /** What of a column a condition depends on. */
 export type ConditionColumn = Pick<Column<any>, "displayFormat" | "filterPresets">;
@@ -233,7 +233,8 @@ const DAY_FIRST = /^\d{4}-\d\d-\d\d(?!\d)/;
 function dayTest({ from, to }: OpenDateRange): (value: unknown, isShown: boolean) => boolean | undefined {
     const midnight = (date: string) => new Date(`${date}T00:00:00`).getTime();
     const start = from === null ? -Infinity : midnight(from);
-    const end = to === null ? Infinity : midnight(addDays(to, 1));
+    const next = to === null ? null : addDays(to, 1);
+    const end = next === null || next === to ? Infinity : midnight(next); // no day comes after 9999-12-31
     return (value, isShown) => {
         if (typeof value === "string" && (isShown ? DAY_FIRST : dayOnly).test(value)) {
             const day = value.slice(0, 10);
@@ -264,19 +265,24 @@ export function conditionText(condition: FilterCondition, column: ConditionColum
     };
     if ("from" in condition) {
         const range = rangeText(condition, column);
-        const text = withEmpty(op === "range" ? range : gridTexts.filterNot(range));
+        // The name of a period begins with a capital letter, so it needs quotes within a sentence.
+        const text = withEmpty(op === "range" ? range : gridTexts.filterNot(periodIn(condition, column) ? gridTexts.filterQuoted(range) : range));
         return { short: text, full: text };
     }
     if (!("text" in condition || "texts" in condition)) return { short: filterOpLabel(op), full: filterOpLabel(op) };
     const say = (list: string) => withEmpty(`${filterOpLabel(op)} ${list}`);
-    const quoted = ("texts" in condition ? condition.texts : [condition.text]).map((text) => `"${text}"`);
+    const quoted = ("texts" in condition ? condition.texts : [condition.text]).map((text) => gridTexts.filterQuoted(text));
     return { short: say(shortList(quoted)), full: say(quoted.join(", ")) };
+}
+
+function periodIn(condition: RangeCondition, column: ConditionColumn): FilterPeriod | undefined {
+    return "period" in condition && condition.period ? periodOf(condition.period, column) : undefined;
 }
 
 /** "Last month", "100 – 250", "from 2026-03-05". A day looks as it does in the field where it was entered. */
 function rangeText(condition: RangeCondition, column: ConditionColumn): string {
     const { from, to } = condition;
-    const period = "period" in condition && condition.period ? periodOf(condition.period, column) : undefined;
+    const period = periodIn(condition, column);
     if (period) return period.label;
     const say = (end: string | number) => (typeof end === "number" ? String(end) : formatDate(end));
     if (from === null) return gridTexts.filterTo(say(to!));

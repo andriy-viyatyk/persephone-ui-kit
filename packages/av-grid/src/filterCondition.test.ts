@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { conditionText, readCondition } from "./filterCondition.js";
 import { FILTER_OPS, inputOf, isNegative } from "./filterOps.js";
 import { filterRows } from "./filterRows.js";
+import { gridTexts } from "./texts.js";
 import type { Column, FilterCondition } from "./types.js";
 
 afterEach(() => (dateDefaults.today = undefined));
@@ -134,6 +135,13 @@ describe("the rows that a condition leaves", () => {
             expect(ids(values, { op: "notRange", from: "2026-03-11", to: null })).toEqual([0, 6, 7, 8]);
         });
 
+        it("of days finds the last day that there is, which data has for “no end”, also with a time", () => {
+            const values = ["9999-12-31", "9999-12-31T00:00:00", new Date("9999-12-31T00:00:00"), "2026-03-11T00:00:00"];
+            const column = { displayFormat: "date" } as const;
+            expect(ids(values, { from: "9999-12-31", to: "9999-12-31" }, column)).toEqual([0, 1, 2]);
+            expect(ids(values, { from: "2026-01-01", to: "9999-12-31" }, column)).toEqual([0, 1, 2, 3]);
+        });
+
         it("of days goes by the day that the cell shows", () => {
             // East or west of Greenwich, one of the two is on another day there.
             const values = ["2026-03-10T23:30:00Z", "2026-03-11T00:30:00Z", "2026-03-11T23:30:00Z", "2026-03-12T00:30:00Z", "2026-03-11 14:00", "2026-03-110"];
@@ -189,8 +197,22 @@ describe("the text of a condition", () => {
         [{ from: "2026-03-11", to: "2026-03-11" }, "2026-03-11"],
         [{ op: "notRange", from: 1, to: 2, empty: false }, "not 1 – 2, not empty"],
         [{ op: "range", period: "last-month" }, "Last month"],
+        [{ op: "notRange", period: "last-month" }, 'not "Last month"'],
     ])("%j", (value, short) => {
         expect(text(value)).toEqual({ short, full: short });
+    });
+
+    it("puts a text, and a period that is left out, into the quotes of the language", () => {
+        const { filterQuoted } = gridTexts;
+        gridTexts.filterQuoted = (one) => `«${one}»`;
+        try {
+            expect(text({ op: "containsAny", texts: ["a", "b"] }).full).toBe("contains any of «a», «b»");
+            expect(text({ op: "notRange", period: "last-month" }).full).toBe("not «Last month»");
+            expect(text({ op: "range", period: "last-month" }).full).toBe("Last month");
+            expect(text(["open"]).full).toBe("open");
+        } finally {
+            gridTexts.filterQuoted = filterQuoted;
+        }
     });
 
     it("counts what has no room, and has all for the tooltip", () => {

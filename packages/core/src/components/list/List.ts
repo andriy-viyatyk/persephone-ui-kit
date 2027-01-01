@@ -74,6 +74,10 @@ export class List<Item extends ListItem = ListItem, Props extends ListProps<Item
         setAttribute(row, "aria-selected", item.section ? undefined : String(item.value === this.value));
     }
 
+    protected override isSelectedAt(index: number): boolean {
+        return this.shown[index]?.value === this.value;
+    }
+
     /** The keyboard goes on from the selected item. */
     protected override startIndex(): number {
         return this.indexOf(this.value);

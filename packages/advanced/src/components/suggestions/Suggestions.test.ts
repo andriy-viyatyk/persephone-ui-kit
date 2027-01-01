@@ -176,3 +176,29 @@ test("a screen reader knows whether there are suggestions, and whether they are 
     suggestions.dispose();
     expect(state()).toEqual([null, null]);
 });
+
+test("Enter goes on to the form around it while the user is at no item, and not when it takes one", () => {
+    const { suggestions, press, type } = show();
+    suggestions.open();
+    expect(press("Enter").defaultPrevented).toBe(false);
+    press("ArrowDown");
+    expect(press("Enter").defaultPrevented).toBe(true);
+    suggestions.update({ takesFirst: true });
+    type("harbx");
+    expect(suggestions.isOpen).toBe(true);
+    expect(press("Enter").defaultPrevented).toBe(true); // “Nothing found”: there is nothing to send
+});
+
+test("the user is at no item any more when theirs is gone, and stays at one that is still there", () => {
+    const onPick = vi.fn();
+    const { suggestions, press, active } = show({ onPick });
+    suggestions.open();
+    press("ArrowDown");
+    press("ArrowDown");
+    suggestions.update({ items: items().slice(1) });
+    expect(active()).toBe("airport");
+    suggestions.update({ items: items().slice(2) });
+    expect(suggestions.isAtItem).toBe(false);
+    press("Enter");
+    expect(onPick).not.toHaveBeenCalled();
+});

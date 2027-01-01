@@ -19,7 +19,7 @@ summary: "Covers a panel or the whole page while something is running that the u
 
 ## Function, options and members
 
-- `showProgress(work, { … })`: work is a promise, or an async function that gets a progress. Returns a promise with what the work returns.
+- `showProgress(work, { … })`: work is a promise, or an async function that gets a progress. Returns a promise with what the work returns. Work that asks the user something at its beginning has to be a function: then the overlay waits for the answer.
 - `text`: What is going on.
 - `over`: The panel to cover. Without it the whole page.
 - `beside`: With over: other elements that can’t be used meanwhile, such as a toolbar above the panel. They aren’t covered, and can be used again when nothing runs over the panel any more.

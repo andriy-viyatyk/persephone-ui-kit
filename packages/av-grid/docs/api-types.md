@@ -433,7 +433,7 @@ interface ColumnWidthOptions {
 ## Functions and values
 
 ```ts
-const gridTexts: { copy: string; copyAs: string; copyWithHeaders: string; copyAsJson: string; copyAsTable: string; paste: string; row: string; insertRows: (count: number, noun: string) => string; addRows: (count: number, noun: string) => string; ... 32 more ...; removeFilter: (column: string) => string; }; // The texts that the grid brings itself, besides those of `texts` in the core
+const gridTexts: { copy: string; copyAs: string; copyWithHeaders: string; copyAsJson: string; copyAsTable: string; paste: string; row: string; insertRows: (count: number, noun: string) => string; addRows: (count: number, noun: string) => string; ... 33 more ...; removeFilter: (column: string) => string; }; // The texts that the grid brings itself, besides those of `texts` in the core
 const FILTER_OPS: readonly ("contains" | "equals" | "in" | "notIn" | "notContains" | "startsWith" | "containsAny" | "notContainsAny" | "range" | "notRange" | "blank" | "notBlank")[];
 const filterOpLabel: (op: "contains" | "equals" | "in" | "notIn" | "notContains" | "startsWith" | "containsAny" | "notContainsAny" | "range" | "notRange" | "blank" | "notBlank") => string; // "is any of", as the popover shows it
 function columnDisplayText<R>(column: Column<R>, row: R): string; // The text a column shows for a row: what its cells read as, unless `render` draws them

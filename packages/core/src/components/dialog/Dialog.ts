@@ -61,6 +61,8 @@ export class Dialog extends View<DialogProps> implements Layer {
     /** What gets the focus back. @internal */
     focusBefore: Element | null = null;
     private opened = false;
+    /** How often it was opened. Work that began before belongs to another time. */
+    private openings = 0;
 
     constructor(props: DialogProps) {
         super(document.createElement("dialog"), props);
@@ -75,6 +77,7 @@ export class Dialog extends View<DialogProps> implements Layer {
     open(): void {
         if (this.opened || this.isDisposed) return;
         this.opened = true;
+        this.openings++;
         this.focusBefore = focusToGiveBack();
         document.body.append(this.root);
         fillIcons(this.root);
@@ -94,6 +97,9 @@ export class Dialog extends View<DialogProps> implements Layer {
         this.root.remove();
         restoreFocus(this.focusBefore);
         this.focusBefore = null;
+        const waiting = [...this.waiting];
+        this.waiting.clear();
+        for (const element of waiting) this.showButton(element); // the next time they can be pressed
         this.props.onClose?.();
     }
 
@@ -238,16 +244,20 @@ export class Dialog extends View<DialogProps> implements Layer {
             if (answer !== false) this.close();
             return;
         }
+        const { openings } = this;
         this.waiting.add(element);
         this.showButton(element);
         this.focus(undefined); // a disabled button would lose it to the page
         try {
-            if ((await answer) !== false) this.close();
+            // The user may have closed it meanwhile, and opened it again for something else.
+            if ((await answer) !== false && openings === this.openings) this.close();
         } finally {
             // It goes on when it is still open: the value was wrong, or the work failed. The page gets the error.
-            this.waiting.delete(element);
-            this.showButton(element);
-            if (this.opened && document.activeElement === this.root) element.focus();
+            if (this.opened && openings === this.openings) {
+                this.waiting.delete(element);
+                this.showButton(element);
+                if (document.activeElement === this.root) element.focus();
+            }
         }
     }
 

@@ -149,6 +149,23 @@ describe("opening", () => {
         expect(popover()).toBeNull();
     });
 
+    it("stays open beside a hidden grid, and closes with it when it stands in the grid", async () => {
+        const grid = create({ rows });
+        const button = document.body.appendChild(document.createElement("button"));
+        const isHidden = (element: Element) => grid.root.contains(element);
+        vi.spyOn(Element.prototype, "getClientRects").mockImplementation(function (this: Element) {
+            return (this.isConnected && !isHidden(this) ? [{}] : []) as unknown as DOMRectList;
+        });
+        void withLayout(() => grid.showFilterPopover("status", { anchor: button }));
+        await settle();
+        expect(popover()).not.toBeNull();
+        for (const anchor of [undefined, { x: 10, y: 10 }]) {
+            void withLayout(() => grid.showFilterPopover("status", { anchor }));
+            await settle();
+            expect(popover()).toBeNull();
+        }
+    });
+
     it("opens only one at a time", async () => {
         const grid = create({ rows });
         void open(grid, "status");

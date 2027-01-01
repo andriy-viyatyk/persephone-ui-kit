@@ -26,3 +26,24 @@ test("panels have names, focus goes to the header of the open one, and onChange 
     header("files").click();
     expect(onChange).toHaveBeenCalledWith("files", all[0]);
 });
+
+test("a value whose panel comes later opens it then, unless the page wants another one by now", () => {
+    for (const isChanged of [false, true]) {
+        const stack = new PanelStack({ items: panels().slice(0, 1) });
+        document.body.append(stack.mount());
+        stack.update({ value: "links" });
+        expect(stack.value).toBe("files");
+        if (isChanged) stack.update({ value: "files" });
+        stack.update({ items: panels() });
+        expect(stack.value).toBe(isChanged ? "files" : "links");
+    }
+});
+
+test("a panel that was open and is taken out doesn't open by itself when it is back", () => {
+    const stack = new PanelStack({ items: panels(), value: "links" });
+    document.body.append(stack.mount());
+    stack.update({ items: panels().slice(0, 1) });
+    expect(stack.value).toBe("files");
+    stack.update({ items: panels() });
+    expect(stack.value).toBe("files");
+});

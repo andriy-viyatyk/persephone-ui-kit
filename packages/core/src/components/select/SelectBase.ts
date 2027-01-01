@@ -87,11 +87,12 @@ export abstract class SelectBase<Item extends ListItem, Props extends SelectBase
 
     open(): void {
         if (this.isOpen || this.isDisposed || this.props.disabled) return;
-        this.focus(); // it gets the focus back when the list closes
+        this.focus();
         if (this.itemsState === "none" || this.itemsState === "failed") void this.load();
         this.list = this.makeList();
         this.showContent();
         this.popover.open(this.root);
+        this.popover.focusBefore = this.control; // and not the field where the user was writing before: this is one too
         this.showOpen();
         this.focusList();
     }

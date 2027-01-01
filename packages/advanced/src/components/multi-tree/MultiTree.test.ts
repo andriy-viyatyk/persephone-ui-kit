@@ -166,3 +166,14 @@ it("a key is for the selected items, or for the outlined one, when the arrows ha
     click("a2", true); // taken out of the selection, and not outlined
     expect(values()).toEqual(["a1"]);
 });
+
+it("when the focus comes back, a key isn't for an item that Ctrl and a click have taken out of the selection", () => {
+    const { tree, click } = show();
+    click("a1");
+    click("b1", { ctrlKey: true });
+    click("a1", { ctrlKey: true });
+    const box = tree.root.querySelector<HTMLElement>("[role=tree]")!;
+    vi.spyOn(box, "matches").mockImplementation((selector) => selector === ":focus-visible");
+    box.focus();
+    expect(tree.keyItems.map(({ value }) => value)).toEqual(["b1"]);
+});

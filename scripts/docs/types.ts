@@ -12,6 +12,8 @@ export interface Member {
 export class Types {
     private readonly checker: ts.TypeChecker;
     private readonly exports: Map<string, ts.Symbol>;
+    /** Exported with `export { type … }`, also a class: it isn't there at run time. */
+    private readonly onlyTypes: Set<string>;
 
     /** `known`: types of other packages, which have pages of their own. */
     constructor(entry: string, configFile: string, private readonly known: string[] = []) {
@@ -23,10 +25,17 @@ export class Types {
         const file = program.getSourceFile(entry)!;
         const symbols = this.checker.getExportsOfModule(this.checker.getSymbolAtLocation(file)!);
         this.exports = new Map(symbols.map((symbol) => [symbol.name, this.original(symbol)]));
+        this.onlyTypes = new Set(symbols.filter((symbol) => symbol.declarations?.some(ts.isTypeOnlyExportDeclaration)).map(({ name }) => name));
     }
 
     get names(): string[] {
         return [...this.exports.keys()];
+    }
+
+    /** Whether a page can import it at run time. */
+    isValue(name: string): boolean {
+        const declaration = this.declarationOf(name);
+        return !this.onlyTypes.has(name) && !ts.isInterfaceDeclaration(declaration) && !ts.isTypeAliasDeclaration(declaration);
     }
 
     /** The types that the printed ones name without being exports of the package, or of the grid's engine. */
@@ -79,7 +88,7 @@ export class Types {
     private block(head: string, declaration: ts.InterfaceDeclaration | ts.ClassDeclaration, comment: (member: string) => boolean, shorten: (comment: string) => string): string {
         const lines = this.members(declaration).map((one) => `    ${one.text}${comment(one.name) && one.comment ? ` // ${shorten(one.comment)}` : ""}`);
         if (ts.isClassDeclaration(declaration)) {
-            const made = this.constructorOf(declaration);
+            const made = this.onlyTypes.has(declaration.name?.text ?? "") ? undefined : this.constructorOf(declaration);
             if (made && !(ts.getCombinedModifierFlags(made) & ts.ModifierFlags.Private)) lines.unshift(`    constructor(${this.parameters(made)});`);
             const statics = declaration.members.filter((one) => ts.getCombinedModifierFlags(one) & ts.ModifierFlags.Static && !isHidden(one));
             lines.unshift(

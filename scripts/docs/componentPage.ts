@@ -25,7 +25,7 @@ export function componentPage(story: Story, folder: string, types: Types, homes:
         "",
         `# ${story.name}`,
         "",
-        own.length ? `\`import { ${own.filter((name) => !/^(interface|type) /.test(types.print(name))).join(", ")} } from "@persephone-ui/${folder}";\`` : "No script: classes on native elements.",
+        own.length ? `\`import { ${own.filter((name) => types.isValue(name)).join(", ")} } from "@persephone-ui/${folder}";\`` : "No script: classes on native elements.",
         "",
         "## Rules",
         "",

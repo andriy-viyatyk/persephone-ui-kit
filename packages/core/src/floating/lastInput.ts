@@ -61,14 +61,16 @@ function isWriting(element: Element): boolean {
     return element.matches(WRITING) || ("editContext" in element && Boolean(element.editContext));
 }
 
-/** It has the focus for its keys, as a grid, a list or a tree does. */
+/** It has the focus for its keys, as a list or a tree does, or is a part of something that does: the right button gives the focus to what scrolls in a grid. */
 function usesKeys(element: Element): boolean {
-    return element instanceof HTMLElement && element.tabIndex >= 0 && !element.matches(PRESSED);
+    if (!(element instanceof HTMLElement) || element.matches(PRESSED)) return false;
+    return element.tabIndex >= 0 || element.closest('[tabindex="0"]') !== null;
 }
 
 /**
  * What gets the focus back from something that opens now. A press on a button has moved the focus there; somebody who was
  * writing goes on writing afterwards. When it was the button of what opens, somebody who was in a list goes on there too.
+ * A press into another field, or into a list, is different: that is where the user wants to be now.
  */
 export function focusToGiveBack(opener?: Element): Element | null {
     watchInput();
@@ -76,6 +78,7 @@ export function focusToGiveBack(opener?: Element): Element | null {
     if (!press?.focusBefore?.isConnected) return activeElement;
     const { target, focusBefore } = press;
     const isOnOpener = opener?.contains(target) ?? false;
+    if (activeElement && (isWriting(activeElement) || (!isOnOpener && usesKeys(activeElement)))) return activeElement;
     if (!isWriting(focusBefore) && !(isOnOpener && usesKeys(focusBefore))) return activeElement;
     const isOnPressed = activeElement === document.body ? isOnOpener : activeElement?.contains(target);
     return isOnPressed && !activeElement?.contains(focusBefore) ? focusBefore : activeElement;

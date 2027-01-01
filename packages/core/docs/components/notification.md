@@ -5,7 +5,7 @@ summary: "Tells the user at the top right that something has happened, without s
 
 # Notification
 
-`import { notify, ShownNotification } from "@persephone-ui/core";`
+`import { notify } from "@persephone-ui/core";`
 
 ## Rules
 
@@ -34,7 +34,6 @@ summary: "Tells the user at the top right that something has happened, without s
 function notify(text: string, options?: Omit<NotificationProps, "text">): ShownNotification;
 
 class ShownNotification {
-    constructor(props: NotificationProps);
     close(): void;
 }
 

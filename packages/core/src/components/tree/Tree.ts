@@ -125,6 +125,9 @@ export class Tree<Item extends TreeItem = TreeItem, Props extends TreeProps<Item
     reload(value: Item["value"]): void {
         const item = this.places.get(value)?.item;
         if (!item) return;
+        // An answer that is still on its way may be older than the change that this is for.
+        this.loading.delete(value);
+        this.asked.delete(value);
         this.load(item);
         this.showBranches();
     }
@@ -322,6 +325,10 @@ export class Tree<Item extends TreeItem = TreeItem, Props extends TreeProps<Item
 
     protected override isMatch(index: number): boolean {
         return hasWords(this.shown[index]!.label, this.words);
+    }
+
+    protected override isGone(item: Item): boolean {
+        return !this.places.has(item.value);
     }
 
     /** From an item in a branch that is closed now it goes to that branch. */

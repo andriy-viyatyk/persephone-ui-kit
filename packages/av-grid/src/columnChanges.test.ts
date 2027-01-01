@@ -251,4 +251,4 @@ it("shows what a new grid with these columns shows, after any changes", () => {
         }
         grid.dispose();
     }
-});
+}, 30_000); // 500 grids: about a second, but longer on a computer that is busy

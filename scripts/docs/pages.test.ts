@@ -6,6 +6,7 @@ import * as grid from "@persephone-ui/av-grid";
 import * as core from "@persephone-ui/core";
 import * as dates from "@persephone-ui/dates";
 import * as viewer from "@persephone-ui/markdown-viewer";
+import * as engine from "@persephone-ui/render-grid";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { ADVANCED, CORE, DATES, examplesIn, GRID, pagesIn, proseOf, read, ROOTS, runExample, VIEWER } from "./examples.js";
 
@@ -35,6 +36,18 @@ describe("links", () => {
         const others = pages.filter((page) => !page.endsWith("/index.md") && !linked.includes(page));
         expect(others).toEqual(["packages/av-grid/docs/api-types.md"]); // in api.md
     });
+});
+
+// A name that is only a type ends the whole script of a page without a build.
+test("what the pages import is there at run time", () => {
+    const packages: Record<string, object> = { core, dates, advanced, "av-grid": grid, "markdown-viewer": viewer, "render-grid": engine };
+    const imports = [...pages, ...pagesIn("packages/render-grid/docs")].flatMap((page) =>
+        [...read(page).matchAll(/import (type )?\{([^}]*)\} from "@persephone-ui\/([\w-]+)"/g)]
+            .filter(([, isType]) => !isType)
+            .flatMap(([, , names, from]) => names!.split(",").map((name) => ({ page, from: from!, name: name.trim().split(" as ")[0]! }))),
+    );
+    expect(imports.length).toBeGreaterThan(50);
+    expect(imports.filter(({ name, from }) => name && !name.startsWith("type ") && !(name in packages[from]!))).toEqual([]);
 });
 
 describe("nothing is left out", () => {

@@ -17,8 +17,8 @@ summary: "What to change in code that uses the old package av-grid 2.x: imports,
 | `av-grid` | Now |
 |---|---|
 | `import { AVGrid } from "av-grid"` | `from "@persephone-ui/av-grid"` |
-| the script `av-grid.umd.js` with the global `avGrid` | modules; a single file for boards is planned |
-| styles come by themselves; `injectStyles`, `avGridCss`, `AVGRID_STYLE_ID` | `core.css` and `av-grid.css`, loaded by the page. The three are gone |
+| the script `av-grid.umd.js` with the global `avGrid` | modules. In a board, or a page without a build: [the files to copy](../../core/docs/board.md) |
+| styles come by themselves; `injectStyles`, `avGridCss`, `AVGRID_STYLE_ID` | `core.css`, `dates.css`, `advanced.css` and `av-grid.css`, loaded by the page in this order. The three are gone |
 | `av-grid/react` | gone. Create the grid in an effect, and call `grid.dispose()` at its end |
 | `showMenu`, `Menu`, `Popover` | `Menu`, `Popover` of `@persephone-ui/core`, with other options |
 | `VirtualList` | `List`, `MultiList` of `@persephone-ui/core` |

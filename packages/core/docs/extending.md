@@ -66,6 +66,8 @@ Other methods to override, each with `super` for the usual case:
 | `pick(index, event)` | A click or Space on the item `this.shown[index]`. `event.ctrlKey` and `event.shiftKey` say what was held |
 | `openItem(item)` | A double click or Enter |
 | `handleKey(event)` | A key in the list. Returns whether it means something. `this.active` is where the keyboard is: when it is another one after `super`, an arrow or a letter has moved it |
+| `isSelectedAt(index)` | Whether a row is selected, when your class has a selection of its own. When the focus comes back, the keyboard is then at a selected row, and not at one that Ctrl and a click have taken out |
+| `isGone(item)` | For a list that also hides rows: whether an item that was shown doesn't exist any more. Then the row that the keyboard goes on from is outlined |
 | `iconOf(item)` | The icon, asked for when the row is drawn. For a long list with icons that are elements; return the same element for the same item |
 | `draggedWith(item)` | What is dragged together with the item, itself included |
 | `staysOpen(branch)` | In a tree: a branch that can't be closed, such as the folder that holds all others. It has no arrow |
@@ -154,7 +156,7 @@ Exports of `@persephone-ui/core`, for a component that should behave like those 
 | `setAttribute(element, name, value)` | `undefined` takes the attribute away |
 | `tooltipOf(tooltip)` | What to show for the option `tooltip` of an item, a text or a function (`ItemTooltip`): `setTooltip(row, () => tooltipOf(item.tooltip))` |
 | `searchWords(text)`, `hasWords(text, words)` | A search as in all lists: all words, in any order, small or capital letters |
-| `focusToGiveBack(button?)` | What has to get the focus back from something that opens now: what has it, or the text in which the user was writing before they pressed the button. With `button`, the button of what opens, also a grid, a list or a tree that had it |
+| `focusToGiveBack(button?)` | What has to get the focus back from something that opens now: what has it, or the text in which the user was writing before they pressed a button; not when they pressed another field, a list or a grid. With `button`, the button of what opens, also a grid, a list or a tree that had it |
 | `hasLostFocusToOpener(root, button)` | When something closes: it had the focus until the user pressed its button to close it, so the focus is still to be given back |
 | `restoreFocus(element)` | Gives the focus back without opening a tooltip |
 | `isRestoringFocus()` | The focus comes back from something that was closed: a field that opens a list when it gets the focus doesn't open it now |

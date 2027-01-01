@@ -95,6 +95,11 @@ export class MultiTree<Item extends TreeItem = TreeItem, Props extends MultiTree
 
     // Selecting
 
+    protected override isSelectedAt(index: number): boolean {
+        const item = this.shown[index];
+        return item !== undefined && this.marked.has(item.value);
+    }
+
     protected override pick(index: number, event: MouseEvent | KeyboardEvent): void {
         const item = this.shown[index]!;
         if (event.shiftKey) this.selectUpTo(index);

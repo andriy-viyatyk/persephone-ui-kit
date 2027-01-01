@@ -227,6 +227,23 @@ describe("Tree.loadItems", () => {
         await vi.waitFor(() => expect(rows()).toEqual(["a", "a1"]));
     });
 
+    it("loads again what is changed while an older answer is on its way", async () => {
+        const answers: ((names: string[]) => void)[] = [];
+        const { tree, rows } = show({
+            items: [{ value: "a", label: "a", hasItems: true }],
+            expanded: ["a"],
+            loadItems: () => new Promise((done) => answers.push((names) => done(names.map((name) => ({ value: name, label: name }))))),
+        });
+        await vi.waitFor(() => expect(answers).toHaveLength(1));
+        tree.reload("a");
+        await vi.waitFor(() => expect(answers).toHaveLength(2));
+        answers[1]!(["a1", "a2"]);
+        await vi.waitFor(() => expect(rows()).toEqual(["a", "a1", "a2"]));
+        answers[0]!(["a1"]);
+        await new Promise((done) => setTimeout(done));
+        expect(rows()).toEqual(["a", "a1", "a2"]);
+    });
+
     it("is asked once by a rejection without a reason", async () => {
         vi.spyOn(console, "error").mockImplementation(() => {});
         const loadItems = vi.fn(() => Promise.reject());
@@ -302,6 +319,22 @@ describe("where the keyboard is in a tree", () => {
         tree.update({ items: [folder("a"), folder("b", "b1")] });
         expect(tree.at).toBe("b");
     });
+});
+
+it("the keyboard is outlined at the next file when one is gone, but not at a folder that the mouse closes", () => {
+    const { tree, row } = show({ items: folders(), expanded: ["a"] });
+    const click = (name: string) => {
+        row(name).dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+        row(name).click();
+    };
+    tree.focus();
+    click("a1");
+    tree.collapse("a");
+    expect([tree.at, tree.keyItem]).toEqual(["a", undefined]);
+    tree.expand("a");
+    click("a1");
+    tree.update({ items: [folder("a", "a2")] });
+    expect(tree.keyItem?.value).toBe("a2");
 });
 
 describe("a value that comes twice", () => {

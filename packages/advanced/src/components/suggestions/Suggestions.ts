@@ -199,12 +199,19 @@ class SuggestionList<Item extends ListItem> extends List<Item, NonNullable<Sugge
         if (this.isUsable(this.active)) this.enter(this.active);
     }
 
-    /** From the first one arrow up goes back to what is typed, and Enter is for the field again. */
+    /** From the first one arrow up goes back to what is typed, and Enter is for the field again: for the page, its form or its dialog. */
     protected override handleKey(event: KeyboardEvent): boolean {
+        if (event.key === "Enter" && !this.isAtItem && !this.props.takesFirst) return false;
         const isAtFirst = this.isAtItem && this.usableFrom(this.active - 1, -1) < 0;
         if (event.key !== "ArrowUp" || !isAtFirst || this.props.takesFirst) return super.handleKey(event);
         this.activate(-1);
         return true;
+    }
+
+    /** When the item where the user was is gone, they are at none, and not at the next one: Enter would take what they never went to. */
+    protected override findPlace({ rows, index }: { rows: Item[]; index: number }): number {
+        const item = rows[index];
+        return item ? this.indexOf(item.value) : -1;
     }
 
     protected override wordsOf(): string[] {

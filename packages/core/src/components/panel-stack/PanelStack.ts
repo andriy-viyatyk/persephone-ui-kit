@@ -87,7 +87,10 @@ export class PanelStack extends View<PanelStackProps> {
             else this.root.insertBefore(drawn.element, next);
         }
         const wanted = [value, this.current, this.previous].find((key) => this.drawnOf(key));
+        // Its panel may come later. But one that was open and is taken out isn't waited for.
+        const isAwaited = value != null && value !== this.current && !this.drawnOf(value);
         this.open(wanted ?? panels[0]?.value ?? null);
+        if (isAwaited) this.props.value = value;
     }
 
     private drawnOf(value: string | null | undefined): Drawn | undefined {

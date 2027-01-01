@@ -3,10 +3,16 @@ import { filterRows } from "./filterRows.js";
 import {
     columnsEqual,
     gatherByGroup,
+    rowsToCsvText,
     sortAsList,
     sortEquals,
 } from "./gridUtils.js";
 import { defaultFilterOptions } from "./model/FiltersModel.js";
+
+it("rowsToCsvText has commas, tabs, or a sign of the page between the cells", () => {
+    const text = (sign?: boolean | string) => rowsToCsvText([{ a: 1, b: 2 }], [{ key: "a" }, { key: "b" }], false, sign);
+    expect([text(), text(false), text(true), text(";")]).toEqual(["1,2\n", "1,2\n", "1\t2\n", "1;2\n"]);
+});
 
 describe("gatherByGroup", () => {
     it("gathers interleaved group columns, anchored where the group first appears", () => {

@@ -35,8 +35,8 @@ class CategoryList {
     constructor(props?: CategoryListProps);
     readonly value: string;
     scrollTo(value: string, align?: RowAlign): void; // Goes to the category of a name, and brings it into view.
-    focus(): void;
     refresh(): void; // Reads the items again and shows the rows as they are now, for a change that no option tells: the items were changed in place, or a class that extends the list finds others.
+    focus(): void;
     itemOf(event: Event): Item | undefined; // The item that an event in the list is about, for what the list doesn't do itself: that of the row under the mouse, or, when a context menu is asked for with a key, that where the keyboard is. `undefined` for the place below the rows.
     readonly keyItem: CategoryItem | undefined; // The item where the keyboard is, while the list shows it there with an outline: after an arrow key or a letter, and not after a click. For a key that the list doesn't know, such as Delete: it is for this item, or, when there is none, for what is selected.
 }

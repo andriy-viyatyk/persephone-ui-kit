@@ -5,6 +5,14 @@ with the same title (`git log --grep "<title>"`).
 
 ## 2027-01-01
 
+### Repairs after a second review, before boards get copies
+- A review of all that had changed since the first one, as a library for strangers: 14 findings, and one more from the review of Persephone. Most came from two repairs that met: the keyboard goes on at the next row, but
+  the outline that says so was only for the arrow keys.
+- What gets the focus back was asked of the press alone: whoever was writing goes on there. But a press into another field says where the user wants to be. In Edge one saw what no unit test did: the right button gives the
+  focus to what scrolls in a grid, and not to the grid.
+- The docs showed two examples for a server that didn't work together, and a line to import that a page without a build can't load. A test compares all import lines with the real exports now.
+- 31 new unit tests: 25 fail without the repairs, the others hold what has to stay. The focus, the progress, the dialog and the lists were tried in Edge with mouse and keyboard.
+
 ### The grid's names and exports, before boards get copies
 - Left open in the review. The grid came with the names of `av-grid`; a page that knows the other components wrote `dispose()` and got an error. Renamed by the compiler's own search, so nothing with a
   type was missed. The models of the grid and the engine keep `update(what)` for a repaint: they aren't for a page.

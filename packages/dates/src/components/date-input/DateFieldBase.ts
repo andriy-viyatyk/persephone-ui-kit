@@ -82,8 +82,10 @@ export abstract class DateFieldBase<
     private choose(value: Value | null, event: Event): void {
         if (this.closesOnChoice) {
             swallowSecondClick(event);
-            this.type(this.textsOf(value)); // so that closing doesn't take what was typed before
+            this.type(this.textsOf(value)); // closing takes it, and not what was typed before
             this.close();
+            // Once is enough: a page that refuses it would be asked again. Only a year far away is refused as a typing error, which it isn't here.
+            if (this.problem === undefined) return;
         }
         this.take(value);
     }

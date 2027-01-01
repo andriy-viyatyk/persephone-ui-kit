@@ -42,9 +42,9 @@ export function showProgress<T>(
     options: ProgressOptions,
 ): Promise<T> {
     const row = new Row(options);
-    const running = typeof work === "function" ? work(row) : work;
     const { over, delay = DELAY } = options;
-    const dialogBefore = topModal();
+    const dialogBefore = topModal(); // before the work begins, which may ask something at once
+    const running = typeof work === "function" ? work(row) : work;
     let cover: Cover | undefined;
     let stopWaiting: (() => void) | undefined;
     const show = (): void => {

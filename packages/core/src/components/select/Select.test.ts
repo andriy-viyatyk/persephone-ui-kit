@@ -51,6 +51,21 @@ test("the items are loaded again only for another function", async () => {
     expect(text()).toBe("B");
 });
 
+test("the field has the focus after its list, also when the user was writing in another one before", () => {
+    const other = document.createElement("input");
+    const select = new MultiSelect({ items: items() });
+    document.body.append(other, select.mount());
+    other.focus();
+    select.root.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+    select.focus();
+    select.root.click();
+    expect(select.isOpen).toBe(true);
+    expect(document.activeElement).not.toBe(select.root);
+    document.activeElement!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+    expect(select.isOpen).toBe(false);
+    expect(document.activeElement).toBe(select.root);
+});
+
 test("what is disposed doesn't open", () => {
     for (const select of [new Select({ items: items() }), new MultiSelect({ items: items() })]) {
         document.body.append(select.mount());

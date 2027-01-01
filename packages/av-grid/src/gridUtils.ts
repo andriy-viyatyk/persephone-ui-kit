@@ -218,5 +218,5 @@ export function rowsToCsvText<R>(
 
     const cells: unknown[][] = rows.map((row) => columns.map((c) => columnDisplayValue(c, row)));
     if (withHeaders ?? true) cells.unshift(columns.map((c) => c.name ?? String(c.key)));
-    return toCsv(cells, { delimiter: tabDelimiter === true ? "\t" : (tabDelimiter as string) });
+    return toCsv(cells, { delimiter: tabDelimiter === true ? "\t" : tabDelimiter || "," });
 }

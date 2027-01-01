@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { Dialog } from "../dialog/Dialog.js";
 import { showProgress, type ProgressOptions } from "./showProgress.js";
 
 beforeEach(() => vi.useFakeTimers());
@@ -92,6 +93,38 @@ describe("showProgress", () => {
         await end();
         expect(document.activeElement).toBe(button);
         expect(onFocusLost).not.toHaveBeenCalled();
+    });
+
+    test.each(["at once", "later"])("waits with the cover while the work asks something %s", async (when) => {
+        const question = new Dialog({ title: "Overwrite?", buttons: [{ label: "Overwrite" }] });
+        let end = (): void => undefined;
+        const running = showProgress(
+            async () => {
+                if (when === "later") await Promise.resolve();
+                question.open();
+                await new Promise<void>((done) => (end = done));
+            },
+            { text: "Saving" },
+        );
+        await Promise.resolve();
+        await Promise.resolve();
+        vi.advanceTimersByTime(1000);
+        expect(question.isOpen).toBe(true);
+        expect(covers()).toBe(0);
+        question.close();
+        expect(covers()).toBe(1);
+        end();
+        await running;
+        expect(covers()).toBe(0);
+    });
+
+    test("covers a dialog that was there before the work", async () => {
+        const form = new Dialog({ title: "Station" });
+        form.open();
+        const end = start({ delay: 0 });
+        expect(covers()).toBe(1);
+        await end();
+        form.dispose();
     });
 
     test("says when what had the focus is gone", async () => {

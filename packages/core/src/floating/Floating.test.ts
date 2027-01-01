@@ -220,7 +220,7 @@ describe("the focus after a press", () => {
     /** As in a browser: the event first, then the focus goes to what was pressed, or to nothing. */
     function pressAndFocus(target: HTMLElement): void {
         press(target);
-        if (target.tabIndex >= 0) target.focus();
+        if (target.hasAttribute("tabindex") || target.tabIndex >= 0) target.focus();
         else (document.activeElement as HTMLElement | null)?.blur();
     }
 
@@ -228,6 +228,7 @@ describe("the focus after a press", () => {
         "a field": () => add("input"),
         "an editor with an EditContext": () => Object.assign(add("div"), { tabIndex: 0, editContext: {} }),
         "a grid": () => Object.assign(add("div"), { tabIndex: 0 }),
+        "what scrolls in a grid": () => Object.assign(add("div", places["a grid"]!()), { tabIndex: -1 }),
     };
 
     test.each(Object.keys(places))("on the button, twice: it is in %s again", (name) => {
@@ -263,6 +264,34 @@ describe("the focus after a press", () => {
         pressAndFocus(field);
         expect(one.isOpen).toBe(true);
         one.close();
+        expect(document.activeElement).toBe(field);
+    });
+
+    test.each(Object.keys(places))("into %s, while the user was writing elsewhere: it stays there after a menu, also for what the menu does", (name) => {
+        const before = add("input");
+        const now = places[name]!();
+        before.focus();
+        pressAndFocus(now);
+        const focused: (Element | null)[] = [];
+        const menu = new Menu({ items: [{ label: "Paste", onClick: () => focused.push(document.activeElement) }] });
+        opened.push(menu);
+        menu.open({ x: 10, y: 10 });
+        menu.root.querySelector<HTMLElement>(".pk-menu-item")!.click();
+        expect(focused).toEqual([now]);
+        const later = dialog();
+        later.open();
+        later.close();
+        expect(document.activeElement).toBe(now);
+    });
+
+    test("into a field that is the button of a popover: it stays there", () => {
+        const field = add("input");
+        const one = popover({ button: field });
+        add("input").focus();
+        pressAndFocus(field);
+        field.click();
+        expect(one.isOpen).toBe(true);
+        one.cancel();
         expect(document.activeElement).toBe(field);
     });
 
@@ -443,5 +472,28 @@ describe("content that a function makes", () => {
         expect(one.isOpen).toBe(false);
         expect(one.root.childElementCount).toBe(0);
         expect(onOpen).not.toHaveBeenCalled();
+    });
+});
+
+describe("a dialog that is used again", () => {
+    const main = (one: Dialog) => one.root.querySelector<HTMLButtonElement>("[data-variant=primary]")!;
+
+    test("isn't closed by work that began the time before, and its button can be pressed", async () => {
+        const ends: ((answer?: boolean) => void)[] = [];
+        const one = dialog({ buttons: [{ label: "Add", variant: "primary", onClick: () => new Promise((done) => ends.push(done)) }, { label: "Cancel" }] });
+        one.open();
+        main(one).click();
+        expect(main(one).disabled).toBe(true);
+        one.cancel();
+        one.open();
+        expect(main(one).disabled).toBe(false);
+        main(one).click();
+        ends[0]!();
+        await nextFrame();
+        expect(one.isOpen).toBe(true);
+        expect(main(one).disabled).toBe(true); // it waits for its own work
+        ends[1]!(false);
+        await nextFrame();
+        expect([one.isOpen, main(one).disabled]).toEqual([true, false]);
     });
 });

@@ -149,6 +149,61 @@ describe("where the keyboard is", () => {
         expect(onChange).toHaveBeenCalledTimes(1);
     });
 
+    it("is seen at the next item, when the one that was clicked is gone: Enter is for that now", () => {
+        const onOpenItem = vi.fn();
+        const { list, press, row } = show({ items: named("a", "b", "c"), onOpenItem });
+        list.focus();
+        row("b")!.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+        row("b")!.click();
+        list.update({ items: named("a", "b", "c", "d") });
+        expect(list.keyItem).toBeUndefined();
+        list.update({ items: named("a", "c", "d"), value: null });
+        expect(list.keyItem?.value).toBe("c");
+        press("Enter");
+        expect(onOpenItem).toHaveBeenCalledWith(expect.objectContaining({ value: "c" }));
+    });
+
+    it("isn't outlined there while the focus is elsewhere", () => {
+        const { list, row } = show({ items: named("a", "b", "c") });
+        row("b")!.click();
+        (document.activeElement as HTMLElement).blur();
+        list.update({ items: named("a", "c") });
+        expect(list.at).toBe("c");
+        expect(list.keyItem).toBeUndefined();
+    });
+
+    describe("when the focus comes back", () => {
+        const comesBack = (list: MultiList) => {
+            const box = list.root.querySelector<HTMLElement>("[role=listbox]")!;
+            vi.spyOn(box, "matches").mockImplementation((selector) => selector === ":focus-visible");
+            box.focus();
+            return list.keyItem?.value;
+        };
+        const show = () => {
+            const list = new MultiList({ items: named("a", "b", "c", "d"), value: ["a", "c", "d"] });
+            document.body.append(list.mount());
+            const click = (label: string) => [...list.root.querySelectorAll<HTMLElement>(".pk-list-item")].find((one) => one.textContent === label)!.click();
+            return { list, click };
+        };
+
+        it("is at a selected item, and not at the one that a click has taken out", () => {
+            const { list, click } = show();
+            click("a");
+            expect(list.value).toEqual(["c", "d"]);
+            expect(comesBack(list)).toBe("c");
+        });
+
+        it("stays where a key has gone, and where a click was when nothing is selected", () => {
+            const { list, click } = show();
+            click("a");
+            list.root.querySelector("[role=listbox]")!.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
+            expect(comesBack(list)).toBe("b");
+            const other = show();
+            for (const name of ["d", "c", "a"]) other.click(name);
+            expect(comesBack(other.list)).toBe("a");
+        });
+    });
+
     it("keyItem is the outlined one: after a key, not after a click", () => {
         const { list, press, row } = show({ items: named("a", "b") });
         expect(list.keyItem).toBeUndefined();

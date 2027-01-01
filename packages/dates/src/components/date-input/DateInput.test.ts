@@ -105,3 +105,25 @@ describe("the arrow keys", () => {
         expect(other.input.value).toBe("2026-03-28");
     });
 });
+
+describe("a day that is clicked", () => {
+    const click = (day: string) => document.querySelector(`.pk-popover [data-date="${day}"]`)!.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+
+    it("is told once, also when the page refuses it", () => {
+        const onChange = vi.fn(() => field.update({ value: "2026-03-11" }));
+        const { field } = date({ value: "2026-03-11", onChange });
+        field.open();
+        click("2026-03-12");
+        expect(onChange).toHaveBeenCalledExactlyOnceWith("2026-03-12");
+        expect([field.value, field.isOpen]).toEqual(["2026-03-11", false]);
+    });
+
+    it("is taken also in a year that would be a typing error", () => {
+        const onChange = vi.fn();
+        const { field } = date({ value: "2200-03-11", onChange });
+        field.open();
+        click("2200-03-12");
+        expect(onChange).toHaveBeenCalledExactlyOnceWith("2200-03-12");
+        expect([field.value, field.problem]).toEqual(["2200-03-12", undefined]);
+    });
+});

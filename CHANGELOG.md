@@ -25,6 +25,27 @@ What changes for who uses the kit: a board, a page, Persephone. Newest first, by
 - Popover and menu: closed with a second press on the button, they give the focus back as with Escape. Closed with a press on something that doesn't take the focus, such as a splitter, too; it was nowhere then.
 - `hasLostFocusToOpener` for something of your own that opens above the page: the same for its button. `closeByPress` of a `Layer` gets what was pressed.
 - Notification: a long text stays 10 seconds at most, no longer 60 ms for every character. An error stays as before.
+- **Breaking** for a complete translation of the grid in TypeScript: `gridTexts.filterQuoted`, `(text) => string`, is new: the quotes around a text in a tag of the filter bar. Without one of yours they are English,
+  as before. The name of a period that is left out has them too: `not "Last month"`.
+- The focus goes back to the field, grid or list that the user has pressed last, and not to the one where they were writing before: after a context menu, a dialog or a multi-select. “Paste” in a menu of an input
+  went into the other one. A press on a button still gives the focus back to where the user was writing.
+- `showProgress`: a question that the work asks before its first `await` is no longer covered, so it can be answered. For that give the work as a function.
+- Lists and trees:
+  - When the item that was clicked is gone, the next one is outlined, and is the `keyItem`. Before, Enter opened it without a sign.
+  - List with checkboxes, `MultiTree`: when the focus comes back, for example after a menu, the outline is at a selected item, and not at one that Ctrl and a click have just taken out. Delete was for that one. A row to which
+    the arrow keys have gone keeps it. A class with a selection of its own overrides `isSelectedAt(index)`.
+  - `reload` of a tree asks again also while an older answer is on its way.
+  - `refresh()` of a category list reads `names` that were changed in place.
+- Dialog: used again while work of the time before is still going on, it isn't closed by that, and its button can be pressed.
+- Suggestions: Enter goes on to the form or dialog around the input while the user is at no item. When other items come and theirs is gone, they are at none, and no longer at the next one.
+- Panel stack: a `value` whose panel comes later opens it then.
+- Date input: a day that is clicked calls `onChange` once, also when the page refuses it.
+- Grid:
+  - A filter that is opened at an element beside the grid, such as a tag in a filter bar, stays open while the grid is hidden.
+  - A filter for days up to 9999-12-31 finds that day also with a time, `9999-12-31T00:00:00`.
+  - `rowsToCsvText` with `false` for the last argument writes commas.
+- The pages for agents: a grid that a server filters and sorts, with more rows at the end, is one example now. Before, rows of two filters could stand below each other. `ShownNotification` is a type only and is no
+  longer in the line to import: in a page without a build that line was an error.
 
 ## 2026-12-31
 

@@ -28,3 +28,15 @@ test("the keyboard stays where it is when the page gives the same value again, a
     list.update({ names: ["ports", "rain", "tides/high", "tides/low"], value: "tides/high", compact: true });
     expect(list.at).toBe("tides/low");
 });
+
+test("refresh reads names that were changed in place", () => {
+    const names = ["ports", "tides/high"];
+    const list = new Tags({ names, value: "tides/high" });
+    document.body.append(list.mount());
+    names.push("tides/low");
+    list.refresh();
+    expect(list["shown"].map(({ value }) => value)).toEqual(["tides/", "tides/high", "tides/low"]);
+    names.length = 1;
+    list.refresh();
+    expect(list["shown"].map(({ value }) => value)).toEqual(["", "ports"]);
+});

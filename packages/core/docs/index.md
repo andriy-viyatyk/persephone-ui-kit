@@ -47,7 +47,7 @@ const method = new Select({ label: "Method", items: [{ value: "GET", label: "GET
 element.append(method.mount()); // its element, also method.root
 method.update({ disabled: true }); // only what changes
 method.value; // always the current value
-method.dispose(); // when the page takes it away
+method.dispose(); // when the page takes it away: its element stays, and the page removes that
 ```
 
 - What the user enters is kept by the component. `value` in `update` is only for a change that comes from you, and doesn't call `onChange`.
@@ -64,6 +64,7 @@ method.dispose(); // when the page takes it away
 - `size: "small"`, `disabled`, `readOnly`, `invalid`, `focus()`, and `open()`, `close()`, `isOpen` mean the same everywhere.
 - A menu, a popover and a dialog have no `mount()`: they have a `button`, or you call `open()`.
 - `hidden = true` hides every component, whatever `display` its class has.
+- `dispose()` of a grid, its filter bar and its columns button takes the element out of the page too.
 - A list, a tree, a grid and other things that scroll fill their container, so it needs a height.
 
 ## Rules for every page

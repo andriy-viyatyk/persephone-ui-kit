@@ -19,6 +19,7 @@ summary: "Items in branches that open and close: folders and files, groups of re
 - The item that is given as value is brought into view, and the branches around it are opened.
 - To remember what is open, save what onExpandedChange brings, and give it back as expanded.
 - Rows that can be dragged need draggable and onDrop. In onDrop change the items and give them to update; moveItem does it for most cases.
+- To drag rows in a tree whose branches are loaded, keep the items in the page: moveItem doesn't know those that the tree keeps, and the row would stay where it was.
 - When the order is fixed, as with files sorted by name, allow only place “inside” in canDrop.
 - Dragging needs a mouse, so have the same in the context menu, for example “Move to…”.
 - To select several items with Ctrl and Shift, and drag them together, as in a file manager, take a MultiTree.
