@@ -110,7 +110,7 @@
 .pk-list-rows .pk-render-sticky-top {
     --_pk-ground: var(--pk-surface);
 
-    background: linear-gradient(var(--_pk-ground), var(--_pk-ground)) 4px 0 / calc(100% - 8px) 100% no-repeat;
+    background: linear-gradient(var(--_pk-ground), var(--_pk-ground)) 4px 0 / calc(100% - 4px - var(--_pk-row-end)) 100% no-repeat;
 }
 
 :is(.pk-floating, .pk-dialog) .pk-list-rows .pk-render-sticky-top {
@@ -120,7 +120,16 @@
 /* The engine places this one; the item in it keeps a distance to the edges. */
 .pk-list-row {
     box-sizing: border-box;
-    padding: 0 4px;
+    padding: 0 var(--_pk-row-end) 0 4px;
+}
+
+.pk-list-rows {
+    --_pk-row-end: 4px;
+}
+
+/* Beside a scrollbar, which has an edge of 2px in itself, so the gap looks as wide as the one on the left. */
+.pk-list-rows[data-scrolls-y] {
+    --_pk-row-end: 2px;
 }
 
 .pk-list-item,

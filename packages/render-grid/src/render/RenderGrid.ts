@@ -290,8 +290,9 @@ export class RenderGrid {
     private readonly stripX: HTMLDivElement;
     private readonly spacerY: HTMLDivElement;
     private readonly spacerX: HTMLDivElement;
-    /** Native scrollbar thickness, measured once. */
+    /** Scrollbar thickness: that of the document, until `measureStrip` knows that of the strips. */
     private barSize = 0;
+    private isBarMeasured = false;
     /** The thickness each axis currently reserves — 0 when that strip is not shown. */
     private barW = 0;
     private barH = 0;
@@ -1279,12 +1280,14 @@ export class RenderGrid {
         // — the same decision `overflow: auto` makes internally. A root that grows with its content
         // grows by the bar too, and only its size after that says whether the content fits.
         let needY = innerSize.height > height;
+        if (needY) this.measureStrip(this.stripY);
         if (needY && growToWidth) {
             this.growTo("width", growToWidth, true);
             width = this.root.offsetWidth;
         }
         const needX = innerSize.width > width - (needY ? this.barSize : 0);
         if (needX) {
+            this.measureStrip(this.stripX);
             if (growToHeight) {
                 this.growTo("height", growToHeight, true);
                 height = this.root.offsetHeight;
@@ -1303,12 +1306,12 @@ export class RenderGrid {
             this.options.fitToWidth && !needX ? "hidden" : "auto",
         );
 
-        // Drawn at least wide enough to grab, but only *reserving* what the platform reserves
-        // — so on an overlay-scrollbar platform the strip floats over the content edge, which
-        // is what the platform's own bars do there.
-        const drawn = px(Math.max(this.barSize, OVERLAY_STRIP_PX));
+        // As wide as what is reserved. On an overlay-scrollbar platform that is nothing, and the
+        // strip floats over the content edge, which is what the platform's own bars do there.
+        const drawn = px(this.barSize || OVERLAY_STRIP_PX);
 
         this.showStrip(this.stripY, needY);
+        this.root.toggleAttribute("data-scrolls-y", needY);
         setStyle(this.stripY, "width", drawn);
         setStyle(this.stripY, "height", px(height - this.barH));
         setStyle(this.spacerY, "height", px(innerSize.height));
@@ -1432,6 +1435,22 @@ export class RenderGrid {
     private showStrip(strip: HTMLElement, shown: boolean): void {
         if (shown && strip.style.display === "none") this.recheckStrips();
         setStyle(strip, "display", shown ? "block" : "none");
+    }
+
+    /**
+     * A stylesheet may give the strips a thinner bar than the document has, `scrollbar-width: thin`. What is reserved
+     * beyond that would be a gap beside the rows. Only a strip that is displayed has a size, so it is asked when one is needed.
+     */
+    private measureStrip(strip: HTMLElement): void {
+        if (this.isBarMeasured || this.barSize === 0) return;
+        this.showStrip(strip, true);
+        const size =
+            strip === this.stripY
+                ? strip.offsetWidth - strip.clientWidth
+                : strip.offsetHeight - strip.clientHeight;
+        if (size <= 0) return;
+        this.barSize = size;
+        this.isBarMeasured = true;
     }
 
     /**

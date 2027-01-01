@@ -917,6 +917,30 @@ describe("own scrollbars", () => {
         );
     });
 
+    it("reserves the width of its own bar, which a stylesheet may have made thinner", async () => {
+        const { grid } = track(createGrid({ fitToWidth: true, columnCount: 1, columnWidth: () => "100%" }));
+        const { y } = stripsOf(grid);
+        const width = grid.root.offsetWidth;
+        (grid as unknown as { barSize: number }).barSize = 16;
+        grid.model.update({ all: true });
+        await nextFrame();
+        // Not displayed yet: nothing to measure
+        expect(grid.container.style.width).toBe(`${width - 16}px`);
+
+        Object.defineProperty(y!, "offsetWidth", { configurable: true, value: 16 });
+        Object.defineProperty(y!, "clientWidth", { configurable: true, value: 6 });
+        grid.model.update({ all: true });
+        await nextFrame();
+        expect(grid.container.style.width).toBe(`${width - 10}px`);
+        expect(grid.model.scrollBarWidth).toBe(10);
+        expect(grid.root.hasAttribute("data-scrolls-y")).toBe(true);
+
+        grid.update({ rowCount: 1 });
+        await nextFrame();
+        expect(grid.container.style.width).toBe(`${width}px`);
+        expect(grid.root.hasAttribute("data-scrolls-y")).toBe(false);
+    });
+
     it("leaves the container a real scroller, with only its own bar hidden", () => {
         const { grid } = track(createGrid());
 

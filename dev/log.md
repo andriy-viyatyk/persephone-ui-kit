@@ -5,6 +5,11 @@ with the same title (`git log --grep "<title>"`).
 
 ## 2027-01-01
 
+### The place for the scrollbar of a list
+- The user saw a large padding at the right of the rows in the Explorer. The engine measured a normal scrollbar of the document, 16px, and the list draws a thin one, 10px. It measures its own strip now, when one is displayed.
+- The thin bar has an edge of 2px in itself, so the row leaves 2px less beside it, and the gap looks the same on both sides.
+- Tried first and dropped: a bar that floats over the rows. The user wants the scrollbar to have its own place.
+
 ### The kit for boards in Persephone
 - Persephone makes the files for boards and a copy of these pages from its submodule, and has calls that copy them into a board and update them. So that it needs no list of its own, the board build writes
   `packages.json`; the build fails when a package imports another one that the list doesn't name.
