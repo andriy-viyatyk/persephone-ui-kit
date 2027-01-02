@@ -17,6 +17,7 @@ What is missing in the kit goes through [`docs/principles.md`](../docs/principle
 - Whether the header over a column of numbers should stand at the right, above them. Now it is at the left; it would change all grids of Persephone.
 - Whether `paths` of the path input should also be a function that brings one folder at a time, for real folders.
 - Whether whole months to choose from (a year as twelve tiles) are wanted in the calendars.
+- A review of [`feedback.md`](feedback.md), when enough boards have moved: what they were missing in the kit.
 
 ## Next
 

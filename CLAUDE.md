@@ -13,6 +13,7 @@ To *use* the kit, in a page or a board, you need none of this: read [`packages/c
 | [`dev/plan.md`](dev/plan.md) | all steps in order, and open questions | when a step is approved, added or moved |
 | [`dev/log.md`](dev/log.md) | what was done and when | when a step is approved |
 | [`dev/decisions.md`](dev/decisions.md) | what was decided, by whom, and why | when the user decides or rejects something |
+| [`dev/feedback.md`](dev/feedback.md) | what boards and pages were missing, before it is decided | when a board needed a workaround, and after a review |
 | `dev/tasks/<name>.md` | the plan and progress of one large step | only when a step doesn't fit into one session, such as `av-grid` |
 
 - A step goes: **in progress** → **in review** (the user looks at it) → **approved**. Only the user approves.
