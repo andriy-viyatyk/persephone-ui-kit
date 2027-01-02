@@ -28,8 +28,14 @@
     cursor: pointer;
     animation: pk-slider linear both;
     animation-range: contain;
-    animation-timeline: --_pk-slider;
     timeline-scope: --_pk-slider;
+}
+
+/* In a rule of its own: beside `animation`, Vite's minifier writes both as one shorthand, which no browser reads. */
+@supports (animation-timeline: --_pk-slider) {
+    .pk-slider {
+        animation-timeline: --_pk-slider;
+    }
 }
 
 /* At its end the thumb would just come into view, so there the timeline begins. */

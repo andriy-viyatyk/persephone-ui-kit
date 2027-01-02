@@ -52,6 +52,12 @@ describe("the files for boards", () => {
         for (const { name, needs } of packages) for (const need of needs) expect(names.indexOf(need)).toBeLessThan(names.indexOf(name));
     });
 
+    test("the slider keeps its timeline: the minifier doesn't put it into the shorthand, which no browser reads", () => {
+        const styles = read("core.css");
+        expect(styles).toContain("animation-timeline:--_pk-slider");
+        expect(styles).not.toMatch(/animation:[^;}]*--_pk-slider/);
+    });
+
     test("all licenses are there", () => {
         expect(read("LICENSE.txt")).toContain("MIT License");
         for (const name of ["dompurify", "highlight.js", "marked"]) expect(read("markdown-viewer.licenses.md")).toContain(`## ${name} `);
